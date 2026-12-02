@@ -42,7 +42,7 @@ Migracja nr 6 dodaje 14 tabel. Katalog otrzymuje ustawienia, przekierowania, pow
 | Analiza statyczna i zależności | PHP lint, Pint, Larastan, Composer validate i audit, npm audit. Powtarzalność SQL sprawdza `scripts/catalog-reference.py --check`. |
 | Zrzuty i dostępność | 19 plików PNG z Chromium. Sprawdzono szerokości 320, 390, 768, 1440 i 1920 px, brak poziomego przewijania i reguły axe dla rejestrowanych widoków. Przegląd objął hierarchię menu, kontrast, filtry, mapę, stan pusty i panel. |
 
-W próbach naprawiono zbyt małe cele kliknięcia w nawigacji, ukryty zapis wyszukiwania na desktopie, początkowe przybliżenie mapy dla promienia, przywracanie przewinięcia po filtrach mobilnych oraz kodowanie znaków w danych próbnych MySQL. Zmiany zachowują formularze i reguły wcześniejszych etapów. [Testy](TESTING.md) · [Zrzuty](../artifacts/catalog/README.md)
+W próbach naprawiono zbyt małe cele kliknięcia w nawigacji, ukryty zapis wyszukiwania na desktopie, początkowe przybliżenie mapy dla promienia, przywracanie przewinięcia po filtrach mobilnych oraz kodowanie znaków w danych próbnych MySQL. Próba równoległej publikacji przywraca regułę kategorii jako wartość JSON bezpośrednio w MySQL, dzięki czemu kolejne scenariusze korzystają z właściwej polityki. [Testy](TESTING.md) · [Zrzuty](../artifacts/catalog/README.md)
 
 ## Wydajność
 

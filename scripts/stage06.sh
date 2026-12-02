@@ -433,8 +433,10 @@ STAGE05_PHASE=listings STAGE05_WEB_CONTAINER="$web" STAGE05_MAIL_URL="http://127
   STAGE05_FIXTURE_SESSION_FILE="$work/admin-session" npx playwright test --config playwright.portal.config.js --grep '@listings'
 
 echo '=== Concurrent publication attempts with one remaining slot ==='
-previous_category_policy=$(db_admin wu_install -Nse "SELECT HEX(r.policy) FROM category_listing_rules r JOIN categories c ON c.id=r.category_id WHERE c.slug='uslugi'")
 db_admin wu_install <<'SQL'
+CREATE TABLE ci_publication_policy (category_id bigint unsigned PRIMARY KEY, policy json NOT NULL);
+INSERT INTO ci_publication_policy
+SELECT r.category_id,r.policy FROM category_listing_rules r JOIN categories c ON c.id=r.category_id WHERE c.slug='uslugi';
 UPDATE category_listing_rules r JOIN categories c ON c.id=r.category_id
 SET r.policy=JSON_SET(r.policy,'$.active_limit',2) WHERE c.slug='uslugi';
 INSERT INTO listings (public_id,owner_id,category_id,location_id,kind,title,description,status,moderation_status,progress,draft_data)
@@ -471,7 +473,10 @@ second_attempt=$!
 wait "$first_attempt"
 wait "$second_attempt"
 [[ "$(db_admin wu_install -Nse "SELECT COUNT(*) FROM listings WHERE public_id IN ('01JC3S7X0N6XBPACWDT14R6T93','01JC3S7X0N6XBPACWDT14R6T94') AND status='published'")" == 1 ]]
-db_admin wu_install -e "UPDATE category_listing_rules r JOIN categories c ON c.id=r.category_id SET r.policy=CAST(UNHEX('$previous_category_policy') AS JSON) WHERE c.slug='uslugi';"
+db_admin wu_install <<'SQL'
+UPDATE category_listing_rules r JOIN ci_publication_policy p ON p.category_id=r.category_id SET r.policy=p.policy;
+DROP TABLE ci_publication_policy;
+SQL
 
 echo '=== Expiration and worker with PCNTL disabled ==='
 db_admin wu_install -e "UPDATE listings SET expires_at=UTC_TIMESTAMP()-INTERVAL 1 MINUTE WHERE public_id='01JC3S7X0N6XBPACWDT14R6T98';"
