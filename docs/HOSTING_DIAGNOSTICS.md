@@ -1,0 +1,12 @@
+# Diagnostyka pakietu AZ.pl
+
+`deployment/diagnostics/hosting-check.php` działa samodzielnie w PHP i zwraca ograniczony raport JSON. W ZIP pliki narzędzia znajdują się w `diagnostics/`. Uruchomienie wymaga HTTPS i krótkotrwałego hasła HTTP Basic. Rzeczywista ocena dotyczy pakietu, domeny testowej i interpretatora, który będzie obsługiwać portal.
+
+1. Przygotuj na swoim urządzeniu losowy token o co najmniej 32 znakach. Wstaw go do kopii `hosting-check.local.example.php` zapisanej jako `hosting-check.local.php`. W `portal_url` wpisz adres HTTPS testowego portalu, z końcówką `/ogloszenia` bez ukośnika. Do sprawdzenia MySQL podaj dane wydzielonej testowej bazy.
+2. Umieść kopię wyłącznie w `warszawa-private/`, poza docroot. Zabezpiecz dostęp do pliku. Prześlij przez FTPS `hosting-check.php` bezpośrednio do `ogloszenia/`. Sprawdź, czy bazową [strukturę](INSTALLATION_AZ_PL.md) dopasowano do konta.
+3. Wejdź w przeglądarce pod `https://<testowa-domena>/ogloszenia/hosting-check.php`. Przy potwierdzonym certyfikacie zaloguj się jako `diag` z tokenem. Żądanie HTTP powinno dawać 404, a próba HTTPS bez poświadczeń 401. Raport JSON pojawia się po autoryzacji.
+4. Sprawdź PHP 8.4, rozszerzenia, GD lub Imagick z WebP, limity, dostępność MySQL, możliwość pracy z prywatną ścieżką i zapis do katalogów. Pole `open_basedir_enabled` mówi, czy ograniczenie jest aktywne. Odczyt prywatnego bootstrapu i faktyczne żądanie pod `/ogloszenia/` są praktycznymi kontrolami. Dane połączenia, treść konfiguracji i pełne ścieżki pozostają prywatne.
+5. Pole `directory_redirect` sprawdza pierwszą odpowiedź na bezpośrednie żądanie HTTPS pod skonfigurowanym adresem. Oczekuje przekierowania do `/ogloszenia/` z zachowaniem parametrów. Przy wyniku `null` lub blokadzie połączeń wychodzących potwierdź przekierowanie w przeglądarce. Otwórz też stronę portalu i sprawdź assety, blokadę plików prywatnych oraz odpowiedź starej strony. W panelu zadań potwierdź wersję i PCNTL interpretera CLI, wykonanie kolejki i odmowę HTTP dla skryptu okresowego.
+6. **Po próbie usuń oba pliki** `ogloszenia/hosting-check.php` i `warszawa-private/hosting-check.local.php`. Unieważnij hasło. Sprawdź 404 na poprzednim adresie HTTPS i zachowaj wyłącznie zanonimizowany raport.
+
+Wynik testu Apache/MySQL w Codex potwierdza mechanizm narzędzia. Limity, dyrektywy Apache, ścieżki prywatne, konfiguracja SSL i sposób działania CRON AZ.pl wymagają dowodu z docelowego pakietu. [Profil AZ.pl](HOSTING_AZ_PL.md)

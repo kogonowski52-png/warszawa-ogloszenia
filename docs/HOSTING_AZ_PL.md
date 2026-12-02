@@ -1,6 +1,6 @@
 # Profil produkcyjny AZ.pl
 
-Warszawa Usługi ma działać na współdzielonym hostingu AZ.pl pod `https://warszawa-uslugi.pl/ogloszenia/`. Istniejący katalog główny, pliki, aplikacja, baza i konfiguracja domeny pozostają poza paczką. Poniższe warunki są bramką Etapu 03 i odbioru instalatora w Etapie 22.
+Warszawa Usługi ma działać na współdzielonym hostingu AZ.pl pod `https://warszawa-uslugi.pl/ogloszenia/`. Istniejący katalog główny, pliki, aplikacja, baza i konfiguracja domeny pozostają poza paczką. Poniższe warunki obowiązują przed wdrożeniem na AZ.pl i przy odbiorze instalatora w Etapie 22.
 
 ## Źródła i status potwierdzenia
 
@@ -61,7 +61,7 @@ Narzędzie z Etapu 22 pokaże wersje i wynik testów PHP HTTP i CRON, rozszerze�
 
 Dostęp do narzędzia po TLS i losowym jednorazowym kluczu z prywatnego pliku, limity i brak szczegółów dla osób postronnych. Raport bez danych dostępowych, `.env`, ścieżek poza swoim zakresem i wywołanych poleceń. Po instalacji publiczna droga diagnostyczna zamknięta. Diagnostyka w panelu tylko dla administratora technicznego. [Procedura instalacji i aktualizacji](DEPLOYMENT.md)
 
-## Karta decyzji przed Etapem 03
+## Karta odbioru przed wdrożeniem na AZ.pl
 
 Do odbioru infrastruktury zebrać nazwę i wariant pakietu, datę, wersje PHP HTTP i CRON, dokładny silnik oraz wersję SQL, a także wynik izolacji, routingu i testu połączeń wychodzących. Minimalny dowód to odpowiednie instrukcje AZ.pl i zanonimizowane wyniki prób na koncie testowym. Weryfikacja przez samą dokumentację operatora nie potwierdza wersji ustawionej na konkretnym koncie.
 
@@ -71,3 +71,11 @@ Do odbioru infrastruktury zebrać nazwę i wariant pakietu, datę, wersje PHP HT
 4. Przed Etapem 22 powtórzyć próby z gotową paczką i przećwiczyć aktualizację po przerwanym imporcie, odtworzenie i uzgodnienie płatności.
 
 Ponowna próba audytu Etapu 01 z 2 grudnia 2026 zwróciła `CONNECT 403` dla `pomoc.az.pl`. Konfiguracja działającego środowiska nadal pomija tę domenę. Stan wszystkich prób na koncie AZ.pl pozostaje **do potwierdzenia**.
+
+## Wynik przygotowania w Etapie 03
+
+Koncepcja D została zaakceptowana. Implementacja i CI mogą działać w środowisku testowym przed potwierdzeniem parametrów pakietu. To potwierdzenie pozostaje bramką instalacji na rzeczywistym koncie AZ.pl.
+
+Podano cztery artykuły pomocy AZ.pl o parametrach, CRON, interpreterze w `.htaccess` i `php.ini`. Każde żądanie w Codex zakończyło się odpowiedzią proxy `CONNECT 403`. Wymagania Laravel 13 odczytano ze źródła dokumentacji dostawcy. [Parametry AZ.pl](https://pomoc.az.pl/kategorie/parametry-techniczne-uslug-hostingowych-w-az/) · [CRON](https://pomoc.az.pl/kategorie/jak-korzystac-z-mechanizmu-cron-w-nowym-az-pl/) · [Interpreter](https://pomoc.az.pl/kategorie/ustawienie-interpretera-za-pomoca-htaccess/) · [PHP ini](https://pomoc.az.pl/kategorie/php-ini-jak-uzywac-pliku-konfiguracyjnego-php/) · [Laravel](https://github.com/laravel/docs/blob/13.x/deployment.md)
+
+Runner CLI korzysta z funkcji PCNTL do twardego limitu pojedynczej próby. Przed włączeniem CRON potwierdzić je dla interpretera wywoływanego przez AZ.pl. Gdy dostępny jest izolowany harmonogram CLI, można wskazać prywatny runner. Opcjonalny stub `cron-5min.php` korzysta z tej samej logiki i odrzuca każde żądanie HTTP. [Procedura diagnostyczna](HOSTING_DIAGNOSTICS.md) · [Próba ZIP](INSTALLATION_AZ_PL.md)

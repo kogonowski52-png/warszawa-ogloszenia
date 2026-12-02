@@ -39,7 +39,7 @@ Node.js 24.22.3, Playwright 1.65.2, axe-core/playwright 4.12.1, Chromium 156.0.8
 
 1. Właściciel wybiera A, B lub C oraz zatwierdza priorytet zdjęcia, oprawę cennika i zagęszczenie reklamy.
 2. Etap 02 zamienia wybraną koncepcję w jeden system tokenów i komponentów, dopracowuje stany adaptacyjne, dostępność, tabele, formularze i sloty reklamowe oraz definiuje odbiór komponentów dla Blade/Tailwind.
-3. Przed Etapem 03 potwierdzić oficjalne reguły AZ.pl i wynik diagnostyki pakietu, zwłaszcza zgodność PHP i MySQL, izolację katalogów, rewrite i prywatny CRON. Przed wydaniem tekstów prawnych i aktywacją integracji potrzebne są właściwe akceptacje.
+3. Przed wdrożeniem na AZ.pl potwierdzić oficjalne reguły i wynik diagnostyki pakietu, zwłaszcza zgodność PHP i MySQL, izolację katalogów, rewrite i prywatny CRON. Przed wydaniem tekstów prawnych i aktywacją integracji potrzebne są właściwe akceptacje.
 
 [Plan i warunki odbioru](ACCEPTANCE_CRITERIA.md)
 
@@ -49,4 +49,8 @@ Node.js 24.22.3, Playwright 1.65.2, axe-core/playwright 4.12.1, Chromium 156.0.8
 
 ## Etap 02 · Warsaw Marketplace Premium
 
-Właściciel zlecił opracowanie odrębnej koncepcji D. Prototyp, komponenty i macierz 40 widoków są dostępne do przeglądu. Odbiór projektu D oraz potwierdzenie zgodności planu AZ.pl są warunkami Etapu 03. [Projekt D](DESIGN_FINAL.md) · [Zrzuty](../artifacts/design-final/README.md) · [Audyt Etapu 02](AUDYT_ETAPU_02.md)
+Właściciel zlecił opracowanie odrębnej koncepcji D. Prototyp, komponenty i macierz 40 widoków są dostępne do przeglądu. Ostatni przebieg PR #1 dla zaakceptowanego później commitu `c6fd917` zaliczył 116 testów. [Projekt D](DESIGN_FINAL.md) · [Zrzuty](../artifacts/design-final/README.md) · [Audyt Etapu 02](AUDYT_ETAPU_02.md) · [GitHub Actions](https://github.com/kogonowski52-png/warszawa-ogloszenia/actions/runs/46795507646)
+
+## Etap 03 · Fundament aplikacji
+
+Właściciel zaakceptował koncepcję D i commit `c6fd917` jako bazę. Etap 03 jest na osobnej gałęzi. Kod Laravel, migracje, layouty Blade i pakiet testowy są odrębne od prototypów. Oficjalna dokumentacja AZ.pl pozostaje za blokadą proxy, a zgodność rzeczywistego pakietu wymaga testu kontrolowanego przed wdrożeniem. [Audyt](AUDYT_ETAPU_03.md) · [Instalacja testowa](INSTALLATION_AZ_PL.md)

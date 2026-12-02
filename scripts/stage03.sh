@@ -1,0 +1,278 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+cd "$repo"
+output="$repo/test-results-stage03"
+mkdir -p "$repo/.stage03" "$output"
+work=$(mktemp -d "$repo/.stage03/run.XXXXXXXX")
+network="wu03-$(basename "$work" | cut -d. -f2 | tr '[:upper:]' '[:lower:]')"
+db="${network}-mysql"
+web="${network}-apache"
+image=wu-stage03-php:verify
+http_port=${STAGE03_HTTP_PORT:-4180}
+https_port=${STAGE03_HTTPS_PORT:-4443}
+http="http://127.0.0.1:$http_port"
+https="https://127.0.0.1:$https_port"
+root_password=$(openssl rand -hex 18)
+app_password=$(openssl rand -hex 18)
+diagnostics_token=$(openssl rand -hex 24)
+app_key="base64:$(openssl rand -base64 32)"
+package="$work/warszawa-uslugi-etap-03-test.zip"
+
+cleanup() {
+  local result=$?
+  if [[ "$result" != 0 ]]; then
+    docker logs --tail 60 "$web" >&2 || true
+    docker logs --tail 20 "$db" >&2 || true
+  fi
+  docker rm -f "$web" "$db" >/dev/null 2>&1 || true
+  docker network rm "$network" >/dev/null 2>&1 || true
+  rm -rf -- "$work"
+}
+trap cleanup EXIT
+
+docker build -t "$image" deployment/apache
+docker network create "$network" >/dev/null
+docker run -d --name "$db" --network "$network" --network-alias mysql \
+  -e MYSQL_ROOT_PASSWORD="$root_password" -e MYSQL_DATABASE=wu_reference -e MYSQL_USER=portal -e MYSQL_PASSWORD="$app_password" \
+  mysql:8.4 --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci >/dev/null
+
+db_admin() {
+  docker exec -i -e MYSQL_PWD="$root_password" "$db" mysql -h127.0.0.1 -uroot "$@"
+}
+
+ready=0
+for attempt in {1..60}; do
+  if db_admin -Nse 'SELECT 1' >/dev/null 2>&1; then ready=1; break; fi
+  sleep 1
+done
+[[ "$ready" == 1 ]]
+db_admin <<'SQL'
+CREATE DATABASE wu_foundation_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE wu_install CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+GRANT ALL ON wu_foundation_test.* TO 'portal'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON wu_install.* TO 'portal'@'%';
+SQL
+
+php_in() {
+  local folder=$1 database=$2
+  local runtime=local base_url="$http/ogloszenia"
+  if [[ "$database" == wu_foundation_test ]]; then
+    runtime=testing
+    base_url=http://localhost
+  fi
+  shift 2
+  docker run --rm --network "$network" --user "$(id -u):$(id -g)" \
+    -v "$folder:/app" -v /etc/ssl/certs/ca-certificates.crt:/tmp/portal-ca.crt:ro -w /app \
+    -e COMPOSER_HOME=/tmp/wu-composer -e COMPOSER_CAFILE=/tmp/portal-ca.crt \
+    -e APP_KEY="$app_key" -e APP_ENV="$runtime" -e APP_URL="$base_url" \
+    -e DB_HOST=mysql -e DB_DATABASE="$database" -e DB_USERNAME=portal -e DB_PASSWORD="$app_password" \
+    "$image" "$@"
+}
+
+echo '=== Toolchain and dependencies ==='
+php_in "$repo/portal" wu_reference php -v
+php_in "$repo/portal" wu_reference composer --version
+db_admin -Nse 'SELECT VERSION()'
+php_in "$repo/portal" wu_reference composer validate --strict
+php_in "$repo/portal" wu_reference composer install --prefer-dist --no-interaction --no-progress
+npm --prefix portal audit
+npm --prefix portal run build
+
+echo '=== Static analysis and MySQL tests ==='
+php_in "$repo/portal" wu_reference sh -ec 'find app bin bootstrap config database public routes tests -type f -name "*.php" -print0 | xargs -0 -n 1 php -l'
+docker run --rm -v "$repo/deployment:/files:ro" -w /files "$image" \
+  sh -ec 'find public diagnostics -type f -name "*.php" -print0 | xargs -0 -n 1 php -l'
+php_in "$repo/portal" wu_reference composer lint
+php_in "$repo/portal" wu_reference php artisan migrate --seed --force
+php_in "$repo/portal" wu_reference composer analyse
+php_in "$repo/portal" wu_foundation_test composer test
+php_in "$repo/portal" wu_reference php artisan portal:cron --probe
+php_in "$repo/portal" wu_reference php artisan portal:cron --probe
+[[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_reference.audit_events WHERE kind='queue_probe'")" -ge 1 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_reference.jobs')" == 0 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_reference.failed_jobs')" == 0 ]]
+
+echo '=== Assemble test archive ==='
+stage="$work/package"
+private="$stage/warszawa-private"
+public="$stage/public_html/ogloszenia"
+mkdir -p "$private" "$public/media" "$stage/diagnostics" "$stage/sql"
+cp -R portal/app portal/bin portal/bootstrap portal/config portal/database portal/resources portal/routes "$private/"
+cp portal/artisan portal/composer.json portal/composer.lock portal/.env.example "$private/"
+rm -f -- "$private/bootstrap/cache/"*.php
+mkdir -p "$private/storage/framework/cache/data" "$private/storage/framework/sessions" "$private/storage/framework/views" "$private/storage/logs"
+cp -R portal/public/build portal/public/assets "$public/"
+cp portal/public/.htaccess deployment/public/index.php deployment/public/cron-5min.php "$public/"
+cp portal/public/media/.htaccess "$public/media/"
+cp -R deployment/diagnostics/hosting-check.php deployment/diagnostics/hosting-check.local.example.php "$stage/diagnostics/"
+cp docs/INSTALLATION_AZ_PL.md "$stage/INSTALACJA.md"
+cp docs/HOSTING_DIAGNOSTICS.md "$stage/DIAGNOSTYKA.md"
+
+php_in "$private" wu_reference composer install --no-dev --no-interaction --no-progress --prefer-dist --classmap-authoritative
+php_in "$private" wu_reference composer check-platform-reqs --no-dev
+rm -f -- "$private/bootstrap/cache/"*.php
+
+dump() {
+  docker exec -e MYSQL_PWD="$root_password" "$db" mysqldump -uroot \
+    --single-transaction --skip-lock-tables --set-gtid-purged=OFF --no-tablespaces \
+    --skip-add-drop-table --skip-comments "$@"
+}
+{
+  dump --no-data wu_reference
+  dump --no-create-info wu_reference migrations categories locations roles permissions permission_role
+} > "$stage/sql/install.sql"
+find "$stage" -type f -exec chmod a+r {} +
+
+python3 - "$stage" "$package" <<'PY'
+from hashlib import sha256
+from pathlib import Path
+from sys import argv
+from zipfile import ZIP_DEFLATED, ZipFile
+
+stage, destination = map(Path, argv[1:])
+files = sorted(p for p in stage.rglob('*') if p.is_file())
+assert not any(p.name in ('.env', 'hosting-check.local.php') for p in files)
+assert not (stage / 'public_html/index.php').exists()
+assert not (stage / 'public_html/ogloszenia/vendor').exists()
+(stage / 'SHA256SUMS').write_text(''.join(f'{sha256(f.read_bytes()).hexdigest()}  {f.relative_to(stage)}\n' for f in files))
+with ZipFile(destination, 'w', compression=ZIP_DEFLATED, compresslevel=6) as archive:
+    for folder in sorted(p for p in stage.rglob('*') if p.is_dir()):
+        archive.mkdir(str(folder.relative_to(stage)), 0o755)
+    for file in files + [stage / 'SHA256SUMS']:
+        archive.write(file, file.relative_to(stage))
+    assert archive.testzip() is None
+PY
+
+echo '=== Simulated FTPS upload and phpMyAdmin SQL import ==='
+release="$work/hosting"
+mkdir "$release"
+unzip -q "$package" -d "$release"
+(cd "$release" && sha256sum --check --quiet SHA256SUMS)
+db_admin wu_install < "$release/sql/install.sql"
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 3 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.users')" == 0 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.listings')" == 0 ]]
+[[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.locations WHERE kind='district'")" == 18 ]]
+printf '<!doctype html><html lang="pl"><main>Istniejąca strona testowa</main></html>\n' > "$release/public_html/index.html"
+
+cat > "$release/warszawa-private/.env" <<ENV
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=$app_key
+APP_URL=$http/ogloszenia
+DB_HOST=mysql
+DB_DATABASE=wu_install
+DB_USERNAME=portal
+DB_PASSWORD=$app_password
+SESSION_SECURE_COOKIE=true
+ENV
+cat > "$release/warszawa-private/hosting-check.local.php" <<PHP
+<?php
+return [
+    'token' => '$diagnostics_token',
+    'portal_url' => 'https://127.0.0.1/ogloszenia',
+    'ca_bundle' => '/tls/localhost.crt',
+    'mysql' => ['host'=>'mysql','port'=>3306,'database'=>'wu_install','username'=>'portal','password'=>'$app_password'],
+];
+PHP
+chmod 600 "$release/warszawa-private/.env" "$release/warszawa-private/hosting-check.local.php"
+cp "$release/diagnostics/hosting-check.php" "$release/public_html/ogloszenia/"
+cp prototypes/concept-d/cards/elektryk.webp "$release/public_html/ogloszenia/media/elektryk_test.webp"
+printf 'Test pliku zabronionego\n' > "$release/public_html/ogloszenia/media/blocked.php.webp"
+printf 'Test pliku zabronionego\n' > "$release/public_html/ogloszenia/media/metadata.txt"
+find "$release" -type d -exec chmod 755 {} +
+find "$release" -type f ! -name '.env' ! -name 'hosting-check.local.php' -exec chmod 644 {} +
+mkdir "$work/tls"
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' \
+  -addext 'subjectAltName=IP:127.0.0.1,DNS:localhost' \
+  -keyout "$work/tls/localhost.key" -out "$work/tls/localhost.crt" >/dev/null 2>&1
+chmod 755 "$work/tls"
+chmod 644 "$work/tls/localhost.crt"
+docker run -d --name "$web" --network "$network" -p "127.0.0.1:$http_port:80" -p "127.0.0.1:$https_port:443" \
+  -v "$release:/release:ro" -v "$work/tls:/tls:ro" "$image" >/dev/null
+
+ready=0
+for attempt in {1..30}; do
+  if curl -fsS "$http/ogloszenia/" -o "$work/home.html" 2>/dev/null; then ready=1; break; fi
+  sleep 1
+done
+[[ "$ready" == 1 ]]
+curl -fsS "$http/" | grep -q 'Istniejąca strona testowa'
+curl -fsSI "$http/ogloszenia" | tr -d '\r' | grep -Fqi "Location: $http/ogloszenia/"
+grep -q 'Czekamy na pierwsze ogłoszenia' "$work/home.html"
+if grep -Eq 'Jasne mieszkanie na Powiślu|dane demonstracyjne|/ogloszenia/ogloszenia/|["/]/build/assets/' "$work/home.html"; then
+  echo 'Unexpected sample data or invalid asset prefix in the installed portal.' >&2
+  exit 1
+fi
+for path in .env vendor/autoload.php database/migrations config/app.php storage/logs/portal.log cron-5min.php hosting-check.php media/blocked.php.webp media/metadata.txt; do
+  status=$(curl -sS -o /dev/null -w '%{http_code}' "$http/ogloszenia/$path")
+  [[ "$status" == 403 || "$status" == 404 ]]
+done
+curl -fsSI "$http/ogloszenia/media/elektryk_test.webp" | tr -d '\r' | grep -iq '^content-type: image/webp$'
+curl -fsSI --cacert "$work/tls/localhost.crt" "$https/ogloszenia/" | tr -d '\r' > "$work/headers"
+grep -Ei '^set-cookie: warszawa_uslugi_session=.*path=/ogloszenia/.*secure.*httponly.*samesite=lax' "$work/headers" >/dev/null
+if grep -Eiq '^set-cookie: XSRF-TOKEN=' "$work/headers"; then
+  echo 'Unexpected shared CSRF cookie.' >&2
+  exit 1
+fi
+grep -Eiq '^content-security-policy:' "$work/headers"
+unauthorized=$(curl -sS --cacert "$work/tls/localhost.crt" -o /dev/null -w '%{http_code}' "$https/ogloszenia/hosting-check.php")
+[[ "$unauthorized" == 401 ]]
+curl -fsS --cacert "$work/tls/localhost.crt" --user "diag:$diagnostics_token" "$https/ogloszenia/hosting-check.php" > "$output/diagnostyka-lokalna.json"
+python3 - "$output/diagnostyka-lokalna.json" <<'PY'
+import json
+from pathlib import Path
+from sys import argv
+
+data = json.loads(Path(argv[1]).read_text())
+assert data["php"]["supported"]
+assert all(data["extensions"].values())
+assert data["images"]["webp"]
+assert data["mysql"]["supported"]
+assert all(v for k, v in data["filesystem"].items() if k != "open_basedir_enabled")
+assert data["request"] == {"https": True, "under_ogloszenia": True, "directory_redirect": True}
+print(f"Diagnostics checked PHP {data['php']['version']} and MySQL {data['mysql']['version']}.")
+PY
+docker exec "$web" rm -f /var/www/html/ogloszenia/hosting-check.php /var/www/warszawa-private/hosting-check.local.php
+[[ "$(curl -sS --cacert "$work/tls/localhost.crt" -o /dev/null -w '%{http_code}' "$https/ogloszenia/hosting-check.php")" == 404 ]]
+docker exec -u www-data "$web" php /var/www/html/ogloszenia/cron-5min.php
+
+echo '=== Playwright on the installed archive ==='
+STAGE03_URL="$http/ogloszenia/" npx playwright test --config playwright.portal.config.js --grep-invert '@fixture'
+
+echo '=== Committed FULLTEXT projection in the isolated MySQL fixture ==='
+db_admin wu_install <<'SQL'
+INSERT INTO users (name, email, password)
+VALUES ('Test integracji', 'portal-ci@example.test', 'fixture-inactive');
+INSERT INTO role_user (role_id, user_id)
+SELECT r.id, u.id FROM roles r JOIN users u ON u.email='portal-ci@example.test' WHERE r.slug='administrator';
+INSERT INTO listings (public_id, owner_id, category_id, location_id, title, description, status, published_at, price_grosze, cover_filename)
+SELECT '01JC3S7X0N6XBPACWDT14R6T98', u.id, c.id, l.id, 'Testowa naprawa instalacji', 'Dane tylko w izolowanej bazie testowej', 'published', '2026-01-05 13:15:00', 125050, 'elektryk_test.webp'
+FROM users u JOIN categories c ON c.slug='uslugi' JOIN locations l ON l.slug='mokotow'
+WHERE u.email='portal-ci@example.test';
+SQL
+curl -fsS "$http/ogloszenia/szukaj?q=naprawa" -o "$work/search.html"
+grep -q 'Testowa naprawa instalacji' "$work/search.html"
+curl -fsS "$http/ogloszenia/oferta/01JC3S7X0N6XBPACWDT14R6T98" -o "$work/detail.html"
+grep -q '1 250,50 zł' "$work/detail.html"
+docker exec -u www-data "$web" php -r '
+    $private = "/var/www/warszawa-private";
+    require "$private/vendor/autoload.php";
+    $app = require "$private/bootstrap/app.php";
+    $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+    $store = $app->make("session")->driver();
+    $store->start();
+    $user = App\Modules\Users\User::query()->where("email", "portal-ci@example.test")->firstOrFail();
+    Illuminate\Support\Facades\Auth::login($user);
+    $store->save();
+    $encrypter = $app->make("encrypter");
+    $prefix = Illuminate\Cookie\CookieValuePrefix::create($store->getName(), $encrypter->getKey());
+    echo $encrypter->encrypt($prefix.$store->getId(), false);
+' > "$work/admin-session"
+STAGE03_URL="$http/ogloszenia/" STAGE03_FIXTURE_SESSION_FILE="$work/admin-session" \
+  npx playwright test --config playwright.portal.config.js --grep '@fixture'
+archive=$(basename "$package")
+(cd "$work" && sha256sum "$archive" > "$archive.sha256")
+mv "$package" "$package.sha256" "$output/"

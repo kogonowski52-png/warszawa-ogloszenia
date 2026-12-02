@@ -36,3 +36,9 @@ Proces zgłoszenia nadaje ID sprawy i potwierdza odbiór. Moderator weryfikuje p
 ## Kopie i reakcja
 
 Szyfrowane kopie DB, prywatnych plików i wariantów końcowych z manifestem, poza katalogiem publicznym i dodatkowo poza kontem AZ.pl. Dostęp przywracania ograniczony i audytowany. Rotacja w granicach polityki, okresowy test do odizolowanego środowiska, pomiar RPO/RTO, przywracanie wybranych zakresów i próba przerwanego wdrożenia. Podmiana kodu nie cofa dowolnie bazy. [Wdrożenie](DEPLOYMENT.md)
+
+## Kontrole dostarczone w Etapie 03
+
+Laravel sprawdza host na podstawie `APP_URL`, używa własnego, szyfrowanego cookie sesji z zakresem katalogu oraz middleware ochrony formularzy. Operacje systemowe w panelu są objęte Gate, a polityka ogłoszenia sprawdza właściciela. Odczyty pola tekstowego stosują reguły walidacji, parametryzowane zapytania i ucieczkę w Blade. Użytkownik może przejść tylko do opublikowanych i niewygasłych ofert. Błędy z nieprawidłowym filtrem przekierowują do nazwanej trasy, a limity wyszukiwania działają per źródło.
+
+CSP ogranicza źródła do własnego hosta, a Alpine został skompilowany w wariancie zgodnym z CSP. Odpowiedzi paneli mają `no-store`. W paczce prywatne pliki nie znajdują się w docroot. `.htaccess` odrzuca próby wygenerowania URL do prywatnego kodu i skryptów CLI. Samodzielna diagnostyka wymaga HTTPS i klucza z prywatnego pliku. Logi Laravel są prywatne i rotowane. Zależności są weryfikowane podczas budowania. [Testy](TESTING.md) · [Instalacja](INSTALLATION_AZ_PL.md)

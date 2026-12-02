@@ -1,6 +1,21 @@
 # Warszawa Usługi
 
-Projekt komercyjnego portalu z ogłoszeniami, katalogiem firm i giełdą zleceń z Warszawy i okolic. Planowany adres to `https://warszawa-uslugi.pl/ogloszenia/` na współdzielonym AZ.pl. Repozytorium obejmuje dokumentację, prototypy archiwalne A–C oraz koncepcję D z Etapu 02. Wszystkie używają jawnie oznaczonych danych demonstracyjnych.
+Projekt komercyjnego portalu z ogłoszeniami, katalogiem firm i giełdą zleceń z Warszawy i okolic. Planowany adres to `https://warszawa-uslugi.pl/ogloszenia/` na współdzielonym AZ.pl. Repozytorium obejmuje fundament Laravel w `portal/` oraz osobne prototypy A–D. Dane demonstracyjne służą podglądowi prototypów i testom integracyjnym.
+
+## Fundament aplikacji · Etap 03
+
+Poniższe polecenia sprawdzają instalację na Apache, PHP 8.4 i MySQL 8.4 oraz budują testowy ZIP.
+
+```bash
+npm ci
+npm --prefix portal ci
+npx playwright install chromium
+bash scripts/stage03.sh
+```
+
+Ten przebieg używa lokalnego Dockera jako środowiska testowego. Po imporcie oddzielnej bazy operuje na plikach z rozpakowanego ZIP pod `/ogloszenia/`. Środowisko testowe sprząta swoje kontenery, a paczka, raport i zrzuty pozostają w `test-results-stage03/`.
+
+[Instalacja testowa przez FTPS i phpMyAdmin](docs/INSTALLATION_AZ_PL.md) · [Diagnostyka](docs/HOSTING_DIAGNOSTICS.md) · [Audyt](docs/AUDYT_ETAPU_03.md) · [Zrzuty z Chromium](artifacts/foundation/README.md)
 
 ## Koncepcja D · Warsaw Marketplace Premium
 
