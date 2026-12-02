@@ -1,6 +1,10 @@
-# Kierunki wizualne i zalążek systemu
+# System wizualny Warszawa Usługi
 
-Przegląd koncepcji znajduje się w [prototypes/index.html](../prototypes/index.html). Wszystkie trzy pokazują tę samą ofertę kontrolną, lokalizacje i kategorie. Porównaj pierwszą decyzję użytkownika, czytelność karty w wynikach, hierarchię kontaktu i fotografii oraz położenie reklamy. Właściciel produktu wybiera kierunek przed Etapem 02.
+Koncepcja D · Warsaw Marketplace Premium jest roboczą podstawą Etapu 02 skierowaną do odbioru. [Projekt D](DESIGN_FINAL.md) · [Tokeny i biblioteka](COMPONENT_LIBRARY.md) · [Reklama](AD_PLACEMENTS.md)
+
+## Archiwum Etapu 01
+
+Przegląd koncepcji znajduje się w [prototypes/index.html](../prototypes/index.html). Wszystkie trzy pokazują tę samą ofertę kontrolną, lokalizacje i kategorie. Porównaj pierwszą decyzję użytkownika, czytelność karty w wynikach, hierarchię kontaktu i fotografii oraz położenie reklamy. Właściciel polecił opracować nową koncepcję D, czerpiąc z zalet A, B i C.
 
 | Koncepcja | Układ i charakter | Typografia | Powierzchnie i akcje |
 |---|---|---|---|

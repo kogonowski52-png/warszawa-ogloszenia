@@ -20,6 +20,7 @@ jobs:
     env:
       CI: 'true'
       WARSAW_SCREENSHOTS_DIR: test-results/screenshots
+      WARSAW_DESIGN_FINAL_DIR: test-results/design-final
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -34,7 +35,7 @@ jobs:
         run: npm test
       - name: Zachowaj zrzuty i raport
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: weryfikacja-prototypow
           path: |
