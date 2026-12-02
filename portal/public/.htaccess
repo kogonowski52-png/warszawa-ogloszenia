@@ -1,0 +1,17 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<FilesMatch "^(?!index\.php$|hosting-check\.php$).*(?i:\.(php[0-9]*|phtml|phar|inc|sql|log|ini|zip|bak)(?:\.|$)|~$)">
+    Require all denied
+</FilesMatch>
+
+RewriteEngine On
+RewriteRule "(^|/)\." - [R=404,L]
+RewriteRule "^(app|bootstrap|config|database|resources|routes|storage|vendor|warszawa-private)(/|$)" - [R=404,L,NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [END]
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>

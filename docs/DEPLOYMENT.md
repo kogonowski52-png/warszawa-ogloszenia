@@ -38,3 +38,9 @@ Nie utrwalać hasła instalatora, kluczy i SMTP w paczce, SQL, logach i publiczn
 5. Cofnij kod do poprzedniego release przy kompatybilnym schemacie. Przy utracie kompatybilności potrzebny jest zatwierdzony plan odtworzenia danych i replay zmian, z punktami odcięcia, ochroną nowych zamówień i praktycznym testem. Zawsze zachowaj ostatni spójny artefakt i raport.
 
 [Weryfikacja](TESTING.md) · [Kryteria końcowe](ACCEPTANCE_CRITERIA.md)
+
+## Pierwsza techniczna paczka Etapu 03
+
+`scripts/stage03.sh` z migracji w czystej bazie MySQL tworzy wspólny ZIP, przenosi produkcyjny `vendor/` i skompilowany manifest Vite oraz zachowuje oddzielne katalogi publiczny i prywatny. Przebieg rozpakowuje gotowy ZIP, sprawdza SHA-256, importuje SQL do drugiej bazy i odtwarza istniejącą stronę w katalogu głównym serwera testowego. Apache interpretuje `.htaccess` i wyrzuca żądania prywatnych zasobów, a port HTTPS działa z lokalnym certyfikatem testowym weryfikowanym przez klienta. [Instrukcja AZ.pl](INSTALLATION_AZ_PL.md)
+
+CI publikuje artefakt testowy do pobrania. Produkcyjny instalator, aktualizacje i kopie pozostają zadaniami Etapu 22.

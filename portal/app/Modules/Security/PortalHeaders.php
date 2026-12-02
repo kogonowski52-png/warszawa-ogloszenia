@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Modules\Security;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+final class PortalHeaders
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        return self::apply($next($request), $request);
+    }
+
+    public static function apply(Response $response, Request $request): Response
+    {
+        $response->headers->set('Content-Security-Policy', "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; img-src 'self' data:");
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        if ($request->is('konto', 'konto/*', 'admin', 'admin/*')) {
+            $response->headers->set('Cache-Control', 'private, no-store');
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        } elseif (! config('portal.seo.index') || $request->routeIs('search') || $response->isClientError()) {
+            $response->headers->set('X-Robots-Tag', 'noindex, follow');
+        }
+
+        return $response;
+    }
+}

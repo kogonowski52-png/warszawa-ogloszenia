@@ -63,3 +63,28 @@ PK i kolumny audytowe są domyślne. W tabeli wskazano istotne relacje, indeksy 
 - Eksport, transfer i odtworzenie muszą zapewnić zgodność DB + media oraz stan migracji. Indeksy weryfikować na danych skali planowanej dla AZ.pl i przez `EXPLAIN ANALYZE`. Rotacja logów i agregacja ograniczają narastanie tabel.
 
 [Cennik i księgowanie](MONETIZATION.md) · [Płatności](PAYMENTS.md) · [Testy](TESTING.md)
+
+## ERD fizyczny Etapu 03
+
+```mermaid
+erDiagram
+  USERS ||--o{ ROLE_USER : czlonkostwo
+  ROLES ||--o{ ROLE_USER : rola
+  ROLES ||--o{ PERMISSION_ROLE : zestaw
+  PERMISSIONS ||--o{ PERMISSION_ROLE : uprawnienie
+  USERS ||--o{ LISTINGS : wlasciciel
+  CATEGORIES ||--o{ LISTINGS : klasyfikuje
+  LOCATIONS ||--o{ LISTINGS : lokalizuje
+  CATEGORIES o|--o{ CATEGORIES : nadrzedna
+  LOCATIONS o|--o{ LOCATIONS : nadrzedna
+```
+
+| Migracja | Faktyczne tabele i ograniczenia |
+|---|---|
+| `2026_12_02_000001_create_identity_tables` | `users`, `roles`, `permissions`, `role_user`, `permission_role`. Unikalne e-mail i slugi, FK i klucze złożone na powiązaniach. |
+| `2026_12_02_000002_create_catalog_tables` | `categories`, `locations`, `listings`. FK do właściciela, położenia i kategorii, unikalny ULID, FULLTEXT tytułu/opisu oraz indeksy publikacji i filtrów. |
+| `2026_12_02_000003_create_runtime_tables` | `cache`, `cache_locks`, `jobs`, `failed_jobs`, `audit_events`. Klucze dzierżaw, indeks pobierania kolejki i unikalny klucz zdarzenia. |
+
+Ceny z bieżącego katalogu to `price_grosze` jako nieujemna liczba całkowita. Daty w bazie oraz sesja połączenia mają UTC. Interfejs prezentuje daty w Europe/Warsaw. ORM ogranicza wyniki i wstępnie pobiera relacje. Seeder aktualizuje tylko słowniki kategorii, lokalizacji i ról. Paczka importuje znaczniki migracji i te słowniki. Zawartość ofert, użytkowników i kolejki pozostaje pusta po instalacji.
+
+Docelowy model z wcześniejszych sekcji zachowuje profile, firmy, atrybuty, zdjęcia, ulubione, rozmowy, powiadomienia, opinie, zgłoszenia, zamówienia, płatności, faktury, pakiety, abonamenty, promocje, powierzchnie reklamowe, kampanie i statystyki. CMS, SEO, zgody, ustawienia i rozwinięcie audytu oraz harmonogramu będą rozszerzane w etapach ich modułów.

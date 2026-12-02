@@ -1,0 +1,46 @@
+name: Fundament Laravel
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apache-mysql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            portal/package-lock.json
+      - name: Zainstaluj narzędzia i zależności frontendowe
+        run: |
+          npm ci
+          npm --prefix portal ci
+          npm audit
+          npx playwright install --with-deps chromium
+      - name: Audyt zależności Composer
+        run: docker run --rm -v "$PWD/portal:/app:ro" -w /app composer:2 audit --locked
+      - name: Sprawdź Laravel, migracje, paczkę i instalację Apache
+        run: bash scripts/stage03.sh
+      - name: Zachowaj paczkę i dowody testów
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: warszawa-uslugi-etap-03
+          path: test-results-stage03/
+          if-no-files-found: warn
+          retention-days: 30

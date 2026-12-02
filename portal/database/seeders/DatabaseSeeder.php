@@ -1,0 +1,39 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+final class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        DB::transaction(function (): void {
+            DB::table('roles')->upsert([
+                ['slug' => 'administrator', 'name' => 'Administrator portalu'],
+            ], ['slug'], ['name']);
+            DB::table('permissions')->upsert([
+                ['slug' => 'portal-admin', 'name' => 'Dostęp do panelu systemowego'],
+            ], ['slug'], ['name']);
+            DB::table('permission_role')->insertOrIgnore([
+                'role_id' => DB::table('roles')->where('slug', 'administrator')->value('id'),
+                'permission_id' => DB::table('permissions')->where('slug', 'portal-admin')->value('id'),
+            ]);
+
+            foreach (['Usługi', 'Budownictwo i remonty', 'Praca', 'Nieruchomości', 'Motoryzacja', 'Dom i ogród', 'Elektronika', 'Moda', 'Dla dzieci', 'Sport i hobby', 'Zwierzęta', 'Edukacja', 'Zdrowie i uroda', 'Firmy i przemysł', 'Rolnictwo', 'Wydarzenia', 'Turystyka', 'Oddam za darmo', 'Zamienię', 'Pozostałe'] as $name) {
+                DB::table('categories')->upsert([['slug' => Str::slug($name), 'name' => $name]], ['slug'], ['name']);
+            }
+
+            DB::table('locations')->upsert([['slug' => 'warszawa', 'name' => 'Warszawa', 'kind' => 'city']], ['slug'], ['name']);
+            $city = DB::table('locations')->where('slug', 'warszawa')->value('id');
+            foreach (['Bemowo', 'Białołęka', 'Bielany', 'Mokotów', 'Ochota', 'Praga-Południe', 'Praga-Północ', 'Rembertów', 'Śródmieście', 'Targówek', 'Ursus', 'Ursynów', 'Wawer', 'Wesoła', 'Wilanów', 'Włochy', 'Wola', 'Żoliborz'] as $district) {
+                DB::table('locations')->upsert([['slug' => Str::slug($district), 'name' => $district, 'kind' => 'district', 'parent_id' => $city]], ['slug'], ['name']);
+            }
+            foreach (['Legionowo', 'Piaseczno', 'Pruszków', 'Ząbki'] as $town) {
+                DB::table('locations')->upsert([['slug' => Str::slug($town), 'name' => $town, 'kind' => 'town']], ['slug'], ['name']);
+            }
+        });
+    }
+}

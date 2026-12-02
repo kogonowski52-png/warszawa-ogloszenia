@@ -1,0 +1,143 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const captures = process.env.STAGE03_SCREENSHOTS_DIR ?? 'test-results-stage03/screenshots';
+const mobile = { width: 390, height: 844 };
+const tablet = { width: 768, height: 1024 };
+const desktop = { width: 1440, height: 1000 };
+
+async function checkAndCapture(page, view, width, fullPage = false) {
+  await page.evaluate(async () => {
+    await Promise.all([...document.images].filter(image => image.loading !== 'lazy').map(image => image.decode()));
+    await document.fonts.ready;
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  expect(await page.evaluate(() => [...document.fonts].some(font => font.status === 'loaded' && font.family === 'Manrope'))).toBe(true);
+  const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }))).toEqual([]);
+  await mkdir(captures, { recursive: true });
+  await page.screenshot({ path: join(captures, `portal-${view}-${width}.png`), animations: 'disabled', scale: 'css', fullPage });
+}
+
+for (const [view, route, heading] of [
+  ['glowna', './', 'Twoja Warszawa. Lokalne ogłoszenia.'],
+  ['kategorie', 'kategorie', 'Kategorie ogłoszeń'],
+  ['wyszukiwanie', 'szukaj?kategoria=motoryzacja', 'Ogłoszenia z Warszawy i okolic'],
+  ['404', 'niedostepny-adres', 'Nie znaleziono strony'],
+]) {
+  for (const viewport of [mobile, tablet, desktop]) {
+    const { width } = viewport;
+    test(`Apache /ogloszenia/ · ${view} · ${width}px`, async ({ page, baseURL }) => {
+      const bad = [];
+      const url = new URL(baseURL);
+      page.on('request', request => {
+        const destination = new URL(request.url());
+        if (destination.origin !== url.origin || !destination.pathname.startsWith(url.pathname)) bad.push(destination.href);
+      });
+      page.on('response', response => {
+        if (response.status() >= 400 && response.request().resourceType() !== 'document') bad.push(response.url());
+      });
+      page.on('pageerror', error => bad.push(error.message));
+      page.on('console', message => {
+        if (message.type() === 'error' && !message.text().includes('404 (Not Found)')) bad.push(message.text());
+      });
+      await page.setViewportSize(viewport);
+      const response = await page.goto(route);
+      expect(response.status()).toBe(view === '404' ? 404 : 200);
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      await checkAndCapture(page, view, width, view === 'glowna');
+      expect(bad).toEqual([]);
+    });
+  }
+}
+
+test('działające wyszukiwanie, klawiatura i panel filtrów przez Alpine CSP', async ({page}) => {
+  await page.setViewportSize(mobile);
+  await page.goto('./');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link',{name:'Przejdź do treści'})).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+  const search = page.getByRole('search');
+  await search.getByLabel('Kategoria').selectOption({label:'Motoryzacja'});
+  await search.getByRole('button',{name:'Szukaj',exact:true}).click();
+  await expect(page).toHaveURL(/\/ogloszenia\/szukaj\?/);
+  await expect(page.getByRole('heading',{name:'Brak pasujących ofert'})).toBeVisible();
+  const filters=page.getByRole('button',{name:'Filtry'});
+  await filters.click();
+  const dialog=page.getByRole('dialog',{name:'Filtry'});
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(filters).toBeFocused();
+  await filters.click();
+  await dialog.getByLabel('Cena od (PLN)').fill('30');
+  await dialog.getByLabel('Cena do (PLN)').fill('10');
+  await dialog.getByRole('button',{name:'Zastosuj filtry'}).click();
+  await expect(page).toHaveURL(/\/ogloszenia\/szukaj$/);
+  await expect(page.getByRole('alert')).toContainText('Cena maksymalna');
+  await page.goto('szukaj?q=ab');
+  await expect(page.getByRole('alert')).toContainText('co najmniej 3 znaki');
+});
+
+test('budżet strony głównej i stabilność układu', async ({page}) => {
+  await page.addInitScript(() => {
+    window.portalCLS = 0;
+    new PerformanceObserver(entries => {
+      for (const entry of entries.getEntries()) if (!entry.hadRecentInput) window.portalCLS += entry.value;
+    }).observe({type:'layout-shift',buffered:true});
+  });
+  for (const viewport of [mobile, desktop]) {
+    await page.setViewportSize(viewport);
+    await page.goto('./');
+    const result = await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      return { bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.encodedBodySize,0), cls:window.portalCLS };
+    });
+    console.log(`Portal ${viewport.width} px: ${result.bytes} B, CLS ${result.cls.toFixed(3)}`);
+    expect(result.bytes).toBeLessThan(350_000);
+    expect(result.cls).toBeLessThan(.1);
+  }
+});
+
+test.describe('Aplikacja z izolowanymi danymi @fixture', () => {
+  for (const viewport of [mobile, desktop]) {
+    const { width } = viewport;
+
+    test(`wyszukiwanie i szczegóły oferty · ${width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('szukaj?q=naprawa');
+      const listing = page.getByRole('link', { name: 'Testowa naprawa instalacji' });
+      await expect(listing).toHaveCount(1);
+      await expect(page.getByText('1 250,50 zł')).toBeVisible();
+      await checkAndCapture(page, 'wynik-testowy', width);
+      await listing.click();
+      await expect(page).toHaveURL(/\/ogloszenia\/oferta\/01JC3S7X0N6XBPACWDT14R6T98$/);
+      await expect(page.getByRole('heading', { level: 1, name: 'Testowa naprawa instalacji' })).toBeVisible();
+      await expect(page.getByText('1 250,50 zł')).toBeVisible();
+      await checkAndCapture(page, 'oferta-testowa', width);
+    });
+
+    test(`chroniony panel administratora · ${width}px`, async ({ page, context, baseURL }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('admin');
+      await expect(page).toHaveURL(baseURL);
+      await context.addCookies([{
+        name: 'warszawa_uslugi_session',
+        value: await readFile(process.env.STAGE03_FIXTURE_SESSION_FILE, 'utf8'),
+        url: baseURL,
+      }]);
+      const response = await page.goto('admin');
+      expect(response.status()).toBe(200);
+      expect(response.headers()['cache-control']).toContain('no-store');
+      await expect(page.getByRole('heading', { level: 1, name: 'Pulpit' })).toBeVisible();
+      await expect(page.getByRole('banner')).toHaveCount(0);
+      await expect(page.getByRole('contentinfo')).toHaveCount(0);
+      await checkAndCapture(page, 'admin', width);
+      await page.getByRole('navigation', { name: 'Panel administracyjny' }).getByRole('link', { name: 'Ustawienia systemu' }).click();
+      await expect(page.getByRole('heading', { level: 1, name: 'Ustawienia systemu' })).toBeVisible();
+    });
+  }
+});

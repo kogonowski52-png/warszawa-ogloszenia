@@ -32,3 +32,11 @@
 ## Zasady sprawozdania
 
 Do CRON i hostingu podać wersje HTTP/CLI, plan, instrukcję, rzeczywiste wyniki i niedostępne próby. Do każdego etapu dołączyć środowisko, polecenia, liczbę zakończonych, nieudanych i pominiętych testów, ścieżki artefaktów, zgłoszone odstępstwa i decyzję właściciela. Wyniki z fixture i sandboxów identyfikować jako kontrolowane. [Odbiór](ACCEPTANCE_CRITERIA.md)
+
+## Uruchomienie fundamentu Etapu 03
+
+`npm ci`, `npm --prefix portal ci`, `npx playwright install chromium` i `bash scripts/stage03.sh`. Docker uruchamia rzeczywiste PHP 8.4 z Apache i MySQL 8.4 w sieci przeznaczonej na test. Bazy i konta są tworzone tylko w tej sieci. PHPUnit ma blokadę przed migracją czyszczącą poza `wu_foundation_test`. Lokalnie można ustawić `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` oraz alternatywne `STAGE03_HTTP_PORT` i `STAGE03_HTTPS_PORT`.
+
+CI sprawdza Composer, PHP lint, Pint, Larastan, PHPUnit, rzeczywiste migracje, kolejkę, audyty obu drzew zależności, kompilację i weryfikację ZIP po rozpakowaniu. Próba HTTP sprawdza przekierowania, podstawowy zestaw plików prywatnych, nagłówki i ciasteczka. Narzędzie diagnostyczne jest sprawdzane po HTTPS z weryfikacją lokalnego certyfikatu, a potem usuwane w scenariuszu testowym. Playwright uruchamia próbę dostępności, panelu filtrów i budżetu z zainstalowanej paczki. Osobny workflow zachowuje macierz 116 testów prototypów. [Audyt Etapu 03](AUDYT_ETAPU_03.md)
+
+Chromium sprawdza główną, kategorie, puste wyniki i 404 przy szerokości 390, 768 i 1440 px. Po teście czystej instalacji skrypt dodaje rekord do odizolowanej bazy i tworzy w tymczasowym katalogu sesję dla testów panelu. E2E przechodzi z wyniku do karty oferty oraz z pulpitu do ustawień. Wsparcie testowej sesji istnieje wyłącznie w skrypcie uruchomieniowym. [Zrzuty](../artifacts/foundation/README.md)

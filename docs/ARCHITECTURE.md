@@ -69,3 +69,22 @@ Sortowanie ma stały tie-breaker po identyfikatorze, a udział płatnego ranking
 | Integracje | `/integracje/platnosci/{operator}/webhook`, `/platnosci/powrot/{public_id}`, `/sitemap.xml` |
 
 Konfiguracja serwerowa ufa tylko właściwej domenie i zaufanym proxy. Generowanie tras, zasobów, linków podpisanych i webhooków ma testy na HTTPS w podkatalogu. [WDROŻENIE](DEPLOYMENT.md) · [SEO](SEO_STRATEGY.md)
+
+## Kod i granice Etapu 03
+
+Laravel jest odrębnym projektem w `portal/`. Kod modułów jest w `app/Modules`, trasy w `routes/web.php`, a komponenty w `resources/views/components`. Prototypy A–D mają własne ścieżki i testy. CLI i HTTP korzystają z jednego bootstrapu Laravel. W kopii instalacyjnej HTTP ustawia katalog publiczny na `<docroot>/ogloszenia`. Front controller ładuje prywatny kod przez ścieżkę rodzeństwa docroot, a Vite używa relatywnych URL dla zasobów wewnątrz CSS.
+
+| Moduły | Zakres i zależność |
+|---|---|
+| Core, Categories, Locations, Listings, Search | Core składa publiczny katalog. Listings stosuje wspólny warunek publikacji i ograniczone odczyty relacji. Categories i Locations dostarczają słowniki, a Search waliduje, stosuje indeks pełnotekstowy i paginuje wyniki. |
+| Identity, Users, Security | Model konta, role i uprawnienia, Gate, polityka właściciela, ciasteczka i nagłówki. W Etapie 04 dochodzą pełne przepływy uwierzytelniania i profili. |
+| System, Administration | System zapisuje kontrolę kolejki w dzienniku i obsługuje dzierżawę. Administration pokazuje aktualny odczyt w osobnym layoucie. Dostęp wymaga uwierzytelnienia i uprawnienia. |
+| Companies, Reviews, Jobs, ServiceRequests | Etapy 08–09. Korzystają z Identity, katalogu i lokalizacji. |
+| Messaging, Notifications, Favorites | Etapy 05–07. Korzystają z konta i publicznych identyfikatorów ofert. |
+| Payments, Billing, Subscriptions, Promotions | Etapy 10–11. Operacje idą przez zamówienie, niezmienne referencje i księgę. |
+| Advertising, Analytics, Moderation | Etapy 12–14 i 18. Emisja i moderacja korzystają ze stanów treści, uprawnień, ról, rozliczeń i zgód. |
+| CMS, SEO, AI, Integrations | Etapy 15–17 i kolejne. Integracje używają adapterów i prywatnej konfiguracji. |
+
+Rejestr tras Etapu 03 obejmuje `/`, `/kategorie`, `/szukaj`, `/oferta/{publicId}`, `/sitemap.xml`, `/konto` i chronione `/admin` z podwidokami. Prefiks zależy od położenia instalacji i `APP_URL`. Trasy firm, zleceń, dodawania, wiadomości, ulubionych, cennika, reklam i poradników pozostają w planie i stanie prototypu do etapów odpowiednich modułów. [Etapy](ROADMAP.md) · [Instalacja testowa](INSTALLATION_AZ_PL.md)
+
+Wersjonowane pliki `config/` definiują nazwę i logo, PLN, locale `pl`, wyświetlanie czasu w `Europe/Warsaw`, limity mediów, plikowy tryb konserwacji, SEO, sesje, cache i kolejkę. Lokalny `.env` w katalogu prywatnym uzupełnia adres i kontakt, SMTP, dane MySQL, klucz aplikacji, flagi rejestracji, reklam i indeksowania oraz identyfikatory integracji. Panel systemowy pokazuje wybrane wartości bez sekretów. Etap 03 dostarcza konfigurację, a kolejne moduły wykorzystają ją w swoich przepływach. [Instalacja](INSTALLATION_AZ_PL.md)
