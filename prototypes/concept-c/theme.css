@@ -94,7 +94,7 @@ h3 { font-size: 1.27rem; }
 @media (min-width: 1280px) {
   .all-results:not(.as-list) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-@media (max-width: 1180px) {
+@media (max-width: 1240px) {
   .c-fold { grid-template-columns: minmax(177px, .8fr) minmax(0, 2.8fr); gap: 12px; }
   .c-ad-column { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; }
   .ad-display-content strong { font-size: 1.9rem; }

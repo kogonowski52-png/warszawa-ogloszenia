@@ -60,3 +60,14 @@ Jeden przebieg przejmuje lease w MySQL, uruchamia zadania należne i przetwarza 
 Narzędzie z Etapu 22 pokaże wersje i wynik testów PHP HTTP i CRON, rozszerzeń, domeny i prefiksu, TLS, izolacji katalogów, praw zapisu, połączenia i uprawnień DB, importu, przetworzenia przykładowego obrazu, SMTP i stanu ostatniego prywatnego CRON. Raport ma status przejścia, blokady lub ostrzeżenia i krótką wskazówkę. Próby zapisu wykonują krótkotrwałe operacje wyłącznie w nowym obszarze i z bezpiecznym sprzątaniem. Przygotować weryfikację z adresu zewnętrznego dla plików wrażliwych i kontrolę read-only istniejącej strony.
 
 Dostęp do narzędzia po TLS i losowym jednorazowym kluczu z prywatnego pliku, limity i brak szczegółów dla osób postronnych. Raport bez danych dostępowych, `.env`, ścieżek poza swoim zakresem i wywołanych poleceń. Po instalacji publiczna droga diagnostyczna zamknięta. Diagnostyka w panelu tylko dla administratora technicznego. [Procedura instalacji i aktualizacji](DEPLOYMENT.md)
+
+## Karta decyzji przed Etapem 03
+
+Do odbioru infrastruktury zebrać nazwę i wariant pakietu, datę, wersje PHP HTTP i CRON, dokładny silnik oraz wersję SQL, a także wynik izolacji, routingu i testu połączeń wychodzących. Minimalny dowód to odpowiednie instrukcje AZ.pl i zanonimizowane wyniki prób na koncie testowym. Weryfikacja przez samą dokumentację operatora nie potwierdza wersji ustawionej na konkretnym koncie.
+
+1. Porównać odpowiedzi istniejącej strony i podkatalogu przed i po próbie. W podkatalogu potwierdzić żądania GET i POST, przekierowanie z zapytaniem, skompilowany zasób oraz lokalne przekazanie do front controllera. Potwierdzić 403/404 dla prywatnych plików i brak przejęcia ścieżek aplikacji głównej.
+2. Zapisać konfigurację mechanizmu `cron-5min.php` z instrukcji AZ.pl, bez pełnych ścieżek i sekretów. Potwierdzić rzeczywiste wywołania, blokadę podwójnego startu oraz brak skutków wywołania publicznego. Jeśli operator nie oferuje bezpiecznej drogi w tym pakiecie, odbiór infrastruktury pozostaje otwarty.
+3. Na osobnej bazie wykonać import, sprawdzenie uprawnień, próbę przetworzenia obrazu i pomiar zasobów. Przeprowadzić próbę SMTP oraz dostępności sandboxów operatorów. Zachować tylko wyniki bez danych dostępowych.
+4. Przed Etapem 22 powtórzyć próby z gotową paczką i przećwiczyć aktualizację po przerwanym imporcie, odtworzenie i uzgodnienie płatności.
+
+Ponowna próba audytu Etapu 01 z 2 grudnia 2026 zwróciła `CONNECT 403` dla `pomoc.az.pl`. Konfiguracja działającego środowiska nadal pomija tę domenę. Stan wszystkich prób na koncie AZ.pl pozostaje **do potwierdzenia**.

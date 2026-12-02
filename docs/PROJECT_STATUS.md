@@ -42,3 +42,7 @@ Node.js 24.22.3, Playwright 1.65.2, axe-core/playwright 4.12.1, Chromium 156.0.8
 3. Przed Etapem 03 potwierdzić oficjalne reguły AZ.pl i wynik diagnostyki pakietu, zwłaszcza zgodność PHP i MySQL, izolację katalogów, rewrite i prywatny CRON. Przed wydaniem tekstów prawnych i aktywacją integracji potrzebne są właściwe akceptacje.
 
 [Plan i warunki odbioru](ACCEPTANCE_CRITERIA.md)
+
+## Audyt po pierwszym wydaniu dokumentacji
+
+[Audyt Etapu 01](AUDYT_ETAPU_01.md) dokumentuje drugą weryfikację, poprawki, aktualny wynik 69 testów i decyzje potrzebne do rozpoczęcia Etapu 02.

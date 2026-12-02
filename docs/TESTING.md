@@ -2,12 +2,12 @@
 
 ## Etap 01
 
-`npm ci`, `npx playwright install chromium` i `npm test` w katalogu repozytorium. Playwright uruchamia serwer Node na `127.0.0.1:4173` pod `/ogloszenia/`. Ustawienie `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` wybiera kompatybilny Chromium z systemu. Testy pobierają treść i zasoby przez HTTP, sprawdzają DOM, kontrakty dostępności i wykonują PNG. Zrzuty domyślnie w `artifacts/screenshots/`, w CI pod `test-results/screenshots/`. Wyjściowy wynik runu i przegląd wizualny opisano w [raporcie](PROJECT_STATUS.md).
+`npm ci`, `npx playwright install chromium` i `npm test` w katalogu repozytorium. Playwright uruchamia własny serwer Node na `127.0.0.1:4174` pod `/ogloszenia/`. Port testów można zmienić przez `PROTOTYPE_TEST_PORT`. Ustawienie `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` wybiera kompatybilny Chromium z systemu. Testy pobierają treść i zasoby przez HTTP, sprawdzają DOM, kontrakty dostępności i wykonują PNG. Zrzuty domyślnie w `artifacts/screenshots/`, w CI pod `test-results/screenshots/`. Wyjściowy wynik runu i przegląd wizualny opisano w [raporcie](PROJECT_STATUS.md).
 
 - Testy stanów i akcji obejmują przełącznik koncepcji, sekcje, frazę bez znaków diakrytycznych, lokalizację, cenę i filtrowanie, sortowanie, przejście grid/lista, obserwowanie i usunięcie, galerię, fokus dialogu, menu mobilne, podgląd szkicu i wyniki puste.
 - Automatyczny axe-core sprawdza reguły WCAG 2.0 i 2.1 A/AA na 9 widokach. Testy nie zastępują audytu dostępności WCAG 2.2 i notatek z przeglądu.
 - Macierz A, B i C × home, list i detail × 1440 × 1000, 1920 × 1080, 768 × 1024 i 390 × 844. Sprawdza lokalne zasoby, błędy konsoli, szerokość i nawigację mobilną. Dodatkowe pliki `*-home-full.png` dokumentują sekcje poniżej pierwszego ekranu.
-- Workflow `.github/workflows/prototypes.yml` uruchamia ten sam zestaw na PR i gałęzi `main`, zachowuje raport, PNG i ślady błędów. Przegląd kodu i zrzutów to dalsza część odbioru.
+- Workflow `.github/workflows/prototypes.yml` uruchamia ten sam zestaw na PR i gałęzi `main`, zachowuje raport HTML i JSON, PNG i ślady błędów. Przegląd kodu i zrzutów to dalsza część odbioru.
 
 ## Plan automatyzacji dla produkcji
 

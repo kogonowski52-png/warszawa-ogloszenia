@@ -181,7 +181,10 @@
         maximum.reportValidity();
         return;
       }
-      for (const name of ['kategoria', 'lokalizacja', 'od', 'do']) filters[name] = form.elements[name].value;
+      filters.kategoria = form.elements.kategoria.value;
+      filters.lokalizacja = form.elements.lokalizacja.value;
+      filters.od = minimum.value === '' ? '' : String(minimum.valueAsNumber);
+      filters.do = maximum.value === '' ? '' : String(maximum.valueAsNumber);
       syncFields();
       updateUrl();
       renderResults();

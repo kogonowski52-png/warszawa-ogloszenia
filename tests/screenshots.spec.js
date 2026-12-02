@@ -18,7 +18,7 @@ const screenshotDir = process.env.WARSAW_SCREENSHOTS_DIR ?? 'artifacts/screensho
 for (const concept of ['concept-a', 'concept-b', 'concept-c']) {
   for (const { width, height } of destinations) {
     for (const view of views) {
-      test(`${concept} ${view.name} ${width}×${height}`, async ({ page }) => {
+      test(`${concept} ${view.name} ${width}×${height}`, async ({ page, baseURL }) => {
         const errors = [];
         const blockedRequests = [];
         page.on('pageerror', error => errors.push(error.message));
@@ -30,7 +30,9 @@ for (const concept of ['concept-a', 'concept-b', 'concept-c']) {
           if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
         });
         await page.route('**/*', route => {
-          if (new URL(route.request().url()).origin === 'http://127.0.0.1:4173') return route.continue();
+          const requestUrl = new URL(route.request().url());
+          const base = new URL(baseURL);
+          if (requestUrl.origin === base.origin && requestUrl.pathname.startsWith(base.pathname)) return route.continue();
           blockedRequests.push(route.request().url());
           return route.abort();
         });

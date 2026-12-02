@@ -10,7 +10,7 @@ W katalogu repozytorium uruchom lokalny serwer Node.js 24. Strona [prototypes/in
 npm run dev
 ```
 
-W przeglądarce otwórz `http://127.0.0.1:4173/ogloszenia/`. Serwer nie potrzebuje bazy, PHP ani zależności npm. Lokalny prefiks odpowiada planowanej ścieżce produkcyjnej.
+Na komputerze, na którym uruchomiono polecenie, otwórz `http://127.0.0.1:4173/ogloszenia/`. W Codex Cloud użyj skonfigurowanego podglądu HTTP na porcie 4173 z uruchomionym serwerem `PROTOTYPE_HOST=0.0.0.0 npm run dev`. Playwright używa osobnego portu 4174. Serwer nie potrzebuje bazy, PHP ani zależności npm. Lokalny prefiks odpowiada planowanej ścieżce produkcyjnej.
 
 | Koncepcja | Strona główna | Wyniki | Szczegóły | Pełny zrzut głównej |
 |---|---|---|---|---|
@@ -33,6 +33,8 @@ Linux może wymagać też zależności systemowych z `npx playwright install --w
 `npm run test:flows` uruchamia testy zachowań i dostępności, a `npm run test:screenshots` odtwarza zrzuty. Wyniki w [artifacts/screenshots/](artifacts/screenshots/) mają nazwy `concept-{a,b,c}-{home,list,detail}-{szerokość}x{wysokość}.png`. Matryca obejmuje 1440 × 1000, 1920 × 1080, 768 × 1024 i 390 × 844. Zrzuty całych stron głównych mają końcówkę `-home-full.png`.
 
 ## Dokumentacja
+
+[Audyt Etapu 01](docs/AUDYT_ETAPU_01.md) zawiera macierz wymagań, wyniki ponownego przebiegu, poprawki i warunki przejścia dalej.
 
 - Plan, wymagania, etapy i wyniki [MASTER_PLAN](docs/MASTER_PLAN.md) · [REQUIREMENTS](docs/REQUIREMENTS.md) · [ROADMAP](docs/ROADMAP.md) · [ACCEPTANCE_CRITERIA](docs/ACCEPTANCE_CRITERIA.md) · [PROJECT_STATUS](docs/PROJECT_STATUS.md)
 - Stos, dane i hosting [ARCHITECTURE](docs/ARCHITECTURE.md) · [DATABASE](docs/DATABASE.md) · [HOSTING_AZ_PL](docs/HOSTING_AZ_PL.md) · [DEPLOYMENT](docs/DEPLOYMENT.md)

@@ -366,3 +366,8 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--accent-ink)
   .recent-row img { width: 59px; height: 47px; }
   .recent-row > svg { display: none; }
 }
+
+@media (max-width: 350px) {
+  .search-form { grid-template-columns: minmax(0, 1fr); }
+  .search-location { border-block-end: 1px solid var(--line); }
+}

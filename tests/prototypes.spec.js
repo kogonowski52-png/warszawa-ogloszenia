@@ -136,3 +136,54 @@ for (const concept of concepts) {
     }
   });
 }
+
+test('kontrakt HTTP prefiksu i nagłówki podglądu', async ({ request, baseURL }) => {
+  const slash = await request.get(new URL('/ogloszenia?test=1', baseURL).href, { maxRedirects: 0 });
+  expect(slash.status()).toBe(302);
+  expect(slash.headers().location).toBe('/ogloszenia/?test=1');
+  for (const [pathname, mime] of [
+    ['./', /text\/html/],
+    ['shared/base.css', /text\/css/],
+    ['shared/data.js', /javascript/],
+    ['shared/images/mieszkanie.webp', /image\/webp/],
+    ['shared/fonts/manrope-latin.woff2', /font\/woff2/],
+  ]) {
+    const response = await request.head(pathname);
+    expect(response.status(), pathname).toBe(200);
+    expect(response.headers()['content-type'], pathname).toMatch(mime);
+    expect(response.headers()['x-robots-tag']).toBe('noindex, nofollow');
+    expect(response.headers()['x-content-type-options']).toBe('nosniff');
+  }
+  expect((await request.get('/shared/base.css')).status()).toBe(404);
+  expect((await request.get('brak.html')).status()).toBe(404);
+});
+
+for (const concept of concepts) {
+  test(`${concept} · szerokość pola lokalizacji na krawędziach układu`, async ({ page }) => {
+    for (const [width, path] of [[320, 'index.html'], [320, 'lista.html'], [1181, 'index.html']]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${concept}/${path}`);
+      const location = page.getByRole('search').getByLabel('Lokalizacja');
+      await expect(location).toBeVisible();
+      const fits = await location.evaluate(async element => {
+        await document.fonts.ready;
+        const painter = document.createElement('canvas').getContext('2d');
+        painter.font = getComputedStyle(element).font;
+        return painter.measureText(element.selectedOptions[0].textContent).width <= element.clientWidth + 1
+          && document.documentElement.scrollWidth <= innerWidth;
+      });
+      expect(fits, `${width} px: ${path}`).toBe(true);
+    }
+  });
+}
+
+test('cena w zapisie liczbowym pozostaje aktywna po odświeżeniu', async ({ page }) => {
+  await page.goto('concept-a/lista.html');
+  await page.getByLabel('Do', { exact: true }).fill('5e2');
+  await page.getByRole('button', { name: 'Zastosuj filtry' }).click();
+  await expect(page).toHaveURL(/\?do=500$/);
+  const count = await page.getByRole('status').textContent();
+  expect(count).not.toBe('Liczba wyników: 10');
+  await page.reload();
+  await expect(page.getByRole('status')).toHaveText(count);
+});

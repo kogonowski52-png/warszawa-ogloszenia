@@ -32,3 +32,15 @@ Egzekwowanie cap rozdziela rezerwację uprawnienia do emisji od uznania zdarzeni
 ## Google AdSense i zgody
 
 Domyślnie wyłączony. Ładuj skrypt dopiero po wyniku sprawdzenia widoku, kategorii, aktywnego trybu i obsługi zgód. Wymogi CMP i zasad dostawcy zweryfikować dla Polski i odbiorców z EOG. Wyłączenie lub wycofanie zgody blokuje kolejne ładowania, zgodnie z umową i bieżącą konfiguracją. Niezatwierdzona treść, profile prywatne, strony ryzyka, wyniki bez dopuszczenia, administracja, instalacja, płatności i wiadomości wyłączone. Brak zachęt do klikania, etykiety, przestrzeń wokół nawigacji, osobna analityka ruchu nieważnego i możliwość natychmiastowego wyłączenia. [Zasady programu AdSense](https://support.google.com/adsense/answer/48182) · [Wymagania CMP](https://support.google.com/adsense/answer/13554116)
+
+### Próby przed aktywacją AdSense
+
+| Stan | Oczekiwanie |
+|---|---|
+| Brak decyzji, odmowa lub niedostępna CMP | Widok pozostaje działający. Moduł nie ładuje tagu AdSense. Reguła zastępstwa zachowuje wymiar slotu. |
+| Zgoda i zatwierdzony kontekst | Skrypt uruchamia się zgodnie z polityką dostawcy, w zweryfikowanym slocie. Żądania analityczne mają osobną kontrolę zgód. |
+| Zgoda cofnięta w bieżącym widoku | Portal przerywa kolejne ładowania, usuwa możliwość ponownego wypełnienia i obsługuje istniejącą kreację zgodnie z zachowaniem zatwierdzonej CMP. |
+| Treść wycofana, ograniczona albo wstępna moderacja | Żądanie reklamy zablokowane także po odczycie cache. Weryfikacja obejmuje zmianę polityki i statusu w trakcie emisji. |
+| Brak wypełnienia, błąd CSP lub globalne wyłączenie | Oferta pozostaje czytelna, geometria treści stabilna. Operator widzi stan i potwierdza w audycie zadziałanie przełącznika. |
+
+Zapisać typy zgód wymagane dla wybranego wdrożenia w Polsce, identyfikator zatwierdzonej CMP, wersję polityk, listę dozwolonych tras i dowód wyłączenia. Rekordy własnej reklamy mierzyć osobno od przychodu i danych dostawcy.
