@@ -137,7 +137,7 @@ final class AccountSecurityController
             abort_if($user->hasPermission('portal-admin') || $user->isSuperadmin(), 403);
             $previousEmail = $user->email;
             $keys = [$user->profile?->avatar_key, $user->company?->logo_key];
-            foreach (['user_profiles', 'company_profiles', 'oauth_identities', 'account_tokens', 'recovery_codes', 'role_user', 'permission_user'] as $table) {
+            foreach (['user_profiles', 'company_profiles', 'oauth_identities', 'account_tokens', 'recovery_codes', 'role_user', 'permission_user', 'saved_searches'] as $table) {
                 DB::table($table)->where('user_id', $user->id)->delete();
             }
             $listings = DB::table('listings')->where('owner_id', $user->id);

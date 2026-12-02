@@ -1,8 +1,15 @@
 @props(['categories', 'locations', 'filter' => []])
-<form role="search" class="search-bar" action="{{ route('search') }}" method="GET">
-    <label><x-ui.icon name="search" /><span class="sr-only">Szukana fraza</span>
-        <input type="search" name="q" minlength="3" maxlength="80" placeholder="Czego szukasz?" value="{{ $filter['q'] ?? '' }}">
-    </label>
+<form role="search" class="search-bar catalog-search" action="{{ route('search') }}" method="GET" data-search-autocomplete="{{ route('search.suggest') }}" data-search-track="{{ route('search.track') }}" data-token="{{ csrf_token() }}">
+    @if(isset($filter['edycja']))<input type="hidden" name="edycja" value="{{ $filter['edycja'] }}">@endif
+    <div class="catalog-search-query">
+        <label><x-ui.icon name="search" /><span class="sr-only">Szukana fraza</span>
+            <input id="market-query" type="search" name="q" minlength="3" maxlength="80" placeholder="Czego szukasz?" value="{{ $filter['q'] ?? '' }}"
+                autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="market-suggestions" aria-expanded="false">
+        </label>
+        <div class="catalog-suggest" data-suggestions hidden><div id="market-suggestions" role="listbox" aria-label="Podpowiedzi"></div>
+            <p class="meta" role="status" data-suggest-status></p>
+        </div>
+    </div>
     <label><x-ui.icon name="grid" /><span class="sr-only">Kategoria</span>
         <select name="kategoria">
             <option value="">Wszystkie kategorie</option>

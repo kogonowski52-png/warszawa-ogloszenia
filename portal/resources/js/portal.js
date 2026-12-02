@@ -42,3 +42,5 @@ window.addEventListener('pageshow', () => {
         }
     }
 });
+
+import './catalog.js';

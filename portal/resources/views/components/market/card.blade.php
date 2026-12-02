@@ -1,4 +1,4 @@
-@props(['listing'])
+@props(['listing', 'highlights' => []])
 <article class="listing-card">
     @if($listing->coverUrl())
         <img src="{{ $listing->coverUrl() }}" @if($listing->coverImage) srcset="{{ $listing->coverImage->srcset($listing) }}" sizes="(max-width: 700px) 46vw, 290px" @endif alt="" class="listing-cover" width="480" height="292" loading="lazy" decoding="async">
@@ -9,6 +9,16 @@
         </div>
         <h3><a href="{{ $listing->url() }}">{{ $listing->title }}</a></h3>
         <p class="price">{{ $listing->priceLabel() }}</p>
-        <p class="meta"><x-ui.icon name="pin" :size="15" /> {{ $listing->location->name }}</p>
+        <p class="meta"><x-ui.icon name="pin" :size="15" /> {{ $listing->location->name }}@if($listing->getAttribute('catalog_distance') !== null) · {{ number_format((float) $listing->getAttribute('catalog_distance')/1000,1,',',' ') }} km @endif</p>
+        @php
+            $shown = 0;
+            $values = $listing->parameters ?? [];
+        @endphp
+        @foreach($highlights as $key=>$field)
+            @continue(empty($field['card']) || empty($field['visible']) || !isset($values[$key]) || !is_scalar($values[$key]))
+            @break($shown >= 3)
+            <span class="card-param">{{ $field['name'] }} · {{ $field['options'][(string)$values[$key]] ?? (is_bool($values[$key]) ? ($values[$key] ? 'Tak' : 'Nie') : $values[$key]) }}{{ !empty($field['unit']) ? ' '.$field['unit'] : '' }}</span>
+            @php $shown++; @endphp
+        @endforeach
     </div>
 </article>

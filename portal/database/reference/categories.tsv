@@ -1,0 +1,99 @@
+# Klucze istniejących korzeni odpowiadają slugom Etapu 05. Grupy i liście są redakcyjną taksonomią portalu.
+uslugi|Usługi|bolt
+>Instalacje i serwis techniczny|Elektrycy;Hydraulicy;Klimatyzacja;Wentylacja;Instalacje grzewcze;Fotowoltaika;Naprawa AGD;Usługi ślusarskie
+>Budowa i wykończenie|Usługi remontowe;Wykończenia wnętrz;Malowanie ścian;Glazurnicy;Cyklinowanie;Montaż drzwi;Montaż ogrodzeń;Bramy i automatyka
+>Dom i otoczenie|Sprzątanie mieszkań;Czyszczenie tapicerki;Mycie okien;Ogrodnictwo;Pielęgnacja drzew;Dezynsekcja;Odśnieżanie
+>Obsługa firm i IT|Serwis komputerowy;Usługi informatyczne;Projektowanie stron internetowych;Usługi marketingowe;Księgowość;Usługi prawne;Tłumaczenia
+>Transport i wynajem|Przeprowadzki;Transport lokalny;Przewóz mebli;Transport palet;Wynajem sprzętu;Pomoc drogowa
+>Opieka i uroczystości|Opieka nad dziećmi;Opieka nad osobami starszymi;Fotografia;Filmowanie;Usługi krawieckie;Organizacja imprez;Catering;Pozostałe usługi
+budownictwo-i-remonty|Budownictwo i remonty|tool
+>Materiały budowlane|Cement i zaprawy;Bloczki i cegły;Drewno konstrukcyjne;Stal zbrojeniowa;Izolacje;Elewacje;Dachy
+>Narzędzia i maszyny|Narzędzia ręczne;Elektronarzędzia;Maszyny budowlane;Rusztowania;Wynajem maszyn;Sprzęt pomiarowy
+>Stolarka i otoczenie|Stolarka okienna;Drzwi;Bramy;Ogrodzenia;Kostka brukowa;Rynny;Rolety zewnętrzne
+>Wnętrza i instalacje|Instalacje elektryczne;Instalacje wodne;Ogrzewanie;Wyposażenie łazienek;Podłogi;Gładzie i farby;Pozostałe materiały
+nieruchomosci|Nieruchomości|home
+>Mieszkania|Mieszkania na sprzedaż;Mieszkania na wynajem;Kawalerki;Apartamenty inwestycyjne;Pokoje
+>Domy|Domy na sprzedaż;Domy na wynajem;Domy letniskowe;Segmenty i bliźniaki
+>Działki|Działki budowlane;Działki rekreacyjne;Działki rolne;Grunty inwestycyjne
+>Nieruchomości komercyjne|Lokale usługowe;Biura;Magazyny;Hale produkcyjne;Budynki komercyjne
+>Garaże i miejsca parkingowe|Garaże;Miejsca parkingowe;Miejsca postojowe w garażach podziemnych
+motoryzacja|Motoryzacja|car
+>Samochody|Samochody osobowe;Samochody dostawcze;Samochody ciężarowe;Autobusy i busy
+>Jednoślady i quady|Motocykle;Skutery;Quady;Motorowery
+>Turystyka i transport|Przyczepy;Kampery;Pojazdy specjalistyczne;Wynajem pojazdów
+>Części i wyposażenie|Części samochodowe;Opony i felgi;Akcesoria samochodowe;Części motocyklowe;Bagażniki samochodowe
+>Serwisy samochodowe|Mechanika samochodowa;Wulkanizacja;Blacharstwo i lakiernictwo;Detailing samochodowy
+praca|Praca|briefcase
+>Przemysł i budowa|Budownictwo;Produkcja;Logistyka;Transport;Prace magazynowe;Utrzymanie ruchu
+>Handel i usługi|Gastronomia;Handel;Obsługa klienta;Sprzedaż;Ochrona;Sprzątanie
+>Biuro i technologie|Administracja;IT;Marketing;Finanse;Zasoby ludzkie;Analityka
+>Sektor publiczny i opieka|Edukacja;Medycyna;Opieka i pomoc społeczna;Kultura i instytucje
+>Elastyczne zatrudnienie|Praca dodatkowa;Praca sezonowa;Staże i praktyki;Praca zdalna
+dom-i-ogrod|Dom i ogród|home
+>Meble do domu|Meble kuchenne;Meble do salonu;Meble do sypialni;Meble do łazienki;Meble do przedpokoju;Meble biurowe
+>Wyposażenie wnętrz|Oświetlenie;Dekoracje;Tekstylia;Naczynia kuchenne;Przechowywanie;Lustra
+>Ogród i rośliny|Rośliny ogrodowe;Rośliny domowe;Narzędzia ogrodowe;Nawadnianie;Donice
+>Odpoczynek na zewnątrz|Meble ogrodowe;Grille;Baseny;Altany;Parasole i zadaszenia
+elektronika|Elektronika|monitor
+>Telefonia i komputery|Telefony;Tablety;Komputery;Laptopy;Monitory;Podzespoły;Drukarki
+>Rozrywka i audio|Konsole;Gry;Telewizory;Audio;Słuchawki;Projektory
+>Obraz i nagrania|Aparaty fotograficzne;Kamery;Obiektywy;Statywy i oświetlenie;Drony rekreacyjne
+>Dom i łączność|Smart home;AGD;Akcesoria elektroniczne;Urządzenia sieciowe;Czytniki e-booków
+moda|Moda|tag
+>Odzież damska|Sukienki;Damskie płaszcze i kurtki;Spódnice;Damskie swetry
+>Odzież męska|Koszule męskie;Garnitury;Męskie płaszcze i kurtki;Męskie swetry
+>Obuwie i dodatki|Obuwie codzienne;Obuwie sportowe;Torebki;Paski i portfele;Biżuteria;Zegarki
+dla-dzieci|Dla dzieci|grid
+>Opieka i wyposażenie|Wózki dziecięce;Łóżeczka;Foteliki samochodowe;Krzesełka do karmienia;Nosidła
+>Ubrania dziecięce|Odzież niemowlęca;Odzież szkolna;Obuwie dziecięce;Odzież zimowa dziecięca
+>Zabawa i nauka|Zabawki edukacyjne;Klocki;Rowery dziecięce;Książki dla dzieci;Gry dla dzieci
+sport-i-hobby|Sport i hobby|star
+>Rowery|Rowery miejskie;Rowery górskie;Rowery szosowe;Rowery elektryczne;Części rowerowe
+>Sport i ruch|Fitness;Sporty zespołowe;Sporty zimowe;Sporty wodne;Sporty rakietowe
+>Hobby i outdoor|Kemping;Wędkarstwo;Modelarstwo;Malarstwo i rysunek;Sprzęt turystyczny
+zwierzeta|Zwierzęta|heart
+>Akcesoria dla zwierząt|Legowiska;Transportery;Smycze i szelki;Klatki i woliery;Akwaria
+>Opieka nad zwierzętami|Hotele dla zwierząt;Wyprowadzanie psów;Pielęgnacja zwierząt;Szkolenie psów
+>Adopcje|Psy do adopcji;Koty do adopcji;Małe zwierzęta do adopcji
+edukacja|Edukacja|grid
+>Korepetycje|Matematyka;Fizyka;Chemia;Język polski;Przygotowanie do matury
+>Języki|Angielski;Niemiecki;Hiszpański;Francuski;Polski dla cudzoziemców
+>Kursy i materiały|Kursy cyfrowe;Kursy zawodowe;Kursy artystyczne;Pomoce naukowe;Materiały egzaminacyjne
+zdrowie-i-uroda|Zdrowie i uroda|heart
+>Uroda|Fryzjerstwo;Kosmetyka;Manicure i pedicure;Makijaż;Pielęgnacja brwi i rzęs
+>Ruch i dobrostan|Trening personalny;Joga;Dietetyka;Strefa wellness
+>Rehabilitacja i sprzęt|Fizjoterapia;Sprzęt rehabilitacyjny;Akcesoria ortopedyczne
+firmy-i-przemysl|Firmy i przemysł|briefcase
+>Wyposażenie przedsiębiorstw|Wyposażenie biur;Wyposażenie gastronomii;Wyposażenie sklepów;Wyposażenie hoteli
+>Maszyny i logistyka|Maszyny produkcyjne;Urządzenia warsztatowe;Wózki widłowe;Regały magazynowe
+>Współpraca B2B|Dostawcy;Podwykonawcy;Produkcja kontraktowa;Wynajem powierzchni magazynowej
+rolnictwo|Rolnictwo|leaf
+>Maszyny rolnicze|Ciągniki;Kombajny;Części rolnicze;Maszyny sadownicze
+>Produkcja rolnicza|Zboża;Owoce i warzywa;Sadzonki;Sprzęt do nawadniania upraw
+>Usługi rolnicze|Usługi polowe;Transport rolniczy;Serwis maszyn rolniczych
+wydarzenia|Wydarzenia|calendar
+>Wydarzenia miejskie|Koncerty i festiwale;Targi i kiermasze;Spacery miejskie;Spotkania sąsiedzkie
+>Warsztaty i konferencje|Warsztaty hobbystyczne;Konferencje;Spotkania branżowe;Seminaria
+>Uroczystości|Przyjęcia prywatne;Eventy firmowe;Wydarzenia rodzinne
+turystyka|Turystyka|pin
+>Noclegi|Pokoje gościnne;Apartamenty krótkoterminowe;Domki wypoczynkowe;Pola namiotowe
+>Wycieczki|Zwiedzanie Warszawy;Wycieczki jednodniowe;Wycieczki rowerowe;Wyjazdy rodzinne
+>Wyposażenie podróżne|Walizki i torby podróżne;Sprzęt kempingowy;Wypożyczalnie turystyczne
+oddam-za-darmo|Oddam za darmo|heart
+>Do przekazania|Meble do oddania;Ubrania do oddania;Wyposażenie kuchenne do oddania;Książki do oddania;Zabawki do oddania
+zamienie|Zamienię|tag
+>Wymiana rzeczy|Wymiana książek;Wymiana kolekcji;Wymiana wyposażenia domu;Wymiana elektroniki
+pozostale|Pozostałe|grid
+>Sprawy lokalne|Zguby i znalezione;Komunikaty sąsiedzkie;Pomoc sąsiedzka;Pozostałe ogłoszenia lokalne
+kultura|Kultura|star
+>Sztuka i scena|Teatr;Wystawy;Kino studyjne;Taniec
+>Muzyka|Instrumenty klawiszowe;Instrumenty strunowe;Perkusja;Sprzęt sceniczny;Nuty
+kolekcje-i-antyki|Kolekcje i antyki|star
+>Przedmioty kolekcjonerskie|Monety i banknoty;Znaczki;Pocztówki;Figurki;Pamiątki historyczne
+>Antyki i wzornictwo|Ceramika vintage;Szkło artystyczne;Meble zabytkowe;Plakaty i grafiki
+ksiazki-i-multimedia|Książki i multimedia|grid
+>Książki|Literatura piękna;Literatura faktu;Podręczniki;Poradniki;Komiksy
+>Nośniki|Płyty winylowe;Płyty CD;Filmy DVD i Blu-ray;Kasety i taśmy
+rekodzielo|Rękodzieło|heart
+>Wyroby rękodzielnicze|Ceramika użytkowa;Wyroby z drewna;Biżuteria ręcznie robiona;Makramy;Świece ręcznie robione
+>Materiały i narzędzia|Włóczki i nici;Koraliki i półfabrykaty;Materiały do szycia;Narzędzia jubilerskie

@@ -54,3 +54,7 @@ Workflow przygotowuje testową paczkę z kodem, zależnościami, zasobami oraz S
 Artefakt workflow **Fundament Laravel** zawiera `warszawa-uslugi-etap-05-test.zip`, sumę SHA-256, samodzielny `upgrade-04-to-05.sql` oraz wyniki testów. W środku ZIP są skompilowane zasoby, produkcyjny vendor, diagnostyka, instrukcje i dwa rozłączne warianty SQL. Istniejąca instalacja z Etapu 04 zachowuje bazę, `.env`, klucz szyfrowania i cały prywatny storage. [Instalacja](INSTALLATION_AZ_PL.md) · [Aktualizacja i wycofanie](UPGRADE_STAGE_04_TO_05.md)
 
 Próba wydania uruchamia serwer z plików rozpakowanej paczki. Upload, moderację oraz publikację sprawdza po HTTPS. Wygasanie i obsługę kolejki przez CRON testuje również z wyłączonymi funkcjami PCNTL. Kryterium uruchomienia produkcji obejmuje osobny test aktualizacji, odtwarzania i limitów na wybranym pakiecie AZ.pl. [Cykl i CRON](LISTING_LIFECYCLE.md) · [Audyt](AUDYT_ETAPU_05.md)
+
+## Paczka Etapu 06
+
+Artefakt `warszawa-uslugi-etap-06` zawiera testowy ZIP, SHA-256, samodzielny SQL aktualizacji i wyniki testów. ZIP rozszerza instalator o dane referencyjne, konfigurację map oraz instrukcję przetwarzania zapisanych wyszukiwań. Próba wykonuje czysty import oraz etapowane przejście bazy na MySQL 8.0 i 8.4. [Instalacja](INSTALLATION_AZ_PL.md) · [Aktualizacja](UPGRADE_STAGE_05_TO_06.md)

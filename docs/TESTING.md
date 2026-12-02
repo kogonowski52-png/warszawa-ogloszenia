@@ -54,3 +54,9 @@ Z katalogu repozytorium wykonaj `npm ci`, `npm --prefix portal ci`, `npx playwri
 PHPUnit testuje stan i uprawnienia, limity, atrybuty, pieniądze, media, rewizje, SEO, statystyki, zgłoszenia i import. Playwright przesyła zdjęcia, otrzymuje pocztę SMTP, moderuje w panelu i przechodzi cykl oferty konta prywatnego oraz firmowego. Kontrola widoków mierzy przepełnienia i wykonuje axe z regułami A/AA. W pierwszej ścieżce test klawiszem Escape zamyka galerię. Konieczny pozostaje pełny audyt dostępności na rzeczywistych urządzeniach i czytnikach ekranu.
 
 `scripts/measure-listings.php` służy wyłącznie izolowanej bazie testowej o nazwie `wu05_benchmark`. Po migracji i seedowaniu pustej bazy przygotowuje zestawy 10 tys. i 100 tys. rekordów, a następnie mierzy odczyty przez jądro HTTP Laravel. Szczegóły metody, wyniki i ograniczenia są w audycie. [Audyt Etapu 05](AUDYT_ETAPU_05.md) · [Zrzuty](../artifacts/listings/README.md)
+
+## Uruchomienie Etapu 06
+
+Po instalacji zależności npm i Chromium uruchom `bash scripts/stage06.sh`. Skrypt powtarza wcześniejsze kontrole i dodaje import Etapu 05, aktualizację na MySQL 8.0 i 8.4, testy katalogu, geograficzne odczyty i benchmark. Historyczny przebieg Etapu 05 jest dostępny z commitu `19d4e49`.
+
+Playwright testuje mieszkanie, samochód, promień, mapę w przypadku awarii kafelków, konfigurację kategorii i powiadomienie SMTP. Zrzuty są pomiarami widoków od 320 do 1920 px, a axe i klawiatura pozostają częścią automatycznej próby. [Audyt](AUDYT_ETAPU_06.md) · [Benchmark](SEARCH_BENCHMARK.md)

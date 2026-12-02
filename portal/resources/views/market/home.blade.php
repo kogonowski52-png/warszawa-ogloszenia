@@ -13,7 +13,7 @@
         @if($categories->isNotEmpty())
             <nav class="categories-strip" aria-label="Kategoria ogłoszenia">
                 @foreach($categories->take(7) as $category)
-                    <a href="{{ route('search', ['kategoria' => $category->slug]) }}">
+                    <a href="{{ route('catalog.category',$category->slug) }}">
                         <span><x-ui.icon :name="['tools', 'bag', 'grid', 'home', 'bike', 'list', 'search'][$loop->index]" /></span>{{ $category->name }}
                     </a>
                 @endforeach
@@ -47,14 +47,14 @@
             <div class="section-head"><h2 id="places-title">Dzielnice i okolice Warszawy</h2></div>
             <div class="location-grid">
                 @foreach($locations->whereIn('slug', ['mokotow', 'srodmiescie', 'wola', 'zoliborz']) as $location)
-                    <a href="{{ route('search', ['lokalizacja' => $location->slug]) }}"><x-ui.icon name="pin" :size="16" /> {{ $location->name }}</a>
+                    <a href="{{ route('catalog.location',$location->slug) }}"><x-ui.icon name="pin" :size="16" /> {{ $location->name }}</a>
                 @endforeach
             </div>
             <details>
                 <summary>Wszystkie lokalizacje</summary>
                 <div class="location-grid">
-                    @foreach($locations->whereNotIn('slug', ['mokotow', 'srodmiescie', 'wola', 'zoliborz']) as $location)
-                        <a href="{{ route('search', ['lokalizacja' => $location->slug]) }}"><x-ui.icon name="pin" :size="16" /> {{ $location->name }}</a>
+                    @foreach($locations->whereNotIn('slug', ['mokotow', 'srodmiescie', 'wola', 'zoliborz'])->take(18) as $location)
+                        <a href="{{ route('catalog.location',$location->slug) }}"><x-ui.icon name="pin" :size="16" /> {{ $location->name }}</a>
                     @endforeach
                 </div>
             </details>

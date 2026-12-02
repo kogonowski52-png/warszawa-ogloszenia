@@ -104,3 +104,9 @@ Portal przechowuje sesje w odrębnej tabeli MySQL i nadal używa cache plikowego
 `ListingMedia` koduje trzy wielkości WebP do prywatnego katalogu, a osobne trasy autoryzują właściciela, moderatora oraz odczyt publiczny. Blade renderuje katalog, szczegóły, panel właściciela i panel moderacji. Atrybuty i relacje kart są pobierane partiami, a katalog i szczegóły mają wspólny warunek widoczności. Komponenty reklamowe rezerwują identyfikatory miejsc z układu D, a przy braku emisji pozostają ukryte. [Media](LISTING_MEDIA.md) · [Moderacja](LISTING_MODERATION.md)
 
 Ulubione gościa są związane z sesją i scalane przy logowaniu. Statystyki oferty korzystają z krótkich kluczy w cache plikowym i dziennych agregatów MySQL. CRON obsługuje daty publikacji, powiadomienia, aktualizację popularności i porządkowanie, pod wspólną dzierżawą MySQL. Bieżące działanie wykorzystuje Blade i dedykowane trasy HTTP pod `/ogloszenia/`. [Cykl](LISTING_LIFECYCLE.md) · [Statystyki](LISTING_ANALYTICS.md)
+
+## Etap 06 · Katalog i wyszukiwanie
+
+Moduł Catalog korzysta z istniejących tabel `categories` i `locations`. Rozszerza je o wskazania do wiarygodnych źródeł, przekierowania, atrybuty, słowniki i ustawienia nawigacji. Rdzeń reguł Etapu 05 składa istniejące definicje z przypisaniami katalogu. Zmiany polityk płatności nadal przechodzą osobną ścieżkę uprawnień. [Kategorie](CATEGORIES.md) · [Lokalizacje](LOCATIONS.md)
+
+Search używa projekcji FULLTEXT i typowanych parametrów. Publiczny warunek pozostaje w rekordzie oferty, więc indeks pomocniczy nie nadaje widoczności. Ten sam obiekt kryteriów zasila listę, mapę i alerty. Przeglądarka porusza mapą Leaflet i pobiera tylko prostokąt. Odświeżanie indeksu, retencja raportów i alerty pracują w krótkim prywatnym CRON razem z kolejką. [Silnik](SEARCH_ENGINE.md) · [Mapa](MAP_INTEGRATION.md) · [Zapisy](SAVED_SEARCHES.md)

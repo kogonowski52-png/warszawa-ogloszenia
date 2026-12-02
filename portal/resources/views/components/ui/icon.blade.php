@@ -9,9 +9,18 @@
         @case('list')<path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/>@break
         @case('sliders')<path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4"/>@break
         @case('user')<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/>@break
-        @case('tools')<path d="m14 7 3 3 4-4a6 6 0 0 1-7.8 7.8l-7 7a2 2 0 0 1-2.8-2.8l7-7A6 6 0 0 1 18 3l-4 4Z"/>@break
         @case('bag')<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13a22 22 0 0 0 18 0m-9 1v2"/>@break
         @case('bike')<circle cx="6" cy="16.5" r="4"/><circle cx="18" cy="16.5" r="4"/><path d="m6 16.5 4-7h4l4 7M10 9.5 8 6m7 1h3"/>@break
+        @case('bolt')<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>@break
+        @case('car')<path d="m5 10 2-5h10l2 5M3 17v-6h18v6M5 17v2m14-2v2M6 14h2m8 0h2"/>@break
+        @case('briefcase')<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3m-13 6h18m-10 0v2h2v-2"/>@break
+        @case('monitor')<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/>@break
+        @case('tag')<path d="M2 5v6l10 10 8-8L10 3H4a2 2 0 0 0-2 2z"/><circle cx="7" cy="8" r="1"/>@break
+        @case('star')<path d="m12 3 2.8 5.6 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.5l6.2-.9z"/>@break
+        @case('heart')<path d="M12 20 4 12C-1 7 6 1 12 7c6-6 13 0 8 5z"/>@break
+        @case('leaf')<path d="M20 3C10 3 5 6 5 13a6 6 0 0 0 6 6c7 0 10-8 9-16ZM3 21l11-11"/>@break
+        @case('calendar')<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>@break
+        @case('tool')@case('tools')<path d="m14 7 3 3 4-4a6 6 0 0 1-7.8 7.8l-7 7a2 2 0 0 1-2.8-2.8l7-7A6 6 0 0 1 18 3l-4 4Z"/>@break
         @default<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/>
     @endswitch
 </svg>

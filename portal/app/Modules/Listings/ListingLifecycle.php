@@ -3,6 +3,7 @@
 namespace App\Modules\Listings;
 
 use App\Modules\Identity\AccountTokens;
+use App\Modules\Search\SearchIndex;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -190,6 +191,7 @@ final class ListingLifecycle
             'grant_id' => $quote['grant'], 'kind' => $data['kind'], 'created_at' => now(), 'expires_at' => $until,
         ]);
         self::event($listing, 'published', 'publish', $actor);
+        app(SearchIndex::class)->refresh([$listing]);
     }
 
     /** @param array<string, mixed> $policy */
@@ -197,6 +199,7 @@ final class ListingLifecycle
     {
         $data = $listing->working();
         $input = $this->input->toForm($data);
+        $input['parameters'] = array_intersect_key($input['parameters'] ?? [], app(CategoryRules::class)->definitions((int) $data['category_id']));
         foreach ([1, 2, 3, 5, 6] as $step) {
             $this->input->validate($step, $input, $data, $owner);
         }

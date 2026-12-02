@@ -2,6 +2,7 @@
 
 namespace App\Modules\Listings;
 
+use App\Modules\Catalog\CatalogAttributes;
 use App\Modules\Categories\Category;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -27,11 +28,13 @@ final class CategoryRules
     }
 
     /** @return array<string, array<string, mixed>> */
-    public function definitions(int $category): array
+    public function definitions(int $category, bool $historical = false): array
     {
         $definitions = [];
-        foreach ($this->chain($category) as $entry) {
-            foreach ($entry['definitions'] as $field) {
+        $chain = $this->chain($category);
+        $assigned = app(CatalogAttributes::class)->assigned(array_column($chain, 'id'), $historical);
+        foreach ($chain as $entry) {
+            foreach ([...$entry['definitions'], ...($assigned[$entry['id']] ?? [])] as $field) {
                 $definitions[$field['id']] = $field;
             }
         }
@@ -67,6 +70,35 @@ final class CategoryRules
         $generation = Cache::get('listing-rules-version', 'initial');
 
         return Cache::remember('listing-rules:'.$generation.':'.$category, 180, $read);
+    }
+
+    /** @param list<int> $categoryIds
+     * @return array<int, list<string>>
+     */
+    public function allowedTypes(array $categoryIds, string $account): array
+    {
+        $generation = Cache::get('listing-rules-version', 'initial');
+
+        return Cache::remember('catalog.kinds:'.$generation.':'.$account, 300, static function () use ($categoryIds, $account): array {
+            $parents = DB::table('categories')->pluck('parent_id', 'id');
+            $policies = DB::table('category_listing_rules')->pluck('policy', 'category_id');
+            $types = [];
+            foreach ($categoryIds as $category) {
+                $id = $category;
+                for ($depth = 0; $depth < 8 && $id; $depth++, $id = (int) $parents->get($id)) {
+                    $stored = $policies->get($id);
+                    $policy = $stored ? json_decode($stored, true, flags: JSON_THROW_ON_ERROR) : [];
+                    $allowed = $policy['accounts'][$account]['allowed'] ?? $policy['types']['other']['allowed'] ?? $policy['allowed'] ?? null;
+                    if ($allowed !== null) {
+                        $types[$category] = $allowed;
+                        break;
+                    }
+                }
+                $types[$category] ??= config('listings.policy.allowed');
+            }
+
+            return $types;
+        });
     }
 
     public function invalidate(): void

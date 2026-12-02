@@ -62,3 +62,7 @@ Prace są na gałęzi `etap-04/konta-i-uprawnienia` opartej na PR #2 i commicie 
 ## Etap 05 · System ogłoszeń
 
 Gałąź `etap-05/system-ogloszeniowy` bazuje na commicie `445c9e0` z PR #3. Aplikacja zawiera kreator i politykę publikacji, zdjęcia, moderację, ulubione, kontakt, zgłoszenia, statystyki oraz import i eksport. Próba wydania korzysta z osobnych baz MySQL 8.0 i 8.4 oraz z aplikacji rozpakowanej pod `/ogloszenia/`. Stan produkcji zależy od próby na rzeczywistym pakiecie AZ.pl. [Audyt Etapu 05](AUDYT_ETAPU_05.md) · [Paczka](DEPLOYMENT.md#paczka-etapu-05) · [Zrzuty](../artifacts/listings/README.md)
+
+## Etap 06 · Katalog i wyszukiwanie
+
+Gałąź `etap-06/kategorie-lokalizacje-wyszukiwarka` bazuje na zweryfikowanym PR #4. Katalog ma źródła referencyjne, a wyszukiwarka korzysta z MySQL i tych samych warunków dla listy, mapy i alertu. Odbiór obejmuje ZIP pod `/ogloszenia/`, pomiary obciążenia i zrzuty widoków. [Audyt](AUDYT_ETAPU_06.md) · [Źródła](LOCATION_DATA_SOURCES.md)

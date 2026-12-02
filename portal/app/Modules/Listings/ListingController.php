@@ -51,7 +51,7 @@ final class ListingController
         ];
 
         return view('market.listing', ['listing' => $listing, 'favorite' => $favorite, 'related' => $related,
-            'more' => $more, 'definitions' => $rules->definitions($listing->category_id), 'meta' => $meta, 'structured' => $breadcrumb]);
+            'more' => $more, 'definitions' => $rules->definitions($listing->category_id, historical: true), 'meta' => $meta, 'structured' => $breadcrumb]);
     }
 
     public function sitemap(): Response
@@ -61,7 +61,7 @@ final class ListingController
             $urls = [rtrim(route('home'), '/').'/', route('categories')];
             $size = Listing::publicCatalog()->count();
             if ($size > 1000) {
-                $maps = array_map(fn (int $page): string => route('listing.sitemap', $page), range(1, (int) ceil($size / 1000)));
+                $maps = [route('catalog.sitemap'), ...array_map(fn (int $page): string => route('listing.sitemap', $page), range(1, (int) ceil($size / 1000)))];
 
                 return response()->view('market.sitemap-index', compact('maps', 'urls'), headers: ['Content-Type' => 'application/xml; charset=UTF-8']);
             }

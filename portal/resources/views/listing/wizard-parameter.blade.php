@@ -4,10 +4,11 @@
     $label = $field['name'].($field['unit'] ? ' ('.$field['unit'].')' : '').($field['required'] ? ' *' : '');
 @endphp
 @if(in_array($field['type'], ['select','boolean'], true))
-    <div class="field"><label for="{{ $id }}">{{ $label }}</label><select id="{{ $id }}" name="{{ $name }}" @required($field['required'])>
+    <div class="field" @if(!empty($field['depends_on'])) data-wizard-dependent="{{ $field['depends_on'] }}"
+        data-conditions="{{ json_encode($field['when'] ?? [],JSON_THROW_ON_ERROR) }}" data-required="{{ $field['required'] ? 'yes' : 'no' }}" @endif><label for="{{ $id }}">{{ $label }}</label><select id="{{ $id }}" name="{{ $name }}" @required($field['required'] && empty($field['depends_on'])) data-options-by-parent="{{ !empty($field['option_parents']) ? 'yes' : 'no' }}">
         <option value="">Wybierz odpowiedź</option>
         @foreach($field['type'] === 'boolean' ? [0 => 'Nie', 1 => 'Tak'] : $field['options'] as $option => $text)
-            <option value="{{ $option }}" @selected($value !== null && (string)(is_bool($value) ? (int)$value : $value) === (string) $option)>{{ $text }}</option>
+            <option value="{{ $option }}" data-parent-option="{{ $field['option_parents'][$option] ?? '' }}" @selected($value !== null && (string)(is_bool($value) ? (int)$value : $value) === (string) $option)>{{ $text }}</option>
         @endforeach
     </select></div>
 @elseif($field['type'] === 'multiple')

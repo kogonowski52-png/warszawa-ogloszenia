@@ -19,6 +19,10 @@
                     <p>Rynek</p>
                     <a href="{{ route('admin.listings.index') }}" @if(request()->routeIs('admin.listings.*')) aria-current="page" @endif><x-ui.icon name="list" /> Ogłoszenia</a>
                 @endcan
+                @can('catalog.categories')<a href="{{ route('admin.catalog.tree',['surface'=>'category']) }}" @if(request()->routeIs('admin.catalog.tree') && request()->route('surface')==='category') aria-current="page" @endif><x-ui.icon name="grid" /> Kategorie</a>@endcan
+                @can('catalog.attributes')<a href="{{ route('admin.catalog.attributes') }}" @if(request()->routeIs('admin.catalog.attributes','admin.catalog.dictionaries')) aria-current="page" @endif><x-ui.icon name="sliders" /> Atrybuty i filtry</a>@endcan
+                @can('catalog.locations')<a href="{{ route('admin.catalog.tree',['surface'=>'location']) }}" @if(request()->routeIs('admin.catalog.tree') && request()->route('surface')==='location') aria-current="page" @endif><x-ui.icon name="pin" /> Lokalizacje</a>@endcan
+                @can('search.reports')<a href="{{ route('admin.search') }}" @if(request()->routeIs('admin.search')) aria-current="page" @endif><x-ui.icon name="search" /> Raporty wyszukiwania</a>@endcan
                 @if(auth()->user()->can('admin.queue') || auth()->user()->can('admin.audit'))<p>Operacje</p>@endif
                 @can('admin.queue')<a href="{{ route('admin.queues') }}" @if(request()->routeIs('admin.queues')) aria-current="page" @endif><x-ui.icon name="list" /> Kolejka zadań</a>@endcan
                 @can('admin.audit')<a href="{{ route('admin.audit') }}" @if(request()->routeIs('admin.audit')) aria-current="page" @endif><x-ui.icon name="clock" /> Dziennik audytu</a>@endcan

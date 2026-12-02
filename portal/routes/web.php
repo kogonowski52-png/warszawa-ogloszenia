@@ -22,6 +22,7 @@ Route::get('/uzytkownik/{publicId}', [PublicProfileController::class, 'show'])->
 Route::get('/uzytkownik/{publicId}/awatar', [PublicProfileController::class, 'avatar'])->whereUlid('publicId')->name('profile.avatar');
 
 require __DIR__.'/listings.php';
+require __DIR__.'/catalog.php';
 
 Route::controller(AuthenticationController::class)->group(function (): void {
     Route::get('/logowanie', 'login')->name('login');
