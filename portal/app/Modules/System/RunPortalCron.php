@@ -2,6 +2,7 @@
 
 namespace App\Modules\System;
 
+use App\Modules\Listings\ListingMaintenance;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Support\Facades\Cache;
@@ -16,10 +17,10 @@ final class RunPortalCron extends Command
 
     protected $description = 'Run a bounded batch of database queue jobs';
 
-    public function handle(): int
+    public function handle(ListingMaintenance $listings): int
     {
-        if (PHP_SAPI !== 'cli' || ! function_exists('pcntl_alarm') || ! function_exists('pcntl_signal') || ! function_exists('pcntl_async_signals')) {
-            $this->error('Kolejka wymaga PHP CLI z obsługą limitu czasu PCNTL.');
+        if (PHP_SAPI !== 'cli') {
+            $this->error('Harmonogram działa w PHP CLI.');
 
             return self::FAILURE;
         }
@@ -37,12 +38,27 @@ final class RunPortalCron extends Command
             return self::SUCCESS;
         }
 
+        $supportsSignals = function_exists('pcntl_alarm') && function_exists('pcntl_signal') && function_exists('pcntl_async_signals');
+        $deadline = hrtime(true) + 15_000_000_000;
         try {
+            DB::statement('SET SESSION innodb_lock_wait_timeout = 3');
+            $listings->tick($deadline);
             DB::table('sessions')->where('last_activity', '<', now()->subMinutes((int) config('session.lifetime'))->timestamp)->limit(200)->delete();
             DB::table('account_tokens')->where('expires_at', '<', now())->limit(200)->delete();
             DB::table('account_events')->where('occurred_at', '<', now()->subDays((int) config('accounts.security_retention_days')))->limit(200)->delete();
             if ($this->option('probe')) {
                 Queue::connection('database')->push(new RecordQueueProbe(intdiv(now()->timestamp, 300)), '', 'portal-system');
+            }
+
+            if (hrtime(true) >= $deadline && ! $this->option('probe')) {
+                return self::SUCCESS;
+            }
+
+            if (! $supportsSignals) {
+                // Without PCNTL the individual transport supplies its I/O timeout.
+                set_time_limit(10);
+
+                return $this->call('queue:work', ['connection' => 'database', '--queue' => 'portal-system,default', '--once' => true, '--timeout' => 8, '--sleep' => 0, '--tries' => 2]);
             }
 
             return $this->call('queue:work', [

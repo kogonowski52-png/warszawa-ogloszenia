@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 final class DatabaseSeeder extends Seeder
@@ -33,6 +34,17 @@ final class DatabaseSeeder extends Seeder
             }
             foreach (['Legionowo', 'Piaseczno', 'Pruszków', 'Ząbki'] as $town) {
                 DB::table('locations')->upsert([['slug' => Str::slug($town), 'name' => $town, 'kind' => 'town']], ['slug'], ['name']);
+            }
+            if (Schema::hasTable('category_listing_rules')) {
+                $sql = file_get_contents(database_path('sql/05-listings-seed.sql'));
+                if ($sql === false) {
+                    throw new \RuntimeException('Brak konfiguracji kategorii.');
+                }
+                foreach (explode(";\n", trim($sql, "\n")."\n") as $statement) {
+                    if (trim($statement) !== '') {
+                        DB::unprepared($statement);
+                    }
+                }
             }
         });
     }

@@ -1,4 +1,4 @@
-@props(['campaign' => null])
+@props(['campaign' => null, 'placement' => 'home'])
 @if (config('portal.features.advertising') && $campaign)
-    <aside class="ad-slot" aria-label="Reklama">{{ $slot }}</aside>
+    <aside class="ad-slot" data-placement="{{ $placement }}" aria-label="Reklama">{{ $slot }}</aside>
 @endif

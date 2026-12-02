@@ -1,7 +1,7 @@
-@props(['title', 'canonical' => null])
+@props(['title', 'canonical' => null, 'description' => null, 'image' => null, 'noindex' => false])
 <!doctype html>
 <html lang="pl">
-<head><x-layouts.head :title="$title" :canonical="$canonical" /></head>
+<head><x-layouts.head :title="$title" :canonical="$canonical" :description="$description" :image="$image" :noindex="$noindex" /></head>
 <body class="public-body">
     <a class="skip" href="#tresc">Przejdź do treści</a>
     <x-site.header />

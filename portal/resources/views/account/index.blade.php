@@ -7,6 +7,6 @@
             <div><dt>Publiczne ogłoszenia</dt><dd>{{ $listingCount }}</dd></div>
             <div><dt>Aktywne sesje</dt><dd>{{ $sessionsCount }}</dd></div>
         </dl>
-        <div class="admin-links"><x-ui.button :href="route('account.profile')" secondary>Edytuj profil</x-ui.button><x-ui.button :href="route('security.index')" secondary>Zarządzaj bezpieczeństwem</x-ui.button></div>
+        <div class="admin-links"><x-ui.button :href="route('listings.start')">Dodaj ogłoszenie</x-ui.button><x-ui.button :href="route('account.profile')" secondary>Edytuj profil</x-ui.button><x-ui.button :href="route('security.index')" secondary>Zarządzaj bezpieczeństwem</x-ui.button></div>
     </section>
 </x-layouts.account>

@@ -43,6 +43,14 @@ Chromium sprawdza główną, kategorie, puste wyniki i 404 przy szerokości 390,
 
 ## Uruchomienie Etapu 04
 
-Po `npm ci`, `npm --prefix portal ci` i `npx playwright install chromium` uruchom `bash scripts/stage04.sh`. Poprzedni przebieg Etapu 03 pozostaje odtwarzalny z commitu `d70f496`. Skrypt Etapu 04 zachowuje kontrolę Apache, bezpieczeństwa plików, katalogu, dostępności, budżetu i prywatnego CRON. Dodatkowo buduje czystą instalację i odrębną bazę aktualizacji zawierającą dane Etapu 03. W testach PHP bieżący schemat ładuje MySQL, a Google ma kontrolowane odpowiedzi dostawcy.
+Skrypt `scripts/stage04.sh` jest dostępny na historycznym commicie `445c9e0`. Poprzedni przebieg Etapu 03 pozostaje odtwarzalny z commitu `d70f496`. Skrypt Etapu 04 zachowuje kontrolę Apache, bezpieczeństwa plików, katalogu, dostępności, budżetu i prywatnego CRON. Dodatkowo buduje czystą instalację i odrębną bazę aktualizacji zawierającą dane Etapu 03. W testach PHP bieżący schemat ładuje MySQL, a Google ma kontrolowane odpowiedzi dostawcy.
 
 Przeglądarka korzysta z lokalnego HTTPS ograniczonego do certyfikatu testowego. Próba SMTP używa kolejki i Mailpit, a formularze sprawdzane są od 320 px. Zrzuty są wykonywane z uruchomionego ZIP. Zestaw kont obejmuje rzeczywiste działania w przeglądarce i potwierdzanie wiadomości z izolowanego serwera. CI utrzymuje osobno 116 testów prototypów. [Audyt](AUDYT_ETAPU_04.md)
+
+## Uruchomienie Etapu 05
+
+Z katalogu repozytorium wykonaj `npm ci`, `npm --prefix portal ci`, `npx playwright install chromium` oraz `bash scripts/stage05.sh`. Testuje się aplikację i ZIP na Dockerze z Apache oraz PHP 8.4. Przebieg wykonuje osobne migracje, czysty import oraz aktualizację kopii bazy Etapu 04 na MySQL 8.0 i 8.4. Import klientem MySQL odtwarza wykonanie pliku SQL w phpMyAdmin. Test HTTPS działa pod rzeczywistą ścieżką `/ogloszenia/`.
+
+PHPUnit testuje stan i uprawnienia, limity, atrybuty, pieniądze, media, rewizje, SEO, statystyki, zgłoszenia i import. Playwright przesyła zdjęcia, otrzymuje pocztę SMTP, moderuje w panelu i przechodzi cykl oferty konta prywatnego oraz firmowego. Kontrola widoków mierzy przepełnienia i wykonuje axe z regułami A/AA. W pierwszej ścieżce test klawiszem Escape zamyka galerię. Konieczny pozostaje pełny audyt dostępności na rzeczywistych urządzeniach i czytnikach ekranu.
+
+`scripts/measure-listings.php` służy wyłącznie izolowanej bazie testowej o nazwie `wu05_benchmark`. Po migracji i seedowaniu pustej bazy przygotowuje zestawy 10 tys. i 100 tys. rekordów, a następnie mierzy odczyty przez jądro HTTP Laravel. Szczegóły metody, wyniki i ograniczenia są w audycie. [Audyt Etapu 05](AUDYT_ETAPU_05.md) · [Zrzuty](../artifacts/listings/README.md)

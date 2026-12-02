@@ -1,0 +1,200 @@
+<?php
+
+namespace App\Modules\Listings;
+
+use App\Modules\Categories\Category;
+use App\Modules\Identity\AccountAudit;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+final class ListingModerationController
+{
+    public function __construct(private ListingLifecycle $lifecycle, private CategoryRules $rules) {}
+
+    public function index(Request $request): View
+    {
+        $filters = $this->filters($request);
+        $items = $this->query($filters)->with(['owner:id,public_id,name', 'category:id,name,slug', 'coverImage'])->simplePaginate(25)->withQueryString();
+        $counts = DB::table('listings')->whereIn('status', ['published', 'awaiting_moderation', 'needs_changes', 'rejected', 'expired', 'paused'])
+            ->groupBy('status')->selectRaw('status, COUNT(*) AS aggregate')->pluck('aggregate', 'status');
+        $categories = Category::query()->orderBy('name')->limit(350)->get(['id', 'name']);
+
+        return view('admin.listings.index', compact('items', 'counts', 'filters', 'categories'));
+    }
+
+    public function show(Listing $listing): View
+    {
+        $listing->load(['owner:id,public_id,name,status,created_at', 'category:id,name,slug', 'images']);
+        $revisions = DB::table('listing_revisions')->where('listing_id', $listing->id)->orderByDesc('revision')->limit(2)->get()
+            ->map(static fn ($row): array => json_decode($row->snapshot, true, flags: JSON_THROW_ON_ERROR));
+        $history = DB::table('listing_events')->where('listing_id', $listing->id)->orderByDesc('id')->simplePaginate(15);
+        $priorImages = $revisions->get(1)['image_ids'] ?? [];
+        $previousPhotos = ListingImage::query()->where('listing_id', $listing->id)->whereIn('id', $priorImages)->limit(30)->get();
+        $ownerHistory = DB::table('listings')->where('owner_id', $listing->owner_id)->groupBy('status')->selectRaw('status, COUNT(*) AS aggregate')->pluck('aggregate', 'status');
+
+        return view('admin.listings.show', ['listing' => $listing, 'data' => $listing->working(), 'previous' => $revisions->get(1),
+            'history' => $history, 'previousPhotos' => $previousPhotos, 'ownerHistory' => $ownerHistory]);
+    }
+
+    public function decision(Request $request, Listing $listing): RedirectResponse
+    {
+        $fields = $request->validate(['decision' => ['required', Rule::in(['approve', 'reject', 'changes', 'suspend'])],
+            'reason' => ['required', 'string', 'min:8', 'max:500'], 'note' => ['nullable', 'string', 'max:500'], 'confirm' => ['accepted']]);
+        $this->lifecycle->review($listing, $request->user(), $fields['decision'], $fields['reason'], $fields['note'] ?? null);
+
+        return to_route('admin.listings.show', $listing->public_id)->with('notice', 'Zapisano decyzję moderacji.');
+    }
+
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['listing_ids' => ['required', 'array', 'min:1', 'max:20'], 'listing_ids.*' => ['required', 'ulid', 'distinct'],
+            'reason' => ['required', 'string', 'min:8', 'max:500'], 'confirm' => ['accepted']]);
+        $items = Listing::query()->whereIn('public_id', $data['listing_ids'])->orderBy('owner_id')->orderBy('id')->get();
+        abort_unless($items->count() === count($data['listing_ids']), 404);
+        DB::transaction(function () use ($items, $request, $data): void {
+            foreach ($items as $item) {
+                $this->lifecycle->review($item, $request->user(), 'suspend', $data['reason'], null);
+            }
+        }, 3);
+
+        return back()->with('notice', 'Wstrzymano wybrane ogłoszenia.');
+    }
+
+    public function policyForm(Request $request): View
+    {
+        $categories = Category::query()->orderBy('name')->limit(350)->get(['id', 'name']);
+        $selection = (int) $request->integer('category', $categories->first()->id ?? 0);
+        $policy = $this->rules->policy($selection, 'other', 'private');
+        $companyPolicy = $this->rules->policy($selection, 'other', 'company');
+
+        return view('admin.listings.policy', compact('categories', 'selection', 'policy', 'companyPolicy'));
+    }
+
+    public function policy(Request $request): RedirectResponse
+    {
+        $fields = $request->validate([
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'moderated' => ['required', 'boolean'], 'fee' => ['nullable', 'string', 'max:20'],
+            'active_limit' => ['required', 'integer', 'between:1,120'], 'free_per_month' => ['required', 'integer', 'between:0,240'],
+            'duration' => ['required', 'integer', Rule::in([7, 14, 30, 60, 90])], 'renewals' => ['required', 'integer', 'between:0,20'],
+            'photos' => ['required', 'integer', 'between:0,30'], 'min_photos' => ['required', 'integer', 'between:0,30', 'lte:photos'],
+            'company_photo_limit' => ['required', 'integer', 'between:0,30', 'gte:min_photos'], 'company_active_limit' => ['required', 'integer', 'between:1,120'],
+            'company_free_per_month' => ['required', 'integer', 'between:0,240'],
+            'allowed' => ['required', 'array', 'min:1', 'max:12'], 'allowed.*' => ['distinct', Rule::in(array_keys(config('listings.types')))],
+        ]);
+        $category = (int) $fields['category_id'];
+        $fee = ListingPrice::parse((string) ($fields['fee'] ?? '0'));
+        if ($fee === null) {
+            throw ValidationException::withMessages(['fee' => 'Podaj poprawną kwotę publikacji w PLN.']);
+        }
+        DB::transaction(function () use ($category, $fields, $fee, $request): void {
+            Category::query()->lockForUpdate()->findOrFail($category);
+            $previous = DB::table('category_listing_rules')->where('category_id', $category)->first();
+            $change = $previous ? json_decode($previous->policy, true, flags: JSON_THROW_ON_ERROR) : [];
+            foreach (['active_limit', 'free_per_month', 'duration', 'renewals', 'photos', 'min_photos'] as $setting) {
+                $change[$setting] = (int) $fields[$setting];
+            }
+            $change['allowed'] = $fields['allowed'];
+            $change['fee_grosze'] = $fee;
+            $change['moderated'] = (bool) $fields['moderated'];
+            $change['accounts']['company'] = array_replace($change['accounts']['company'] ?? [], [
+                'photos' => (int) $fields['company_photo_limit'], 'active_limit' => (int) $fields['company_active_limit'],
+                'free_per_month' => (int) $fields['company_free_per_month'],
+            ]);
+            DB::table('category_listing_rules')->updateOrInsert(['category_id' => $category], [
+                'policy' => json_encode($change, JSON_THROW_ON_ERROR),
+                'definitions' => $previous->definitions ?? '[]',
+            ]);
+            AccountAudit::record('admin.listing.policy', null, $request->user(), ['category_id' => $category]);
+        });
+        $this->rules->invalidate();
+
+        return to_route('admin.listings.policy', ['category' => $category])->with('notice', 'Zapisano politykę publikacji.');
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $query = $this->query($this->filters($request))->reorder('id');
+        AccountAudit::record('admin.listing.export', null, $request->user());
+
+        return response()->streamDownload(static function () use ($query): void {
+            $file = fopen('php://output', 'w');
+            if ($file === false) {
+                return;
+            }
+            fputcsv($file, ['public_id', 'status', 'kind', 'published_at', 'expires_at', 'price_grosze'], ',', '"', '');
+            foreach ($query->limit(5000)->cursor() as $item) {
+                fputcsv($file, [$item->public_id, $item->status, $item->kind, $item->published_at, $item->expires_at, $item->price_grosze], ',', '"', '');
+            }
+            fclose($file);
+        }, 'raport-ogloszen.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function reports(Request $request): View
+    {
+        $status = $request->validate(['status' => ['nullable', Rule::in(['open', 'resolved', 'dismissed', 'appealed'])]])['status'] ?? null;
+        $reports = DB::table('listing_reports as reports')->join('listings', 'listings.id', '=', 'reports.listing_id')
+            ->select('reports.*', 'listings.public_id as listing_public_id', 'listings.title as listing_title')
+            ->when($status, fn ($query) => $query->where('reports.status', $status))
+            ->orderByRaw("FIELD(reports.status,'appealed','open','resolved','dismissed')")->orderByDesc('reports.id')
+            ->simplePaginate(15)->withQueryString();
+
+        return view('admin.listings.reports', compact('reports', 'status'));
+    }
+
+    public function resolveReport(Request $request, string $reportId): RedirectResponse
+    {
+        $data = $request->validate(['status' => ['required', Rule::in(['resolved', 'dismissed'])], 'decision' => ['required', 'string', 'min:10', 'max:500'],
+            'note' => ['nullable', 'string', 'max:500'], 'confirm' => ['accepted']]);
+        DB::transaction(static function () use ($request, $reportId, $data): void {
+            $report = DB::table('listing_reports')->where('public_id', $reportId)->lockForUpdate()->first();
+            abort_unless($report && in_array($report->status, ['open', 'appealed'], true), 409);
+            $listing = Listing::query()->lockForUpdate()->findOrFail($report->listing_id);
+            $actor = $request->user();
+            abort_if($listing->owner_id === $actor->id, 403);
+            DB::table('listing_reports')->where('id', $report->id)->update([
+                'status' => $data['status'], 'decision' => $data['decision'], 'internal_note' => $data['note'] ?? null,
+                'moderator_id' => $actor->id, 'updated_at' => now(),
+            ]);
+            ListingLifecycle::event($listing, $listing->status, 'report.'.$data['status'], $actor->id, $data['decision'], $data['note'] ?? null,
+                'report:'.$reportId.':'.($report->status === 'appealed' ? 'appeal' : 'initial'));
+        }, 3);
+
+        return back()->with('notice', 'Zapisano rozstrzygnięcie zgłoszenia.');
+    }
+
+    /** @return array<string, mixed> */
+    private function filters(Request $request): array
+    {
+        return $request->validate(['status' => ['nullable', Rule::in(array_keys(Listing::STATUSES))], 'q' => ['nullable', 'string', 'max:80'],
+            'kind' => ['nullable', Rule::in(array_keys(config('listings.types')))], 'category' => ['nullable', 'integer', 'exists:categories,id'],
+            'sort' => ['nullable', Rule::in(['new', 'old', 'expires'])], 'page' => ['nullable', 'integer', 'between:1,2000']]);
+    }
+
+    /** @param array<string, mixed> $filters
+     * @return Builder<Listing>
+     */
+    private function query(array $filters): Builder
+    {
+        $query = Listing::query()
+            ->when($filters['status'] ?? null, fn ($query, $value) => $query->where('status', $value))
+            ->when($filters['kind'] ?? null, fn ($query, $value) => $query->whereRaw("COALESCE(JSON_UNQUOTE(JSON_EXTRACT(draft_data, '$.kind')), kind) = ?", [$value]))
+            ->when($filters['category'] ?? null, fn ($query, $value) => $query->whereRaw("COALESCE(JSON_UNQUOTE(JSON_EXTRACT(draft_data, '$.category_id')), category_id) = ?", [$value]));
+        if (filled($filters['q'] ?? null)) {
+            $term = '%'.addcslashes($filters['q'], '\\%_').'%';
+            $query->where(fn ($query) => $query->where('title', 'like', $term)->orWhere('public_id', $filters['q'])
+                ->orWhereRaw("JSON_UNQUOTE(JSON_EXTRACT(draft_data, '$.title')) LIKE ?", [$term]));
+        }
+        if (($filters['sort'] ?? '') === 'expires') {
+            $query->orderBy('expires_at');
+        }
+
+        return $query->orderBy('id', ($filters['sort'] ?? '') === 'old' ? 'asc' : 'desc');
+    }
+}

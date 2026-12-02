@@ -1,3 +1,4 @@
+import './listings.js';
 import Alpine from '@alpinejs/csp';
 
 Alpine.data('drawer', () => ({

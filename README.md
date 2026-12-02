@@ -1,21 +1,23 @@
 # Warszawa Usługi
 
-Projekt komercyjnego portalu z ogłoszeniami, katalogiem firm i giełdą zleceń z Warszawy i okolic. Planowany adres to `https://warszawa-uslugi.pl/ogloszenia/` na współdzielonym AZ.pl. Repozytorium obejmuje fundament Laravel w `portal/` z kontami, uprawnieniami i panelem SaaS oraz osobne prototypy A–D. Dane demonstracyjne służą podglądowi prototypów i testom integracyjnym.
+Projekt komercyjnego portalu z ogłoszeniami, katalogiem firm i giełdą zleceń z Warszawy i okolic. Planowany adres to `https://warszawa-uslugi.pl/ogloszenia/` na współdzielonym AZ.pl. Repozytorium obejmuje aplikację Laravel w `portal/` z kontami, ogłoszeniami, moderacją i panelem SaaS oraz osobne prototypy A–D. Dane demonstracyjne służą podglądowi prototypów i testom integracyjnym.
 
-## Fundament i konta · Etap 04
+## System ogłoszeń · Etap 05
 
-Poniższe polecenia sprawdzają instalację na Apache, PHP 8.4 i MySQL 8.4 oraz budują testowy ZIP.
+Poniższe polecenia budują testowy ZIP i sprawdzają go na Apache z PHP 8.4. Import i aktualizacja SQL są testowane na MySQL 8.0 i 8.4.
 
 ```bash
 npm ci
 npm --prefix portal ci
 npx playwright install chromium
-bash scripts/stage04.sh
+bash scripts/stage05.sh
 ```
 
-Ten przebieg używa lokalnego Dockera jako środowiska testowego. Po imporcie oddzielnej bazy operuje na plikach z rozpakowanego ZIP pod `/ogloszenia/`. Środowisko testowe sprząta swoje kontenery, a paczka, raport i zrzuty pozostają w `test-results-stage04/`.
+Ten przebieg używa lokalnego Dockera jako środowiska testowego. Po imporcie oddzielnej bazy operuje na plikach z rozpakowanego ZIP pod `/ogloszenia/`. Środowisko testowe sprząta swoje kontenery. Paczka, SQL aktualizacji, raport i zrzuty pozostają w `test-results-stage05/`. Workflow **Fundament Laravel** publikuje je jako artefakt `warszawa-uslugi-etap-05`.
 
-[Instalacja testowa przez FTPS i phpMyAdmin](docs/INSTALLATION_AZ_PL.md) · [Diagnostyka](docs/HOSTING_DIAGNOSTICS.md) · [Audyt Etapu 04](docs/AUDYT_ETAPU_04.md) · [Zrzuty kont](artifacts/accounts/README.md) · [Fundament Etapu 03](docs/AUDYT_ETAPU_03.md)
+[Ogłoszenia](docs/LISTINGS.md) · [Audyt Etapu 05](docs/AUDYT_ETAPU_05.md) · [Galeria aplikacji](artifacts/listings/README.md) · [Instalacja przez FTPS i phpMyAdmin](docs/INSTALLATION_AZ_PL.md) · [Aktualizacja](docs/UPGRADE_STAGE_04_TO_05.md) · [Diagnostyka](docs/HOSTING_DIAGNOSTICS.md)
+
+[Audyt Etapu 04](docs/AUDYT_ETAPU_04.md) · [Zrzuty kont](artifacts/accounts/README.md) · [Fundament Etapu 03](docs/AUDYT_ETAPU_03.md)
 
 ## Koncepcja D · Warsaw Marketplace Premium
 

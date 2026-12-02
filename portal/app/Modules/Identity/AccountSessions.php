@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity;
 
+use App\Modules\Listings\ListingInteractions;
 use App\Modules\Users\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,9 @@ final class AccountSessions
         $this->stamp($request, $user, $factor);
         $request->session()->forget(['identity.confirmed', 'identity.admin_last']);
         AccountAudit::record('login.success', $user, $user);
+        if ($user->email_verified_at) {
+            ListingInteractions::mergeGuest($request, $user);
+        }
         if (! $user->email_verified_at) {
             return to_route('email.notice');
         }

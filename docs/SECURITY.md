@@ -50,3 +50,11 @@ Sesja ma identyfikator rotowany przy logowaniu, dedykowane cookie, szyfrowany ł
 Przekierowania pozostają w obrębie portalu, role i dane są sprawdzane po stronie serwera, a weryfikacja e-mail przyjmuje kod przez CSRF chronioną metodę POST. Zapisy zawierające hasło, token, sekret instalacyjny czy kod 2FA są wykluczone z danych odtwarzanych formularzy. Log błędu bazy zapisuje kod bez treści zapytania. Mail kolejkuje szyfrowane dane. Konfiguracja Google i SMTP oraz dokładne parametry AZ.pl są sprawdzane przed wdrożeniem. [OAuth](GOOGLE_OAUTH.md) · [SMTP](SMTP_CONFIGURATION.md)
 
 Profil publiczny pokazuje wybrane pola, a prywatne obrazy są reenkodowane do WebP i udostępniane przez trasę z kontrolą widoczności. Zgody, eksport i anonimizacja mają własne procedury. Dokumenty prawne wymagają weryfikacji. [Prywatność](USER_DATA_PRIVACY.md)
+
+## Ogłoszenia w Etapie 05
+
+Żądania zapisu przechodzą CSRF, walidację, policy właściciela albo granularne uprawnienie moderatora i kontrolę sesji. Zmiany statusu, liczników publikacji i jednorazowego uprawnienia przechodzą wspólną transakcję InnoDB z blokadą użytkownika, ogłoszenia i bieżącej polityki. Status, właściciel i przedpłata pochodzą z bazy. Tekst opisu jest renderowany z escapowaniem Blade.
+
+Zdjęcia są dekodowane wyłącznie jako JPG, PNG lub WebP po sprawdzeniu rzeczywistej zawartości i ograniczeń zasobów. Pliki po ponownym kodowaniu otrzymują losową nazwę w prywatnym katalogu. Zgoda na ujawnienie telefonu działa dla pojedynczej oferty. Numer jest szyfrowany w bazie i zwracany przez odrębne żądanie zweryfikowanego konta, objęte limitami, z odpowiedzią `no-store`. W rewizji pozostaje informacja o udostępnieniu telefonu bez samego numeru.
+
+Import tworzy szkice i odrzuca zewnętrzne źródła zdjęć. Dane wychodzące do CSV przechodzą neutralizację formuł. Statystyki filtrują boty i używają kluczy z ograniczoną retencją. W publicznej odpowiedzi na wygasłe ogłoszenie pozostaje ogólny komunikat z odnośnikiem do katalogu. [Media](LISTING_MEDIA.md) · [Cykl](LISTING_LIFECYCLE.md) · [Audyt](AUDYT_ETAPU_05.md)

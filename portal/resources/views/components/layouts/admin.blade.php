@@ -15,6 +15,10 @@
                     <p>Konta</p>
                     <a href="{{ route('admin.users.index') }}" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif><x-ui.icon name="user" /> Użytkownicy</a>
                 @endcan
+                @can('listings.manage')
+                    <p>Rynek</p>
+                    <a href="{{ route('admin.listings.index') }}" @if(request()->routeIs('admin.listings.*')) aria-current="page" @endif><x-ui.icon name="list" /> Ogłoszenia</a>
+                @endcan
                 @if(auth()->user()->can('admin.queue') || auth()->user()->can('admin.audit'))<p>Operacje</p>@endif
                 @can('admin.queue')<a href="{{ route('admin.queues') }}" @if(request()->routeIs('admin.queues')) aria-current="page" @endif><x-ui.icon name="list" /> Kolejka zadań</a>@endcan
                 @can('admin.audit')<a href="{{ route('admin.audit') }}" @if(request()->routeIs('admin.audit')) aria-current="page" @endif><x-ui.icon name="clock" /> Dziennik audytu</a>@endcan

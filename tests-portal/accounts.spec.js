@@ -1,13 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { createHmac } from 'node:crypto';
-import { execFile } from 'node:child_process';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 
-const command = promisify(execFile);
-const captures = process.env.STAGE04_SCREENSHOTS_DIR ?? 'test-results-stage04/screenshots';
+import { mailLink, signIn } from './session-fixtures.js';
+const captures = process.env.STAGE05_SCREENSHOTS_DIR ?? 'test-results-stage05/screenshots';
 const password = 'haslo-izolowanej-proby-04';
 
 async function capture(page, name, fullPage = false) {
@@ -19,33 +17,6 @@ async function capture(page, name, fullPage = false) {
   expect(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }))).toEqual([]);
   await mkdir(captures, { recursive: true });
   await page.screenshot({ path: join(captures, `konta-${name}-${width}.png`), animations: 'disabled', fullPage });
-}
-
-async function mailLink(request, email, title) {
-  const mailbox = process.env.STAGE04_MAIL_URL;
-  const container = process.env.STAGE04_WEB_CONTAINER;
-  let messageId;
-  await expect.poll(async () => {
-    await command('docker', ['exec', '-u', 'www-data', container, 'php', '/var/www/html/ogloszenia/cron-5min.php']);
-    const result = await request.get(`${mailbox}/api/v1/search`, { params: { query: `to:${email}` } });
-    if (!result.ok()) return false;
-    const { messages } = await result.json();
-    messageId = (messages ?? []).find(message => message.Subject.startsWith(title))?.ID;
-    return Boolean(messageId);
-  }, { timeout: 20_000, intervals: [300, 650, 1200] }).toBe(true);
-  const response = await request.get(`${mailbox}/api/v1/message/${messageId}`);
-  const message = await response.json();
-  const url = message.Text.match(/https:\/\/127\.0\.0\.1:[0-9]+\/ogloszenia\/potwierdzenie\/[a-z-]+\/[A-Z0-9]{26}#[a-zA-Z0-9]{48}/)?.[0];
-  expect(Boolean(url)).toBe(true);
-  expect(message.HTML.includes('Warszawa Usługi')).toBe(true);
-  return url;
-}
-
-async function signIn(page, email, value, remember = false) {
-  await page.getByLabel('Adres e-mail', { exact: true }).fill(email);
-  await page.getByLabel('Hasło', { exact: true }).fill(value);
-  if (remember) await page.getByRole('checkbox', { name: 'Zapamiętaj mnie' }).check();
-  await page.getByRole('button', { name: 'Zaloguj się', exact: true }).click();
 }
 
 function totp(secret) {
@@ -160,7 +131,7 @@ test.describe('Konta pod /ogloszenia/ @accounts', () => {
     const email = 'superadministrator@example.test';
     await page.goto('instalacja/administrator');
     await capture(page, 'pierwszy-administrator');
-    const setup = await readFile(process.env.STAGE04_INSTALLATION_SECRET_FILE, 'utf8');
+    const setup = await readFile(process.env.STAGE05_INSTALLATION_SECRET_FILE, 'utf8');
     await page.getByLabel('Jednorazowy sekret instalacyjny').fill(setup);
     await page.getByLabel('Nazwa wyświetlana').fill('Administrator testowy');
     await page.getByLabel('Adres e-mail').fill(email);

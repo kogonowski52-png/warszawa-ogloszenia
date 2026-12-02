@@ -10,7 +10,6 @@ use App\Modules\Identity\AuthenticationController;
 use App\Modules\Identity\FactorController;
 use App\Modules\Identity\FirstAdministratorController;
 use App\Modules\Identity\GoogleController;
-use App\Modules\Listings\ListingController;
 use App\Modules\Search\SearchController;
 use App\Modules\Users\AccountController;
 use App\Modules\Users\PublicProfileController;
@@ -19,13 +18,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 Route::get('/kategorie', CategoryController::class)->name('categories');
 Route::get('/szukaj', SearchController::class)->middleware('throttle:market-search')->name('search');
-Route::get('/oferta/{publicId}', ListingController::class)->whereUlid('publicId')->name('listing');
 Route::get('/uzytkownik/{publicId}', [PublicProfileController::class, 'show'])->whereUlid('publicId')->name('profile.public');
 Route::get('/uzytkownik/{publicId}/awatar', [PublicProfileController::class, 'avatar'])->whereUlid('publicId')->name('profile.avatar');
 
-Route::get('/sitemap.xml', static fn () => response()->view('market.sitemap', [
-    'urls' => config('portal.seo.index') ? [rtrim(route('home'), '/').'/', route('categories')] : [],
-], headers: ['Content-Type' => 'application/xml; charset=UTF-8']))->name('sitemap');
+require __DIR__.'/listings.php';
 
 Route::controller(AuthenticationController::class)->group(function (): void {
     Route::get('/logowanie', 'login')->name('login');

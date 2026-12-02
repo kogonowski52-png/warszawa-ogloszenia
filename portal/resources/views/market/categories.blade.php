@@ -18,5 +18,6 @@
             </div>
             {{ $categories->links('components.ui.pagination') }}
         @endif
+        <x-ui.ad-slot placement="listing-categories" />
     </div>
 </x-layouts.public>

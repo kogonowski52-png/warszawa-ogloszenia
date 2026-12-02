@@ -1,13 +1,13 @@
 @props(['listing'])
 <article class="listing-card">
     @if($listing->coverUrl())
-        <img src="{{ $listing->coverUrl() }}" alt="" class="listing-cover" width="480" height="292" loading="lazy" decoding="async">
+        <img src="{{ $listing->coverUrl() }}" @if($listing->coverImage) srcset="{{ $listing->coverImage->srcset($listing) }}" sizes="(max-width: 700px) 46vw, 290px" @endif alt="" class="listing-cover" width="480" height="292" loading="lazy" decoding="async">
     @endif
     <div class="listing-body">
         <div class="meta"><span>{{ $listing->category->name }}</span>
             <time datetime="{{ $listing->published_at->toAtomString() }}">{{ $listing->published_at->setTimezone(config('portal.display_timezone'))->locale('pl')->isoFormat('D MMM YYYY') }}</time>
         </div>
-        <h3><a href="{{ route('listing', $listing->public_id) }}">{{ $listing->title }}</a></h3>
+        <h3><a href="{{ $listing->url() }}">{{ $listing->title }}</a></h3>
         <p class="price">{{ $listing->priceLabel() }}</p>
         <p class="meta"><x-ui.icon name="pin" :size="15" /> {{ $listing->location->name }}</p>
     </div>

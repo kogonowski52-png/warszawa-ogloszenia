@@ -48,3 +48,9 @@ CI publikuje artefakt testowy do pobrania. Produkcyjny instalator, aktualizacje 
 ## Paczka Etapu 04
 
 Workflow przygotowuje testową paczkę z kodem, zależnościami, zasobami oraz SQL dla czystej instalacji i aktualizacji. Instalacja używa FTPS, phpMyAdmin i przeglądarki. Pierwszy superadministrator wymaga HTTPS, prywatnego skrótu jednorazowego sekretu, TOTP oraz weryfikacji e-mail. Zachowaj `APP_KEY` przy aktualizacji. [Instalacja](INSTALLATION_AZ_PL.md) · [Aktualizacja](UPGRADE_STAGE_03_TO_04.md) · [Pierwszy administrator](ACCOUNT_SECURITY.md)
+
+## Paczka Etapu 05
+
+Artefakt workflow **Fundament Laravel** zawiera `warszawa-uslugi-etap-05-test.zip`, sumę SHA-256, samodzielny `upgrade-04-to-05.sql` oraz wyniki testów. W środku ZIP są skompilowane zasoby, produkcyjny vendor, diagnostyka, instrukcje i dwa rozłączne warianty SQL. Istniejąca instalacja z Etapu 04 zachowuje bazę, `.env`, klucz szyfrowania i cały prywatny storage. [Instalacja](INSTALLATION_AZ_PL.md) · [Aktualizacja i wycofanie](UPGRADE_STAGE_04_TO_05.md)
+
+Próba wydania uruchamia serwer z plików rozpakowanej paczki. Upload, moderację oraz publikację sprawdza po HTTPS. Wygasanie i obsługę kolejki przez CRON testuje również z wyłączonymi funkcjami PCNTL. Kryterium uruchomienia produkcji obejmuje osobny test aktualizacji, odtwarzania i limitów na wybranym pakiecie AZ.pl. [Cykl i CRON](LISTING_LIFECYCLE.md) · [Audyt](AUDYT_ETAPU_05.md)

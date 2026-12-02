@@ -58,3 +58,7 @@ Właściciel zaakceptował koncepcję D i commit `c6fd917` jako bazę. Etap 03 j
 ## Etap 04 · Konta i uprawnienia
 
 Prace są na gałęzi `etap-04/konta-i-uprawnienia` opartej na PR #2 i commicie `d70f496`. Fundament kont obejmuje uwierzytelnianie, 2FA, uprawnienia, sesje, profil użytkownika i firmy oraz panel administracyjny. Paczka rozszerza instalację o SQL aktualizacji i bezpieczną inicjalizację superadministratora. Potwierdzenie konkretnego hostingu i zewnętrznych usług pozostaje warunkiem wdrożenia. [Audyt](AUDYT_ETAPU_04.md) · [Zrzuty](../artifacts/accounts/README.md)
+
+## Etap 05 · System ogłoszeń
+
+Gałąź `etap-05/system-ogloszeniowy` bazuje na commicie `445c9e0` z PR #3. Aplikacja zawiera kreator i politykę publikacji, zdjęcia, moderację, ulubione, kontakt, zgłoszenia, statystyki oraz import i eksport. Próba wydania korzysta z osobnych baz MySQL 8.0 i 8.4 oraz z aplikacji rozpakowanej pod `/ogloszenia/`. Stan produkcji zależy od próby na rzeczywistym pakiecie AZ.pl. [Audyt Etapu 05](AUDYT_ETAPU_05.md) · [Paczka](DEPLOYMENT.md#paczka-etapu-05) · [Zrzuty](../artifacts/listings/README.md)

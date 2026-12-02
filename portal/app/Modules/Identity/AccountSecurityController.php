@@ -140,7 +140,16 @@ final class AccountSecurityController
             foreach (['user_profiles', 'company_profiles', 'oauth_identities', 'account_tokens', 'recovery_codes', 'role_user', 'permission_user'] as $table) {
                 DB::table($table)->where('user_id', $user->id)->delete();
             }
-            DB::table('listings')->where('owner_id', $user->id)->update(['status' => 'archived']);
+            $listings = DB::table('listings')->where('owner_id', $user->id);
+            $toArchive = (clone $listings)->whereNotIn('status', ['archived', 'deleted']);
+            DB::table('listing_events')->insertUsing(
+                ['listing_id', 'actor_id', 'old_status', 'action', 'new_status', 'reason', 'created_at'],
+                (clone $toArchive)->select('id', 'owner_id', 'status')->selectRaw('?, ?, ?, ?', [
+                    'account.close', 'archived', 'Zamknięcie konta właściciela', now(),
+                ]),
+            );
+            $toArchive->update(['status' => 'archived', 'archive_reason' => 'Zamknięcie konta właściciela', 'updated_at' => now()]);
+            $listings->update(['phone_cipher' => null, 'draft_data' => null]);
             $user->forceFill([
                 'name' => 'Konto zamknięte', 'email' => strtolower($user->public_id).'@closed.invalid',
                 'email_verified_at' => null, 'password' => null, 'two_factor_secret' => null,

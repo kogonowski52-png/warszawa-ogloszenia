@@ -29,5 +29,6 @@
                 @endif
             </section>
         </div>
+        <x-ui.ad-slot placement="listing-search" />
     </div>
 </x-layouts.public>

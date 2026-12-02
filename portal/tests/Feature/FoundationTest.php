@@ -55,7 +55,7 @@ final class FoundationTest extends TestCase
         self::assertSame('+00:00', DB::selectOne('SELECT @@session.time_zone AS tz')->tz);
         self::assertSame('InnoDB', DB::selectOne("SELECT ENGINE AS engine FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'listings'")->engine);
         self::assertSame('utf8mb4_0900_ai_ci', DB::selectOne('SELECT @@collation_connection AS collation')->collation);
-        $this->assertDatabaseCount('roles', 9)->assertDatabaseCount('permission_role', 25)
+        $this->assertDatabaseCount('roles', 9)->assertDatabaseCount('permission_role', 40)
             ->assertDatabaseCount('users', 0)->assertDatabaseCount('listings', 0);
         self::assertSame(18, DB::table('locations')->where('kind', 'district')->count());
 
@@ -77,10 +77,11 @@ final class FoundationTest extends TestCase
         $this->get(route('home'))->assertOk()->assertSee($published->title)->assertSee('145,50 zł')
             ->assertDontSee($draft->title)->assertDontSee($expired->title)->assertDontSee($future->title);
 
-        foreach ([$draft, $expired, $future] as $private) {
+        foreach ([$draft, $future] as $private) {
             $this->get(route('listing', $private->public_id))->assertNotFound();
         }
 
+        $this->get(route('listing', $expired->public_id))->assertGone()->assertDontSee($expired->title);
         $this->get(route('listing', $published->public_id))->assertOk()->assertSee($published->description);
     }
 
