@@ -23,7 +23,7 @@ final class PortalServiceProvider extends ServiceProvider
     {
         Gate::policy(Listing::class, ListingPolicy::class);
         Gate::policy(User::class, AccountPolicy::class);
-        foreach (['portal-admin', 'users.read', 'users.private', 'users.status', 'users.roles', 'users.permissions', 'users.sessions', 'admin.audit', 'admin.queue', 'admin.settings'] as $permission) {
+        foreach (['portal-admin', 'users.read', 'users.private', 'users.status', 'users.roles', 'users.permissions', 'users.sessions', 'admin.audit', 'admin.queue', 'admin.settings', 'listings.manage', 'listings.review', 'listings.rules', 'listings.reports', 'listings.transfer'] as $permission) {
             Gate::define($permission, static fn (User $user): bool => $user->hasPermission($permission));
         }
         Session::extend('portal-database', fn (Container $app) => new PrivateDatabaseSessionHandler(DB::connection('mysql'), 'sessions', (int) config('session.lifetime'), $app));
@@ -41,6 +41,12 @@ final class PortalServiceProvider extends ServiceProvider
             Limit::perMinutes(5, 6)->by('account:'.($request->user()->id ?? $request->session()->get('identity.challenge.user', $request->ip()))),
         ]);
         RateLimiter::for('account-install', static fn (Request $request): Limit => Limit::perMinutes(10, 12)->by((string) $request->ip()));
+        RateLimiter::for('listings', static fn (Request $request): Limit => Limit::perMinute(45)->by((string) ($request->user()->id ?? $request->ip())));
+        RateLimiter::for('listing-upload', static fn (Request $request): Limit => Limit::perMinute(18)->by((string) $request->user()->id));
+        RateLimiter::for('listing-contact', static fn (Request $request): array => [
+            Limit::perMinute(18)->by('ip:'.$request->ip()), Limit::perHour(45)->by('actor:'.($request->user()->id ?? $request->ip())),
+        ]);
+        RateLimiter::for('listing-report', static fn (Request $request): Limit => Limit::perHour(12)->by((string) ($request->user()->id ?? $request->ip())));
         RateLimiter::for('account-write', static fn (Request $request): Limit => Limit::perMinute(30)->by((string) ($request->user()->id ?? $request->ip())));
     }
 }

@@ -1,14 +1,17 @@
-@props(['title'])
+@props(['title', 'focusMode' => false])
 <x-layouts.public :title="$title">
     <div class="wrap page">
         <x-ui.breadcrumb :label="$title" />
         <h1>{{ $title }}</h1>
-        <div class="account-layout">
+        <div @class(['account-layout', 'account-focus' => $focusMode])>
             <aside class="panel account-side">
                 <nav aria-label="Moje konto">
                     @foreach(['account' => 'Pulpit', 'account.profile' => 'Mój profil', 'account.preferences' => 'Prywatność i powiadomienia', 'security.index' => 'Bezpieczeństwo'] as $name => $label)
                         <a href="{{ route($name) }}" @if(request()->routeIs($name)) aria-current="page" @endif>{{ $label }}</a>
                     @endforeach
+                    <a href="{{ route('listings.mine') }}" @if(request()->routeIs('listings.*')) aria-current="page" @endif>Moje ogłoszenia</a>
+                    <a href="{{ route('favorites') }}">Ulubione</a>
+                    <a href="{{ route('reports.mine') }}" @if(request()->routeIs('reports.mine')) aria-current="page" @endif>Moje zgłoszenia</a>
                     @if(auth()->user()->account_type === 'company')
                         <a href="{{ route('account.company') }}" @if(request()->routeIs('account.company')) aria-current="page" @endif>Dane firmy</a>
                     @endif

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const captures = process.env.STAGE04_SCREENSHOTS_DIR ?? 'test-results-stage04/screenshots';
+const captures = process.env.STAGE05_SCREENSHOTS_DIR ?? 'test-results-stage05/screenshots';
 const mobile = { width: 390, height: 844 };
 const tablet = { width: 768, height: 1024 };
 const desktop = { width: 1440, height: 1000 };
@@ -126,7 +126,7 @@ test.describe('Aplikacja z izolowanymi danymi @fixture', () => {
       await expect(page).toHaveURL(new URL("logowanie", baseURL).href);
       await context.addCookies([{
         name: 'warszawa_uslugi_session',
-        value: await readFile(process.env.STAGE04_FIXTURE_SESSION_FILE, 'utf8'),
+        value: await readFile(process.env.STAGE05_FIXTURE_SESSION_FILE, 'utf8'),
         url: baseURL,
       }]);
       const response = await page.goto('admin');

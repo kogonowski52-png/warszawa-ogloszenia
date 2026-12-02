@@ -120,3 +120,46 @@ erDiagram
 | Role i instalacja | Istniejące role i uprawnienia zachowane. Dodany pivot indywidualnych delegacji i pojedynczy rekord instalatora. |
 
 [Procedura aktualizacji](UPGRADE_STAGE_03_TO_04.md) · [Prywatność danych](USER_DATA_PRIVACY.md)
+
+## ERD fizyczny Etapu 05
+
+`2026_12_02_000005_expand_listings.php` rozszerza `listings` i dodaje dziesięć tabel. Identyfikatory, dotychczasowe media i powiązania właściciela pozostają w tych samych rekordach. Pliki `05-listings-schema.sql` i `05-listings-seed.sql` zasilają migrację i SQL aktualizacji. [Aktualizacja](UPGRADE_STAGE_04_TO_05.md)
+
+```mermaid
+erDiagram
+    USERS ||--o{ LISTINGS : posiada
+    COMPANY_PROFILES o|--o{ LISTINGS : wystawia
+    CATEGORIES ||--o{ LISTINGS : grupuje
+    LOCATIONS o|--o{ LISTINGS : lokalizuje
+    CATEGORIES ||--o| CATEGORY_LISTING_RULES : definiuje
+    LISTINGS ||--o{ LISTING_IMAGES : przechowuje
+    LISTING_IMAGES o|--o{ LISTINGS : okladka
+    LISTINGS ||--o{ LISTING_REVISIONS : wersjonuje
+    USERS o|--o{ LISTING_REVISIONS : tworzy
+    LISTINGS ||--o{ LISTING_EVENTS : rejestruje
+    USERS o|--o{ LISTING_EVENTS : wykonuje
+    LISTINGS ||--o{ LISTING_PUBLICATION_GRANTS : otrzymuje
+    USERS ||--o{ LISTING_PUBLICATION_GRANTS : posiada
+    CATEGORIES ||--o{ LISTING_PUBLICATION_GRANTS : ogranicza
+    LISTINGS ||--o{ LISTING_PUBLICATIONS : publikuje
+    USERS ||--o{ LISTING_PUBLICATIONS : rozlicza_limit
+    CATEGORIES ||--o{ LISTING_PUBLICATIONS : okresla_zakres
+    LISTING_REVISIONS o|--o{ LISTING_PUBLICATIONS : materializuje
+    LISTING_PUBLICATION_GRANTS o|--o| LISTING_PUBLICATIONS : zuzywa
+    LISTINGS ||--o{ LISTING_FAVORITES : zapisuje
+    USERS ||--o{ LISTING_FAVORITES : obserwuje
+    LISTINGS ||--o{ LISTING_REPORTS : otrzymuje
+    USERS o|--o{ LISTING_REPORTS : zglasza
+    USERS o|--o{ LISTING_REPORTS : rozpatruje
+    LISTINGS ||--o{ LISTING_DAILY_STATS : agreguje
+    USERS ||--o{ LISTING_IMPORTS : przygotowuje
+```
+
+| Obszar | Zapis i kontrola |
+|---|---|
+| Ogłoszenie | Roboczy JSON i projekcja publiczna w jednym rekordzie, unikat `owner_id,creation_key`, powiązanie firmy i okładki, PLN jako całkowita liczba groszy. |
+| Atrybuty | Wersjonowane definicje startowe i polityka JSON na kategorii. Znormalizowane wartości rekordu utrzymują typ przewidziany w definicji. |
+| Moderacja | Unikat numeru rewizji w obrębie ogłoszenia. Zdarzenia zapisują przejście, aktora, powód i klucz idempotencji. |
+| Publikacje | Rejestr zużycia kwoty limitu, rewizji i jednorazowego uprawnienia. Klucz uprawnienia publikacyjnego może wystąpić w historii tylko raz. |
+| Katalog | Indeksy cyklu, widoczności, relacji i kolejności katalogowej oraz zachowany FULLTEXT tytułu/opisu. Wirtualna kolumna `catalog_active` odpowiada za dwa stany publiczne. |
+| Tablice pomocnicze | Unikat ulubionego na parę konto–oferta, agregat na parę oferta–dzień, kolejka zgłoszeń i jednorazowy identyfikator właściciela podglądu importu. |

@@ -78,7 +78,7 @@ Koncepcja D została zaakceptowana. Implementacja i CI mogą działać w środow
 
 Podano cztery artykuły pomocy AZ.pl o parametrach, CRON, interpreterze w `.htaccess` i `php.ini`. Każde żądanie w Codex zakończyło się odpowiedzią proxy `CONNECT 403`. Wymagania Laravel 13 odczytano ze źródła dokumentacji dostawcy. [Parametry AZ.pl](https://pomoc.az.pl/kategorie/parametry-techniczne-uslug-hostingowych-w-az/) · [CRON](https://pomoc.az.pl/kategorie/jak-korzystac-z-mechanizmu-cron-w-nowym-az-pl/) · [Interpreter](https://pomoc.az.pl/kategorie/ustawienie-interpretera-za-pomoca-htaccess/) · [PHP ini](https://pomoc.az.pl/kategorie/php-ini-jak-uzywac-pliku-konfiguracyjnego-php/) · [Laravel](https://github.com/laravel/docs/blob/13.x/deployment.md)
 
-Runner CLI korzysta z funkcji PCNTL do twardego limitu pojedynczej próby. Przed włączeniem CRON potwierdzić je dla interpretera wywoływanego przez AZ.pl. Gdy dostępny jest izolowany harmonogram CLI, można wskazać prywatny runner. Opcjonalny stub `cron-5min.php` korzysta z tej samej logiki i odrzuca każde żądanie HTTP. [Procedura diagnostyczna](HOSTING_DIAGNOSTICS.md) · [Próba ZIP](INSTALLATION_AZ_PL.md)
+Runner CLI używa PCNTL do twardego limitu pojedynczej próby w trybie partii. Tryb bez PCNTL pobiera najwyżej jedno zadanie i korzysta z limitów PHP, MySQL i transportu SMTP. Gdy dostępny jest izolowany harmonogram CLI, można wskazać prywatny runner. Opcjonalny stub `cron-5min.php` korzysta z tej samej logiki i odrzuca każde żądanie HTTP. Ponowna próba otwarcia stron AZ.pl na Etapie 05 zakończyła się blokadą proxy `CONNECT 403`. [Procedura diagnostyczna](HOSTING_DIAGNOSTICS.md) · [Próba ZIP](INSTALLATION_AZ_PL.md) · [Cykl ogłoszeń](LISTING_LIFECYCLE.md)
 
 ## Konta na współdzielonym hostingu
 

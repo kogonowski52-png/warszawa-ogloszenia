@@ -75,7 +75,8 @@ if ($isolated && is_array($connection) && ! empty($connection['database']) && ! 
     }
 }
 
-$gdWebp = extension_loaded('gd') && function_exists('imagewebp') && (gd_info()['WebP Support'] ?? false);
+$gd = extension_loaded('gd') ? gd_info() : [];
+$gdWebp = function_exists('imagewebp') && ($gd['WebP Support'] ?? false);
 $imagickWebp = false;
 if (extension_loaded('imagick')) {
     try {
@@ -107,7 +108,10 @@ if (is_string($portalUrl) && preg_match('~\Ahttps://[a-z0-9.-]+(?::[0-9]{1,5})?/
 echo json_encode([
     'php' => ['version' => PHP_VERSION, 'supported' => PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 4],
     'extensions' => $extensionResults,
-    'images' => ['gd' => extension_loaded('gd'), 'imagick' => extension_loaded('imagick'), 'webp' => $gdWebp || $imagickWebp, 'gd_webp' => $gdWebp],
+    'images' => [
+        'gd' => extension_loaded('gd'), 'imagick' => extension_loaded('imagick'), 'webp' => $gdWebp || $imagickWebp, 'gd_webp' => $gdWebp,
+        'gd_jpeg' => $gd['JPEG Support'] ?? false, 'gd_png' => $gd['PNG Support'] ?? false, 'exif_orientation' => function_exists('exif_read_data'),
+    ],
     'limits' => $phpLimits,
     'mysql' => $database,
     'filesystem' => [

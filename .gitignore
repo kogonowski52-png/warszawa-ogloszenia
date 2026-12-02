@@ -25,3 +25,5 @@ deployment/diagnostics/hosting-check.local.php
 
 /portal/storage/app/private/
 /test-results-stage04/
+
+/test-results-stage05/

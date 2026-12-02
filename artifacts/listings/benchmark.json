@@ -1,0 +1,90 @@
+{
+    "php": "8.4.28",
+    "mysql": "8.4.13",
+    "results": [
+        {
+            "rows": 10000,
+            "seed_ms": 724.24,
+            "requests": {
+                "glowna": {
+                    "median": {
+                        "request_ms": 21.97,
+                        "sql_ms": 5.42,
+                        "queries": 9,
+                        "cpu_ms": 17.67,
+                        "peak_mib": 26,
+                        "html_bytes": 31244
+                    },
+                    "max_wall_ms": 59.96,
+                    "samples": 8
+                },
+                "szukaj": {
+                    "median": {
+                        "request_ms": 24.24,
+                        "sql_ms": 11.31,
+                        "queries": 7,
+                        "cpu_ms": 14,
+                        "peak_mib": 28,
+                        "html_bytes": 21848
+                    },
+                    "max_wall_ms": 44.05,
+                    "samples": 8
+                },
+                "oferta": {
+                    "median": {
+                        "request_ms": 20.52,
+                        "sql_ms": 5.99,
+                        "queries": 15,
+                        "cpu_ms": 16.28,
+                        "peak_mib": 28,
+                        "html_bytes": 14605
+                    },
+                    "max_wall_ms": 28.12,
+                    "samples": 8
+                }
+            }
+        },
+        {
+            "rows": 100000,
+            "seed_ms": 10088.38,
+            "requests": {
+                "glowna": {
+                    "median": {
+                        "request_ms": 27.16,
+                        "sql_ms": 5.02,
+                        "queries": 10,
+                        "cpu_ms": 23.02,
+                        "peak_mib": 28,
+                        "html_bytes": 32116
+                    },
+                    "max_wall_ms": 34.19,
+                    "samples": 8
+                },
+                "szukaj": {
+                    "median": {
+                        "request_ms": 112.11,
+                        "sql_ms": 94.82,
+                        "queries": 7,
+                        "cpu_ms": 18.4,
+                        "peak_mib": 28,
+                        "html_bytes": 21867
+                    },
+                    "max_wall_ms": 134.23,
+                    "samples": 8
+                },
+                "oferta": {
+                    "median": {
+                        "request_ms": 24.27,
+                        "sql_ms": 6.57,
+                        "queries": 15,
+                        "cpu_ms": 19.71,
+                        "peak_mib": 28,
+                        "html_bytes": 14669
+                    },
+                    "max_wall_ms": 33.19,
+                    "samples": 8
+                }
+            }
+        }
+    ]
+}

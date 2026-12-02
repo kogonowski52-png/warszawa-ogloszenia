@@ -21,7 +21,7 @@ final class PortalHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-        if ($request->is('konto', 'konto/*', 'admin', 'admin/*', 'logowanie', 'logowanie/*', 'rejestracja', 'odzyskaj-haslo', 'potwierdz-email', 'potwierdzenie/*', 'instalacja/*', 'wylogowanie')) {
+        if ($request->is('konto', 'konto/*', 'admin', 'admin/*', 'logowanie', 'logowanie/*', 'rejestracja', 'odzyskaj-haslo', 'potwierdz-email', 'potwierdzenie/*', 'instalacja/*', 'wylogowanie', 'dodaj', 'ulubione', 'ulubione/*', 'kontakt/*', 'zgloszenie/*')) {
             $response->headers->set('Cache-Control', 'private, no-store');
             $response->headers->set('Referrer-Policy', 'no-referrer');
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow');

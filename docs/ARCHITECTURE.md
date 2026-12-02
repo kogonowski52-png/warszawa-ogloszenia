@@ -96,3 +96,11 @@ Identity obsługuje rejestrację, hasła, tokeny e-mail, Google OAuth i weryfika
 Users oddziela dane prywatnego człowieka od danych firmy i jawnie projektuje pola publiczne. Administration korzysta z uprawnień niezależnych od nazw ról, odrębnego layoutu SaaS i transakcyjnych operacji. Po przekroczeniu zakresu uprawnień serwer odpowiada odmową. Firmy, treści, transakcje i komunikacja mogą w kolejnych etapach wykorzystać tożsamość bez kopiowania sesji i zgód. [Role](ROLES_PERMISSIONS.md) · [Prywatność](USER_DATA_PRIVACY.md)
 
 Portal przechowuje sesje w odrębnej tabeli MySQL i nadal używa cache plikowego. Poczta korzysta z kolejki MySQL. Prywatne zdjęcia i logo są oddzielone od dokumentu głównego domeny i serwowane po kontroli dostępu. Apache/PHP i prywatny CRON obsługują wykonanie na hostingu. [Instalacja](INSTALLATION_AZ_PL.md)
+
+## Etap 05 · Listings
+
+`ListingDrafts` zapisuje stan kreatora i numer edycji w MySQL. `ListingInput` normalizuje dane, a `CategoryRules` scala reguły i definicje atrybutów z przodków kategorii. `ListingLifecycle` rejestruje zdarzenia i rewizje, pobiera aktualną politykę i przełącza dane publiczne w transakcji. Blokada właściciela serializuje operacje zużywające limit lub uprawnienie. [Ogłoszenia](LISTINGS.md) · [Polityka](LISTING_PRICING_POLICY.md)
+
+`ListingMedia` koduje trzy wielkości WebP do prywatnego katalogu, a osobne trasy autoryzują właściciela, moderatora oraz odczyt publiczny. Blade renderuje katalog, szczegóły, panel właściciela i panel moderacji. Atrybuty i relacje kart są pobierane partiami, a katalog i szczegóły mają wspólny warunek widoczności. Komponenty reklamowe rezerwują identyfikatory miejsc z układu D, a przy braku emisji pozostają ukryte. [Media](LISTING_MEDIA.md) · [Moderacja](LISTING_MODERATION.md)
+
+Ulubione gościa są związane z sesją i scalane przy logowaniu. Statystyki oferty korzystają z krótkich kluczy w cache plikowym i dziennych agregatów MySQL. CRON obsługuje daty publikacji, powiadomienia, aktualizację popularności i porządkowanie, pod wspólną dzierżawą MySQL. Bieżące działanie wykorzystuje Blade i dedykowane trasy HTTP pod `/ogloszenia/`. [Cykl](LISTING_LIFECYCLE.md) · [Statystyki](LISTING_ANALYTICS.md)

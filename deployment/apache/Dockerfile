@@ -4,7 +4,7 @@ FROM php:8.4-apache
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libicu-dev libwebp-dev libjpeg62-turbo-dev libpng-dev unzip openssl \
  && docker-php-ext-configure gd --with-jpeg --with-webp \
- && docker-php-ext-install -j"$(nproc)" pdo_mysql intl gd pcntl \
+ && docker-php-ext-install -j"$(nproc)" pdo_mysql intl gd pcntl exif \
  && a2enmod rewrite headers ssl \
  && rm -rf /var/lib/apt/lists/*
 

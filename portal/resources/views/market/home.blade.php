@@ -32,7 +32,16 @@
             @endif
         </section>
 
-        <x-ui.ad-slot />
+        <section class="section listing-home-cta">
+            <div><h2>Dodaj ogłoszenie</h2><p>Sprzedaj rzecz, wynajmij lokal albo zaoferuj usługę w Warszawie.</p></div>
+            <div class="wizard-actions"><x-ui.button :href="route('listings.start')">Przejdź do kreatora</x-ui.button><x-ui.button :href="route('favorites')" secondary>Ulubione</x-ui.button></div>
+        </section>
+        @foreach($sections as $heading=>$items)
+            @if($items->isNotEmpty())
+                <section class="section"><h2>{{ $heading }}</h2><div class="listings-grid">@foreach($items as $item)<x-market.card :listing="$item" />@endforeach</div></section>
+            @endif
+        @endforeach
+        <x-ui.ad-slot placement="home" />
 
         <section class="section location-section" id="lokalizacje" aria-labelledby="places-title">
             <div class="section-head"><h2 id="places-title">Dzielnice i okolice Warszawy</h2></div>
