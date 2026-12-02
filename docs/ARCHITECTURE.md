@@ -1,0 +1,71 @@
+# Architektura aplikacji
+
+## Stos i warunek startu
+
+| Warstwa | Wybór do implementacji |
+|---|---|
+| Serwer | Laravel 13.x, najnowsza poprawka PHP 8.4 jako cel, PDO MySQL i InnoDB. Laravel 13 wspiera PHP 8.3–8.5. Zgodność całego wydania i środowiska HTTP/CRON trzeba udokumentować dla pakietu AZ.pl. |
+| Dane | MySQL 8.0+, preferowane 8.4 LTS, wersja z egzekwowanymi `CHECK`, `utf8mb4`, `DATETIME(6)` UTC, natywne prepared statements. |
+| Interfejs | Blade SSR, Tailwind CSS 4.x, Alpine.js 3.x w wariancie zgodnym z CSP. Vite 8.x i laravel-vite-plugin 3.x w CI z Node.js 24 LTS. |
+| Zależności i testy | Composer 2.x i lockfile, PHPUnit 13.x w CI na PHP 8.4 z aktualnym patchem, Playwright i GitHub Actions. Macierz PHP odpowiada faktycznie wspieranym pakietom; aktualizacje w kontrolowanych PR. |
+| Produkcja | GitHub Actions tworzy ZIP z `vendor/` i `build/` oraz SQL. PHP wykonuje żądania, a AZ.pl uruchamia krótkie zadania CRON. Poczta idzie przez SMTP. |
+
+Środowisko, wersje i daty wsparcia sprawdzać przed każdym większym wydaniem. Jeśli bramka Laravel 13 lub AZ.pl nie przejdzie, zatrzymać wybór runtime i uzgodnić kompatybilny pakiet hostingu z właścicielem. [Laravel 13](https://github.com/laravel/docs/blob/13.x/releases.md) · [Wymagania Laravel](https://github.com/laravel/docs/blob/13.x/deployment.md) · [Vite](https://github.com/vitejs/vite/blob/main/docs/guide/index.md) · [Wymagania PHPUnit](https://github.com/sebastianbergmann/phpunit/blob/13.0.0/composer.json)
+
+## Granice modułów
+
+Monolit modularny. Każdy moduł ma własne przypadki użycia, polityki, walidatory i repozytoria tam, gdzie zapytanie wymaga współdzielenia. Blade i kontrolery zależą od przypadków użycia. Moduły czytające cudze dane korzystają z jawnych zapytań/projekcji. Zmiany stanu przechodzą przez właściciela modułu.
+
+| Moduł | Dane i odpowiedzialność | Punkty styku |
+|---|---|---|
+| Identity | Użytkownicy, logowanie, weryfikacja, 2FA, uprawnienia, blokady i zgody | Role dla firm, reklamodawców i operacji administracyjnych |
+| Taxonomy & Geography | Drzewo, wersje schematów, reguły kategorii, lokalizacje | Oferty, wyszukiwanie, ceny, SEO, targetowanie |
+| Listings & Media | Rewizje, publikacja, dostępność, promocje przypisane do ofert, zdjęcia, import/eksport | Moderacja, geografia, Commerce, Search, firmy |
+| Search & Discovery | Pola wyszukiwawcze, ranking, filtry, mapa, porównanie, obserwowane i zapisane konfiguracje | Indeksy MySQL, treść publiczna, zgody na alerty |
+| Conversations | Wątki, uczestnicy, wiadomości, liczniki, powiadomienia i skrzynka | Tożsamość, blokady, listing/firmy/zlecenia, SMTP |
+| Business & Reviews | Firmy, członkowie, godziny, obszar, portfolio, leady, reputacja | Weryfikacja, oferty, zlecenia, Premium i analityka |
+| Requests | Zlecenia, oferty wykonawców, wybór i zamknięcie | Firmy, rozmowy i moderacja |
+| Trust & Safety | Zgłoszenia, kolejka moderacji, dowody, decyzje, odwołania, audyt | Listingi, firmy, wiadomości po legalnej eskalacji, reklamy i opinie |
+| Commerce | Produkty, cenniki, koszyki/zamówienia, limity, uprawnienia i abonamenty | Publikacja, reklama, firmy, księga płatności |
+| Billing | Adapter PSP, próby, zdarzenia, uzgodnienia, refund, faktury | Commerce i raporty, adapter fakturowy, SMTP |
+| Advertising | Kampanie, formaty, rezerwacje, emisja, pomiary, płatności i zgody | Billing, polityka treści, Consent, Analytics |
+| Publishing & SEO | CMS, poradniki, redakcja, menu, newsletter, metadane, sitemap, przekierowania | Taksonomia, treść publiczna i zgody |
+| Analytics | Zdarzenia, agregaty i raporty przeznaczone dla sprzedającego, firmy, reklamodawcy i administracji | Finansowe źródła z Billing, zgody, liczniki emisji i kontaktów |
+| AI | Asynchroniczne sugestie i sygnały, dostawcy, limity, historia decyzji | Moderacja, kreator, kategorie i wyszukiwarka |
+| Administration & Operations | Panel własny, diagnoza, nastawy wersjonowane, zarządzanie kopiami, CRON i instalacja | Jawne uprawnienia i przypadki użycia modułów, audyt |
+
+## Przepływy i spójność
+
+- SSR pierwszego widoku zwraca treść i metadane. Alpine obsługuje lokalne otwieranie paneli, ładowanie fragmentów i galerię. Formularze mają walidację po stronie serwera. Żądania JSON korzystają z tej samej autoryzacji i używają przewidywalnych kodów błędów.
+- Przypadek użycia zapisuje zmianę, wersję i `outbox_events` w jednej transakcji MySQL. Bounded worker publikuje zdarzenia po zatwierdzeniu transakcji. Konsumenci deduplikują po identyfikatorze i typie zadania. Synchronizacja publicznej widoczności odbywa się w tej samej transakcji co publikacja lub wycofanie. Wyszukiwarka przy odczycie dodatkowo kontroluje stan, datę wygaśnięcia i uprawnienia.
+- Odczyty uprawnień, sald, ceny i publikacji po zapisie korzystają z bazy. Widok publiczny i agregaty mogą mieć opóźnienie opisane w [budżetach](TESTING.md). Zmiana widoczności natychmiast wyklucza rekord z odczytu także przy chwilowo nieaktualnym indeksie.
+- Zdjęcia trafiają najpierw do prywatnej kwarantanny. Worker waliduje wymiary, dekoduje w ograniczonym budżecie, usuwa metadane i tworzy warianty. Publiczne wyłącznie warianty opublikowanych treści. Dozwolone wideo jako zatwierdzony URL dostawcy z listy albo plik z osobnym limitem i bezpiecznym transkodowaniem poza hostingiem, po zatwierdzeniu dostawcy.
+- Import i eksport operują na małych paczkach z `cursor`, walidacją rekordu i raportem błędów. Eksport prywatnie, krótkotrwałym podpisanym linkiem. Ochrona CSV przed interpretacją wartości jako formuł.
+- Panel, webhooki, zadania CRON, instalator i media korzystają z oddzielnych grup tras. Sekrety pozostają prywatne, a komunikacja z integracjami ma małe limity czasu i kontrolowane ponowienia.
+
+## Szukaj lokalnie
+
+SSR generuje indeks ofert wyłącznie z opublikowanej projekcji wyszukiwania. Początkowa strategia to MySQL FULLTEXT po tytule i opisie oraz znormalizowane warianty i zarządzane synonimy. Test korpusu polskich fraz ma wykazać jakość odmian, znaków diakrytycznych i krótkich słów. Parametry i ceny ograniczają się do indeksowanych pól. Zapytania wiążą parametry przez PDO. Dla filtrów listujących wiele wartości ustalić górny limit liczby wymiarów i parametrów.
+
+Promień działa przez wstępne ograniczenie zakresem punktów i obliczenie odległości po wybranych kandydatach. Dane pochodzą z kuratorowanej hierarchii miejscowości i centroidów. Publicznie pokazujemy przybliżony obszar, z wyjątkiem celowo publikowanego adresu firmy. Mapa ładuje klastry dopiero po wyborze widoku i nie pobiera nieograniczonej liczby wyników. Dostawca map i geokodowania jest wymienny. Licencję podkładu, atrybucję, retencję i regulamin geokodowania zatwierdzić przed integracją.
+
+Sortowanie ma stały tie-breaker po identyfikatorze, a udział płatnego rankingu osobny limit i etykietę. Głęboka paginacja korzysta z keyset dla stabilnych sortowań, a indeksowalne strony kategoriowe z jawnego budżetu paginacji. Zapisane wyszukiwania przechowują wersjonowaną listę dozwolonych filtrów i obsługują rezygnację z alertów.
+
+## Konto, ruch i harmonogram
+
+- Sesje plikowe na pojedynczym hoście AZ.pl z prywatną ścieżką i czyszczeniem. Cache plikowy dla widoków, kalkulacji i krótkich odczytów, blokady finansowe i zadaniowe w InnoDB. Atomowość i invalidacja cache na zdarzeniach z testem. Brak trwałych połączeń PDO.
+- Rozmowy odświeżane przez krótki polling z kursorem i `ETag`. Parametr `poll_interval_seconds` zarządzany w zatwierdzonych widełkach, początkowo 30 s w aktywnym wątku, co najmniej 15 s. Po ukryciu karty przerwa, po błędach backoff z jitterem. Liczniki i wątek pobierane jednym żądaniem, bez ponownego ściągania historii. WebSocket opcjonalny jako osobna decyzja.
+- Szybkie żądania odcinają obciążenie i przesuwają wysyłki, miniatury, eksporty, agregaty, odnawianie, faktury, przetwarzanie webhooków i AI do kolejki bazodanowej. Cron korzysta z pojedynczego lease, niewielkich paczek, różnej częstotliwości wg zadania i przywraca pracę po awarii. [Mechanizm AZ.pl](HOSTING_AZ_PL.md)
+- AI ma porty dla generowania tekstu, klasyfikacji, scoringu i wyszukiwania. Wnioski oznaczamy jako sugestie, moderacja zatwierdza decyzję, użytkownik może edytować opis. Kontroler kosztów egzekwuje limit na konto i globalny limit dzienny przed wysłaniem. Dane są minimalizowane, sekrety prywatne, odpowiedź walidowana schematem. Awaria, czas odpowiedzi lub brak zgody pozostawiają klasyczną ścieżkę. Wyszukiwanie semantyczne korzysta z adaptera opcjonalnego dostawcy po decyzji o ochronie danych i koszcie, z wynikami sprawdzanymi w MySQL.
+- PWA ma scope `/ogloszenia/`, wersjonowane assety i offline tylko dla publicznej powłoki. Wyklucza widoki prywatne, koszyki, webhooki i sesje oraz usuwa obce wersje cache portalu przy aktywacji.
+
+## Kontrakty adresów
+
+| Powierzchnia | Wzorzec względny względem `/ogloszenia/` |
+|---|---|
+| Główna i wyniki | `/`, `/szukaj?q=…`, `/k/{slug}`, `/w/{lokalizacja}`, `/k/{slug}/w/{lokalizacja}` |
+| Oferta i firma | `/o/{public_id}/{slug}`, `/firma/{public_id}/{slug}`, `/zlecenia` |
+| Konto i operacje | `/konto`, `/panel-firmy`, `/reklamodawca`, `/admin` |
+| Integracje | `/integracje/platnosci/{operator}/webhook`, `/platnosci/powrot/{public_id}`, `/sitemap.xml` |
+
+Konfiguracja serwerowa ufa tylko właściwej domenie i zaufanym proxy. Generowanie tras, zasobów, linków podpisanych i webhooków ma testy na HTTPS w podkatalogu. [WDROŻENIE](DEPLOYMENT.md) · [SEO](SEO_STRATEGY.md)

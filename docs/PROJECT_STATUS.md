@@ -1,0 +1,44 @@
+# Raport Etapu 01
+
+2 grudnia 2026. Dokumentacja i koncepcje gotowe do przeglądu właściciela. Stan początkowy to pusty checkout w `warszawa-ogloszenia`. Zakres wykonania objął projekt architektury i samodzielny podgląd prototypów. Fundament Laravel przewidziano w Etapie 03.
+
+## Dostarczone pliki
+
+| Element | Pliki |
+|---|---|
+| Instrukcje i pełny projekt | [AGENTS.md](../AGENTS.md), [README.md](../README.md), 19 dokumentów projektu, w tym [wymagania](REQUIREMENTS.md), [architektura](ARCHITECTURE.md), [model danych](DATABASE.md), [profil AZ.pl](HOSTING_AZ_PL.md) i [23 etapy](ROADMAP.md). |
+| Koncepcje | [Przełącznik](../prototypes/index.html), [A · Modern Marketplace](../prototypes/concept-a/index.html), [B · Metropolitan Warsaw](../prototypes/concept-b/index.html) i [C · Commercial Premium](../prototypes/concept-c/index.html). Każda zawiera osobny logotyp SVG, trzy widoki, motyw i układ strony głównej. |
+| Materiały | Lokalne WebP, SVG, WOFF2 i licencje w `prototypes/shared/`, szczegóły w [opisie projektu wizualnego](DESIGN_SYSTEM.md). |
+| Narzędzia | [Serwer podglądu](../scripts/serve.mjs), [konfiguracja Playwright](../playwright.config.js), [testy ścieżek](../tests/prototypes.spec.js), [testy rozdzielczości i zrzutów](../tests/screenshots.spec.js) oraz [workflow](../.github/workflows/prototypes.yml). |
+| Artefakty | 36 zrzutów rozdzielczości 1440 × 1000, 1920 × 1080, 768 × 1024 i 390 × 844 i 3 zrzuty całych stron głównych w [artifacts/screenshots](../artifacts/screenshots/). |
+
+[Pełna główna A](../artifacts/screenshots/concept-a-home-full.png) · [Pełna główna B](../artifacts/screenshots/concept-b-home-full.png) · [Pełna główna C](../artifacts/screenshots/concept-c-home-full.png)
+
+## Weryfikacja wykonana
+
+Node.js 24.22.3, Playwright 1.65.2, axe-core/playwright 4.12.1, Chromium 156.0.8078.79, serwer lokalny pod `/ogloszenia/`. Instalację zależności powtórzono z `package-lock.json`. [Instrukcja uruchomienia](../README.md)
+
+| Kontrola | Wynik |
+|---|---|
+| `CI=true PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm test -- --reporter=list` | 64 zaliczone w 40,3 s, 0 nieudanych, 0 pominiętych. |
+| Ścieżki i semantyka | 19 testów zachowań, w tym przełącznik, sekcje, wyszukiwanie i filtry, sort, galeria, obserwowanie, menu mobilne, focus dialogu i stan pusty. |
+| Dostępność automatyczna | 9 kontroli axe WCAG 2.0/2.1 A/AA, bez naruszeń w badanych stanach. |
+| Widoki i bitmapy | 36 przypadków, wszystkie zasoby lokalne się wczytały, bez błędów konsoli i poziomego przepełnienia strony w macierzy. Zapisano 39 PNG i sprawdzono ich rozmiary. |
+| Przegląd wzrokowy | Sprawdzono kompozycje i odstępy na desktopie, tablecie i mobile. Poprawiono pełną widoczność pola lokalizacji na tablecie, łączenie tekstu reklamy C i położenie akcji pod galerią B. |
+| Workflow i zależności | Sprawdzono strukturę YAML i istnienie wskazanych wersji akcji. Audyt npm nie zgłosił podatności. Przebieg GitHub Actions oczekuje na gałąź zdalną i PR. |
+
+## Decyzje i ograniczenia
+
+- Modularny Laravel 13 z PHP 8.4 po potwierdzeniu zgodności AZ.pl, Blade/Tailwind/Alpine i MySQL 8.0+. Kolejki bazodanowe, CRON z krótkimi partiami, plikowy cache, SMTP i polling wiadomości. Node.js i Composer pracują w CI. Paczka ZIP/SQL jest przewidziana w Etapie 22. [Architektura](ARCHITECTURE.md)
+- Granice publiczne i prywatne oraz prefiks obowiązują dla routingu, assetów, sesji, webhooków, sitemap i PWA. Reguła robots domeny oraz sposób uruchomienia CRON na AZ.pl wymagają sprawdzenia. [Wdrożenie](DEPLOYMENT.md)
+- Domeny oficjalnej pomocy AZ.pl zwróciły `CONNECT 403` z proxy środowiska. W szkicu środowiska Codex zapisano propozycję dopuszczenia `az.pl` i `pomoc.az.pl`. Dokument [HOSTING_AZ_PL](HOSTING_AZ_PL.md) rozróżnia wymagania przekazane przez właściciela, założenia projektowe i pozycje do potwierdzenia po uzyskaniu dostępu oraz na wybranym pakiecie. Testy produkcyjnych parametrów hostingu, integracji i instalacji są zaplanowane w dalszych etapach.
+- Zarządzany Chromium blokuje schemat `file://` przez politykę środowiska. Weryfikacja i instrukcja podglądu korzystają z lokalnego HTTP. W Etapie 01 wykonano testy w Chromium. Testy Firefox i WebKit zaplanowano w [strategii](TESTING.md).
+- Zmiany do PR przygotowano na lokalnej gałęzi `etap-01/prototypy-i-architektura` ze wspólną podstawą `main`. Odczyt `origin` zakończył się poprawnie i zwrócił pustą listę referencji. Zdalny PR będzie możliwy po publikacji obu gałęzi.
+
+## Do zatwierdzenia i następny etap
+
+1. Właściciel wybiera A, B lub C oraz zatwierdza priorytet zdjęcia, oprawę cennika i zagęszczenie reklamy.
+2. Etap 02 zamienia wybraną koncepcję w jeden system tokenów i komponentów, dopracowuje stany adaptacyjne, dostępność, tabele, formularze i sloty reklamowe oraz definiuje odbiór komponentów dla Blade/Tailwind.
+3. Przed Etapem 03 potwierdzić oficjalne reguły AZ.pl i wynik diagnostyki pakietu, zwłaszcza zgodność PHP i MySQL, izolację katalogów, rewrite i prywatny CRON. Przed wydaniem tekstów prawnych i aktywacją integracji potrzebne są właściwe akceptacje.
+
+[Plan i warunki odbioru](ACCEPTANCE_CRITERIA.md)

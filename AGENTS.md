@@ -1,0 +1,9 @@
+# Instrukcje dla agentów Warszawa Usługi
+
+- Pracuj w istniejącym klonie i realizuj wyłącznie uzgodniony etap z [harmonogramu](docs/ROADMAP.md). Przed Etapem 02 potrzebna jest decyzja właściciela o kierunku graficznym. Laravel rozpoczyna się w Etapie 03 po akceptacji design systemu i weryfikacji hostingu.
+- Traktuj [wymagania](docs/REQUIREMENTS.md), [ograniczenia AZ.pl](docs/HOSTING_AZ_PL.md) i [kryteria odbioru](docs/ACCEPTANCE_CRITERIA.md) jako obowiązujące. Aktualizuj dokumentację powiązaną ze zmianą i dopisuj wykonane kontrole do [statusu](docs/PROJECT_STATUS.md).
+- Produkcja działa po polsku, w PLN, pod `https://warszawa-uslugi.pl/ogloszenia/`. Daty pokazuj w `Europe/Warsaw`, przechowuj znaczniki czasu w UTC. Zachowuj izolację strony głównej domeny, ścieżek, cookies i plików prywatnych.
+- Celuj w najnowszą poprawkę PHP 8.4 i Laravel 13 po potwierdzeniu zgodności AZ.pl oraz w MySQL 8.0+. Buduj zależności i assety w CI. Wydanie musi dać się zainstalować i zaktualizować przez FTP/FTPS oraz phpMyAdmin. Produkcja używa bazy, cache plikowego i krótkiego CRON bez publicznego endpointu.
+- W modułach egzekwuj uprawnienia po stronie serwera. Stosuj transakcje, unikalne klucze i idempotencję przy zdarzeniach finansowych, publikacji, limitach i zadaniach. Zapisuj źródło danych raportów. Sekrety i dane klientów trzymaj poza repozytorium i paczkami.
+- Przykładowe dane prezentacyjne należą wyłącznie do `prototypes/`. Testy produkcyjnych modułów używają izolowanych fixture i sandboxów integracji. Zachowuj obowiązkowe kontrolki CI i stan istniejących danych. Wdrożenie wymaga jawnego zatwierdzenia.
+- Po zmianie prototypu uruchom `npm test` i odśwież powiązane zrzuty. Raportuj faktyczne testy, ograniczenia i decyzje do akceptacji. Dokumenty prawne wymagają weryfikacji przed publikacją.

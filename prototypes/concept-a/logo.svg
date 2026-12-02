@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="48" viewBox="0 0 216 48">
+  <title>Warszawa Usługi</title>
+  <rect x="1" y="2" width="44" height="44" rx="9" fill="#c9ef72"/>
+  <path d="M10 15h5l4.3 14.8L23 19h4l3.8 10.8L35 15h4l-6.1 20h-4.1L25 24.7 21.3 35h-4.7z" fill="#193429"/>
+  <text x="54" y="30" fill="#193429" font-family="system-ui,sans-serif" font-size="19" font-weight="800" letter-spacing="-.65">Warszawa Usługi</text>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "name": "warszawa-uslugi-prototypy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "^24.0.0" },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "playwright test",
+    "test:screenshots": "playwright test tests/screenshots.spec.js",
+    "test:flows": "playwright test tests/prototypes.spec.js"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.12.1",
+    "@playwright/test": "1.65.2"
+  }
+}

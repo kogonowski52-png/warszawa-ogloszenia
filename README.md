@@ -1,0 +1,41 @@
+# Warszawa Usługi
+
+Projekt komercyjnego portalu z ogłoszeniami, katalogiem firm i giełdą zleceń z Warszawy i okolic. Planowany adres to `https://warszawa-uslugi.pl/ogloszenia/` na współdzielonym AZ.pl. Repozytorium obejmuje Etap 01, czyli dokumentację i prototypy z danymi demonstracyjnymi.
+
+## Podgląd koncepcji
+
+W katalogu repozytorium uruchom lokalny serwer Node.js 24. Strona [prototypes/index.html](prototypes/index.html) jest wspólnym przełącznikiem koncepcji.
+
+```bash
+npm run dev
+```
+
+W przeglądarce otwórz `http://127.0.0.1:4173/ogloszenia/`. Serwer nie potrzebuje bazy, PHP ani zależności npm. Lokalny prefiks odpowiada planowanej ścieżce produkcyjnej.
+
+| Koncepcja | Strona główna | Wyniki | Szczegóły | Pełny zrzut głównej |
+|---|---|---|---|---|
+| A · Modern Marketplace | [Główna](prototypes/concept-a/index.html) | [Lista](prototypes/concept-a/lista.html) | [Oferta](prototypes/concept-a/ogloszenie.html?id=mieszkanie-powisle) | [Zrzut A](artifacts/screenshots/concept-a-home-full.png) |
+| B · Metropolitan Warsaw | [Główna](prototypes/concept-b/index.html) | [Lista](prototypes/concept-b/lista.html) | [Oferta](prototypes/concept-b/ogloszenie.html?id=mieszkanie-powisle) | [Zrzut B](artifacts/screenshots/concept-b-home-full.png) |
+| C · Commercial Premium | [Główna](prototypes/concept-c/index.html) | [Lista](prototypes/concept-c/lista.html) | [Oferta](prototypes/concept-c/ogloszenie.html?id=mieszkanie-powisle) | [Zrzut C](artifacts/screenshots/concept-c-home-full.png) |
+
+Wypróbuj wyszukiwanie „powislu” w Śródmieściu, przejdź do mieszkania i zmień zdjęcie. Serce zapisuje ofertę w pamięci przeglądarki. Dane i akcje w oknach dialogowych mają charakter demonstracyjny.
+
+## Testy i zrzuty
+
+```bash
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Linux może wymagać też zależności systemowych z `npx playwright install --with-deps chromium`. W środowisku z kompatybilnym Chromium można użyć `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm test`. Przy katalogu domowym tylko do odczytu podaj cache instalacji przez `npm ci --cache /tmp/warszawa-npm-cache`.
+
+`npm run test:flows` uruchamia testy zachowań i dostępności, a `npm run test:screenshots` odtwarza zrzuty. Wyniki w [artifacts/screenshots/](artifacts/screenshots/) mają nazwy `concept-{a,b,c}-{home,list,detail}-{szerokość}x{wysokość}.png`. Matryca obejmuje 1440 × 1000, 1920 × 1080, 768 × 1024 i 390 × 844. Zrzuty całych stron głównych mają końcówkę `-home-full.png`.
+
+## Dokumentacja
+
+- Plan, wymagania, etapy i wyniki [MASTER_PLAN](docs/MASTER_PLAN.md) · [REQUIREMENTS](docs/REQUIREMENTS.md) · [ROADMAP](docs/ROADMAP.md) · [ACCEPTANCE_CRITERIA](docs/ACCEPTANCE_CRITERIA.md) · [PROJECT_STATUS](docs/PROJECT_STATUS.md)
+- Stos, dane i hosting [ARCHITECTURE](docs/ARCHITECTURE.md) · [DATABASE](docs/DATABASE.md) · [HOSTING_AZ_PL](docs/HOSTING_AZ_PL.md) · [DEPLOYMENT](docs/DEPLOYMENT.md)
+- Projekt, użytkownik i SEO [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) · [USER_FLOWS](docs/USER_FLOWS.md) · [CATEGORIES](docs/CATEGORIES.md) · [SEO_STRATEGY](docs/SEO_STRATEGY.md)
+- Operacje portalu [MONETIZATION](docs/MONETIZATION.md) · [PAYMENTS](docs/PAYMENTS.md) · [ADVERTISING](docs/ADVERTISING.md) · [ADMIN_PANEL](docs/ADMIN_PANEL.md)
+- Jakość i zasady pracy [SECURITY](docs/SECURITY.md) · [TESTING](docs/TESTING.md) · [AGENTS](AGENTS.md)

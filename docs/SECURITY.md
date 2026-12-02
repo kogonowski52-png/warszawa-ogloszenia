@@ -1,0 +1,38 @@
+# Bezpieczeństwo, prywatność i zgodność
+
+## Model zagrożeń
+
+Chronione zasoby obejmują konta i sesje, wiadomości, dokumenty weryfikacji, dane płatności i faktur, klucze integracji, oryginały zdjęć, dane administracyjne i kopie. Granice to klient, kontroler Laravel, prywatna część hostingu, baza MySQL, CRON i dostawcy. Granice dostępu są egzekwowane na każdym zasobie i dla każdego konta organizacji. [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+
+| Ryzyko | Mechanizm i dowód w testach |
+|---|---|
+| Poświadczenia i sesja | Haszowanie Argon2id z parametrami sprawdzonymi na AZ.pl, 2FA TOTP, jednorazowe kody odzyskiwania, reset z wygasającym tokenem. Rotacja identyfikatora po logowaniu i zmianie uprawnień, unieważnienie sesji. Cookies z unikalną nazwą, Secure, HttpOnly dla sesji, SameSite=Lax i Path=/ogloszenia/. Host-only. |
+| CSRF i logowanie zewnętrzne | Token dla operacji przeglądarkowych zmieniających stan, OAuth state i PKCE gdzie wspierane, dozwolone powroty w prefiksie, świadome wiązanie tożsamości. Webhook ma ścisły wyjątek i weryfikację kryptograficzną operatora. |
+| XSS | Blade domyślnie ucieka treść, redakcyjny HTML przechodzi serwerowy sanitizer z allowlist. CSP ogranicza skrypty i ramki wg decyzji o zaufanych dostawcach. Bez wykonywania przesłanego SVG, HTML i skryptów reklam. |
+| Wstrzyknięcia i SSRF | Parametryzacja PDO, lista dozwolonych sortowań i filtrów. Integracje używają docelowych endpointów z konfiguracji. Walidacja URL, protokołu, redirectów i celu w dozwolonej liście. |
+| IDOR i organizacje | Policies sprawdzają właściciela, członkostwo i akcję przy każdym odczycie, zapisie, wysyłce, żądaniu statystyk i eksporcie. Losowy publiczny identyfikator uzupełnia kontrolę dostępu. |
+| Pliki | Limity liczby, wymiaru, pikseli i bajtów, Fileinfo oraz faktyczne dekodowanie. Losowe nazwy, prywatna kwarantanna, brak wykonywania uploadów, zapis po walidacji, re-encode WebP/JPEG, usuwanie EXIF, dozwolone rozszerzenia i ochrona przed bombami dekompresji. Prywatne załączniki z krótkim podpisem i autoryzacją. |
+| Nadużycia i boty | Oddzielne limity na konto, identyfikator i rozważnie przetwarzany adres źródłowy dla logowania, tworzenia ofert, kontaktu, zgłoszeń, API, CRON i AI. W razie wzrostu ryzyka stopniowana kontrola antybotowa z alternatywą dostępności i prywatności. |
+| Integracje finansowe | Podpisy, sekwencje i idempotencja w bazie, ograniczona ścieżka kluczy, reautoryzacja wrażliwych operacji, uzgodnienie i mechanizm cofnięcia. |
+| Konfiguracja współdzielona | Prywatne ścieżki poza docroot, minimalne uprawnienia MySQL i FS, CRON uruchamiany prywatnie, `APP_DEBUG=false`, brak pliku `.env` w dostępnym obszarze, kontrola hosta i HTTPS. HTTP 403/404 na pliki niedostępne. |
+| Łańcuch dostaw i audyt | Lockfile, dependency review, kontrolowane wersje GitHub Actions, skan redakcji sekretów i podatności na każde wydanie. Redakcja logów, aktor, operacja, znacznik czasu, obiekt i korelacja. Dostęp do audytu oddzielny i operacje wrażliwe monitowane. |
+
+Nagłówki bezpieczeństwa zakresowe dla prefiksu, w tym `X-Content-Type-Options`, `Referrer-Policy` i ograniczenie osadzania przez CSP. Politykę HSTS dla całej domeny uzgadnia właściciel domeny. Dla statycznych publicznych wariantów zdjęć reguła rewalidacji/purge pozwala ograniczyć widoczność po wycofaniu oferty. Oryginały, profile prywatne, czaty i faktury nie są przechowywane przez service workera.
+
+## RODO i zgody
+
+Właściciel z prawnikiem przygotuje rejestr czynności, podstawy prawne, listę procesorów, powierzenie i transfery. Dane kontaktowe użytkownika, adres, telefon i wiadomości ujawnia się w minimalnym zakresie. Zgody analityczne, reklamowe i newsletterowe odrębne, widoczne odrzucenie i cofnięcie, wersjonowane pokwitowania. Mechanizmy konieczne do bezpieczeństwa i sesji mają dokumentowaną podstawę. Pomiar reklamy, AdSense, Google Analytics, mapy, AI i dostawcy poczty są objęci kontrolą celu, zakresu i transferów.
+
+Eksport, poprawa i usunięcie używają potwierdzenia tożsamości. Usunięcie wyłącza konto i projekcje publiczne, a zakres prywatnych danych przechodzi wstrzymanie i anonimizację/retencję zgodnie z zatwierdzoną polityką, w tym dokumentami księgowymi. Wstępne operacyjne TTL do zatwierdzenia to token resetu do 60 min, prywatny eksport do 24 h, nieudany plik w kwarantannie do 7 dni, logi techniczne do 30 dni. Retencję rozmów, kopii, dowodów DSA i ewidencji finansowej zatwierdzają odpowiednie role. Odtworzenie kopii stosuje rejestr obowiązujących usunięć przed powrotem do ruchu. [RODO](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
+
+## DSA i procedury
+
+Zakwalifikować usługi hostingu, platformy i ewentualnego internetowego handlu oraz obowiązki i wyłączenia odpowiednie do skali i roli podmiotu. Weryfikacja obejmuje zasady w regulaminie, punkt kontaktu, zgłoszenie treści nielegalnej, moderację, uzasadnienia decyzji, odwołania, transparentność reklam i systemu rekomendacji oraz sprawozdawczość w wymaganym zakresie. Jeżeli przepisy mają zastosowanie, ocenić identyfikowalność przedsiębiorców, ogłaszanie podstaw i dane reklamodawcy. Obsługiwać ochronę małoletnich i niedozwolone kategorie. [DSA](https://eur-lex.europa.eu/eli/reg/2022/2065/oj)
+
+Proces zgłoszenia nadaje ID sprawy i potwierdza odbiór. Moderator weryfikuje podstawę, ogranicza dostęp w razie potrzeby, dokumentuje powód i zawiadamia uprawnione strony bez ujawniania zgłaszającego ponad podstawę prawną. Odwołanie otrzymuje termin i niezależną kolejkę, a decyzja historię. Incydent bezpieczeństwa ma ścieżkę eskalacji, zachowanie dowodów oraz ocenę obowiązku powiadomienia i terminów przez właściciela i opiekuna prywatności.
+
+**Regulaminy, polityki prywatności, informacje DSA, zgody i dokumenty prawne wymagają weryfikacji przed publikacją.**
+
+## Kopie i reakcja
+
+Szyfrowane kopie DB, prywatnych plików i wariantów końcowych z manifestem, poza katalogiem publicznym i dodatkowo poza kontem AZ.pl. Dostęp przywracania ograniczony i audytowany. Rotacja w granicach polityki, okresowy test do odizolowanego środowiska, pomiar RPO/RTO, przywracanie wybranych zakresów i próba przerwanego wdrożenia. Podmiana kodu nie cofa dowolnie bazy. [Wdrożenie](DEPLOYMENT.md)

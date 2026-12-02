@@ -1,0 +1,65 @@
+# Model danych
+
+Model logiczny dla MySQL/InnoDB. Nazwy tabel i kluczy ustalają kontrakt Etapu 03. Migracje i weryfikowany plik SQL będą jednym łańcuchem wersji. Identyfikator wewnętrzny `BIGINT UNSIGNED`, stabilne publiczne `ULID` z unikalnym indeksem, FK jawne, `DATETIME(6)` w UTC. Tekst `utf8mb4`, uporządkowana normalizacja polskich nazw, pola kodów, identyfikatorów i hashy z binarną kolacją. Kwoty w groszach jako liczby całkowite, `currency CHAR(3)`, plany ceny z VAT, netto, brutto i walutą jako niezmienny snapshot. Podpisy i dokładne dane finansowe korzystają z kontraktu operatora.
+
+## Relacje
+
+```mermaid
+erDiagram
+  USERS ||--o{ LISTINGS : wystawia
+  USERS ||--o{ COMPANY_MEMBERS : uczestniczy
+  COMPANIES ||--o{ COMPANY_MEMBERS : udziela_dostepu
+  COMPANIES o|--o{ LISTINGS : firmowe
+  CATEGORIES ||--o{ CATEGORY_SCHEMA_VERSIONS : wersjonuje
+  CATEGORY_SCHEMA_VERSIONS ||--o{ LISTING_REVISIONS : waliduje
+  LISTINGS ||--o{ LISTING_REVISIONS : przechowuje
+  LOCATIONS ||--o{ LISTINGS : lokalizuje
+  CONVERSATIONS ||--o{ MESSAGES : zawiera
+  ORDERS ||--|{ ORDER_ITEMS : rozlicza
+  ORDERS ||--o{ PAYMENT_ATTEMPTS : przyjmuje
+  PAYMENT_ATTEMPTS ||--o{ PAYMENT_EVENTS : uzgadnia
+  ORDER_ITEMS ||--o{ ENTITLEMENTS : przyznaje
+  AD_CAMPAIGNS ||--o{ AD_RESERVATIONS : rezerwuje
+  AD_PLACEMENTS ||--o{ AD_RESERVATIONS : alokuje
+  MODERATION_CASES ||--o{ MODERATION_DECISIONS : zapisuje
+```
+
+## Tabele domenowe
+
+PK i kolumny audytowe są domyślne. W tabeli wskazano istotne relacje, indeksy i ograniczenia.
+
+| Obszar | Tabele i pola kluczowe | Ograniczenia i dostęp |
+|---|---|---|
+| Tożsamość | `users(email_normalized, verified_at, status, password_hash, account_type)`, `user_profiles(user_id, display_name, public_id, home_location_id)`, `oauth_identities(user_id, provider, subject)`, `totp_credentials`, `recovery_codes`, `phone_verifications` | Unikalny e-mail i (provider, subject). TOTP szyfrowane, kody zapasowe haszowane, krótkie TTL weryfikacji telefonu. |
+| RBAC | `roles`, `permissions`, `role_permissions`, `user_roles`, `company_members(company_id, user_id, role, status)`, `advertiser_members` | Unikalne pary wiązań. Brak dziedziczenia uprawnień poza przyznaną organizację. |
+| Prywatność | `consent_receipts(user_id?, pseudonym, purpose, state, policy_version, collected_at)`, `user_blocks(actor_id, target_id)`, `privacy_requests`, `activity_events` | Indeks użytkownik/czas; odtworzenie i cofnięcie zgody. Roli finansów i moderatora udostępniać wyłącznie potrzebne pola. |
+| Kategorie | `categories(parent_id?, slug, path, active, sort_order)`, `category_paths(ancestor_id, descendant_id, depth)`, `category_schema_versions(category_id, version, status)`, `attribute_definitions(key, type, unit)`, `category_attributes(schema_id, attribute_id, required, filterable, validation, sort_order)`, `attribute_options`, `category_policies(category_id, effective_from, limits, payment_rule_id)` | Uzgodnione unikalne slugi tras, zakaz cykli po blokadzie zmian drzewa, unikalne pary indeksu ścieżek i zablokowane użyte schematy. |
+| Lokalizacje | `locations(parent_id?, kind, teryt_code?, slug, name, center_lat, center_lon, public_searchable)`, `location_aliases`, `location_paths` | Utrwalony TERYT/licencja, unikalny slug publiczny w ustalonym typie, indeksy rodzic i znormalizowana nazwa. Źródło i data aktualizacji w metadanych. |
+| Oferty | `listings(public_id, owner_id, company_id?, category_id, location_id, status, availability, live_revision_id?, draft_revision_id?, published_at, expires_at)`, `listing_revisions(listing_id, schema_id, title, slug, body, price_minor, price_kind, edit_version)`, `listing_events` | Indeksy (status, category_id, published_at, id), (status, location_id, published_at, id), (status, expires_at, id), (owner_id, status, id). Wersja edycji i blokada publikacji przy przejściu stanu. |
+| Atrybuty i wyszukiwanie | `revision_attributes(revision_id, attribute_id, encoded_value)`, `listing_search(listing_id, category_id, location_id, keywords, price_minor, published_at, lat, lon, popularity_score)`, `listing_attribute_numbers`, `listing_attribute_options`, `listing_attribute_flags` | FULLTEXT i indeksy per faktyczny filtr (attribute_id, value, listing_id). Wartości wielokrotne z kluczem (listing_id, attribute_id, option_id). Kanoniczna rewizja jest źródłem prawdy. |
+| Media | `media_assets(owner_id, scope, mime, state, bytes, width, height, checksum, private_key)`, `media_variants(asset_id, variant, width, height, public_key?)`, `listing_media(revision_id, asset_id, position, alt)`, `company_media`, `job_media`, `ad_creative_media` | Losowe klucze, pary FK, pozycje unikalne w rewizji, brak publicznego odczytu pliku źródłowego. |
+| Powracanie | `listing_favorites(user_id, listing_id)`, `saved_searches(user_id, query_version, filters, alerts_enabled)`, `saved_search_deliveries`, `comparison_items(user_id, listing_id, category_id)` | Deduplikacja par, limit przed zapisem, usunięcie lub anonimizacja powiązań prywatnych po żądaniu. |
+| Import/eksport | `import_batches(actor_id, input_asset_id, state, cursor, checksum)`, `import_rows(batch_id, row_number, state, error_code)`, `export_requests(actor_id, scope, state, expires_at, result_asset_id)` | (batch_id, row_number) unikalne; wznawianie idempotentne, dane prywatne i TTL. |
+| Rozmowy | `conversations(public_id, listing_id?, lead_id?, job_id?, updated_at)`, `conversation_members(conversation_id, user_id, last_read_id, unread_count)`, `messages(conversation_id, author_id, client_message_id, body, created_at)`, `notifications`, `notification_preferences` | Członkostwo i blokada kontrolowane przy każdej operacji. (conversation_id,id) oraz unikalne (conversation_id,author_id,client_message_id). Powiadomienia z deduplikacją zdarzenia. |
+| Firmy | `companies(public_id, slug, legal_name, nip?, verification_state, published_at)`, `company_profiles`, `company_services`, `company_service_areas`, `opening_hours`, `opening_exceptions`, `portfolio_items`, `company_verifications`, `leads(company_id, requester_id, condition, source)` | Odrębne dane publiczne i dokumenty weryfikacji. Godziny lokalne z wyjątkami daty, daty wyjątków w Warszawie. HMAC znormalizowanego NIP do wykrycia konfliktu, wyjątkowe profile wiązane ręcznie. |
+| Opinie i reputacja | `reviews(author_id, company_id?, seller_id?, eligibility_ref, state, score)`, `review_responses(review_id, company_member_id, body)`, `reputation_snapshots` | Unikalna opinia dla dowodu interakcji i autora, jedna odpowiedź firmy z historią moderacji. Agregacja tylko dopuszczonych opinii. |
+| Zlecenia | `job_requests(public_id, requester_id, category_id, location_id, budget_minor?, due_at, status)`, `job_bids(job_id, bidder_id, company_id?, state, price_minor?)`, `job_assignments(job_id, bid_id, selected_by)` | Unikat `job_id` w wyborach przy pojedynczej realizacji, budżet chroniony odrębnymi uprawnieniami jeżeli prywatny. |
+| Zaufanie | `moderation_cases(public_id, reason, priority, state, target_kind, entitlement_context)`, `reports(case_id, reporter_id?, channel, evidence_asset_id?)`, `moderation_decisions`, `appeals`, `admin_audit_events(actor_id, action, entity_ref, safe_diff, correlation_id)` | Źródło i dowód poza publiczną prezentacją. Tabele łączące cele ze sprawami według typu i z FK. Zapis audytu bez kluczy, treści rozmów i danych kart. |
+| Taryfy i limity | `products`, `price_versions(product_id, amount_minor, tax_rule_id, starts_at, ends_at, revision)`, `product_bundles`, `quota_buckets(owner_id, policy_id, period_start, capacity, used)`, `quota_movements`, `discount_codes`, `discount_redemptions`, `referrals` | Blokada wiersza licznika, księga ruchów z kluczem operacji, historia ceny bez nadpisania. Jedno rozliczenie nagrody za spełniony warunek. |
+| Zamówienia | `orders(public_id, buyer_id, state, currency, total_minor, expires_at)`, `order_items(order_id, product_id, quantity, pricing_snapshot, target_public_id)`, `entitlements(order_item_id, holder_id, type, units, starts_at, expires_at)`, `entitlement_movements`, `subscriptions`, `subscription_periods`, `listing_promotions` | Klucz (order_item_id,type, holder_id) dla wykonania pozycji, transakcyjna konsumpcja części pakietu i historia. |
+| Płatności | `payment_attempts(order_id, provider, merchant_ref, external_ref?, state, amount_minor)`, `payment_events(provider, event_key, payload_hash, received_at, processed_at, state)`, `ledger_entries(order_id, operation_key, account, signed_amount_minor, effective_at)`, `refunds(payment_attempt_id, request_key, amount_minor, state)`, `reconciliation_runs` | Unikalne (provider,merchant_ref), (provider,external_ref), (provider,event_key), (operation_key,account). Projekcja księgi uzgadniana z PSP, źródła nieedytowalne. |
+| Faktury | `invoice_requests(order_id, source_key, legal_snapshot, state)`, `invoices(number?, external_ref?, storage_asset_id?, currency, amount_minor, issued_at)`, `invoice_corrections` | Unikalny klucz źródła, ograniczony dostęp, wersjonowane korekty. Retencja ustalona po ocenie prawnej. |
+| Reklamy | `advertisers`, `ad_placements(key, format, capacity, devices, active)`, `ad_campaigns(advertiser_id, order_id?, state, starts_at, ends_at)`, `ad_reservations(campaign_id, placement_id, starts_at, ends_at, expires_at, state)`, `placement_inventory(placement_id, bucket_start, used)`, `ad_creatives`, `ad_targets`, `ad_events`, `ad_daily_metrics` | Unikat na slocie/koszyku czasu oraz zdarzeniu, rezerwacja z blokadą w kolejności czasowej. Wersje kreacji, zakres zasłonięcia i fallback. |
+| Redakcja, SEO | `cms_pages`, `cms_revisions`, `articles`, `site_menus`, `menu_entries`, `email_templates`, `newsletter_subscriptions`, `newsletter_deliveries`, `seo_overrides`, `seo_landing_pages`, `redirects(old_path, new_path, status)`, `sitemap_batches` | Zapis publikacji i wersji, unikalna ścieżka w portalu, zapobieganie pętlom. Serializacja XML poza gorącą ścieżką. |
+| Analityka i AI | `analytics_events(event_key, type, subject_ref, occurred_at)`, `analytics_daily_metrics`, `ai_requests(user_id, intent, provider, model, cost_units, state)`, `ai_budget_reservations`, `ai_suggestions` | Deduplikacja, partycjonowanie logiczne i szybka retencja przez indeks daty, bez surowych danych prywatnych w licznikach. |
+| Operacje | `settings_versions`, `outbox_events`, `processed_jobs`, `jobs`, `failed_jobs`, `cron_leases`, `backup_records`, `deployments`, `migrations` | Kolejka z indeksem (queue, reserved_at, available_at, id), lease atomowy z wygaśnięciem i właścicielem. Brak sekretów i pełnych payloadów w metadanych diagnostycznych. |
+
+## Zmiany stanu i integralność
+
+- Oferta `draft → submitted → approved → published → expired/archived`. Decyzje `changes_requested`, `rejected`, `suspended` oraz warunek opłaty trzymane jawnie. Modyfikacja opublikowanej oferty tworzy rewizję i aktualizuje live pointer po decyzji. Zgłoszenie bezpieczeństwa może natychmiast usunąć widoczność.
+- Zamówienie może zostać `pending → paid → fulfilled` albo anulowane. Zwroty są osobnymi operacjami. Przejście płatności do stanu zaksięgowanego wymaga zweryfikowanego zdarzenia i kwot. Wiersz zamówienia blokowany podczas przejścia, a zapis księgowy i zdarzenie outbox są w tej samej transakcji.
+- Rezerwacje w kampanii używają półotwartych przedziałów `[start_at,end_at)` w UTC. Współbieżność rezerwacji i rozliczanie odbywają się na blokowanych koszykach inwentarza. Czas Warszawy pokazywany w panelu z uwzględnieniem zmiany czasu.
+- Stosować usuwanie logiczne tam, gdzie wymaga go proces i FK, oraz osobno zaplanować anonimizację/retencję. Kasowanie konta wymaga działania kaskady domenowej, przechowania prawnie wymaganych dokumentów i wycofania publicznych projekcji. Trwałe kasowanie z sesją audytu i harmonogramem kopii.
+- Eksport, transfer i odtworzenie muszą zapewnić zgodność DB + media oraz stan migracji. Indeksy weryfikować na danych skali planowanej dla AZ.pl i przez `EXPLAIN ANALYZE`. Rotacja logów i agregacja ograniczają narastanie tabel.
+
+[Cennik i księgowanie](MONETIZATION.md) · [Płatności](PAYMENTS.md) · [Testy](TESTING.md)

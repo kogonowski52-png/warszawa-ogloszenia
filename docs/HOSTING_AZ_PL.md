@@ -1,0 +1,62 @@
+# Profil produkcyjny AZ.pl
+
+Warszawa Usługi ma działać na współdzielonym hostingu AZ.pl pod `https://warszawa-uslugi.pl/ogloszenia/`. Istniejący katalog główny, pliki, aplikacja, baza i konfiguracja domeny pozostają poza paczką. Poniższe warunki są bramką Etapu 03 i odbioru instalatora w Etapie 22.
+
+## Źródła i status potwierdzenia
+
+| Materiał | Status w Etapie 01 |
+|---|---|
+| [Pomoc techniczna AZ.pl](https://pomoc.az.pl/) i [oferta hostingu AZ.pl](https://az.pl/hosting/) | 2 grudnia 2026 proxy środowiska odpowiedziało `CONNECT 403` dla oficjalnych hostów. Treść dokumentacji i warunki konkretnego pakietu oczekują na sprawdzenie. Projekt używa przekazanych wymagań, a wartości limitów i lokalizacja mechanizmu CRON są punktami diagnostyki. |
+| [Wyszukanie cron-5min.php w pomocy AZ.pl](https://pomoc.az.pl/?s=cron-5min.php) | Ustalić w oficjalnej instrukcji lub przez potwierdzenie pomocy AZ.pl ścieżkę, sposób wywołania, konto wykonujące, interpreter PHP, okres i limity. Mechanizm `cron-5min.php` jest wymaganiem zlecenia. |
+| [Laravel 13](https://github.com/laravel/docs/blob/13.x/releases.md) i [Deployment](https://github.com/laravel/docs/blob/13.x/deployment.md) | Potwierdzono wsparcie PHP 8.3–8.5 i zestaw podstawowych rozszerzeń. Nie potwierdzono ich dostępności na koncie AZ.pl. |
+| [MySQL 8.0 CHECK](https://dev.mysql.com/doc/refman/8.0/en/create-table-check-constraints.html) | Projekt wymaga egzekwowania `CHECK` dostępnego od 8.0.16 i zgodności MySQL 8.0+. Weryfikacja na faktycznej instancji jest warunkiem wydania. |
+
+Dokumentacja operatora wyjaśni dostępność funkcji, ale miarodajny wynik musi dotyczyć pakietu, konta, mapowania domeny i interpretera CRON używanego przy wydaniu. Po uzyskaniu dokumentów dopisać konkretne adresy instrukcji i datę weryfikacji, sprawdzić panel i zachować zanonimizowane wyniki diagnostyczne.
+
+## Macierz wymagań i testów hostingu
+
+| Obszar | Wymaganie i sprawdzenie na koncie |
+|---|---|
+| PHP HTTP i CRON | Preferowana aktualna poprawka 8.4 w obu trybach. Laravel 13 tylko po przejściu diagnostyki i `composer check-platform-reqs` na równoważnym runtime w CI. Rozbieżne wersje CLI/SAPI raportować. Zmiana preferowanego runtime wymaga decyzji. |
+| Rozszerzenia PHP | Ctype, cURL, DOM, Fileinfo, Filter, Hash, Mbstring, OpenSSL, PCRE, PDO, Session, Tokenizer, XML, PDO MySQL. Aplikacja używa Intl i GD z WebP/JPEG/PNG albo zgodnego Imagick. Sprawdzić wyłączone funkcje, możliwość zapisu i OPcache. Dodatkowe wymagania zależności porównać z artefaktem. |
+| Limity PHP i FS | Sprawdzić `memory_limit`, `max_execution_time`, `upload_max_filesize`, `post_max_size`, liczbę plików, katalog tymczasowy, inode, dysk, `open_basedir`, współbieżność i retencję logów. Początkowa bramka 128 MiB PHP i 30 s dla żądań oraz 16 MiB POST dla pojedynczych uploadów. Zweryfikować próbą przetworzenia pliku, ustalić większy limit lub bezpieczną obsługę obrazów w kolejce po pomiarze. |
+| MySQL i phpMyAdmin | MySQL 8.0.16+ (preferowane 8.4 LTS), InnoDB, `utf8mb4`, `CHECK`, indeksy FULLTEXT, zapytania potrzebne kolejce. Potwierdzić wersję z `SELECT VERSION()`, limit połączeń, limit importu rozmiaru/czasu, prawa DDL potrzebne instalatorowi i operacyjne DML. Test importu nowego schematu oraz aktualizacji bez nadpisywania danych. |
+| WWW | Apache-kompatybilne `.htaccess`, indeks PHP, przekazywanie ścieżek do publicznego front controllera, obsługa nagłówków i istniejące reguły przekierowań. HTTPS i stabilna domena. Próba w rzeczywistym podkatalogu z istniejącą stroną, kontrola symlinków i `open_basedir`. |
+| Domena i pliki | Możliwość bezpiecznego odczytu prywatnego katalogu rodzeństwa docroot przez PHP oraz zapisu tylko w niezbędnych ścieżkach. Dwie różne aplikacje mogą działać w tym samym koncie systemowym, więc wzajemna izolacja procesów zależy od AZ.pl i planu. |
+| Zadania | Mechanizm AZ.pl, w tym `cron-5min.php`, testowany na tym samym pakiecie. Prywatny trigger, limit czasu i liczby procesów, zbieżny kod i PHP oraz poprawne ścieżki. Pomiar co najmniej trzech kolejnych przebiegów, test overlap, przerwania i nadrobienia porcji. |
+| Sieć i SMTP | Sprawdzić wychodzący HTTPS z walidacją certyfikatu, DNS, operatorów płatności, usługi fakturowe i SMTP z TLS. Ustalić dopuszczone porty i limity wysyłki, SPF/DKIM/DMARC w uzgodnieniu z właścicielem domeny. Produkcja wspólna działa w ramach uprawnień poinstalacyjnych. |
+| Dostęp i kopie | Upload plików przez FTP/FTPS zgodny z planem, preferuj FTPS z kontrolą certyfikatu. Test rename, nadpisywania po odseparowaniu katalogów, rozpakowania lokalnego, kopii DB i odtworzenia bez SSH. Publiczne umieszczenie ZIP nie jest krokiem instalacji. |
+
+Bramka bezpieczeństwa zatrzymuje instalację, jeśli konto nie pozwala oddzielić publicznych i prywatnych plików lub zabezpieczyć CRON. Bramka zgodności zatrzymuje instalację przy niespełnionych wymaganiach PHP, MySQL, rewrite lub praw importu. Właściciel wybiera odpowiedni plan albo zatwierdza obsługiwaną zmianę po próbie. Zakres funkcji portalu pozostaje celem komercyjnym, a prace dzielone są na krótkie operacje.
+
+## Układ na koncie i .htaccess
+
+```text
+katalog-konta/
+  DOCROOT-WARSZAWA/       # istniejąca strona i jej pliki
+    ogloszenia/          # tylko publiczny index.php, .htaccess i assety portalu
+  warszawa-private/      # osobny kod + vendor, .env, storage, cache i logi
+    releases/
+    shared/
+    ops/                 # prywatna diagnostyka/CRON
+```
+
+Nazwy są wzorcem, a prawdziwe ścieżki poda panel AZ.pl i potwierdzi diagnostyka. Front controller odwołuje się po zatwierdzonej ścieżce do prywatnego kodu. Powiązać storage po konfiguracji aplikacji. Jeśli symlinki są ograniczone, użyć zwykłych prywatnych katalogów i kontrolowanego wskaźnika wydania zamiast publicznego linku do kodu. Publiczny `.htaccess` wewnątrz `ogloszenia/` ma routing do lokalnego `index.php` dla plików i katalogów nieistniejących, blokady ukrytych artefaktów i kontrolę wykazu katalogu w sposób dopuszczony przez AZ.pl. Reguła nie powinna próbować obsługiwać ścieżek poza prefiksem. Testować zarówno obecne rewrite rodzica, jak i błędy 403/500 wynikające z niedozwolonych dyrektyw. [Próby tras i wdrożenia](DEPLOYMENT.md)
+
+## CRON i limity obciążenia
+
+Paczka zawiera cienki `cron-5min.php` i prywatny runner. Podłączyć cienki plik w miejscu zgodnym z instrukcją AZ.pl, po potwierdzeniu modelu wywołania. W preferowanym wariancie CLI działanie wymaga `PHP_SAPI === 'cli'`, z ustalonymi ścieżkami i wersją. Stan i zdarzenia CRON trzymane są prywatnie. Jeżeli AZ.pl wymaga pliku pod mapowanym adresem www, oddzielić go od głównej strony i potwierdzić wywołanie w kontrolowanej strefie, z udokumentowanym ograniczeniem źródła i uwierzytelnieniem mechanizmu platformy. Test HTTP z zewnątrz ma dać 403/404 bez side effects. Sam parametr URL nie upoważnia do uruchomienia. Jeżeli mechanizm wymaga zmiany głównego docroot lub pozostawienia publicznego wyzwalacza, uzgodnić zgodną izolowaną lokalizację mechanizmu z AZ.pl przed wydaniem.
+
+Jeden przebieg przejmuje lease w MySQL, uruchamia zadania należne i przetwarza ograniczoną liczbę elementów kolejki, bez stałego workera. Parametry startowe do pomiaru to jeden proces, do 20 zadań i 45 s okna przy zgodnych limitach hostingu. Kolejka odmawia nowej rezerwacji przed końcem budżetu i pilnuje per-job timeoutów I/O. Hard timeout musi być wspierany przez konfigurację CRON albo potwierdzony limitem hostingu. Ustawić `retry_after` ponad maksymalny potwierdzony czas wykonania. Harmonogram należności nie opiera się na trafieniu w konkretną minutę, a TTL i idempotencja umożliwiają podjęcie zadania po awarii. Priorytety obejmują płatności i powiadomienia przed cięższymi agregacjami, z ochroną przed zagłodzeniem pozostałych zadań.
+
+- Obraz re-encode w kolejce z limitem pikseli i pamięci, pojedynczy upload, warianty np. 320/640/1280 px, brak ślepego zwiększania rozdzielczości. Politykę usunięcia oryginału i TTL dobrać wg spraw.
+- Żądania mają krótki czas i jedno nieutrwalane połączenie do MySQL. Unikać N+1, selekcjonować pola, stronicować po kluczu, wstępnie agregować statystyki. Pomiar peak connections i planów zapytań stanowi warunek odbioru.
+- Blade i często czytane publiczne dane cache’ować w prywatnym katalogu. Zmiany polityk, publikacji i wycofań mają invalidację i ograniczony TTL. Płatności, uprawnienia, blokady i rezerwacje chronią transakcje, nawet gdy cache jest nieaktualny.
+- Wiadomości prywatne używają odpytywania z kursorem i ETag z regulowaną częstotliwością oraz backoffem, bez WebSocket. Precyzyjny budżet narzuca test rzeczywistej liczby użytkowników, połączeń i błędów.
+- SMTP ustawić przez bezpieczny formularz instalatora lub konfigurację prywatną. Test wysyła do jawnie wybranego adresu kontrolnego. Retry, limity i obsługa odbić respektują kontrakt dostawcy.
+
+## Diagnostyka przed instalacją
+
+Narzędzie z Etapu 22 pokaże wersje i wynik testów PHP HTTP i CRON, rozszerzeń, domeny i prefiksu, TLS, izolacji katalogów, praw zapisu, połączenia i uprawnień DB, importu, przetworzenia przykładowego obrazu, SMTP i stanu ostatniego prywatnego CRON. Raport ma status przejścia, blokady lub ostrzeżenia i krótką wskazówkę. Próby zapisu wykonują krótkotrwałe operacje wyłącznie w nowym obszarze i z bezpiecznym sprzątaniem. Przygotować weryfikację z adresu zewnętrznego dla plików wrażliwych i kontrolę read-only istniejącej strony.
+
+Dostęp do narzędzia po TLS i losowym jednorazowym kluczu z prywatnego pliku, limity i brak szczegółów dla osób postronnych. Raport bez danych dostępowych, `.env`, ścieżek poza swoim zakresem i wywołanych poleceń. Po instalacji publiczna droga diagnostyczna zamknięta. Diagnostyka w panelu tylko dla administratora technicznego. [Procedura instalacji i aktualizacji](DEPLOYMENT.md)

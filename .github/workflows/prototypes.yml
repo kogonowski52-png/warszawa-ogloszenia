@@ -1,0 +1,44 @@
+name: Prototypy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prototypes-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      CI: 'true'
+      WARSAW_SCREENSHOTS_DIR: test-results/screenshots
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Zainstaluj zależności
+        run: npm ci
+      - name: Zainstaluj Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Zweryfikuj prototypy
+        run: npm test
+      - name: Zachowaj zrzuty i raport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weryfikacja-prototypow
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: warn
+          retention-days: 14
