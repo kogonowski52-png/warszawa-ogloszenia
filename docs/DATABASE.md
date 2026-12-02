@@ -88,3 +88,35 @@ erDiagram
 Ceny z bieżącego katalogu to `price_grosze` jako nieujemna liczba całkowita. Daty w bazie oraz sesja połączenia mają UTC. Interfejs prezentuje daty w Europe/Warsaw. ORM ogranicza wyniki i wstępnie pobiera relacje. Seeder aktualizuje tylko słowniki kategorii, lokalizacji i ról. Paczka importuje znaczniki migracji i te słowniki. Zawartość ofert, użytkowników i kolejki pozostaje pusta po instalacji.
 
 Docelowy model z wcześniejszych sekcji zachowuje profile, firmy, atrybuty, zdjęcia, ulubione, rozmowy, powiadomienia, opinie, zgłoszenia, zamówienia, płatności, faktury, pakiety, abonamenty, promocje, powierzchnie reklamowe, kampanie i statystyki. CMS, SEO, zgody, ustawienia i rozwinięcie audytu oraz harmonogramu będą rozszerzane w etapach ich modułów.
+
+## ERD fizyczny Etapu 04
+
+`2026_12_02_000004_create_account_security.php` rozszerza istniejące `users` bez podmiany ID. Pliki `04-accounts-schema.sql` i `04-accounts-seed.sql` są wspólnym źródłem migracji Laravel i aktualizacji przez phpMyAdmin. `users.public_id` jest unikalny, a logika sesji używa `auth_version`. Pola dat biznesowych pozostają w UTC.
+
+```mermaid
+erDiagram
+    USERS ||--o| USER_PROFILES : ma
+    LOCATIONS o|--o{ USER_PROFILES : preferowana
+    USERS ||--o| COMPANY_PROFILES : posiada
+    USERS ||--o{ OAUTH_IDENTITIES : laczy
+    USERS o|--o{ SESSIONS : uwierzytelnia
+    USERS ||--o{ ACCOUNT_TOKENS : wykorzystuje
+    USERS ||--o{ RECOVERY_CODES : odzyskuje
+    USERS ||--o{ USER_CONSENTS : rejestruje
+    USERS o|--o{ ACCOUNT_EVENTS : aktor
+    USERS o|--o{ ACCOUNT_EVENTS : przedmiot
+    USERS ||--o| ACCOUNT_CLOSURES : zamyka
+    USERS ||--o{ PERMISSION_USER : otrzymuje
+    PERMISSIONS ||--o{ PERMISSION_USER : deleguje
+    USERS o|--o| IDENTITY_INSTALLATIONS : inicjuje
+```
+
+| Obszar | Klucze i integralność |
+|---|---|
+| Profile | Jeden rekord na użytkownika, lokalizacja z FK, NIP unikalny, osobny status firmy. |
+| OAuth, tokeny, 2FA | Unikalny dostawca i identyfikator oraz jedno powiązanie dostawcy na użytkownika. Jedna aktywna operacja tokenowa danego typu, jeden hash na kod odzyskiwania, zaszyfrowany sekret TOTP i zapis wykorzystanego kroku. |
+| Sesje | PK identyfikatora oraz indeks użytkownik i aktywność. Ładunek szyfrowany, adres IP pomijany. |
+| Zgody, rejestry i zamknięcie | Chronologiczne decyzje, wycofania, dwa odwołania użytkowników audytu, techniczny zapis anonimizacji. |
+| Role i instalacja | Istniejące role i uprawnienia zachowane. Dodany pivot indywidualnych delegacji i pojedynczy rekord instalatora. |
+
+[Procedura aktualizacji](UPGRADE_STAGE_03_TO_04.md) · [Prywatność danych](USER_DATA_PRIVACY.md)

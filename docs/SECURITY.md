@@ -42,3 +42,11 @@ Szyfrowane kopie DB, prywatnych plików i wariantów końcowych z manifestem, po
 Laravel sprawdza host na podstawie `APP_URL`, używa własnego, szyfrowanego cookie sesji z zakresem katalogu oraz middleware ochrony formularzy. Operacje systemowe w panelu są objęte Gate, a polityka ogłoszenia sprawdza właściciela. Odczyty pola tekstowego stosują reguły walidacji, parametryzowane zapytania i ucieczkę w Blade. Użytkownik może przejść tylko do opublikowanych i niewygasłych ofert. Błędy z nieprawidłowym filtrem przekierowują do nazwanej trasy, a limity wyszukiwania działają per źródło.
 
 CSP ogranicza źródła do własnego hosta, a Alpine został skompilowany w wariancie zgodnym z CSP. Odpowiedzi paneli mają `no-store`. W paczce prywatne pliki nie znajdują się w docroot. `.htaccess` odrzuca próby wygenerowania URL do prywatnego kodu i skryptów CLI. Samodzielna diagnostyka wymaga HTTPS i klucza z prywatnego pliku. Logi Laravel są prywatne i rotowane. Zależności są weryfikowane podczas budowania. [Testy](TESTING.md) · [Instalacja](INSTALLATION_AZ_PL.md)
+
+## Konta w Etapie 04
+
+Sesja ma identyfikator rotowany przy logowaniu, dedykowane cookie, szyfrowany ładunek i wersję konta sprawdzaną przy żądaniach. Zmiana statusu i uprawnień unieważnia uprawnienia skojarzone z poprzednią wersją. 2FA jest sprawdzane przed administracją, a operacje wrażliwe wymagają potwierdzenia tożsamości. Rotacja sesji i TOTP odbywają się na MySQL. [Mechanizmy kont](ACCOUNT_SECURITY.md)
+
+Przekierowania pozostają w obrębie portalu, role i dane są sprawdzane po stronie serwera, a weryfikacja e-mail przyjmuje kod przez CSRF chronioną metodę POST. Zapisy zawierające hasło, token, sekret instalacyjny czy kod 2FA są wykluczone z danych odtwarzanych formularzy. Log błędu bazy zapisuje kod bez treści zapytania. Mail kolejkuje szyfrowane dane. Konfiguracja Google i SMTP oraz dokładne parametry AZ.pl są sprawdzane przed wdrożeniem. [OAuth](GOOGLE_OAUTH.md) · [SMTP](SMTP_CONFIGURATION.md)
+
+Profil publiczny pokazuje wybrane pola, a prywatne obrazy są reenkodowane do WebP i udostępniane przez trasę z kontrolą widoczności. Zgody, eksport i anonimizacja mają własne procedury. Dokumenty prawne wymagają weryfikacji. [Prywatność](USER_DATA_PRIVACY.md)

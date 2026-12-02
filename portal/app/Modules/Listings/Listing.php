@@ -4,6 +4,7 @@ namespace App\Modules\Listings;
 
 use App\Modules\Categories\Category;
 use App\Modules\Locations\Location;
+use App\Modules\Users\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,6 +32,12 @@ final class Listing extends Model
         return $this->belongsTo(Location::class);
     }
 
+    /** @return BelongsTo<User, $this> */
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
     /** @return Builder<Listing> */
     public static function publicCatalog(): Builder
     {
@@ -40,6 +47,7 @@ final class Listing extends Model
             ->where('status', 'published')
             ->where('published_at', '<=', $now)
             ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', $now))
+            ->whereHas('owner', fn (Builder $query) => $query->where('status', 'active'))
             ->whereHas('category', fn (Builder $query) => $query->where('is_active', true))
             ->whereHas('location', fn (Builder $query) => $query->where('is_active', true))
             ->with(['category:id,name,slug', 'location:id,name,slug']);

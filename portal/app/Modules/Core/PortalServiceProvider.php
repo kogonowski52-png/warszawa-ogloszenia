@@ -2,13 +2,19 @@
 
 namespace App\Modules\Core;
 
+use App\Modules\Administration\AccountPolicy;
+use App\Modules\Identity\PrivateDatabaseSessionHandler;
+use App\Modules\Identity\Registration;
 use App\Modules\Listings\Listing;
 use App\Modules\Listings\ListingPolicy;
 use App\Modules\Users\User;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Support\ServiceProvider;
 
 final class PortalServiceProvider extends ServiceProvider
@@ -16,7 +22,25 @@ final class PortalServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Listing::class, ListingPolicy::class);
-        Gate::define('portal-admin', static fn (User $user): bool => $user->hasPermission('portal-admin'));
+        Gate::policy(User::class, AccountPolicy::class);
+        foreach (['portal-admin', 'users.read', 'users.private', 'users.status', 'users.roles', 'users.permissions', 'users.sessions', 'admin.audit', 'admin.queue', 'admin.settings'] as $permission) {
+            Gate::define($permission, static fn (User $user): bool => $user->hasPermission($permission));
+        }
+        Session::extend('portal-database', fn (Container $app) => new PrivateDatabaseSessionHandler(DB::connection('mysql'), 'sessions', (int) config('session.lifetime'), $app));
+
         RateLimiter::for('market-search', static fn (Request $request): Limit => Limit::perMinute(60)->by((string) $request->ip()));
+        RateLimiter::for('account-login', static fn (Request $request): Limit => Limit::perMinute(10)->by((string) $request->ip()));
+        RateLimiter::for('account-address', static function (Request $request): array {
+            $input = $request->input('email');
+            $address = is_string($input) ? Registration::email(mb_substr($input, 0, 254)) : '';
+
+            return [Limit::perMinute(20)->by('ip:'.$request->ip()), Limit::perMinutes(5, 6)->by('address:'.$request->route()?->getName().':'.hash('sha256', $address))];
+        });
+        RateLimiter::for('account-factor', static fn (Request $request): array => [
+            Limit::perMinute(18)->by('ip:'.$request->ip()),
+            Limit::perMinutes(5, 6)->by('account:'.($request->user()->id ?? $request->session()->get('identity.challenge.user', $request->ip()))),
+        ]);
+        RateLimiter::for('account-install', static fn (Request $request): Limit => Limit::perMinutes(10, 12)->by((string) $request->ip()));
+        RateLimiter::for('account-write', static fn (Request $request): Limit => Limit::perMinute(30)->by((string) ($request->user()->id ?? $request->ip())));
     }
 }

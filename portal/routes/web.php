@@ -1,28 +1,109 @@
 <?php
 
 use App\Modules\Administration\SystemController;
+use App\Modules\Administration\UserAdminController;
 use App\Modules\Categories\CategoryController;
 use App\Modules\Core\HomeController;
+use App\Modules\Identity\AccountSecurityController;
+use App\Modules\Identity\AccountTokens;
+use App\Modules\Identity\AuthenticationController;
+use App\Modules\Identity\FactorController;
+use App\Modules\Identity\FirstAdministratorController;
+use App\Modules\Identity\GoogleController;
 use App\Modules\Listings\ListingController;
 use App\Modules\Search\SearchController;
+use App\Modules\Users\AccountController;
+use App\Modules\Users\PublicProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/kategorie', CategoryController::class)->name('categories');
 Route::get('/szukaj', SearchController::class)->middleware('throttle:market-search')->name('search');
 Route::get('/oferta/{publicId}', ListingController::class)->whereUlid('publicId')->name('listing');
+Route::get('/uzytkownik/{publicId}', [PublicProfileController::class, 'show'])->whereUlid('publicId')->name('profile.public');
+Route::get('/uzytkownik/{publicId}/awatar', [PublicProfileController::class, 'avatar'])->whereUlid('publicId')->name('profile.avatar');
 
 Route::get('/sitemap.xml', static fn () => response()->view('market.sitemap', [
     'urls' => config('portal.seo.index') ? [rtrim(route('home'), '/').'/', route('categories')] : [],
 ], headers: ['Content-Type' => 'application/xml; charset=UTF-8']))->name('sitemap');
 
-Route::middleware('auth')->group(function (): void {
-    Route::view('/konto', 'account.index')->name('account');
+Route::controller(AuthenticationController::class)->group(function (): void {
+    Route::get('/logowanie', 'login')->name('login');
+    Route::post('/logowanie', 'authenticate')->middleware(['guest', 'throttle:account-login', 'throttle:account-address'])->name('login.attempt');
+    Route::post('/wylogowanie', 'logout')->middleware('auth')->name('logout');
+    Route::middleware('guest')->group(function (): void {
+        Route::get('/rejestracja', 'registerForm')->name('register');
+        Route::post('/rejestracja', 'register')->middleware('throttle:account-address')->name('register.submit');
+    });
+    Route::get('/potwierdz-email', 'emailNotice')->name('email.notice');
+    Route::post('/potwierdz-email', 'resend')->middleware('throttle:account-address')->name('email.resend');
+    Route::get('/odzyskaj-haslo', 'forgotForm')->name('password.request');
+    Route::post('/odzyskaj-haslo', 'forgot')->middleware('throttle:account-address')->name('password.request.submit');
+    Route::get('/potwierdzenie/{purpose}/{publicId}', 'showToken')->whereIn('purpose', AccountTokens::PURPOSES)->whereUlid('publicId')->name('tokens.show');
+    Route::post('/potwierdzenie/{purpose}/{publicId}', 'useToken')->whereIn('purpose', AccountTokens::PURPOSES)->whereUlid('publicId')
+        ->middleware('throttle:account-write')->name('tokens.consume');
+});
 
-    Route::prefix('admin')->name('admin.')->middleware('can:portal-admin')->group(function (): void {
-        Route::get('/', [SystemController::class, 'dashboard'])->name('home');
-        Route::get('/kolejka', [SystemController::class, 'queues'])->name('queues');
-        Route::get('/audyt', [SystemController::class, 'audit'])->name('audit');
-        Route::get('/ustawienia', [SystemController::class, 'settings'])->name('settings');
+Route::post('/logowanie/google', [GoogleController::class, 'start'])->middleware('throttle:account-write')->name('google.start');
+Route::get('/logowanie/google/powrot', [GoogleController::class, 'callback'])->middleware('throttle:account-write')->name('google.callback');
+Route::get('/logowanie/kod', [FactorController::class, 'challenge'])->middleware('guest')->name('factor.challenge');
+Route::post('/logowanie/kod', [FactorController::class, 'pass'])->middleware(['guest', 'throttle:account-factor'])->name('factor.pass');
+Route::prefix('instalacja/administrator')->middleware('throttle:account-install')->controller(FirstAdministratorController::class)->name('installation.')->group(function (): void {
+    Route::get('/', 'form')->name('admin');
+    Route::post('/', 'begin')->name('begin');
+    Route::get('/kod', 'enroll')->name('factor');
+    Route::post('/kod', 'complete')->name('complete');
+});
+
+Route::prefix('konto')->middleware(['auth', 'identity:verified'])->group(function (): void {
+    Route::controller(AccountController::class)->group(function (): void {
+        Route::get('/', 'index')->name('account');
+        Route::get('/profil', 'profile')->name('account.profile');
+        Route::get('/preferencje', 'settings')->name('account.preferences');
+        Route::get('/firma', 'company')->name('account.company');
+        Route::get('/awatar', 'avatar')->name('account.avatar');
+        Route::get('/logo', 'logo')->name('account.logo');
+        Route::middleware('throttle:account-write')->group(function (): void {
+            Route::post('/profil', 'saveProfile')->name('account.profile.save');
+            Route::post('/preferencje', 'saveSettings')->name('account.preferences.save');
+            Route::post('/firma', 'saveCompany')->name('account.company.save');
+            Route::post('/awatar', 'uploadAvatar')->name('account.avatar.save');
+            Route::delete('/awatar', 'deleteAvatar')->name('account.avatar.delete');
+            Route::post('/logo', 'uploadLogo')->name('account.logo.save');
+        });
+    });
+    Route::prefix('bezpieczenstwo')->group(function (): void {
+        Route::get('/', [AccountSecurityController::class, 'index'])->name('security.index');
+        Route::get('/potwierdz', [AccountSecurityController::class, 'confirmForm'])->name('security.confirm');
+        Route::post('/potwierdz', [AccountSecurityController::class, 'confirm'])->middleware('throttle:account-factor')->name('security.confirm.submit');
+        Route::post('/google/potwierdz', [GoogleController::class, 'confirm'])->middleware('throttle:account-write')->name('google.confirm');
+        Route::middleware(['identity:confirmed', 'throttle:account-write'])->group(function (): void {
+            Route::post('/haslo', [AccountSecurityController::class, 'password'])->name('security.password');
+            Route::post('/email', [AccountSecurityController::class, 'email'])->name('security.email');
+            Route::post('/sesje', [AccountSecurityController::class, 'revokeOthers'])->name('security.revoke');
+            Route::post('/google', [GoogleController::class, 'link'])->name('google.link');
+            Route::delete('/google', [GoogleController::class, 'disconnect'])->name('google.disconnect');
+            Route::post('/2fa', [FactorController::class, 'start'])->name('factor.start');
+            Route::get('/2fa', [FactorController::class, 'setup'])->name('factor.setup');
+            Route::post('/2fa/aktywuj', [FactorController::class, 'enable'])->middleware('throttle:account-factor')->name('factor.enable');
+            Route::delete('/2fa', [FactorController::class, 'disable'])->name('factor.disable');
+            Route::post('/2fa/odzyskiwanie', [FactorController::class, 'regenerate'])->name('factor.regenerate');
+            Route::post('/dane', [AccountSecurityController::class, 'export'])->name('security.export');
+            Route::post('/zamkniecie', [AccountSecurityController::class, 'close'])->name('security.close');
+        });
+    });
+});
+
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'identity:verified', 'can:portal-admin', 'identity:admin'])->group(function (): void {
+    Route::get('/', [SystemController::class, 'dashboard'])->name('home');
+    Route::get('/kolejka', [SystemController::class, 'queues'])->middleware('can:admin.queue')->name('queues');
+    Route::get('/audyt', [SystemController::class, 'audit'])->middleware('can:admin.audit')->name('audit');
+    Route::get('/ustawienia', [SystemController::class, 'settings'])->middleware('can:admin.settings')->name('settings');
+    Route::prefix('uzytkownicy')->controller(UserAdminController::class)->name('users.')->middleware('can:users.read')->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{publicId}', 'show')->whereUlid('publicId')->name('show');
+        foreach (['status', 'roles', 'permissions', 'revoke'] as $action) {
+            Route::post('/{publicId}/'.$action, $action)->whereUlid('publicId')->middleware(['identity:confirmed', 'throttle:account-write'])->name($action);
+        }
     });
 });

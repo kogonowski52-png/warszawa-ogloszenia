@@ -5,6 +5,7 @@ namespace App\Modules\System;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
 final class RunPortalCron extends Command
@@ -37,6 +38,9 @@ final class RunPortalCron extends Command
         }
 
         try {
+            DB::table('sessions')->where('last_activity', '<', now()->subMinutes((int) config('session.lifetime'))->timestamp)->limit(200)->delete();
+            DB::table('account_tokens')->where('expires_at', '<', now())->limit(200)->delete();
+            DB::table('account_events')->where('occurred_at', '<', now()->subDays((int) config('accounts.security_retention_days')))->limit(200)->delete();
             if ($this->option('probe')) {
                 Queue::connection('database')->push(new RecordQueueProbe(intdiv(now()->timestamp, 300)), '', 'portal-system');
             }

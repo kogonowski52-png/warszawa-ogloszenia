@@ -9,3 +9,35 @@ Alpine.data('drawer', () => ({
     },
 }));
 Alpine.start();
+
+const emailToken = document.querySelector('[data-email-token]');
+if (emailToken && /^#[a-zA-Z0-9]{48}$/.test(window.location.hash)) {
+    emailToken.value = window.location.hash.slice(1);
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+}
+
+const accountForms = document.querySelectorAll('[data-account-form]');
+for (const form of accountForms) {
+    form.addEventListener('submit', event => {
+        if (form.getAttribute('aria-busy') === 'true') {
+            event.preventDefault();
+            return;
+        }
+        const button = event.submitter;
+        if (button instanceof HTMLButtonElement) {
+            button.dataset.idleLabel = button.textContent;
+            button.textContent = 'Zapisuję…';
+            button.disabled = true;
+        }
+        form.setAttribute('aria-busy', 'true');
+    });
+}
+window.addEventListener('pageshow', () => {
+    for (const form of accountForms) {
+        form.removeAttribute('aria-busy');
+        for (const button of form.querySelectorAll('[data-idle-label]')) {
+            button.textContent = button.dataset.idleLabel;
+            button.disabled = false;
+        }
+    }
+});

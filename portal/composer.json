@@ -6,8 +6,13 @@
     "license": "proprietary",
     "require": {
         "php": "~8.4.0",
+        "ext-gd": "*",
         "ext-pdo_mysql": "*",
-        "laravel/framework": "^13.0"
+        "ext-xmlwriter": "*",
+        "bacon/bacon-qr-code": "^3",
+        "laravel/framework": "^13.0",
+        "laravel/socialite": "^5",
+        "pragmarx/google2fa": "^9"
     },
     "require-dev": {
         "larastan/larastan": "^3.10",

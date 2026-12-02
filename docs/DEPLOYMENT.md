@@ -44,3 +44,7 @@ Nie utrwalać hasła instalatora, kluczy i SMTP w paczce, SQL, logach i publiczn
 `scripts/stage03.sh` z migracji w czystej bazie MySQL tworzy wspólny ZIP, przenosi produkcyjny `vendor/` i skompilowany manifest Vite oraz zachowuje oddzielne katalogi publiczny i prywatny. Przebieg rozpakowuje gotowy ZIP, sprawdza SHA-256, importuje SQL do drugiej bazy i odtwarza istniejącą stronę w katalogu głównym serwera testowego. Apache interpretuje `.htaccess` i wyrzuca żądania prywatnych zasobów, a port HTTPS działa z lokalnym certyfikatem testowym weryfikowanym przez klienta. [Instrukcja AZ.pl](INSTALLATION_AZ_PL.md)
 
 CI publikuje artefakt testowy do pobrania. Produkcyjny instalator, aktualizacje i kopie pozostają zadaniami Etapu 22.
+
+## Paczka Etapu 04
+
+Workflow przygotowuje testową paczkę z kodem, zależnościami, zasobami oraz SQL dla czystej instalacji i aktualizacji. Instalacja używa FTPS, phpMyAdmin i przeglądarki. Pierwszy superadministrator wymaga HTTPS, prywatnego skrótu jednorazowego sekretu, TOTP oraz weryfikacji e-mail. Zachowaj `APP_KEY` przy aktualizacji. [Instalacja](INSTALLATION_AZ_PL.md) · [Aktualizacja](UPGRADE_STAGE_03_TO_04.md) · [Pierwszy administrator](ACCOUNT_SECURITY.md)
