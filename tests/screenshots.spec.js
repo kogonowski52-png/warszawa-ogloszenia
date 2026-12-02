@@ -14,6 +14,8 @@ const views = [
   { name: 'detail', path: 'ogloszenie.html?id=mieszkanie-powisle' },
 ];
 const screenshotDir = process.env.WARSAW_SCREENSHOTS_DIR ?? 'artifacts/screenshots';
+const designReviewDir = process.env.WARSAW_DESIGN_REVIEW_DIR;
+const reviewNames = { home: 'strona-glowna', list: 'lista-ogloszen', detail: 'szczegoly-ogloszenia' };
 
 for (const concept of ['concept-a', 'concept-b', 'concept-c']) {
   for (const { width, height } of destinations) {
@@ -66,6 +68,18 @@ for (const concept of ['concept-a', 'concept-b', 'concept-c']) {
         await page.screenshot({ path: join(screenshotDir, base + '.png'), animations: 'disabled', scale: 'css' });
         if (view.name === 'home' && width === 1440) {
           await page.screenshot({ path: join(screenshotDir, concept + '-home-full.png'), animations: 'disabled', scale: 'css', fullPage: true });
+        }
+        if (designReviewDir && (width === 1920 || width === 390)) {
+          const device = width === 1920 ? 'desktop' : 'mobile';
+          const fullPage = view.name === 'home';
+          const name = `koncepcja-${concept.at(-1)}-${reviewNames[view.name]}-${device}-${width}${fullPage ? '-pelna' : ''}.png`;
+          await mkdir(designReviewDir, { recursive: true });
+          await page.screenshot({
+            path: join(designReviewDir, name),
+            animations: 'disabled',
+            scale: 'css',
+            fullPage,
+          });
         }
       });
     }

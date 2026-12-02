@@ -4,6 +4,8 @@ Projekt komercyjnego portalu z ogłoszeniami, katalogiem firm i giełdą zleceń
 
 ## Podgląd koncepcji
 
+[Prezentacja A, B i C oraz PNG do pobrania](artifacts/design-review/README.md) obejmuje pełne strony główne na desktopie i telefonie, listy, szczegóły oraz porównanie koncepcji.
+
 W katalogu repozytorium uruchom lokalny serwer Node.js 24. Strona [prototypes/index.html](prototypes/index.html) jest wspólnym przełącznikiem koncepcji.
 
 ```bash
