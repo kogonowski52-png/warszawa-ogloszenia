@@ -171,6 +171,23 @@ final class CatalogSearchTest extends TestCase
         $this->getJson(route('search.suggest', ['q' => 'zabk', 'zakres' => 'location']))->assertOk()->assertJsonPath('items.0.label', 'Ząbki');
     }
 
+    public function test_results_keep_a_stable_order_across_pages_for_equal_prices_and_dates(): void
+    {
+        $owner = $this->account('pagination');
+        $published = now()->subHour();
+        $ids = [];
+        for ($position = 0; $position < 14; $position++) {
+            $ids[] = $this->listing($owner, 'mieszkania-na-wynajem', 'mokotow', [
+                'slug' => 'proba-stronicowania-'.$position, 'published_at' => $published,
+            ])->id;
+        }
+        $filters = ['kategoria' => 'mieszkania', 'lokalizacja' => 'mokotow', 'sortuj' => 'cena'];
+        $first = $this->get(route('search', $filters))->assertOk()->viewData('listings');
+        $second = $this->get(route('search', $filters + ['page' => 2]))->assertOk()->viewData('listings');
+        self::assertSame(array_slice(array_reverse($ids), 0, 12), $first->pluck('id')->all());
+        self::assertSame(array_slice(array_reverse($ids), 12), $second->pluck('id')->all());
+    }
+
     public function test_history_and_saved_search_queue_detect_new_publications_once(): void
     {
         Mail::fake();

@@ -44,3 +44,10 @@ jobs:
           path: test-results-stage06/
           if-no-files-found: warn
           retention-days: 30
+      - name: Zachowaj osobny plik SQL aktualizacji
+        uses: actions/upload-artifact@v6
+        with:
+          name: aktualizacja-etap-05-do-06
+          path: test-results-stage06/upgrade-05-to-06.sql
+          if-no-files-found: error
+          retention-days: 30

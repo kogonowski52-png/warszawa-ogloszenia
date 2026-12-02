@@ -126,14 +126,30 @@ if (menuToggle) {
     dialog.querySelector('[data-menu-close]').addEventListener('click', () => dialog.close());
 }
 
+const filtersScroll = 'warszawa.search-filter-scroll';
+if (document.getElementById('result-title')) {
+    try {
+        const previous = sessionStorage.getItem(filtersScroll);
+        sessionStorage.removeItem(filtersScroll);
+        if (previous !== null && !document.querySelector('main [role="alert"]')) {
+            const position = Number(previous);
+            if (Number.isFinite(position) && position >= 0) requestAnimationFrame(() => window.scrollTo(0, position));
+        }
+    } catch {
+        // Filtering remains available if browser storage is disabled.
+    }
+}
+
 for (const form of document.querySelectorAll('[data-radius-form]')) {
     const button = form.querySelector('[data-use-location]');
     const message = form.querySelector('[data-geo-status]');
     if (form.closest('dialog') && document.getElementById('result-title')) {
         form.addEventListener('submit', () => {
-            const action = new URL(form.action);
-            action.hash = 'result-title';
-            form.action = action.href;
+            try {
+                sessionStorage.setItem(filtersScroll, String(window.scrollY));
+            } catch {
+                // The server can apply filters without saved scroll state.
+            }
         });
     }
     button.addEventListener('click', () => {

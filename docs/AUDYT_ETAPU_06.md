@@ -16,7 +16,7 @@ Gałąź `etap-06/kategorie-lokalizacje-wyszukiwarka` bazuje na commicie `19d4e4
 | Dzielnice Warszawy | 18 |
 | Rekordy z potwierdzonymi punktami referencyjnymi | 147 |
 
-Słowniki i taksonomia są selekcją redakcyjną. Zachowano także reguły i definicje Etapu 05 oraz wartości zapisane w istniejących ofertach. Dane lokalizacji pochodzą z migawki rejestrów GUS TERC i SIMC z 2018 r. oraz GeoNames w paczce geonamescache 3.0.2. Punkty GeoNames zachowują identyfikatory źródłowe i atrybucję CC BY 4.0. Janki i Michałowice pozostają dostępne do wyboru jako miejscowości z potwierdzoną nazwą i rozpoznaną hierarchią. Ich współrzędne pozostawiono puste i wyłączono te rekordy z wyników promienia i mapy. [Taksonomia](CATEGORIES.md) · [Słowniki](DICTIONARIES.md) · [Źródła i licencje](LOCATION_DATA_SOURCES.md)
+Słowniki i taksonomia są selekcją redakcyjną. Zachowano także 28 identyfikatorów wcześniejszych definicji, reguły Etapu 05 oraz wartości zapisane w istniejących ofertach. Dane lokalizacji pochodzą z migawki rejestrów GUS TERC i SIMC z 2018 r. oraz GeoNames w paczce geonamescache 3.0.2. Punkty GeoNames zachowują identyfikatory źródłowe i atrybucję CC BY 4.0. Janki i Michałowice pozostają dostępne do wyboru jako miejscowości z potwierdzoną nazwą i rozpoznaną hierarchią. Ich współrzędne pozostawiono puste i wyłączono te rekordy z wyników promienia i mapy. [Taksonomia](CATEGORIES.md) · [Słowniki](DICTIONARIES.md) · [Źródła i licencje](LOCATION_DATA_SOURCES.md)
 
 ## Funkcje i stan danych
 
@@ -35,14 +35,14 @@ Migracja nr 6 dodaje 14 tabel. Katalog otrzymuje ustawienia, przekierowania, pow
 
 | Kontrola | Dowód |
 |---|---|
-| PHP i Laravel | 52 testy PHPUnit, 541 asercji. Zestaw obejmuje regresję wcześniejszych etapów oraz drzewo, koordynaty, filtry, mapę, przekierowania, uprawnienia i alerty. |
+| PHP i Laravel | 53 testy PHPUnit, 545 asercji. Zestaw obejmuje regresję wcześniejszych etapów oraz drzewo, koordynaty, filtry, mapę, przekierowania, uprawnienia i alerty. |
 | Prototypy A–D | 116 testów Playwright. Prototypy i ich historyczne zrzuty pozostają dostępne. |
 | Aplikacja w paczce | 26 scenariuszy wcześniejszych etapów oraz 4 scenariusze katalogu. Zestawy sprawdzają trasę pod `/ogloszenia/`, pełnotekstową projekcję, konta i SMTP, zdjęcia, moderację, filtry mieszkania i samochodu, zasięg, awarię kafelków oraz panel. |
 | Migracje | Wersje MySQL 8.0.46 i 8.4.13. W próbie zachowano starsze identyfikatory i próbne wartości, w tym politykę publikacji i parametry oferty. Czysty import wypełnia słowniki i katalog bez kont i ofert prezentacyjnych. |
 | Analiza statyczna i zależności | PHP lint, Pint, Larastan, Composer validate i audit, npm audit. Powtarzalność SQL sprawdza `scripts/catalog-reference.py --check`. |
 | Zrzuty i dostępność | 19 plików PNG z Chromium. Sprawdzono szerokości 320, 390, 768, 1440 i 1920 px, brak poziomego przewijania i reguły axe dla rejestrowanych widoków. Przegląd objął hierarchię menu, kontrast, filtry, mapę, stan pusty i panel. |
 
-W próbach naprawiono zbyt małe cele kliknięcia w nawigacji, ukryty zapis wyszukiwania na desktopie, początkowe przybliżenie mapy dla promienia oraz kodowanie znaków w danych próbnych MySQL. Zmiany zachowują formularze i reguły wcześniejszych etapów. [Testy](TESTING.md) · [Zrzuty](../artifacts/catalog/README.md)
+W próbach naprawiono zbyt małe cele kliknięcia w nawigacji, ukryty zapis wyszukiwania na desktopie, początkowe przybliżenie mapy dla promienia, przywracanie przewinięcia po filtrach mobilnych oraz kodowanie znaków w danych próbnych MySQL. Zmiany zachowują formularze i reguły wcześniejszych etapów. [Testy](TESTING.md) · [Zrzuty](../artifacts/catalog/README.md)
 
 ## Wydajność
 
@@ -70,7 +70,7 @@ Etap 05 mierzył wyszukiwanie frazy z ceną w medianie 24 ms przy 10 tys. i 112 
 GitHub Actions przygotowuje `warszawa-uslugi-etap-06-test.zip`, sumę SHA-256, osobny `upgrade-05-to-06.sql` i dowody prób. Paczka zawiera prywatny kod i vendor, publiczne assety, `install.sql`, migrację, dane referencyjne, konfigurację map, diagnostykę i instrukcje instalacji bez SSH. Podczas próby Apache korzysta z podkatalogu i oddzielnego katalogu prywatnego. Instalacja nie wymaga dodatkowego procesu ani usługi wyszukiwania. [GitHub Actions](https://github.com/kogonowski52-png/warszawa-ogloszenia/actions) · [Instalacja](INSTALLATION_AZ_PL.md) · [FTP i phpMyAdmin](DEPLOYMENT.md)
 
 - Dane osiedli są wąskim zbiorem obejmującym potwierdzone Kabaty. Geometria granic wymaga zweryfikowanego, licencjonowanego źródła. Bezpośredni dostęp do aktualnych eksportów GUS i Geoportalu zwrócił `CONNECT 403`. [Dane lokalne](LOCATION_DATA_SOURCES.md)
-- Geokodowanie zewnętrzne ma udokumentowany kontrakt. Bieżące uzupełnianie punktów używa ręcznej edycji i importu. Konfiguracja kafelków jest opcjonalna. Polityki OSM i Nominatim sprawdzono w oficjalnym repozytorium OWG. Test przeglądarkowy symuluje niedostępność zewnętrznego źródła. [Mapa](MAP_INTEGRATION.md)
+- Geokodowanie zewnętrzne ma udokumentowany kontrakt. Bieżące uzupełnianie punktów używa ręcznej edycji i importu. Konfiguracja kafelków jest opcjonalna. Polityki OSM i Nominatim sprawdzono w oficjalnym repozytorium OWG. Test przeglądarkowy sprawdza poprawną odpowiedź serwera kafelków i symuluje jego awarię. [Mapa](MAP_INTEGRATION.md)
 - Diagnostyka potwierdza przygotowany profil Apache, PHP i MySQL. Właściwe uprawnienia FTP, limity importu, prywatny harmonogram CRON, poczta i budżet zapytań zależą od konkretnego pakietu AZ.pl. Oficjalna pomoc AZ.pl była niedostępna z sieci środowiska. Weryfikacja konta docelowego pozostaje otwarta. [Profil AZ.pl](HOSTING_AZ_PL.md)
 
 Etap 06 jest zgłoszony do odbioru w formie szkicu PR z wynikami i paczką testową. Stan produkcji zależy od próby na docelowym pakiecie i weryfikacji konfiguracji dostawców. [Galeria](../artifacts/catalog/README.md)
