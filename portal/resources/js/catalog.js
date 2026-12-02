@@ -261,3 +261,16 @@ if (map) {
         map.querySelector('[data-map-count]').textContent = 'Mapa jest niedostępna. Wyniki są dostępne na liście.';
     });
 }
+
+const adSlots = document.querySelectorAll('.ad-slot[data-device]');
+if (adSlots.length) {
+    const mobile = matchMedia('(max-width: 680px)');
+    const desktop = matchMedia('(min-width: 941px)');
+    const setDevice = () => {
+        const device = mobile.matches ? 'mobile' : desktop.matches ? 'desktop' : 'tablet';
+        for (const slot of adSlots) slot.dataset.device = device;
+    };
+    mobile.addEventListener('change', setDevice);
+    desktop.addEventListener('change', setDevice);
+    setDevice();
+}

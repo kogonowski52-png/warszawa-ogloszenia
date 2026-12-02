@@ -112,6 +112,8 @@
                 @endif
             </section>
         </div>
-        <x-ui.ad-slot placement="listing-search" :context="['category'=>$criteria->category?->slug,'location'=>$criteria->location?->slug,'view'=>$view]" />
+        @if(($criteria->category?->ad_policy ?? 'allowed') === 'allowed')
+            <x-ui.ad-slot placement="listing-search" :context="['category'=>$criteria->category?->slug,'location'=>$criteria->location?->slug,'view'=>$view]" />
+        @endif
     </div>
 </x-layouts.public>
