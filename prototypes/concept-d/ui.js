@@ -15,6 +15,7 @@
   const heading = (title, action = '') => `<div class="section-head"><h2>${title}</h2>${action}</div>`;
   const textLink = (view, label, values = {}) => link(view,`${label} ${icon('arrow',17)}`,values,'text-link');
   const photo = (name, alt = '', eager = false) => `<img src="../shared/images/${name}.webp" width="600" height="400" alt="${clean(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+  const previewPhoto = (name, alt, eager = false) => `<picture><source media="(max-resolution: 1.5dppx)" srcset="cards/${name}.webp">${photo(name,alt,eager)}</picture>`;
   const price = item => `${item.from ? 'od ' : ''}${money.format(item.price)}${item.unit ? ` <small>${item.unit}</small>` : ''}`;
   const date = item => calendar.format(new Date(item.date));
   const companies = data.companies;
@@ -28,8 +29,7 @@
   function card(item, eager = false) {
     const type = family(item);
     const tags = item.specs.slice(0, type === 'car' ? 3 : 2);
-    const image = photo(item.image,item.alt,eager);
-    const optimizedImage = `<picture><source media="(max-resolution: 1.5dppx)" srcset="cards/${item.image}.webp">${image}</picture>`;
+    const optimizedImage = previewPhoto(item.image,item.alt,eager);
     return `<article class="listing card-${type}">
       <div class="cover">${link('oferta', optimizedImage, { id:item.id })}${item.promoted ? '<span class="tag promoted">Promowane</span>' : ''}${favorite(item)}</div>
       <div class="listing-body">
@@ -99,7 +99,7 @@
     'Pomoc i treści': [['poradniki','Poradniki'],['artykul','Artykuł'],['pomoc','Centrum pomocy'],['kontakt','Kontakt']],
     'Administracja': [['admin','Panel administracyjny'],['moderacja','Moderacja ogłoszeń'],['admin-reklamy','Zarządzanie reklamami'],['admin-uzytkownicy','Zarządzanie użytkownikami'],['finanse','Raporty finansowe'],['bledy','Błędy i stany puste']],
   };
-  window.WUD = { data, icon, money, params, ads, route, clean, link, btn, heading, textLink, photo, price, date,
+  window.WUD = { data, icon, money, params, ads, route, clean, link, btn, heading, textLink, photo, previewPhoto, price, date,
     companies, companyListings, verified, listings, category, favorite, card, options, categoryOptions, placeOptions, search,
     section, grid, empty, page, panel, field, select, textarea, submit, controls, table, status, metric, scoreChart, advert, viewGroups };
 })();

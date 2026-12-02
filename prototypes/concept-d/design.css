@@ -172,13 +172,13 @@ hr { border:0; border-top:1px solid var(--line); margin-block:var(--s4); }
 .ad-cta { display:inline-flex; align-items:center; gap:5px; justify-self:start; min-height:36px; border-radius:3px; padding:4px 8px; color:#2c2313; background:#f6db9d; font-size:.76rem; font-weight:800; }
 .ad-cta:hover { color:#211705; background:#ffe9b6; }
 .slot-970x250 { --ad-w:970px; --ad-h:250px; }
-.slot-970x250 .ad-unit { padding-right:44%; background:#162d40 url("../shared/images/c-studio.webp") no-repeat right center / 41% auto; }
+.slot-970x250 .ad-unit { padding-right:44%; background:#162d40 url("cards/c-studio.webp") no-repeat right center / 41% auto; }
 .slot-728x90 { --ad-w:728px; --ad-h:90px; }
 .slot-728x90 .ad-unit { grid-template-columns:auto 1fr auto; align-items:center; }
 .slot-300x250 { --ad-w:300px; --ad-h:250px; }
 .slot-336x280 { --ad-w:336px; --ad-h:280px; }
 .slot-300x600 { --ad-w:300px; --ad-h:600px; }
-.slot-300x600 .ad-unit { padding-bottom:230px; background:#172e41 url("../shared/images/firma-florystyczna.webp") no-repeat center bottom / 100% auto; }
+.slot-300x600 .ad-unit { padding-bottom:230px; background:#172e41 url("cards/firma-florystyczna.webp") no-repeat center bottom / 100% auto; }
 .slot-320x100 { --ad-w:320px; --ad-h:100px; display:none; }
 .slot-320x100 .ad-unit { padding:6px 10px; gap:1px; }
 .slot-320x100 .ad-unit strong { font-size:.95rem; }
@@ -428,7 +428,7 @@ dialog.drawer { margin:0 0 0 auto; width:min(440px,100%); height:100dvh; max-hei
 }
 
 .seller-profile { display:flex; flex-wrap:wrap; align-items:center; gap:0 12px; }
-.slot-300x250 .ad-unit { background:#172e41 url("../shared/images/c-studio.webp") no-repeat right bottom / auto 91px; }
+.slot-300x250 .ad-unit { background:#172e41 url("cards/c-studio.webp") no-repeat right bottom / auto 91px; }
 @media (max-width:1025px) { .home .slot-970x250 { display:none; } .home .slot-320x100 { display:flex; } }
 @media (max-width:753px) { .page .slot-728x90 { display:none; } }
 @media (max-width:680px) { .page > .slot-300x600 { display:none; } }

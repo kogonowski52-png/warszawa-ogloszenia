@@ -1,13 +1,13 @@
 (() => {
   const U = window.WUD;
-  const { data, icon, link, btn, textLink, photo, listings, companies, companyListings, page, panel, grid, section, empty, table, status, params, ads, clean } = U;
+  const { data, icon, link, btn, textLink, photo, previewPhoto, listings, companies, companyListings, page, panel, grid, section, empty, table, status, params, ads, clean } = U;
   const normalize = value => String(value ?? '').toLocaleLowerCase('pl').normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('ł','l');
   const companyId = ['warsztat-rzeczy','prad-lokalnie','paproc'];
   const companyById = id => companies[companyId.indexOf(id)] ?? (id==='auto-ochota' ? {title:'Auto Ochota', specialty:'Samochody miejskie i obsługa zakupu', image:'auto', location:'Ochota', listing:'samochod-ochota'} : id==='firma-lokali' ? {title:'Pracownia Lokali', specialty:'Najem i obsługa nieruchomości', image:'mieszkanie', location:'Śródmieście', listing:'mieszkanie-powisle'} : companies[0]);
   const categoryLinks = () => `<div class="category-grid">${data.categories.slice(0,8).map(item=>link('kategorie',`<span>${icon(item.icon,24)}</span>${item.name}`,{kat:item.id},'category-tile')).join('')}</div>`;
   const placeLinks = items => `<div class="links-grid">${items.map(name=>link('dzielnica',`${icon('map-pin',15)} ${name}`,{miejsce:name},'place-link')).join('')}</div>`;
-  const guideCards = () => `<div class="image-grid">${data.guides.map((item,index)=>`<article class="story">${link('artykul',photo(item.image,item.title),{artykul:index})}<div><p class="meta">${item.topic}${ads && index===0?' · artykuł sponsorowany · demo':''}</p><h3>${link('artykul',item.title,{artykul:index})}</h3></div></article>`).join('')}</div>`;
-  const businessCards = () => `<div class="image-grid">${companies.map((item,index)=>`<article class="story">${link('firma',photo(item.image,item.title),{firma:companyId[index]})}<div>
+  const guideCards = () => `<div class="image-grid">${data.guides.map((item,index)=>`<article class="story">${link('artykul',previewPhoto(item.image,item.title),{artykul:index})}<div><p class="meta">${item.topic}${ads && index===0?' · artykuł sponsorowany · demo':''}</p><h3>${link('artykul',item.title,{artykul:index})}</h3></div></article>`).join('')}</div>`;
+  const businessCards = () => `<div class="image-grid">${companies.map((item,index)=>`<article class="story">${link('firma',previewPhoto(item.image,item.title),{firma:companyId[index]})}<div>
      ${ads && index===0?'<span class="tag promoted">Firma promowana · demo</span>':''}<h3>${link('firma',item.title,{firma:companyId[index]})}</h3><p>${item.specialty}</p><p class="meta">${item.location}</p></div></article>`).join('')}</div>`;
   const jobs = () => table('Najnowsze zlecenia',['Zlecenie','Miejsce','Budżet'],data.jobs.map((item,index)=>[link('zlecenie',item.title,{zlecenie:index}),item.location,item.budget]));
   const popular = ['Mokotów','Wola','Śródmieście','Żoliborz'];
