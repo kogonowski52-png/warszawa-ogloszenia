@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Modules\Identity\Role;
+use App\Modules\Identity\Totp;
 use App\Modules\Listings\Listing;
 use App\Modules\System\RecordQueueProbe;
 use App\Modules\System\RunPortalCron;
@@ -54,7 +55,7 @@ final class FoundationTest extends TestCase
         self::assertSame('+00:00', DB::selectOne('SELECT @@session.time_zone AS tz')->tz);
         self::assertSame('InnoDB', DB::selectOne("SELECT ENGINE AS engine FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'listings'")->engine);
         self::assertSame('utf8mb4_0900_ai_ci', DB::selectOne('SELECT @@collation_connection AS collation')->collation);
-        $this->assertDatabaseCount('roles', 1)->assertDatabaseCount('permission_role', 1)
+        $this->assertDatabaseCount('roles', 9)->assertDatabaseCount('permission_role', 25)
             ->assertDatabaseCount('users', 0)->assertDatabaseCount('listings', 0);
         self::assertSame(18, DB::table('locations')->where('kind', 'district')->count());
 
@@ -119,13 +120,17 @@ final class FoundationTest extends TestCase
     public function test_admin_is_separate_and_requires_permission(): void
     {
         $this->seed();
-        $member = $this->user();
-        $this->get(route('admin.home'))->assertRedirect(route('home'))
+        $member = $this->user()->forceFill(['email_verified_at' => now()]);
+        $member->save();
+        $this->get(route('admin.home'))->assertRedirect(route('login'))
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
-        $this->actingAs($member)->get(route('admin.home'))->assertForbidden();
+        $this->actingAs($member)->withSession(['identity.version' => $member->auth_version])->get(route('admin.home'))->assertForbidden();
         $this->get(route('account'))->assertOk()->assertSee($member->email);
         $member->roles()->attach(Role::query()->where('slug', 'administrator')->firstOrFail());
-        $this->get(route('admin.home'))->assertOk()->assertSee('Dziennik audytu')
+        $member->unsetRelation('roles');
+        $this->get(route('admin.home'))->assertRedirect(route('security.index'));
+        $member->forceFill(['two_factor_secret' => app(Totp::class)->secret()])->save();
+        $this->withSession(['identity.factor' => true])->get(route('admin.home'))->assertOk()->assertSee('Dziennik audytu')
             ->assertDontSee('site-header')->assertDontSee('site-footer')->assertHeader('Cache-Control', 'no-store, private');
 
         foreach (['queues', 'audit', 'settings'] as $page) {

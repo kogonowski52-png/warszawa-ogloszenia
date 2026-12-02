@@ -3,22 +3,24 @@ set -Eeuo pipefail
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$repo"
-output="$repo/test-results-stage03"
+output="$repo/test-results-stage04"
 mkdir -p "$repo/.stage03" "$output"
 work=$(mktemp -d "$repo/.stage03/run.XXXXXXXX")
 network="wu03-$(basename "$work" | cut -d. -f2 | tr '[:upper:]' '[:lower:]')"
 db="${network}-mysql"
 web="${network}-apache"
+mail="${network}-smtp"
 image=wu-stage03-php:verify
-http_port=${STAGE03_HTTP_PORT:-4180}
-https_port=${STAGE03_HTTPS_PORT:-4443}
+http_port=${STAGE04_HTTP_PORT:-4180}
+mail_port=${STAGE04_MAIL_PORT:-4280}
+https_port=${STAGE04_HTTPS_PORT:-4443}
 http="http://127.0.0.1:$http_port"
 https="https://127.0.0.1:$https_port"
 root_password=$(openssl rand -hex 18)
 app_password=$(openssl rand -hex 18)
 diagnostics_token=$(openssl rand -hex 24)
 app_key="base64:$(openssl rand -base64 32)"
-package="$work/warszawa-uslugi-etap-03-test.zip"
+package="$work/warszawa-uslugi-etap-04-test.zip"
 
 cleanup() {
   local result=$?
@@ -26,7 +28,7 @@ cleanup() {
     docker logs --tail 60 "$web" >&2 || true
     docker logs --tail 20 "$db" >&2 || true
   fi
-  docker rm -f "$web" "$db" >/dev/null 2>&1 || true
+  docker rm -f "$web" "$db" "$mail" >/dev/null 2>&1 || true
   docker network rm "$network" >/dev/null 2>&1 || true
   rm -rf -- "$work"
 }
@@ -50,7 +52,9 @@ done
 [[ "$ready" == 1 ]]
 db_admin <<'SQL'
 CREATE DATABASE wu_foundation_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE wu_upgrade CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu_install CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+GRANT ALL ON wu_upgrade.* TO 'portal'@'%';
 GRANT ALL ON wu_foundation_test.* TO 'portal'@'%';
 GRANT SELECT, INSERT, UPDATE, DELETE ON wu_install.* TO 'portal'@'%';
 SQL
@@ -81,7 +85,7 @@ npm --prefix portal audit
 npm --prefix portal run build
 
 echo '=== Static analysis and MySQL tests ==='
-php_in "$repo/portal" wu_reference sh -ec 'find app bin bootstrap config database public routes tests -type f -name "*.php" -print0 | xargs -0 -n 1 php -l'
+php_in "$repo/portal" wu_reference sh -ec 'find app bin bootstrap config database lang public routes tests -type f -name "*.php" -print0 | xargs -0 -n 1 php -l'
 docker run --rm -v "$repo/deployment:/files:ro" -w /files "$image" \
   sh -ec 'find public diagnostics -type f -name "*.php" -print0 | xargs -0 -n 1 php -l'
 php_in "$repo/portal" wu_reference composer lint
@@ -99,16 +103,20 @@ stage="$work/package"
 private="$stage/warszawa-private"
 public="$stage/public_html/ogloszenia"
 mkdir -p "$private" "$public/media" "$stage/diagnostics" "$stage/sql"
-cp -R portal/app portal/bin portal/bootstrap portal/config portal/database portal/resources portal/routes "$private/"
+cp -R portal/app portal/bin portal/bootstrap portal/config portal/database portal/lang portal/resources portal/routes "$private/"
 cp portal/artisan portal/composer.json portal/composer.lock portal/.env.example "$private/"
 rm -f -- "$private/bootstrap/cache/"*.php
-mkdir -p "$private/storage/framework/cache/data" "$private/storage/framework/sessions" "$private/storage/framework/views" "$private/storage/logs"
+mkdir -p "$private/storage/app/private" "$private/storage/framework/cache/data" "$private/storage/framework/sessions" "$private/storage/framework/views" "$private/storage/logs"
 cp -R portal/public/build portal/public/assets "$public/"
 cp portal/public/.htaccess deployment/public/index.php deployment/public/cron-5min.php "$public/"
 cp portal/public/media/.htaccess "$public/media/"
 cp -R deployment/diagnostics/hosting-check.php deployment/diagnostics/hosting-check.local.example.php "$stage/diagnostics/"
 cp docs/INSTALLATION_AZ_PL.md "$stage/INSTALACJA.md"
 cp docs/HOSTING_DIAGNOSTICS.md "$stage/DIAGNOSTYKA.md"
+cp docs/UPGRADE_STAGE_03_TO_04.md "$stage/AKTUALIZACJA.md"
+cp docs/GOOGLE_OAUTH.md "$stage/GOOGLE_OAUTH.md"
+cp docs/SMTP_CONFIGURATION.md "$stage/SMTP.md"
+cp docs/ACCOUNT_SECURITY.md "$stage/BEZPIECZENSTWO_KONT.md"
 
 php_in "$private" wu_reference composer install --no-dev --no-interaction --no-progress --prefer-dist --classmap-authoritative
 php_in "$private" wu_reference composer check-platform-reqs --no-dev
@@ -121,8 +129,39 @@ dump() {
 }
 {
   dump --no-data wu_reference
-  dump --no-create-info wu_reference migrations categories locations roles permissions permission_role
+  dump --no-create-info wu_reference migrations categories locations roles permissions permission_role identity_installations
 } > "$stage/sql/install.sql"
+{
+  cat portal/database/sql/04-accounts-schema.sql
+  printf '\nSTART TRANSACTION;\n'
+  cat portal/database/sql/04-accounts-seed.sql
+  cat <<'SQL'
+INSERT INTO migrations (migration, batch)
+SELECT '2026_12_02_000004_create_account_security', COALESCE(MAX(batch), 0) + 1 FROM migrations;
+COMMIT;
+SQL
+} > "$stage/sql/upgrade-03-to-04.sql"
+
+echo '=== Update from the Stage 03 schema on a separate MySQL database ==='
+php_in "$repo/portal" wu_upgrade php artisan migrate --force --seed \
+  --path=database/migrations/2026_12_02_000001_create_identity_tables.php \
+  --path=database/migrations/2026_12_02_000002_create_catalog_tables.php \
+  --path=database/migrations/2026_12_02_000003_create_runtime_tables.php
+db_admin wu_upgrade <<'SQL'
+INSERT INTO users (name, email, password) VALUES ('Konto z poprzedniej wersji', 'legacy@example.test', 'legacy-hash-fixture');
+INSERT INTO role_user (role_id, user_id)
+SELECT r.id, u.id FROM roles r JOIN users u ON u.email='legacy@example.test' WHERE r.slug='administrator';
+INSERT INTO listings (public_id, owner_id, category_id, location_id, title, description, status, published_at, price_grosze)
+SELECT '01JC3S7X0N6XBPACWDT14R6T97', u.id, c.id, l.id, 'Zachowana oferta', 'Kontrola migracji', 'published', UTC_TIMESTAMP(), 125050
+FROM users u JOIN categories c ON c.slug='uslugi' JOIN locations l ON l.slug='mokotow';
+SQL
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_upgrade.migrations')" == 3 ]]
+db_admin wu_upgrade < "$stage/sql/upgrade-03-to-04.sql"
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_upgrade.migrations')" == 4 ]]
+[[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_upgrade.users WHERE email='legacy@example.test' AND password='legacy-hash-fixture' AND public_id <> ''")" == 1 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_upgrade.listings WHERE price_grosze=125050')" == 1 ]]
+[[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_upgrade.role_user u JOIN wu_upgrade.roles r ON r.id=u.role_id WHERE r.slug IN ('administrator','prywatny')")" == 2 ]]
+
 find "$stage" -type f -exec chmod a+r {} +
 
 python3 - "$stage" "$package" <<'PY'
@@ -151,7 +190,7 @@ mkdir "$release"
 unzip -q "$package" -d "$release"
 (cd "$release" && sha256sum --check --quiet SHA256SUMS)
 db_admin wu_install < "$release/sql/install.sql"
-[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 3 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 4 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.users')" == 0 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.listings')" == 0 ]]
 [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.locations WHERE kind='district'")" == 18 ]]
@@ -161,12 +200,21 @@ cat > "$release/warszawa-private/.env" <<ENV
 APP_ENV=production
 APP_DEBUG=false
 APP_KEY=$app_key
-APP_URL=$http/ogloszenia
+APP_URL=$https/ogloszenia
 DB_HOST=mysql
 DB_DATABASE=wu_install
 DB_USERNAME=portal
 DB_PASSWORD=$app_password
 SESSION_SECURE_COOKIE=true
+PORTAL_REGISTRATION=true
+PORTAL_TERMS_URL=$https/ogloszenia/warunki-testowe
+PORTAL_TERMS_VERSION=ci-terms-1
+PORTAL_PRIVACY_URL=$https/ogloszenia/prywatnosc-testowa
+PORTAL_PRIVACY_VERSION=ci-privacy-1
+MAIL_SCHEME=smtp
+MAIL_HOST=smtp
+MAIL_PORT=1025
+MAIL_FROM_ADDRESS=portal@example.test
 ENV
 cat > "$release/warszawa-private/hosting-check.local.php" <<PHP
 <?php
@@ -190,6 +238,9 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' \
   -keyout "$work/tls/localhost.key" -out "$work/tls/localhost.crt" >/dev/null 2>&1
 chmod 755 "$work/tls"
 chmod 644 "$work/tls/localhost.crt"
+spki=$(openssl x509 -in "$work/tls/localhost.crt" -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256 -binary | openssl base64 -A)
+docker run -d --name "$mail" --network "$network" --network-alias smtp \
+  -p "127.0.0.1:$mail_port:8025" axllent/mailpit:v1.30 >/dev/null
 docker run -d --name "$web" --network "$network" -p "127.0.0.1:$http_port:80" -p "127.0.0.1:$https_port:443" \
   -v "$release:/release:ro" -v "$work/tls:/tls:ro" "$image" >/dev/null
 
@@ -240,12 +291,13 @@ docker exec "$web" rm -f /var/www/html/ogloszenia/hosting-check.php /var/www/war
 docker exec -u www-data "$web" php /var/www/html/ogloszenia/cron-5min.php
 
 echo '=== Playwright on the installed archive ==='
-STAGE03_URL="$http/ogloszenia/" npx playwright test --config playwright.portal.config.js --grep-invert '@fixture'
+export STAGE04_URL="$https/ogloszenia/" STAGE04_TLS_SPKI="$spki"
+npx playwright test --config playwright.portal.config.js --grep-invert '@fixture|@accounts'
 
 echo '=== Committed FULLTEXT projection in the isolated MySQL fixture ==='
 db_admin wu_install <<'SQL'
-INSERT INTO users (name, email, password)
-VALUES ('Test integracji', 'portal-ci@example.test', 'fixture-inactive');
+INSERT INTO users (public_id, name, email, password, email_verified_at)
+VALUES ('01JC3S7X0N6XBPACWDT14R6T96', 'Test integracji', 'portal-ci@example.test', 'fixture-inactive', UTC_TIMESTAMP());
 INSERT INTO role_user (role_id, user_id)
 SELECT r.id, u.id FROM roles r JOIN users u ON u.email='portal-ci@example.test' WHERE r.slug='administrator';
 INSERT INTO listings (public_id, owner_id, category_id, location_id, title, description, status, published_at, price_grosze, cover_filename)
@@ -265,14 +317,22 @@ docker exec -u www-data "$web" php -r '
     $store = $app->make("session")->driver();
     $store->start();
     $user = App\Modules\Users\User::query()->where("email", "portal-ci@example.test")->firstOrFail();
+    $user->forceFill(["two_factor_secret" => $app->make(App\Modules\Identity\Totp::class)->secret()])->save();
     Illuminate\Support\Facades\Auth::login($user);
+    $store->put(["identity.version" => $user->auth_version, "identity.factor" => true]);
     $store->save();
     $encrypter = $app->make("encrypter");
     $prefix = Illuminate\Cookie\CookieValuePrefix::create($store->getName(), $encrypter->getKey());
     echo $encrypter->encrypt($prefix.$store->getId(), false);
 ' > "$work/admin-session"
-STAGE03_URL="$http/ogloszenia/" STAGE03_FIXTURE_SESSION_FILE="$work/admin-session" \
+STAGE04_PHASE=fixture STAGE04_FIXTURE_SESSION_FILE="$work/admin-session" \
   npx playwright test --config playwright.portal.config.js --grep '@fixture'
+echo '=== Browser journeys with isolated real SMTP and first administrator ==='
+installation_secret=$(openssl rand -hex 32)
+printf '%s' "$installation_secret" > "$work/installation-secret"
+printf '%s' "$installation_secret" | sha256sum | cut -d ' ' -f1 | docker exec -i -u www-data "$web" sh -ec 'umask 077; cat > /var/www/warszawa-private/storage/app/private/admin-install.sha256'
+STAGE04_PHASE=accounts STAGE04_WEB_CONTAINER="$web" STAGE04_MAIL_URL="http://127.0.0.1:$mail_port" \
+  STAGE04_INSTALLATION_SECRET_FILE="$work/installation-secret" npx playwright test --config playwright.portal.config.js --grep '@accounts'
 archive=$(basename "$package")
 (cd "$work" && sha256sum "$archive" > "$archive.sha256")
 mv "$package" "$package.sha256" "$output/"

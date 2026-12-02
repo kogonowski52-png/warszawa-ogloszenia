@@ -1,0 +1,41 @@
+<?php
+
+return [
+    'accepted' => 'Zaznacz pole :attribute, aby kontynuować.',
+    'array' => 'Wybierz prawidłowe wartości pola :attribute.',
+    'confirmed' => 'Podane hasła różnią się.',
+    'digits' => 'Pole :attribute musi zawierać :digits cyfr.',
+    'distinct' => 'Wybierz każdą wartość pola :attribute najwyżej raz.',
+    'email' => 'Podaj poprawny adres e-mail.',
+    'exists' => 'Wybierz dostępną opcję pola :attribute.',
+    'file' => 'Wybierz prawidłowy plik.',
+    'in' => 'Wybierz dostępną opcję pola :attribute.',
+    'integer' => 'Wpisz poprawną liczbę całkowitą.',
+    'max' => [
+        'string' => 'Pole :attribute może zawierać najwyżej :max znaków.',
+        'file' => 'Plik może mieć najwyżej :max KB.',
+        'array' => 'Wybierz najwyżej :max pozycji.',
+        'numeric' => 'Wartość pola :attribute może wynosić najwyżej :max.',
+    ],
+    'min' => [
+        'string' => 'Pole :attribute wymaga co najmniej :min znaków.',
+        'numeric' => 'Wartość pola :attribute musi wynosić co najmniej :min.',
+    ],
+    'prohibited' => 'Tego pola nie można przesłać w tej operacji.',
+    'regex' => 'Sprawdź format pola :attribute.',
+    'required' => 'Uzupełnij pole :attribute.',
+    'required_with' => 'Uzupełnij pole :attribute.',
+    'string' => 'Pole :attribute musi zawierać tekst.',
+    'uploaded' => 'Przesyłanie pliku się nie powiodło. Sprawdź jego wielkość.',
+    'attributes' => [
+        'name' => 'nazwa', 'email' => 'adres e-mail', 'account_type' => 'rodzaj konta',
+        'password' => 'hasło', 'password_confirmation' => 'potwierdzenie hasła',
+        'phone' => 'numer telefonu', 'terms' => 'akceptacja regulaminu', 'privacy' => 'informacja o prywatności',
+        'code' => 'kod weryfikacyjny', 'token' => 'kod z wiadomości', 'secret' => 'sekret instalacyjny',
+        'reason' => 'uzasadnienie', 'nip' => 'NIP', 'regon' => 'REGON', 'postal_code' => 'kod pocztowy',
+        'address' => 'adres', 'city' => 'miejscowość', 'bio' => 'opis',
+        'contact_name' => 'osoba kontaktowa', 'contact_email' => 'e-mail firmowy', 'contact_phone' => 'telefon firmowy',
+        'image' => 'zdjęcie', 'location_id' => 'lokalizacja', 'confirm_close' => 'potwierdzenie zamknięcia konta',
+        'acknowledged' => 'potwierdzenie operacji',
+    ],
+];

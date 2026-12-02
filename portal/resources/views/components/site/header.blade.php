@@ -10,6 +10,8 @@
         <div class="header-actions">
             @auth
                 <x-ui.button :href="route('account')" secondary>Moje konto</x-ui.button>
+            @else
+                <x-ui.button :href="route('login')" secondary>Zaloguj się</x-ui.button>
             @endauth
             <x-ui.button :href="route('search')"><x-ui.icon name="search" /> Szukaj ogłoszeń</x-ui.button>
         </div>
@@ -26,7 +28,5 @@
     <a href="{{ rtrim(route('home'), '/') }}/" @if(request()->routeIs('home')) aria-current="page" @endif><x-ui.icon name="home" /> Start</a>
     <a href="{{ route('search') }}" @if(request()->routeIs('search')) aria-current="page" @endif><x-ui.icon name="search" /> Szukaj</a>
     <a href="{{ route('categories') }}" @if(request()->routeIs('categories')) aria-current="page" @endif><x-ui.icon name="grid" /> Kategorie</a>
-    @auth
-        <a href="{{ route('account') }}"><x-ui.icon name="user" /> Konto</a>
-    @endauth
+    <a href="{{ route(auth()->check() ? 'account' : 'login') }}" @if(request()->routeIs('account*', 'login')) aria-current="page" @endif><x-ui.icon name="user" /> Konto</a>
 </nav>

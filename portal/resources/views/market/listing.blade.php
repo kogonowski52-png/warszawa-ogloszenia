@@ -15,6 +15,9 @@
                 <strong class="price">{{ $listing->priceLabel() }}</strong>
                 <p><x-ui.icon name="pin" :size="17" /> {{ $listing->location->name }}</p>
                 <p class="meta">Dodano {{ $listing->published_at->setTimezone(config('portal.display_timezone'))->locale('pl')->isoFormat('D MMM YYYY') }}</p>
+                @if($listing->owner?->email_verified_at && $listing->owner->profile?->is_public)
+                    <p><a class="text-link" href="{{ route('profile.public', $listing->owner->public_id) }}">Profil ogłoszeniodawcy</a></p>
+                @endif
                 <a class="text-link" href="{{ route('search', ['kategoria' => $listing->category->slug]) }}">Inne ogłoszenia w kategorii <x-ui.icon name="arrow" :size="15" /></a>
             </aside>
         </div>

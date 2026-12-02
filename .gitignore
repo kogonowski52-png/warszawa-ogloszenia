@@ -22,3 +22,6 @@
 /portal/storage/framework/cache/phpstan/
 /test-results-stage03/
 deployment/diagnostics/hosting-check.local.php
+
+/portal/storage/app/private/
+/test-results-stage04/

@@ -37,7 +37,7 @@ if (($_SERVER['PHP_AUTH_USER'] ?? '') !== 'diag' || ! hash_equals($config['token
     exit;
 }
 
-$extensions = ['ctype', 'curl', 'dom', 'fileinfo', 'filter', 'hash', 'intl', 'mbstring', 'openssl', 'pcre', 'pdo', 'pdo_mysql', 'session', 'tokenizer', 'xml'];
+$extensions = ['ctype', 'curl', 'dom', 'fileinfo', 'filter', 'gd', 'hash', 'intl', 'mbstring', 'openssl', 'pcre', 'pdo', 'pdo_mysql', 'session', 'tokenizer', 'xml', 'xmlwriter'];
 $extensionResults = [];
 foreach ($extensions as $extension) {
     $extensionResults[$extension] = extension_loaded($extension);
@@ -107,7 +107,7 @@ if (is_string($portalUrl) && preg_match('~\Ahttps://[a-z0-9.-]+(?::[0-9]{1,5})?/
 echo json_encode([
     'php' => ['version' => PHP_VERSION, 'supported' => PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 4],
     'extensions' => $extensionResults,
-    'images' => ['gd' => extension_loaded('gd'), 'imagick' => extension_loaded('imagick'), 'webp' => $gdWebp || $imagickWebp],
+    'images' => ['gd' => extension_loaded('gd'), 'imagick' => extension_loaded('imagick'), 'webp' => $gdWebp || $imagickWebp, 'gd_webp' => $gdWebp],
     'limits' => $phpLimits,
     'mysql' => $database,
     'filesystem' => [

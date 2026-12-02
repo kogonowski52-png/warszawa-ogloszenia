@@ -54,3 +54,7 @@ Właściciel zlecił opracowanie odrębnej koncepcji D. Prototyp, komponenty i m
 ## Etap 03 · Fundament aplikacji
 
 Właściciel zaakceptował koncepcję D i commit `c6fd917` jako bazę. Etap 03 jest na osobnej gałęzi. Kod Laravel, migracje, layouty Blade i pakiet testowy są odrębne od prototypów. Oficjalna dokumentacja AZ.pl pozostaje za blokadą proxy, a zgodność rzeczywistego pakietu wymaga testu kontrolowanego przed wdrożeniem. [Audyt](AUDYT_ETAPU_03.md) · [Instalacja testowa](INSTALLATION_AZ_PL.md)
+
+## Etap 04 · Konta i uprawnienia
+
+Prace są na gałęzi `etap-04/konta-i-uprawnienia` opartej na PR #2 i commicie `d70f496`. Fundament kont obejmuje uwierzytelnianie, 2FA, uprawnienia, sesje, profil użytkownika i firmy oraz panel administracyjny. Paczka rozszerza instalację o SQL aktualizacji i bezpieczną inicjalizację superadministratora. Potwierdzenie konkretnego hostingu i zewnętrznych usług pozostaje warunkiem wdrożenia. [Audyt](AUDYT_ETAPU_04.md) · [Zrzuty](../artifacts/accounts/README.md)

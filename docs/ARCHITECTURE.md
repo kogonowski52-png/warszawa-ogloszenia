@@ -88,3 +88,11 @@ Laravel jest odrębnym projektem w `portal/`. Kod modułów jest w `app/Modules`
 Rejestr tras Etapu 03 obejmuje `/`, `/kategorie`, `/szukaj`, `/oferta/{publicId}`, `/sitemap.xml`, `/konto` i chronione `/admin` z podwidokami. Prefiks zależy od położenia instalacji i `APP_URL`. Trasy firm, zleceń, dodawania, wiadomości, ulubionych, cennika, reklam i poradników pozostają w planie i stanie prototypu do etapów odpowiednich modułów. [Etapy](ROADMAP.md) · [Instalacja testowa](INSTALLATION_AZ_PL.md)
 
 Wersjonowane pliki `config/` definiują nazwę i logo, PLN, locale `pl`, wyświetlanie czasu w `Europe/Warsaw`, limity mediów, plikowy tryb konserwacji, SEO, sesje, cache i kolejkę. Lokalny `.env` w katalogu prywatnym uzupełnia adres i kontakt, SMTP, dane MySQL, klucz aplikacji, flagi rejestracji, reklam i indeksowania oraz identyfikatory integracji. Panel systemowy pokazuje wybrane wartości bez sekretów. Etap 03 dostarcza konfigurację, a kolejne moduły wykorzystają ją w swoich przepływach. [Instalacja](INSTALLATION_AZ_PL.md)
+
+## Etap 04 · Identity, Users, Administration
+
+Identity obsługuje rejestrację, hasła, tokeny e-mail, Google OAuth i weryfikację TOTP. Kontroler utrzymuje przejścia stanów w szyfrowanej sesji i stosuje wspólne operacje pobrania dostępu. Warstwa SQL zapisuje jednorazowe tokeny i kody, wersje sesji, zgody i ślad bezpieczeństwa. Ścieżki używają tras nazwanych i jednego prefiksu `/ogloszenia/`. [Uwierzytelnianie](AUTHENTICATION.md)
+
+Users oddziela dane prywatnego człowieka od danych firmy i jawnie projektuje pola publiczne. Administration korzysta z uprawnień niezależnych od nazw ról, odrębnego layoutu SaaS i transakcyjnych operacji. Po przekroczeniu zakresu uprawnień serwer odpowiada odmową. Firmy, treści, transakcje i komunikacja mogą w kolejnych etapach wykorzystać tożsamość bez kopiowania sesji i zgód. [Role](ROLES_PERMISSIONS.md) · [Prywatność](USER_DATA_PRIVACY.md)
+
+Portal przechowuje sesje w odrębnej tabeli MySQL i nadal używa cache plikowego. Poczta korzysta z kolejki MySQL. Prywatne zdjęcia i logo są oddzielone od dokumentu głównego domeny i serwowane po kontroli dostępu. Apache/PHP i prywatny CRON obsługują wykonanie na hostingu. [Instalacja](INSTALLATION_AZ_PL.md)

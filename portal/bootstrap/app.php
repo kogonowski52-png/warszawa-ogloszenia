@@ -1,13 +1,17 @@
 <?php
 
+use App\Modules\Identity\IdentityAccess;
+use App\Modules\Identity\ProtectAccountSession;
 use App\Modules\Security\PortalHeaders;
 use App\Modules\Security\VerifyFormOrigin;
 use App\Modules\System\RunPortalCron;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -19,11 +23,19 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return is_string($host) ? ['^'.preg_quote($host, '/').'$'] : [];
         });
-        $middleware->web(replace: [PreventRequestForgery::class => VerifyFormOrigin::class]);
+        $middleware->alias(['identity' => IdentityAccess::class]);
+        $middleware->web(append: [ProtectAccountSession::class], replace: [PreventRequestForgery::class => VerifyFormOrigin::class]);
         $middleware->append(PortalHeaders::class);
-        $middleware->redirectGuestsTo(static fn () => route('home'));
+        $middleware->redirectGuestsTo(static fn () => route('login'));
+        $middleware->redirectUsersTo(static fn () => route('account'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['token', 'secret', 'code']);
+        $exceptions->report(static function (QueryException $error): bool {
+            Log::error('Błąd operacji bazy danych.', ['code' => $error->getCode()]);
+
+            return false;
+        });
         $exceptions->respond(static fn (Response $response, Throwable $error, Request $request): Response => PortalHeaders::apply($response, $request));
     })
     ->create();

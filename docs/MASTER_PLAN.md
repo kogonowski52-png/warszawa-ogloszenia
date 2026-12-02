@@ -30,7 +30,7 @@ Zmieniamy wymagania w model domenowy, mapę modułów, kontrakty techniczne i pl
 ## Ustalenia do odbioru projektu
 
 - Właściciel wybiera A, B lub C oraz zatwierdza w Etapie 02 wzorce kart, nawigację, gęstość oraz inwentarz reklamowy. Kombinację elementów trzeba zweryfikować jako spójny system.
-- Przed fundamentem aplikacji trzeba potwierdzić parametry pakietu AZ.pl i prywatne uruchamianie CRON. Budżety obciążenia i etapowanie waliduje się na odpowiedniku produkcji. [Wymagania hostingu](HOSTING_AZ_PL.md)
+- Przed wdrożeniem aplikacji trzeba potwierdzić parametry pakietu AZ.pl i prywatne uruchamianie CRON. Budżety obciążenia i etapowanie waliduje się na odpowiedniku produkcji. [Wymagania hostingu](HOSTING_AZ_PL.md)
 - Właściciel uzgadnia regulamin, polityki ogłoszeń, taryfy, rolę prawną w płatnościach i zwrotach, zasady opinii, retencję i dostawców usług. Dokumenty prawne wymagają weryfikacji przed publikacją. [Bezpieczeństwo](SECURITY.md)
 - Sprzedaż dotyczy usług portalu takich jak publikacje, promocje, abonamenty i kampanie. Płatności pomiędzy stronami ogłoszenia wymagałyby osobnej decyzji produktowej, prawnej i technicznej.
 

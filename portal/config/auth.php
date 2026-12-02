@@ -3,7 +3,7 @@
 use App\Modules\Users\User;
 
 return [
-    'defaults' => ['guard' => 'web', 'passwords' => 'users'],
-    'guards' => ['web' => ['driver' => 'session', 'provider' => 'users']],
+    'defaults' => ['guard' => 'warszawa_uslugi', 'passwords' => 'users'],
+    'guards' => ['warszawa_uslugi' => ['driver' => 'session', 'provider' => 'users']],
     'providers' => ['users' => ['driver' => 'eloquent', 'model' => User::class]],
 ];

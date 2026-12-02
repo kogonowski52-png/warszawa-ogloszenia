@@ -40,3 +40,9 @@ Do CRON i hostingu podać wersje HTTP/CLI, plan, instrukcję, rzeczywiste wyniki
 CI sprawdza Composer, PHP lint, Pint, Larastan, PHPUnit, rzeczywiste migracje, kolejkę, audyty obu drzew zależności, kompilację i weryfikację ZIP po rozpakowaniu. Próba HTTP sprawdza przekierowania, podstawowy zestaw plików prywatnych, nagłówki i ciasteczka. Narzędzie diagnostyczne jest sprawdzane po HTTPS z weryfikacją lokalnego certyfikatu, a potem usuwane w scenariuszu testowym. Playwright uruchamia próbę dostępności, panelu filtrów i budżetu z zainstalowanej paczki. Osobny workflow zachowuje macierz 116 testów prototypów. [Audyt Etapu 03](AUDYT_ETAPU_03.md)
 
 Chromium sprawdza główną, kategorie, puste wyniki i 404 przy szerokości 390, 768 i 1440 px. Po teście czystej instalacji skrypt dodaje rekord do odizolowanej bazy i tworzy w tymczasowym katalogu sesję dla testów panelu. E2E przechodzi z wyniku do karty oferty oraz z pulpitu do ustawień. Wsparcie testowej sesji istnieje wyłącznie w skrypcie uruchomieniowym. [Zrzuty](../artifacts/foundation/README.md)
+
+## Uruchomienie Etapu 04
+
+Po `npm ci`, `npm --prefix portal ci` i `npx playwright install chromium` uruchom `bash scripts/stage04.sh`. Poprzedni przebieg Etapu 03 pozostaje odtwarzalny z commitu `d70f496`. Skrypt Etapu 04 zachowuje kontrolę Apache, bezpieczeństwa plików, katalogu, dostępności, budżetu i prywatnego CRON. Dodatkowo buduje czystą instalację i odrębną bazę aktualizacji zawierającą dane Etapu 03. W testach PHP bieżący schemat ładuje MySQL, a Google ma kontrolowane odpowiedzi dostawcy.
+
+Przeglądarka korzysta z lokalnego HTTPS ograniczonego do certyfikatu testowego. Próba SMTP używa kolejki i Mailpit, a formularze sprawdzane są od 320 px. Zrzuty są wykonywane z uruchomionego ZIP. Zestaw kont obejmuje rzeczywiste działania w przeglądarce i potwierdzanie wiadomości z izolowanego serwera. CI utrzymuje osobno 116 testów prototypów. [Audyt](AUDYT_ETAPU_04.md)
