@@ -83,3 +83,7 @@ Runner CLI używa PCNTL do twardego limitu pojedynczej próby w trybie partii. T
 ## Konta na współdzielonym hostingu
 
 Etap 04 używa tej samej bazy do kont, szyfrowanych sesji i kolejki pocztowej. Limit zdjęcia profilu to 2 MB, a rzeczywisty limit jest ograniczony przez konfigurację PHP. Proces PHP potrzebuje obsługi GD z zapisem WebP oraz zapisu w prywatnym storage. Pocztę i OAuth testuje się z faktyczną konfiguracją przed wdrożeniem. Pierwszy administrator korzysta z HTTPS pod prefiksem portalu. [Diagnostyka](HOSTING_DIAGNOSTICS.md) · [SMTP](SMTP_CONFIGURATION.md)
+
+## Katalog i wyszukiwarka w Etapie 06
+
+Paczka Etapu 06 używa InnoDB, `FULLTEXT`, indeksów złożonych oraz funkcji `ST_Distance_Sphere`. Aktualizacja dodaje indeksy i osobną projekcję tekstu i atrybutów. Przed podmianą plików należy sprawdzić w phpMyAdmin limit importu oraz zapas miejsca na indeksy i przebudowę tabeli ogłoszeń. Po imporcie prywatny CRON uzupełnia projekcję po 25 ofert. Na koncie docelowym pozostają do sprawdzenia limity importu, prywatny CRON, poczta, liczba połączeń oraz czasy popularnych zapytań. [Aktualizacja](UPGRADE_STAGE_05_TO_06.md) · [Benchmark](SEARCH_BENCHMARK.md) · [Konfiguracja map](MAP_INTEGRATION.md)

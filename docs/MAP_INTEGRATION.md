@@ -1,0 +1,11 @@
+# Mapa i dostawcy kafelków
+
+Mapa Leaflet pobiera dane wewnętrzne po wybraniu widoku. Żądanie zawiera prostokąt widocznego obszaru i bieżące kryteria. Serwer zwraca grupy punktów referencyjnych z liczbą ofert. Przeglądarka dodatkowo grupuje bliskie znaczniki na ekranie. Po kliknięciu dostępna jest informacja o lokalizacji i odnośnik, gdy punkt ma pojedynczą ofertę.
+
+`PORTAL_MAP_ENABLED` włącza lub wyłącza widok. `PORTAL_MAP_TILE_URL` jest opcjonalnym adresem HTTPS z polami `{z}`, `{x}` i `{y}`. Ustaw właściwą atrybucję w `PORTAL_MAP_ATTRIBUTION` i `PORTAL_MAP_ATTRIBUTION_URL`. Adres jest widoczny w przeglądarce, więc ewentualny klucz kafelków musi nadawać się do publikacji i mieć ograniczenie domeny. CSP dopuszcza skonfigurowanego dostawcę. Kafelki pobiera przeglądarka, korzystając z cache HTTP dostawcy. Domyślna mapa referencyjna działa na własnych punktach. Awaria zewnętrznych kafelków zachowuje widoczne punkty i widok listy.
+
+OpenStreetMap wymaga widocznej atrybucji, prawidłowego Referer i respektowania nagłówków cache bez prefetch ani pobierania offline. Standardowy adres to `https://tile.openstreetmap.org/{z}/{x}/{y}.png`. Usługa działa bez SLA. Przeglądarka wysyła origin portalu, a jej cache respektuje odpowiedź dostawcy. Obszar potrzebnych kafelków wynika z widoku użytkownika. Przy większym ruchu obowiązuje budżet uzgodniony z wybranym dostawcą.
+
+Polityka publicznego Nominatim ogranicza łączne zapytania aplikacji do 1 na sekundę i zabrania autocomplete, systematycznych pobrań oraz przekazywania danych poufnych. Portal korzysta z lokalnej bazy podpowiedzi i importu zweryfikowanych punktów. Kontrakt odrębnego geokodera opisuje jawne operacje administracyjne, limity, cache i źródło w rekordzie.
+
+Polityki sprawdzono 2 grudnia 2026 r. w oficjalnym repozytorium OWG OpenStreetMap, na commicie `7146aaae9ba3e2ba5f9623835067916dc71f127e`. Bezpośrednie strony zwracały `CONNECT 403` w Codex Cloud. Domyślna konfiguracja korzysta z własnej mapy referencyjnej bez zewnętrznych usług. [Polityka kafelków](https://github.com/openstreetmap/owg-website/blob/7146aaae9ba3e2ba5f9623835067916dc71f127e/policies/tiles.md) · [Polityka Nominatim](https://github.com/openstreetmap/owg-website/blob/7146aaae9ba3e2ba5f9623835067916dc71f127e/policies/nominatim.md) · [Leaflet](https://leafletjs.com/)

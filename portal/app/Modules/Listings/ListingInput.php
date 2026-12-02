@@ -2,6 +2,8 @@
 
 namespace App\Modules\Listings;
 
+use App\Modules\Catalog\CatalogAttributes;
+use App\Modules\Catalog\CatalogTree;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Validator;
@@ -43,7 +45,7 @@ final class ListingInput
                 'price_to' => ['nullable', 'string', 'max:32'],
             ],
             6 => [
-                'location_id' => ['required', 'integer', Rule::exists('locations', 'id')->where('is_active', true)],
+                'location_id' => ['required', 'integer', Rule::exists('locations', 'id')->where('is_active', true)->whereIn('kind', CatalogTree::PLACES)],
                 'postal_code' => ['nullable', 'regex:/\A[0-9]{2}-[0-9]{3}\z/D'],
                 'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
                 'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
@@ -95,11 +97,21 @@ final class ListingInput
             ];
         }
         if ($step === 3) {
-            $parameters = [];
+            $definitions = $this->categories->definitions((int) $data['category_id']);
+            $parameters = array_intersect_key(array_diff_key($data['parameters'] ?? [], $definitions),
+                $this->categories->definitions((int) $data['category_id'], historical: true));
             $supplied = $validated['parameters'] ?? [];
-            foreach ($this->categories->definitions((int) $data['category_id']) as $key => $field) {
+            foreach ($definitions as $key => $field) {
                 $value = $supplied[$key] ?? null;
-                if ($value !== null && $value !== [] && $value !== '') {
+                $provided = $value !== null && $value !== [] && $value !== '';
+                $available = CatalogAttributes::available($field, $supplied);
+                $parent = $field['depends_on'] ?? null;
+                if ($parent && (($available && $field['required'] && ! $provided) || (! $available && $provided)
+                    || ($provided && isset($field['option_parents']) && is_scalar($value)
+                        && ($field['option_parents'][$value] ?? null) !== (string) ($supplied[$parent] ?? '')))) {
+                    throw ValidationException::withMessages(['parameters.'.$key => 'Sprawdź zależność parametru „'.$field['name'].'”.']);
+                }
+                if ($available && $provided) {
                     $parameters[$key] = $this->normalizeParameter($key, $field, $value);
                 }
             }
@@ -187,7 +199,7 @@ final class ListingInput
         $result = ['parameters' => ['nullable', 'array:'.implode(',', array_keys($fields))]];
         foreach ($fields as $key => $field) {
             $path = 'parameters.'.$key;
-            $required = $field['required'] ? 'required' : 'nullable';
+            $required = $field['required'] && empty($field['depends_on']) ? 'required' : 'nullable';
             $min = $field['rules']['min'] ?? -1000000;
             $max = $field['rules']['max'] ?? 1000000;
             $options = array_keys($field['options']);

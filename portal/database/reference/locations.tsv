@@ -1,0 +1,253 @@
+slug|name|kind|parent|registry|geonames|latitude|longitude|aliases|popular
+mazowieckie|Mazowieckie|region||TERC:14|||||0
+powiat-warszawa|Warszawa · miasto na prawach powiatu|county|mazowieckie|TERC:1465|||||0
+gmina-warszawa|Warszawa · gmina miejska|municipality|powiat-warszawa|TERC:1465011|||||0
+warszawa|Warszawa|city|gmina-warszawa|TERC:1465011|756135|52.22977|21.01178|W-wa;Warsaw|1
+bemowo|Bemowo|district|warszawa|TERC:1465028|776251|52.2546|20.90844||0
+bialoleka|Białołęka|district|warszawa|TERC:1465038|776103|52.32127|20.97204||0
+bielany|Bielany|district|warszawa|TERC:1465048|776029|52.29242|20.93531||0
+mokotow|Mokotów|district|warszawa|TERC:1465058|764484|52.1934|21.03487||1
+ochota|Ochota|district|warszawa|TERC:1465068|763442|52.22096|20.98526||0
+praga-poludnie|Praga-Południe|district|warszawa|TERC:1465078|6545348|52.24424|21.08545||0
+praga-polnoc|Praga-Północ|district|warszawa|TERC:1465088|6545347|52.25443|21.03472||0
+rembertow|Rembertów|district|warszawa|TERC:1465098|760503|52.26059|21.16355||0
+srodmiescie|Śródmieście|district|warszawa|TERC:1465108|758470|52.22904|21.01644||1
+targowek|Targówek|district|warszawa|TERC:1465118|757065|52.29185|21.04845||0
+ursus|Ursus|district|warszawa|TERC:1465128|756320|52.19517|20.88419||0
+ursynow|Ursynów|district|warszawa|TERC:1465138|6545326|52.15051|21.05041||1
+wawer|Wawer|district|warszawa|TERC:1465148|756092|52.19656|21.17752||0
+wesola|Wesoła|district|warszawa|TERC:1465158|756004|52.25451|21.22407||0
+wilanow|Wilanów|district|warszawa|TERC:1465168|755726|52.16311|21.08748||0
+wlochy|Włochy|district|warszawa|TERC:1465178|755475|52.17941|20.94612||0
+wola|Wola|district|warszawa|TERC:1465188|755330|52.23477|20.96004||1
+zoliborz|Żoliborz|district|warszawa|TERC:1465198|753142|52.26896|20.98644||0
+powiat-otwocki|Powiat otwocki|county|mazowieckie|TERC:1417|||||0
+gmina-jozefow|Gmina Józefów|municipality|powiat-otwocki|TERC:1417011|||||0
+jozefow|Józefów|town|gmina-jozefow|SIMC:0920404|769981|52.13707|21.23589||0
+powiat-zyrardowski|Powiat żyrardowski|county|mazowieckie|TERC:1438|||||0
+gmina-zyrardow|Gmina Żyrardów|municipality|powiat-zyrardowski|TERC:1438011|||||0
+zyrardow|Żyrardów|town|gmina-zyrardow|SIMC:0977210|752967|52.0488|20.44599||0
+powiat-warszawski-zachodni|Powiat warszawski zachodni|county|mazowieckie|TERC:1432|||||0
+gmina-stare-babice|Gmina Stare Babice|municipality|powiat-warszawski-zachodni|TERC:1432072|||||0
+zielonki-wies|Zielonki-Wieś|village|gmina-stare-babice|SIMC:0009060|753266|52.25329|20.80613||0
+powiat-wolominski|Powiat wołomiński|county|mazowieckie|TERC:1434|||||0
+gmina-zielonka|Gmina Zielonka|municipality|powiat-wolominski|TERC:1434041|||||0
+zielonka|Zielonka|town|gmina-zielonka|SIMC:0921970|753276|52.30376|21.16018||0
+powiat-pultuski|Powiat pułtuski|county|mazowieckie|TERC:1424|||||0
+gmina-zatory|Gmina Zatory|municipality|powiat-pultuski|TERC:1424072|||||0
+zatory|Zatory|village|gmina-zatory|SIMC:0524157|753702|52.59929|21.18258||0
+powiat-piaseczynski|Powiat piaseczyński|county|mazowieckie|TERC:1418|||||0
+gmina-piaseczno|Gmina Piaseczno|municipality|powiat-piaseczynski|TERC:1418043|||||0
+zalesie-gorne|Zalesie Górne|village|gmina-piaseczno|SIMC:0006617|753955|52.02768|21.03659||0
+powiat-nowodworski|Powiat nowodworski|county|mazowieckie|TERC:1414|||||0
+gmina-zakroczym|Gmina Zakroczym|municipality|powiat-nowodworski|TERC:1414063|||||0
+zakroczym|Zakroczym|town|gmina-zakroczym|SIMC:0921869|754069|52.43351|20.61207||0
+powiat-wyszkowski|Powiat wyszkowski|county|mazowieckie|TERC:1435|||||0
+gmina-zabrodzie|Gmina Zabrodzie|municipality|powiat-wyszkowski|TERC:1435062|||||0
+zabrodzie|Zabrodzie|village|gmina-zabrodzie|SIMC:0523689|754281|52.51034|21.4184||0
+gmina-zabki|Gmina Ząbki|municipality|powiat-wolominski|TERC:1434031|||||0
+zabki|Ząbki|town|gmina-zabki|SIMC:0921958|754351|52.29271|21.10539||1
+powiat-grodziski|Powiat grodziski|county|mazowieckie|TERC:1405|||||0
+gmina-zabia-wola|Gmina Żabia Wola|municipality|powiat-grodziski|TERC:1405062|||||0
+zabia-wola|Żabia Wola|village|gmina-zabia-wola|SIMC:0740814|754386|52.03169|20.69112||0
+gmina-wyszkow|Gmina Wyszków|municipality|powiat-wyszkowski|TERC:1435053|||||0
+wyszkow|Wyszków|town|gmina-wyszkow|SIMC:0966470|754454|52.59278|21.4584||0
+gmina-wolomin|Gmina Wołomin|municipality|powiat-wolominski|TERC:1434123|||||0
+wolomin|Wołomin|town|gmina-wolomin|SIMC:0921792|754800|52.34006|21.24207||1
+powiat-garwolinski|Powiat garwoliński|county|mazowieckie|TERC:1403|||||0
+gmina-garwolin|Gmina Garwolin|municipality|powiat-garwolinski|TERC:1403042|||||0
+wola-rebkowska|Wola Rębkowska|village|gmina-garwolin|SIMC:0671473|755155|51.90181|21.55818||0
+gmina-wiskitki|Gmina Wiskitki|municipality|powiat-zyrardowski|TERC:1438052|||||0
+wiskitki|Wiskitki|village|gmina-wiskitki|SIMC:0739656|755594|52.08831|20.38708||0
+gmina-winnica|Gmina Winnica|municipality|powiat-pultuski|TERC:1424062|||||0
+winnica|Winnica|village|gmina-winnica|SIMC:0129484|755609|52.64306|20.94114||0
+powiat-legionowski|Powiat legionowski|county|mazowieckie|TERC:1408|||||0
+gmina-wieliszew|Gmina Wieliszew|municipality|powiat-legionowski|TERC:1408052|||||0
+wieliszew|Wieliszew|village|gmina-wieliszew|SIMC:0008639|755886|52.4513|20.96827||0
+gmina-wiazowna|Gmina Wiązowna|municipality|powiat-otwocki|TERC:1417082|||||0
+wiazowna|Wiązowna|village|gmina-wiazowna|SIMC:0010100|755964|52.17056|21.2915||0
+gmina-izabelin|Gmina Izabelin|municipality|powiat-warszawski-zachodni|TERC:1432022|||||0
+truskaw|Truskaw|village|gmina-izabelin|SIMC:0008993|756769|52.30124|20.78244||0
+gmina-pilawa|Gmina Pilawa|municipality|powiat-garwolinski|TERC:1403103|||||0
+trabki|Trąbki|village|gmina-pilawa|SIMC:0684010|756825|51.94792|21.59929||0
+gmina-tluszcz|Gmina Tłuszcz|municipality|powiat-wolominski|TERC:1434113|||||0
+tluszcz|Tłuszcz|town|gmina-tluszcz|SIMC:0966441|756919|52.43058|21.43561||0
+gmina-tarczyn|Gmina Tarczyn|municipality|powiat-piaseczynski|TERC:1418063|||||0
+tarczyn|Tarczyn|town|gmina-tarczyn|SIMC:0009478|757071|51.98197|20.83394||0
+powiat-grojecki|Powiat grójecki|county|mazowieckie|TERC:1406|||||0
+gmina-chynow|Gmina Chynów|municipality|powiat-grojecki|TERC:1406032|||||0
+sulkowice|Sułkowice|village|gmina-chynow|SIMC:0616860|757782|51.9231|21.08929||0
+powiat-minski|Powiat miński|county|mazowieckie|TERC:1412|||||0
+gmina-sulejowek|Gmina Sulejówek|municipality|powiat-minski|TERC:1412151|||||0
+sulejowek|Sulejówek|town|gmina-sulejowek|SIMC:0921668|757809|52.25221|21.26902||0
+gmina-strachowka|Gmina Strachówka|municipality|powiat-wolominski|TERC:1434102|||||0
+strachowka|Strachówka|village|gmina-strachowka|SIMC:0692096|758103|52.42692|21.635||0
+stare-babice|Stare Babice|village|gmina-stare-babice|SIMC:0008964|758343|52.26028|20.83403||0
+gmina-nieporet|Gmina Nieporęt|municipality|powiat-legionowski|TERC:1408032|||||0
+stanislawow-drugi|Stanisławów Drugi|village|gmina-nieporet|SIMC:0005687|758413|52.41106|20.96397||0
+stanislawow-pierwszy|Stanisławów Pierwszy|village|gmina-nieporet|SIMC:0005693|758415|52.37485|21.05184||0
+gmina-stanislawow|Gmina Stanisławów|municipality|powiat-minski|TERC:1412142|||||0
+stanislawow|Stanisławów|village|gmina-stanislawow|SIMC:0690186|758416|52.28937|21.54848||0
+gmina-somianka|Gmina Somianka|municipality|powiat-wyszkowski|TERC:1435042|||||0
+somianka|Somianka|village|gmina-somianka|SIMC:0520283|758577|52.56091|21.29339||0
+gmina-sobienie-jeziory|Gmina Sobienie-Jeziory|municipality|powiat-otwocki|TERC:1417072|||||0
+sobienie-jeziory|Sobienie-Jeziory|village|gmina-sobienie-jeziory|SIMC:0687876|758715|51.93273|21.30335||0
+gmina-radzymin|Gmina Radzymin|municipality|powiat-wolominski|TERC:1434093|||||0
+slupno|Słupno|village|gmina-radzymin|SIMC:0007812|758850|52.38409|21.15572||0
+gmina-serock|Gmina Serock|municipality|powiat-legionowski|TERC:1408043|||||0
+serock|Serock|town|gmina-serock|SIMC:0921645|759470|52.51036|21.0691||0
+powiat-pruszkowski|Powiat pruszkowski|county|mazowieckie|TERC:1421|||||0
+gmina-raszyn|Gmina Raszyn|municipality|powiat-pruszkowski|TERC:1421062|||||0
+rybie|Rybie|village|gmina-raszyn|SIMC:0008071|759915|52.15229|20.93655||0
+gmina-michalowice|Gmina Michałowice|municipality|powiat-pruszkowski|TERC:1421042|||||0
+reguly|Reguły|village|gmina-michalowice|SIMC:0005300|760524|52.17556|20.86398||0
+raszyn|Raszyn|village|gmina-raszyn|SIMC:0008065|760607|52.15603|20.9226||0
+radzymin|Radzymin|town|gmina-radzymin|SIMC:0921591|760684|52.41592|21.18415||0
+gmina-radziejowice|Gmina Radziejowice|municipality|powiat-zyrardowski|TERC:1438042|||||0
+radziejowice|Radziejowice|village|gmina-radziejowice|SIMC:0735434|760711|52.00834|20.5477||0
+gmina-puszcza-marianska|Gmina Puszcza Mariańska|municipality|powiat-zyrardowski|TERC:1438032|||||0
+puszcza-marianska|Puszcza Mariańska|village|gmina-puszcza-marianska|SIMC:0734966|760892|51.97901|20.35037||0
+gmina-pruszkow|Gmina Pruszków|municipality|powiat-pruszkowski|TERC:1421021|||||0
+pruszkow|Pruszków|town|gmina-pruszkow|SIMC:0921510|761228|52.17072|20.81214||1
+gmina-prazmow|Gmina Prażmów|municipality|powiat-piaseczynski|TERC:1418052|||||0
+prazmow|Prażmów|village|gmina-prazmow|SIMC:0007380|761300|51.9404|20.95479||0
+gmina-pomiechowek|Gmina Pomiechówek|municipality|powiat-nowodworski|TERC:1414052|||||0
+pomiechowek|Pomiechówek|village|gmina-pomiechowek|SIMC:0006860|761561|52.47138|20.72923||0
+gmina-pokrzywnica|Gmina Pokrzywnica|municipality|powiat-pultuski|TERC:1424032|||||0
+pokrzywnica|Pokrzywnica|village|gmina-pokrzywnica|SIMC:0122915|761663|52.62072|21.01925||0
+gmina-podkowa-lesna|Gmina Podkowa Leśna|municipality|powiat-grodziski|TERC:1405021|||||0
+podkowa-lesna|Podkowa Leśna|town|gmina-podkowa-lesna|SIMC:0921504|761878|52.12237|20.72665||0
+gmina-pniewy|Gmina Pniewy|municipality|powiat-grojecki|TERC:1406092|||||0
+pniewy|Pniewy|village|gmina-pniewy|SIMC:0631580|761978|51.91468|20.74578||0
+powiat-plonski|Powiat płoński|county|mazowieckie|TERC:1420|||||0
+gmina-plonsk|Gmina Płońsk|municipality|powiat-plonski|TERC:1420011|||||0
+plonsk|Płońsk|town|gmina-plonsk|SIMC:0930800|762021|52.62348|20.37552||0
+pilawa|Pilawa|town|gmina-pilawa|SIMC:0975753|762223|51.95945|21.53089||0
+gmina-piastow|Gmina Piastów|municipality|powiat-pruszkowski|TERC:1421011|||||0
+piastow|Piastów|town|gmina-piastow|SIMC:0921496|762381|52.18435|20.83952||0
+piaseczno|Piaseczno|town|gmina-piaseczno|SIMC:0921438|762423|52.0814|21.02397||1
+powiat-sochaczewski|Powiat sochaczewski|county|mazowieckie|TERC:1428|||||0
+gmina-teresin|Gmina Teresin|municipality|powiat-sochaczewski|TERC:1428082|||||0
+paprotnia|Paprotnia|village|gmina-teresin|SIMC:0738941|762664|52.20513|20.4232||0
+gmina-ozarow-mazowiecki|Gmina Ożarów Mazowiecki|municipality|powiat-warszawski-zachodni|TERC:1432063|||||0
+ozarow-mazowiecki|Ożarów Mazowiecki|town|gmina-ozarow-mazowiecki|SIMC:0921415|762769|52.21039|20.79716||0
+gmina-brwinow|Gmina Brwinów|municipality|powiat-pruszkowski|TERC:1421033|||||0
+owczarnia|Owczarnia|village|gmina-brwinow|SIMC:0000738|762782|52.11114|20.70468||0
+gmina-otwock|Gmina Otwock|municipality|powiat-otwocki|TERC:1417021|||||0
+otwock|Otwock|town|gmina-otwock|SIMC:0921237|762788|52.10577|21.26129||1
+otrebusy|Otrębusy|village|gmina-brwinow|SIMC:0000715|762792|52.12843|20.76073||0
+gmina-osieck|Gmina Osieck|municipality|powiat-otwocki|TERC:1417062|||||0
+osieck|Osieck|village|gmina-osieck|SIMC:0683192|763014|51.96653|21.41913||0
+oltarzew|Ołtarzew|village|gmina-ozarow-mazowiecki|SIMC:0005960|763151|52.21192|20.75918||0
+gmina-nowy-dwor-mazowiecki|Gmina Nowy Dwór Mazowiecki|municipality|powiat-nowodworski|TERC:1414011|||||0
+nowy-dwor-mazowiecki|Nowy Dwór Mazowiecki|town|gmina-nowy-dwor-mazowiecki|SIMC:0921148|763556|52.43022|20.71652||0
+gmina-lesznowola|Gmina Lesznowola|municipality|powiat-piaseczynski|TERC:1418032|||||0
+nowa-wola|Nowa Wola|village|gmina-lesznowola|SIMC:0004972|763688|52.0928|20.97196||0
+nieporet|Nieporęt|village|gmina-nieporet|SIMC:0005658|763901|52.43152|21.03212||0
+gmina-nasielsk|Gmina Nasielsk|municipality|powiat-nowodworski|TERC:1414043|||||0
+nasielsk|Nasielsk|town|gmina-nasielsk|SIMC:0930740|764100|52.58887|20.80553||0
+gmina-naruszewo|Gmina Naruszewo|municipality|powiat-plonski|TERC:1420072|||||0
+naruszewo|Naruszewo|village|gmina-naruszewo|SIMC:0119505|764107|52.52687|20.35157||0
+gmina-nadarzyn|Gmina Nadarzyn|municipality|powiat-pruszkowski|TERC:1421052|||||0
+nadarzyn|Nadarzyn|village|gmina-nadarzyn|SIMC:0005374|764194|52.09438|20.80776||0
+mysiadlo|Mysiadło|village|gmina-lesznowola|SIMC:0004943|764226|52.10216|21.01856||0
+gmina-mszczonow|Gmina Mszczonów|municipality|powiat-zyrardowski|TERC:1438023|||||0
+mszczonow|Mszczonów|town|gmina-mszczonow|SIMC:0977054|764269|51.97415|20.52083||0
+gmina-mrozy|Gmina Mrozy|municipality|powiat-minski|TERC:1412123|||||0
+mrozy|Mrozy|town|gmina-mrozy|SIMC:0682940|764293|52.01975|20.36702||0
+gmina-minsk-mazowiecki|Gmina Mińsk Mazowiecki|municipality|powiat-minski|TERC:1412011|||||0
+minsk-mazowiecki|Mińsk Mazowiecki|town|gmina-minsk-mazowiecki|SIMC:0975687|764679|52.17935|21.57251||0
+gmina-milanowek|Gmina Milanówek|municipality|powiat-grodziski|TERC:1405011|||||0
+milanowek|Milanówek|town|gmina-milanowek|SIMC:0921020|764749|52.11879|20.67155||0
+mietne|Miętne|village|gmina-garwolin|SIMC:0671020|764791|51.92135|21.57457||0
+miedniewice|Miedniewice|village|gmina-wiskitki|SIMC:0739410|764893|52.08293|20.30222||0
+michalow-reginow|Michałów-Reginów|village|gmina-wieliszew|SIMC:0005641|764956|52.41711|20.96595||0
+gmina-marki|Gmina Marki|municipality|powiat-wolominski|TERC:1434021|||||0
+marki|Marki|town|gmina-marki|SIMC:0920901|765191|52.32065|21.10474||1
+gmina-czosnow|Gmina Czosnów|municipality|powiat-nowodworski|TERC:1414022|||||0
+lomna|Łomna|village|gmina-czosnow|SIMC:0001347|766037|52.38236|20.77858||0
+gmina-lomianki|Gmina Łomianki|municipality|powiat-warszawski-zachodni|TERC:1432053|||||0
+lomianki|Łomianki|town|gmina-lomianki|SIMC:0920864|766042|52.33413|20.88602||0
+nowe-lipiny|Nowe Lipiny|village|gmina-wolomin|SIMC:0010286|766237|52.35789|21.27125||0
+lesznowola|Lesznowola|village|gmina-lesznowola|SIMC:0004802|766369|52.09095|20.93479||0
+gmina-leszno|Gmina Leszno|municipality|powiat-warszawski-zachodni|TERC:1432042|||||0
+leszno|Leszno|village|gmina-leszno|SIMC:0004452|766373|52.25799|20.59121||0
+gmina-legionowo|Gmina Legionowo|municipality|powiat-legionowski|TERC:1408011|||||0
+legionowo|Legionowo|town|gmina-legionowo|SIMC:0920806|766555|52.40149|20.92664||1
+lajski|Łajski|village|gmina-wieliszew|SIMC:0008533|766828|52.42873|20.94946||0
+gmina-grodzisk-mazowiecki|Gmina Grodzisk Mazowiecki|municipality|powiat-grodziski|TERC:1405043|||||0
+ksiazenice|Książenice|village|gmina-grodzisk-mazowiecki|SIMC:0002312|767166|52.07766|20.69661||0
+gmina-minsk-mazowiecki-1412112|Gmina Mińsk Mazowiecki|municipality|powiat-minski|TERC:1412112|||||0
+krolewiec|Królewiec|village|gmina-minsk-mazowiecki-1412112|SIMC:0681796|767514|52.20487|21.55663||0
+gmina-konstancin-jeziorna|Gmina Konstancin-Jeziorna|municipality|powiat-piaseczynski|TERC:1418023|||||0
+konstancin-jeziorna|Konstancin-Jeziorna|town|gmina-konstancin-jeziorna|SIMC:0920634|768216|52.0938|21.11761||0
+opacz-kolonia|Opacz-Kolonia|village|gmina-michalowice|SIMC:0005256|768536|52.1792|20.90097||0
+gmina-kolbiel|Gmina Kołbiel|municipality|powiat-otwocki|TERC:1417052|||||0
+kolbiel|Kołbiel|village|gmina-kolbiel|SIMC:0674767|768807|52.06431|21.48153||0
+gmina-kobylka|Gmina Kobyłka|municipality|powiat-wolominski|TERC:1434011|||||0
+kobylka|Kobyłka|town|gmina-kobylka|SIMC:0920539|768905|52.33953|21.19589||0
+gmina-klembow|Gmina Klembów|municipality|powiat-wolominski|TERC:1434072|||||0
+klembow|Klembów|village|gmina-klembow|SIMC:0511485|769106|52.4065|21.33176||0
+kielpin|Kiełpin|village|gmina-lomianki|SIMC:0005144|769233|52.35796|20.86214||0
+gmina-karczew|Gmina Karczew|municipality|powiat-otwocki|TERC:1417043|||||0
+karczew|Karczew|town|gmina-karczew|SIMC:0920500|769539|52.07655|21.24962||0
+kanie|Kanie|village|gmina-brwinow|SIMC:0000572|769581|52.13841|20.76901||0
+gmina-kampinos|Gmina Kampinos|municipality|powiat-warszawski-zachodni|TERC:1432032|||||0
+kampinos|Kampinos|village|gmina-kampinos|SIMC:0003197|769600|52.26837|20.46307||0
+jozefoslaw|Józefosław|village|gmina-piaseczno|SIMC:0006362|770008|52.1005|21.04629||0
+gmina-joniec|Gmina Joniec|municipality|powiat-plonski|TERC:1420062|||||0
+joniec|Joniec|village|gmina-joniec|SIMC:0116599|770028|52.60128|20.58177||0
+jazgarzew|Jazgarzew|village|gmina-piaseczno|SIMC:0006340|770193|52.0394|20.99625||0
+jaworowa|Jaworowa|village|gmina-raszyn|SIMC:0007982|770216|52.1445|20.95762||0
+jasienica|Jasienica|village|gmina-tluszcz|SIMC:0521609|770348|52.41415|21.4115||0
+gmina-jaktorow|Gmina Jaktorów|municipality|powiat-grodziski|TERC:1405052|||||0
+jaktorow|Jaktorów|village|gmina-jaktorow|SIMC:0728523|770615|52.07829|20.54546||0
+gmina-jadow|Gmina Jadów|municipality|powiat-wolominski|TERC:1434062|||||0
+jadow|Jadów|village|gmina-jadow|SIMC:0673220|770662|52.47849|21.63199||0
+gmina-jablonna|Gmina Jabłonna|municipality|powiat-legionowski|TERC:1408022|||||0
+jablonna|Jabłonna|village|gmina-jablonna|SIMC:0003004|770706|52.37885|20.91745||0
+hornowek|Hornówek|village|gmina-izabelin|SIMC:0008757|771001|52.28638|20.80793||0
+gmina-halinow|Gmina Halinów|municipality|powiat-minski|TERC:1412073|||||0
+halinow|Halinów|town|gmina-halinow|SIMC:0002766|771150|52.2288|21.3551||0
+guzow|Guzów|village|gmina-wiskitki|SIMC:0739308|771192|52.11626|20.33672||0
+grodzisk-mazowiecki|Grodzisk Mazowiecki|town|gmina-grodzisk-mazowiecki|SIMC:0920380|771401|52.10387|20.6337||1
+stare-grabie|Stare Grabie|village|gmina-wolomin|SIMC:0010300|771635|52.36973|21.3188||0
+gmina-gora-kalwaria|Gmina Góra Kalwaria|municipality|powiat-piaseczynski|TERC:1418013|||||0
+gora-kalwaria|Góra Kalwaria|town|gmina-gora-kalwaria|SIMC:0920321|771870|51.97653|21.21537||0
+golkow|Gołków|village|gmina-piaseczno|SIMC:0006296|771924|52.04172|20.97101||0
+gmina-garwolin-1403011|Gmina Garwolin|municipality|powiat-garwolinski|TERC:1403011|||||0
+garwolin|Garwolin|town|gmina-garwolin-1403011|SIMC:0975285|772339|51.89747|21.61466||0
+dziekanow-lesny|Dziekanów Leśny|village|gmina-lomianki|SIMC:0005115|772722|52.35243|20.85124||0
+duczki|Duczki|village|gmina-wolomin|SIMC:0010205|772873|52.36271|21.29047||0
+gmina-debe-wielkie|Gmina Dębe Wielkie|municipality|powiat-minski|TERC:1412052|||||0
+debe-wielkie|Dębe Wielkie|village|gmina-debe-wielkie|SIMC:0670054|773386|52.19961|21.44334||0
+gmina-czerwinsk-nad-wisla|Gmina Czerwińsk nad Wisłą|municipality|powiat-plonski|TERC:1420042|||||0
+czerwinsk-nad-wisla|Czerwińsk nad Wisłą|village|gmina-czerwinsk-nad-wisla|SIMC:0561885|773751|52.39828|20.3096||0
+czersk|Czersk|village|gmina-gora-kalwaria|SIMC:0001695|773759|51.95876|21.23108||0
+chynow|Chynów|village|gmina-chynow|SIMC:0616497|774243|51.90425|21.08208||0
+gmina-celestynow|Gmina Celestynów|municipality|powiat-otwocki|TERC:1417032|||||0
+celestynow|Celestynów|village|gmina-celestynow|SIMC:0000780|774641|52.06093|21.39107||0
+brwinow|Brwinów|town|gmina-brwinow|SIMC:0920284|775224|52.14269|20.71697||0
+gmina-brochow|Gmina Brochów|municipality|powiat-sochaczewski|TERC:1428022|||||0
+brochow|Brochów|village|gmina-brochow|SIMC:0009580|775334|52.3195|20.26257||0
+gmina-branszczyk|Gmina Brańszczyk|municipality|powiat-wyszkowski|TERC:1435012|||||0
+branszczyk|Brańszczyk|village|gmina-branszczyk|SIMC:0506509|775358|52.62931|21.58745||0
+gmina-blonie|Gmina Błonie|municipality|powiat-warszawski-zachodni|TERC:1432013|||||0
+blonie|Błonie|town|gmina-blonie|SIMC:0920249|775820|52.19849|20.61709||0
+bieniewice|Bieniewice|village|gmina-blonie|SIMC:0000046|775976|52.18268|20.56306||0
+bielawa|Bielawa|village|gmina-konstancin-jeziorna|SIMC:0003665|776023|52.10888|21.13152||0
+baniocha|Baniocha|village|gmina-gora-kalwaria|SIMC:0001519|776440|52.01653|21.13984||0
+augustowka|Augustówka|village|gmina-osieck|SIMC:0683105|776595|51.98598|21.49608||0
+adamowizna|Adamowizna|village|gmina-grodzisk-mazowiecki|SIMC:0002111|6695594|52.07624|20.62254||0
+duchnice|Duchnice|village|gmina-ozarow-mazowiecki|SIMC:0005776|6957922|52.20161|20.79901||0
+nowa-iwiczna|Nowa Iwiczna|village|gmina-lesznowola|SIMC:0004966|7522517|52.09158|21.00414||0
+gmina-sochaczew|Gmina Sochaczew|municipality|powiat-sochaczewski|TERC:1428072|||||0
+czerwonka-parcel|Czerwonka-Parcel|village|gmina-sochaczew|SIMC:0738183|7535529|52.21586|20.26481||0
+izabelin|Izabelin|village|gmina-nieporet|SIMC:0005598|7535582|52.29992|20.81729||0
+nowe-grocholice|Nowe Grocholice|village|gmina-raszyn|SIMC:0008020|7576667|52.15924|20.9111||0
+gmina-trojanow|Gmina Trojanów|municipality|powiat-garwolinski|TERC:1403122|||||0
+babice|Babice|village|gmina-trojanow|SIMC:0692334|8604838|52.25037|20.85051||0
+izabelin-c|Izabelin C|village|gmina-izabelin|SIMC:0008786|11694551|52.29929|20.80381|Izabelin|0
+janki|Janki|village|gmina-raszyn|SIMC:0007976|||||0
+michalowice|Michałowice|village|gmina-michalowice|SIMC:0005210|||||0
+kabaty|Kabaty|area|ursynow||769893|52.13012|21.08148||0

@@ -1,0 +1,1194 @@
+{
+    "php": "8.4.28",
+    "mysql": "8.4.13",
+    "results": [
+        {
+            "rows": 10000,
+            "last_id": 10000,
+            "ingest_ms": 1531.77,
+            "scenarios": {
+                "popularne": {
+                    "median": {
+                        "request_ms": 110.1,
+                        "sql_ms": 93.29,
+                        "queries": 7,
+                        "cpu_ms": 17.97,
+                        "peak_mib": 30,
+                        "response_bytes": 44903
+                    },
+                    "max_ms": 214.84,
+                    "samples": 20,
+                    "p95_ms": 187.55
+                },
+                "fraza_cena": {
+                    "median": {
+                        "request_ms": 56.02,
+                        "sql_ms": 37.36,
+                        "queries": 7,
+                        "cpu_ms": 17.97,
+                        "peak_mib": 30,
+                        "response_bytes": 45359
+                    },
+                    "max_ms": 194.3,
+                    "samples": 20,
+                    "p95_ms": 87.13
+                },
+                "kategoria_fasety": {
+                    "median": {
+                        "request_ms": 58.13,
+                        "sql_ms": 38.66,
+                        "queries": 7,
+                        "cpu_ms": 19.13,
+                        "peak_mib": 32,
+                        "response_bytes": 81534
+                    },
+                    "max_ms": 86.63,
+                    "samples": 20,
+                    "p95_ms": 76.84
+                },
+                "atrybuty": {
+                    "median": {
+                        "request_ms": 42.39,
+                        "sql_ms": 24.31,
+                        "queries": 8,
+                        "cpu_ms": 19.25,
+                        "peak_mib": 32,
+                        "response_bytes": 126173
+                    },
+                    "max_ms": 124.18,
+                    "samples": 20,
+                    "p95_ms": 84.25
+                },
+                "sortowanie": {
+                    "median": {
+                        "request_ms": 52.07,
+                        "sql_ms": 32.85,
+                        "queries": 7,
+                        "cpu_ms": 19.2,
+                        "peak_mib": 32,
+                        "response_bytes": 80708
+                    },
+                    "max_ms": 129.94,
+                    "samples": 20,
+                    "p95_ms": 63.47
+                },
+                "geografia": {
+                    "median": {
+                        "request_ms": 54.83,
+                        "sql_ms": 35.62,
+                        "queries": 7,
+                        "cpu_ms": 19.23,
+                        "peak_mib": 32,
+                        "response_bytes": 66916
+                    },
+                    "max_ms": 142.28,
+                    "samples": 20,
+                    "p95_ms": 78.76
+                },
+                "mapa": {
+                    "median": {
+                        "request_ms": 10.07,
+                        "sql_ms": 5.43,
+                        "queries": 4,
+                        "cpu_ms": 4.64,
+                        "peak_mib": 32,
+                        "response_bytes": 1126
+                    },
+                    "max_ms": 17.38,
+                    "samples": 20,
+                    "p95_ms": 16.8
+                },
+                "podpowiedzi": {
+                    "median": {
+                        "request_ms": 3.69,
+                        "sql_ms": 1.13,
+                        "queries": 3,
+                        "cpu_ms": 2.65,
+                        "peak_mib": 32,
+                        "response_bytes": 144
+                    },
+                    "max_ms": 16.55,
+                    "samples": 20,
+                    "p95_ms": 5.3
+                },
+                "rzadkie": {
+                    "median": {
+                        "request_ms": 20.34,
+                        "sql_ms": 4.85,
+                        "queries": 7,
+                        "cpu_ms": 16.11,
+                        "peak_mib": 32,
+                        "response_bytes": 45218
+                    },
+                    "max_ms": 30.66,
+                    "samples": 20,
+                    "p95_ms": 29.05
+                },
+                "zero": {
+                    "median": {
+                        "request_ms": 11.37,
+                        "sql_ms": 2.6,
+                        "queries": 5,
+                        "cpu_ms": 8.93,
+                        "peak_mib": 32,
+                        "response_bytes": 36722
+                    },
+                    "max_ms": 13.18,
+                    "samples": 20,
+                    "p95_ms": 12.68
+                }
+            },
+            "plans": {
+                "fraza_cena": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "doc",
+                            "partitions": null,
+                            "type": "fulltext",
+                            "possible_keys": "PRIMARY,listing_search_text",
+                            "key": "listing_search_text",
+                            "key_len": "0",
+                            "ref": "const",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where; Ft_hints: no_ranking; Using temporary; Using filesort"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listings",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,listings_creation,listings_category_id_status_published_at_id_index,listings_location_id_status_published_at_id_index,listings_owner_state,listings_catalog_latest,listings_catalog_category,listings_catalog_location,listings_catalog_owner,listings_catalog_company,listings_popular,listings_search_category_date,listings_search_location_category",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.doc.listing_id",
+                            "rows": 1,
+                            "filtered": 6.665499687194824,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "users",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,users_status_type_id",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.owner_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "locations",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,locations_is_active_kind_name_index,locations_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.location_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "categories",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,categories_is_active_parent_id_name_index,categories_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.category_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        }
+                    ],
+                    "actual": "-> Limit: 12 row(s)  (actual time=29.4..29.4 rows=12 loops=1)\n    -> Sort: search_score DESC, listings.published_at DESC, listings.id DESC, limit input to 12 row(s) per chunk  (actual time=29.4..29.4 rows=12 loops=1)\n        -> Stream results  (cost=0.77 rows=0.0667) (actual time=1.11..27.7 rows=2058 loops=1)\n            -> Nested loop inner join  (cost=0.77 rows=0.0667) (actual time=1.09..22.6 rows=2058 loops=1)\n                -> Nested loop inner join  (cost=0.747 rows=0.0667) (actual time=1.09..21.4 rows=2058 loops=1)\n                    -> Nested loop inner join  (cost=0.723 rows=0.0667) (actual time=1.08..20.3 rows=2058 loops=1)\n                        -> Nested loop inner join  (cost=0.7 rows=0.0667) (actual time=1.07..17.4 rows=2058 loops=1)\n                            -> Filter: (match doc.headline,doc.searchable against ('+renowacja*' in boolean mode))  (cost=0.35 rows=1) (actual time=0.652..7.37 rows=2500 loops=1)\n                                -> Full-text index search on doc using listing_search_text (headline='+renowacja*')  (cost=0.35 rows=1) (actual time=0.558..7.04 rows=2500 loops=1)\n                            -> Filter: ((listings.visibility = 'public') and (listings.catalog_active = 1) and (listings.published_at <= TIMESTAMP'2026-12-02 20:28:01') and ((listings.expires_at is null) or (listings.expires_at > TIMESTAMP'2026-12-02 20:28:01')) and (listings.price_grosze >= 5000) and (listings.location_id is not null))  (cost=0.257 rows=0.0667) (actual time=0.00375..0.00382 rows=0.823 loops=2500)\n                                -> Single-row index lookup on listings using PRIMARY (id=doc.listing_id)  (cost=0.257 rows=1) (actual time=0.00332..0.00335 rows=1 loops=2500)\n                        -> Filter: (users.`status` = 'active')  (cost=1.75 rows=1) (actual time=0.00117..0.00125 rows=1 loops=2058)\n                            -> Single-row index lookup on users using PRIMARY (id=listings.owner_id)  (cost=1.75 rows=1) (actual time=934e-6..963e-6 rows=1 loops=2058)\n                    -> Filter: (locations.is_active = 1)  (cost=1.75 rows=1) (actual time=285e-6..369e-6 rows=1 loops=2058)\n                        -> Single-row index lookup on locations using PRIMARY (id=listings.location_id)  (cost=1.75 rows=1) (actual time=143e-6..171e-6 rows=1 loops=2058)\n                -> Filter: (categories.is_active = 1)  (cost=1.75 rows=1) (actual time=297e-6..402e-6 rows=1 loops=2058)\n                    -> Single-row index lookup on categories using PRIMARY (id=listings.category_id)  (cost=1.75 rows=1) (actual time=153e-6..190e-6 rows=1 loops=2058)\n"
+                },
+                "atrybuty": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "categories",
+                            "partitions": null,
+                            "type": "const",
+                            "possible_keys": "PRIMARY,categories_is_active_parent_id_name_index,categories_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "const",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using temporary; Using filesort"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listing_search_values",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "PRIMARY,search_value_exact,search_value_range",
+                            "key": "search_value_exact",
+                            "key_len": "50",
+                            "ref": "const",
+                            "rows": 2000,
+                            "filtered": 9.99799919128418,
+                            "Extra": "Using where; Start temporary"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listing_search_values",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "PRIMARY,search_value_exact,search_value_range",
+                            "key": "PRIMARY",
+                            "key_len": "58",
+                            "ref": "wu06_benchmark.listing_search_values.listing_id,const",
+                            "rows": 1,
+                            "filtered": 10,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listing_search_values",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "PRIMARY,search_value_exact,search_value_range",
+                            "key": "PRIMARY",
+                            "key_len": "58",
+                            "ref": "wu06_benchmark.listing_search_values.listing_id,const",
+                            "rows": 1,
+                            "filtered": 10,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listings",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,listings_creation,listings_category_id_status_published_at_id_index,listings_location_id_status_published_at_id_index,listings_owner_state,listings_catalog_latest,listings_catalog_category,listings_catalog_location,listings_catalog_owner,listings_catalog_company,listings_popular,listings_search_category_date,listings_search_location_category",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listing_search_values.listing_id",
+                            "rows": 1,
+                            "filtered": 5,
+                            "Extra": "Using where; End temporary"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "users",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,users_status_type_id",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.owner_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "locations",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,locations_is_active_kind_name_index,locations_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.location_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        }
+                    ],
+                    "actual": "-> Limit: 12 row(s)  (actual time=7.99..7.99 rows=12 loops=1)\n    -> Sort: listings.published_at DESC, listings.id DESC, limit input to 12 row(s) per chunk  (actual time=7.98..7.99 rows=12 loops=1)\n        -> Stream results  (cost=123 rows=0.1) (actual time=0.257..7.81 rows=435 loops=1)\n            -> Nested loop inner join  (cost=123 rows=0.1) (actual time=0.251..7.31 rows=435 loops=1)\n                -> Nested loop inner join  (cost=122 rows=0.1) (actual time=0.247..6.85 rows=435 loops=1)\n                    -> Remove duplicate listings rows using temporary table (weedout)  (cost=122 rows=0.1) (actual time=0.244..6.06 rows=435 loops=1)\n                        -> Nested loop inner join  (cost=122 rows=0.1) (actual time=0.241..5.95 rows=435 loops=1)\n                            -> Nested loop inner join  (cost=122 rows=2) (actual time=0.22..4.59 rows=534 loops=1)\n                                -> Nested loop inner join  (cost=115 rows=20) (actual time=0.218..3.72 rows=534 loops=1)\n                                    -> Filter: ((listing_search_values.value_min is not null) and (listing_search_values.value_max >= 2016.0000) and (listing_search_values.value_min <= 2024.0000))  (cost=44.7 rows=200) (actual time=0.213..2.42 rows=800 loops=1)\n                                        -> Index lookup on listing_search_values using search_value_exact (attribute_key='year')  (cost=44.7 rows=2000) (actual time=0.209..2.19 rows=2000 loops=1)\n                                    -> Filter: (listing_search_values.exact_value = 'toyota')  (cost=0.25 rows=0.1) (actual time=0.00133..0.00151 rows=0.667 loops=800)\n                                        -> Index lookup on listing_search_values using PRIMARY (listing_id=listing_search_values.listing_id, attribute_key='brand')  (cost=0.25 rows=1) (actual time=0.00108..0.00131 rows=1 loops=800)\n                                -> Filter: (listing_search_values.exact_value = 'corolla')  (cost=0.251 rows=0.1) (actual time=0.00114..0.0015 rows=1 loops=534)\n                                    -> Index lookup on listing_search_values using PRIMARY (listing_id=listing_search_values.listing_id, attribute_key='model')  (cost=0.251 rows=1) (actual time=951e-6..0.00125 rows=1 loops=534)\n                            -> Filter: ((listings.category_id = 113) and (listings.visibility = 'public') and (listings.catalog_active = 1) and (listings.published_at <= TIMESTAMP'2026-12-02 20:28:01') and ((listings.expires_at is null) or (listings.expires_at > TIMESTAMP'2026-12-02 20:28:01')) and (listings.location_id is not null))  (cost=0.253 rows=0.05) (actual time=0.00236..0.00242 rows=0.815 loops=534)\n                                -> Single-row index lookup on listings using PRIMARY (id=listing_search_values.listing_id)  (cost=0.253 rows=1) (actual time=0.00206..0.00209 rows=1 loops=534)\n                    -> Filter: (users.`status` = 'active')  (cost=1.25 rows=1) (actual time=0.00159..0.00167 rows=1 loops=435)\n                        -> Single-row index lookup on users using PRIMARY (id=listings.owner_id)  (cost=1.25 rows=1) (actual time=0.00142..0.00145 rows=1 loops=435)\n                -> Filter: (locations.is_active = 1)  (cost=1.25 rows=1) (actual time=837e-6..913e-6 rows=1 loops=435)\n                    -> Single-row index lookup on locations using PRIMARY (id=listings.location_id)  (cost=1.25 rows=1) (actual time=709e-6..734e-6 rows=1 loops=435)\n"
+                },
+                "geografia": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "reference_point",
+                            "partitions": null,
+                            "type": "range",
+                            "possible_keys": "PRIMARY,locations_reference_box",
+                            "key": "locations_reference_box",
+                            "key_len": "6",
+                            "ref": null,
+                            "rows": 54,
+                            "filtered": 11.110000610351562,
+                            "Extra": "Using where; Using index; Using temporary; Using filesort"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "locations",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,locations_is_active_kind_name_index,locations_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.reference_point.id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listings",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "listings_creation,listings_category_id_status_published_at_id_index,listings_location_id_status_published_at_id_index,listings_owner_state,listings_catalog_latest,listings_catalog_category,listings_catalog_location,listings_catalog_owner,listings_catalog_company,listings_popular,listings_search_category_date,listings_search_location_category",
+                            "key": "listings_catalog_location",
+                            "key_len": "12",
+                            "ref": "wu06_benchmark.reference_point.id,const,const",
+                            "rows": 137,
+                            "filtered": 5.445642948150635,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "categories",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,categories_is_active_parent_id_name_index,categories_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.category_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "users",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,users_status_type_id",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.owner_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        }
+                    ],
+                    "actual": "-> Limit: 12 row(s)  (actual time=21.1..21.2 rows=12 loops=1)\n    -> Sort: `(catalog_distance is null)`, catalog_distance, listings.published_at DESC, listings.id DESC, limit input to 12 row(s) per chunk  (actual time=21.1..21.2 rows=12 loops=1)\n        -> Stream results  (cost=329 rows=45) (actual time=0.073..20.1 rows=2050 loops=1)\n            -> Nested loop inner join  (cost=329 rows=45) (actual time=0.0657..14.1 rows=2050 loops=1)\n                -> Nested loop inner join  (cost=313 rows=45) (actual time=0.0638..12.2 rows=2050 loops=1)\n                    -> Nested loop inner join  (cost=297 rows=45) (actual time=0.0608..11.3 rows=2050 loops=1)\n                        -> Nested loop inner join  (cost=8.4 rows=6) (actual time=0.0325..0.115 rows=18 loops=1)\n                            -> Filter: ((reference_point.reference_latitude between '52.102902262443' and '52.283897737557') and (reference_point.reference_longitude between '20.886937299801' and '21.182802700199') and (st_distance_sphere(point(reference_point.reference_longitude,reference_point.reference_latitude),<cache>(point('21.03487','52.1934'))) <= 10000) and (reference_point.id is not null))  (cost=6.31 rows=6) (actual time=0.0267..0.0758 rows=18 loops=1)\n                                -> Covering index range scan on reference_point using locations_reference_box over (52.10290 < reference_latitude < 52.28390)  (cost=6.31 rows=54) (actual time=0.00748..0.0268 rows=54 loops=1)\n                            -> Filter: (locations.is_active = 1)  (cost=0.267 rows=1) (actual time=0.00193..0.00201 rows=1 loops=18)\n                                -> Single-row index lookup on locations using PRIMARY (id=reference_point.id)  (cost=0.267 rows=1) (actual time=0.0017..0.00172 rows=1 loops=18)\n                        -> Filter: ((listings.visibility = 'public') and (listings.published_at <= TIMESTAMP'2026-12-02 20:28:01') and ((listings.expires_at is null) or (listings.expires_at > TIMESTAMP'2026-12-02 20:28:01')) and (listings.category_id in (1,2,11,20,28,36,43,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,21,22,23,24,25,26,27,29,30,31,32,33,34,35,37,38,39,40,41,42,44,45,46,47,48,49,50,51)))  (cost=34.5 rows=7.5) (actual time=0.0338..0.613 rows=114 loops=18)\n                            -> Index lookup on listings using listings_catalog_location (location_id=reference_point.id, catalog_active=1, visibility='public')  (cost=34.5 rows=138) (actual time=0.00389..0.547 rows=285 loops=18)\n                    -> Filter: (categories.is_active = 1)  (cost=0.252 rows=1) (actual time=228e-6..303e-6 rows=1 loops=2050)\n                        -> Single-row index lookup on categories using PRIMARY (id=listings.category_id)  (cost=0.252 rows=1) (actual time=106e-6..131e-6 rows=1 loops=2050)\n                -> Filter: (users.`status` = 'active')  (cost=0.252 rows=1) (actual time=738e-6..813e-6 rows=1 loops=2050)\n                    -> Single-row index lookup on users using PRIMARY (id=listings.owner_id)  (cost=0.252 rows=1) (actual time=571e-6..596e-6 rows=1 loops=2050)\n"
+                }
+            },
+            "parallel": {
+                "requests": 4,
+                "wall_ms": 128.32
+            }
+        },
+        {
+            "rows": 100000,
+            "last_id": 106383,
+            "ingest_ms": 13025.2,
+            "scenarios": {
+                "popularne": {
+                    "median": {
+                        "request_ms": 809.37,
+                        "sql_ms": 787.25,
+                        "queries": 7,
+                        "cpu_ms": 23.42,
+                        "peak_mib": 32,
+                        "response_bytes": 44930
+                    },
+                    "max_ms": 1388.68,
+                    "samples": 20,
+                    "p95_ms": 998.46
+                },
+                "fraza_cena": {
+                    "median": {
+                        "request_ms": 319.17,
+                        "sql_ms": 299.68,
+                        "queries": 7,
+                        "cpu_ms": 20.18,
+                        "peak_mib": 32,
+                        "response_bytes": 45389
+                    },
+                    "max_ms": 387.18,
+                    "samples": 20,
+                    "p95_ms": 376.62
+                },
+                "kategoria_fasety": {
+                    "median": {
+                        "request_ms": 121.68,
+                        "sql_ms": 101.49,
+                        "queries": 7,
+                        "cpu_ms": 20.15,
+                        "peak_mib": 32,
+                        "response_bytes": 81636
+                    },
+                    "max_ms": 159.24,
+                    "samples": 20,
+                    "p95_ms": 136.61
+                },
+                "atrybuty": {
+                    "median": {
+                        "request_ms": 203.36,
+                        "sql_ms": 181.15,
+                        "queries": 8,
+                        "cpu_ms": 24.45,
+                        "peak_mib": 32,
+                        "response_bytes": 126306
+                    },
+                    "max_ms": 369.19,
+                    "samples": 20,
+                    "p95_ms": 269.77
+                },
+                "sortowanie": {
+                    "median": {
+                        "request_ms": 288.72,
+                        "sql_ms": 268.34,
+                        "queries": 7,
+                        "cpu_ms": 20.76,
+                        "peak_mib": 32,
+                        "response_bytes": 80802
+                    },
+                    "max_ms": 572.95,
+                    "samples": 20,
+                    "p95_ms": 440.08
+                },
+                "geografia": {
+                    "median": {
+                        "request_ms": 286.38,
+                        "sql_ms": 262.01,
+                        "queries": 7,
+                        "cpu_ms": 20.56,
+                        "peak_mib": 32,
+                        "response_bytes": 66941
+                    },
+                    "max_ms": 479.13,
+                    "samples": 20,
+                    "p95_ms": 374.29
+                },
+                "mapa": {
+                    "median": {
+                        "request_ms": 44.8,
+                        "sql_ms": 38.13,
+                        "queries": 4,
+                        "cpu_ms": 6.33,
+                        "peak_mib": 32,
+                        "response_bytes": 1139
+                    },
+                    "max_ms": 204.36,
+                    "samples": 20,
+                    "p95_ms": 103.82
+                },
+                "podpowiedzi": {
+                    "median": {
+                        "request_ms": 3.62,
+                        "sql_ms": 0.94,
+                        "queries": 3,
+                        "cpu_ms": 2.79,
+                        "peak_mib": 32,
+                        "response_bytes": 144
+                    },
+                    "max_ms": 5.48,
+                    "samples": 20,
+                    "p95_ms": 5
+                },
+                "rzadkie": {
+                    "median": {
+                        "request_ms": 45.14,
+                        "sql_ms": 25.74,
+                        "queries": 7,
+                        "cpu_ms": 17.98,
+                        "peak_mib": 32,
+                        "response_bytes": 45248
+                    },
+                    "max_ms": 74.84,
+                    "samples": 20,
+                    "p95_ms": 55.21
+                },
+                "zero": {
+                    "median": {
+                        "request_ms": 13.44,
+                        "sql_ms": 2.97,
+                        "queries": 5,
+                        "cpu_ms": 10.52,
+                        "peak_mib": 32,
+                        "response_bytes": 36722
+                    },
+                    "max_ms": 16.05,
+                    "samples": 20,
+                    "p95_ms": 15.85
+                }
+            },
+            "plans": {
+                "fraza_cena": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "doc",
+                            "partitions": null,
+                            "type": "fulltext",
+                            "possible_keys": "PRIMARY,listing_search_text",
+                            "key": "listing_search_text",
+                            "key_len": "0",
+                            "ref": "const",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where; Ft_hints: no_ranking; Using temporary; Using filesort"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listings",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,listings_creation,listings_category_id_status_published_at_id_index,listings_location_id_status_published_at_id_index,listings_owner_state,listings_catalog_latest,listings_catalog_category,listings_catalog_location,listings_catalog_owner,listings_catalog_company,listings_popular,listings_search_category_date,listings_search_location_category",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.doc.listing_id",
+                            "rows": 1,
+                            "filtered": 6.665431499481201,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "users",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,users_status_type_id",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.owner_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "locations",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,locations_is_active_kind_name_index,locations_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.location_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "categories",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,categories_is_active_parent_id_name_index,categories_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.category_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        }
+                    ],
+                    "actual": "-> Limit: 12 row(s)  (actual time=248..248 rows=12 loops=1)\n    -> Sort: search_score DESC, listings.published_at DESC, listings.id DESC, limit input to 12 row(s) per chunk  (actual time=248..248 rows=12 loops=1)\n        -> Stream results  (cost=0.782 rows=0.0667) (actual time=3.56..239 rows=20613 loops=1)\n            -> Nested loop inner join  (cost=0.782 rows=0.0667) (actual time=3.54..201 rows=20613 loops=1)\n                -> Nested loop inner join  (cost=0.747 rows=0.0667) (actual time=3.53..177 rows=20613 loops=1)\n                    -> Nested loop inner join  (cost=0.723 rows=0.0667) (actual time=3.52..152 rows=20613 loops=1)\n                        -> Nested loop inner join  (cost=0.7 rows=0.0667) (actual time=3.51..129 rows=20613 loops=1)\n                            -> Filter: (match doc.headline,doc.searchable against ('+renowacja*' in boolean mode))  (cost=0.35 rows=1) (actual time=3.27..53.6 rows=25000 loops=1)\n                                -> Full-text index search on doc using listing_search_text (headline='+renowacja*')  (cost=0.35 rows=1) (actual time=3.27..51.3 rows=25000 loops=1)\n                            -> Filter: ((listings.visibility = 'public') and (listings.catalog_active = 1) and (listings.published_at <= TIMESTAMP'2026-12-02 20:29:00') and ((listings.expires_at is null) or (listings.expires_at > TIMESTAMP'2026-12-02 20:29:00')) and (listings.price_grosze >= 5000) and (listings.location_id is not null))  (cost=0.257 rows=0.0667) (actual time=0.00281..0.00288 rows=0.825 loops=25000)\n                                -> Single-row index lookup on listings using PRIMARY (id=doc.listing_id)  (cost=0.257 rows=1) (actual time=0.00248..0.00251 rows=1 loops=25000)\n                        -> Filter: (users.`status` = 'active')  (cost=1.75 rows=1) (actual time=925e-6..0.00101 rows=1 loops=20613)\n                            -> Single-row index lookup on users using PRIMARY (id=listings.owner_id)  (cost=1.75 rows=1) (actual time=733e-6..760e-6 rows=1 loops=20613)\n                    -> Filter: (locations.is_active = 1)  (cost=1.75 rows=1) (actual time=934e-6..0.00101 rows=1 loops=20613)\n                        -> Single-row index lookup on locations using PRIMARY (id=listings.location_id)  (cost=1.75 rows=1) (actual time=789e-6..814e-6 rows=1 loops=20613)\n                -> Filter: (categories.is_active = 1)  (cost=1.94 rows=1) (actual time=915e-6..0.001 rows=1 loops=20613)\n                    -> Single-row index lookup on categories using PRIMARY (id=listings.category_id)  (cost=1.94 rows=1) (actual time=750e-6..780e-6 rows=1 loops=20613)\n"
+                },
+                "atrybuty": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "categories",
+                            "partitions": null,
+                            "type": "const",
+                            "possible_keys": "PRIMARY,categories_is_active_parent_id_name_index,categories_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "const",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using temporary; Using filesort"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listing_search_values",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "PRIMARY,search_value_exact,search_value_range",
+                            "key": "search_value_exact",
+                            "key_len": "50",
+                            "ref": "const",
+                            "rows": 37148,
+                            "filtered": 9.99799919128418,
+                            "Extra": "Using where; Start temporary"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listing_search_values",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "PRIMARY,search_value_exact,search_value_range",
+                            "key": "PRIMARY",
+                            "key_len": "58",
+                            "ref": "wu06_benchmark.listing_search_values.listing_id,const",
+                            "rows": 1,
+                            "filtered": 10,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listing_search_values",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "PRIMARY,search_value_exact,search_value_range",
+                            "key": "PRIMARY",
+                            "key_len": "58",
+                            "ref": "wu06_benchmark.listing_search_values.listing_id,const",
+                            "rows": 1,
+                            "filtered": 10,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listings",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,listings_creation,listings_category_id_status_published_at_id_index,listings_location_id_status_published_at_id_index,listings_owner_state,listings_catalog_latest,listings_catalog_category,listings_catalog_location,listings_catalog_owner,listings_catalog_company,listings_popular,listings_search_category_date,listings_search_location_category",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listing_search_values.listing_id",
+                            "rows": 1,
+                            "filtered": 8.036890983581543,
+                            "Extra": "Using where; End temporary"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "users",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,users_status_type_id",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.owner_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "locations",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,locations_is_active_kind_name_index,locations_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.location_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        }
+                    ],
+                    "actual": "-> Limit: 12 row(s)  (actual time=203..203 rows=12 loops=1)\n    -> Sort: listings.published_at DESC, listings.id DESC, limit input to 12 row(s) per chunk  (actual time=203..203 rows=12 loops=1)\n        -> Stream results  (cost=2129 rows=2.98) (actual time=0.249..192 rows=4013 loops=1)\n            -> Nested loop inner join  (cost=2129 rows=2.98) (actual time=0.241..186 rows=4013 loops=1)\n                -> Nested loop inner join  (cost=2128 rows=2.98) (actual time=0.236..179 rows=4013 loops=1)\n                    -> Remove duplicate listings rows using temporary table (weedout)  (cost=2127 rows=2.98) (actual time=0.231..174 rows=4013 loops=1)\n                        -> Nested loop inner join  (cost=2127 rows=2.98) (actual time=0.228..170 rows=4013 loops=1)\n                            -> Nested loop inner join  (cost=2114 rows=37.1) (actual time=0.204..86.3 rows=4680 loops=1)\n                                -> Nested loop inner join  (cost=1984 rows=371) (actual time=0.201..74.1 rows=4680 loops=1)\n                                    -> Filter: ((listing_search_values.value_min is not null) and (listing_search_values.value_max >= 2016.0000) and (listing_search_values.value_min <= 2024.0000))  (cost=684 rows=3714) (actual time=0.195..57.7 rows=7018 loops=1)\n                                        -> Index lookup on listing_search_values using search_value_exact (attribute_key='year')  (cost=684 rows=37148) (actual time=0.191..53.9 rows=20000 loops=1)\n                                    -> Filter: (listing_search_values.exact_value = 'corolla')  (cost=0.25 rows=0.1) (actual time=0.00196..0.00216 rows=0.667 loops=7018)\n                                        -> Index lookup on listing_search_values using PRIMARY (listing_id=listing_search_values.listing_id, attribute_key='model')  (cost=0.25 rows=1) (actual time=0.00152..0.00185 rows=1 loops=7018)\n                                -> Filter: (listing_search_values.exact_value = 'toyota')  (cost=0.25 rows=0.1) (actual time=0.00165..0.00211 rows=1 loops=4680)\n                                    -> Index lookup on listing_search_values using PRIMARY (listing_id=listing_search_values.listing_id, attribute_key='brand')  (cost=0.25 rows=1) (actual time=0.00145..0.00185 rows=1 loops=4680)\n                            -> Filter: ((listings.category_id = 113) and (listings.visibility = 'public') and (listings.catalog_active = 1) and (listings.published_at <= TIMESTAMP'2026-12-02 20:29:00') and ((listings.expires_at is null) or (listings.expires_at > TIMESTAMP'2026-12-02 20:29:00')) and (listings.location_id is not null))  (cost=0.25 rows=0.0804) (actual time=0.0178..0.0178 rows=0.857 loops=4680)\n                                -> Single-row index lookup on listings using PRIMARY (id=listing_search_values.listing_id)  (cost=0.25 rows=1) (actual time=0.0173..0.0174 rows=1 loops=4680)\n                    -> Filter: (users.`status` = 'active')  (cost=0.284 rows=1) (actual time=0.0012..0.00128 rows=1 loops=4013)\n                        -> Single-row index lookup on users using PRIMARY (id=listings.owner_id)  (cost=0.284 rows=1) (actual time=983e-6..0.00101 rows=1 loops=4013)\n                -> Filter: (locations.is_active = 1)  (cost=0.284 rows=1) (actual time=0.00138..0.00146 rows=1 loops=4013)\n                    -> Single-row index lookup on locations using PRIMARY (id=listings.location_id)  (cost=0.284 rows=1) (actual time=977e-6..0.001 rows=1 loops=4013)\n"
+                },
+                "geografia": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "reference_point",
+                            "partitions": null,
+                            "type": "range",
+                            "possible_keys": "PRIMARY,locations_reference_box",
+                            "key": "locations_reference_box",
+                            "key_len": "6",
+                            "ref": null,
+                            "rows": 54,
+                            "filtered": 11.110000610351562,
+                            "Extra": "Using where; Using index; Using temporary; Using filesort"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "locations",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,locations_is_active_kind_name_index,locations_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.reference_point.id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listings",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "listings_creation,listings_category_id_status_published_at_id_index,listings_location_id_status_published_at_id_index,listings_owner_state,listings_catalog_latest,listings_catalog_category,listings_catalog_location,listings_catalog_owner,listings_catalog_company,listings_popular,listings_search_category_date,listings_search_location_category",
+                            "key": "listings_search_location_category",
+                            "key_len": "12",
+                            "ref": "wu06_benchmark.reference_point.id,const,const",
+                            "rows": 1277,
+                            "filtered": 10.568655014038086,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "categories",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,categories_is_active_parent_id_name_index,categories_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.category_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "users",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,users_status_type_id",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.owner_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        }
+                    ],
+                    "actual": "-> Limit: 12 row(s)  (actual time=257..257 rows=12 loops=1)\n    -> Sort: `(catalog_distance is null)`, catalog_distance, listings.published_at DESC, listings.id DESC, limit input to 12 row(s) per chunk  (actual time=257..257 rows=12 loops=1)\n        -> Stream results  (cost=3410 rows=810) (actual time=0.921..249 rows=20513 loops=1)\n            -> Nested loop inner join  (cost=3410 rows=810) (actual time=0.907..185 rows=20513 loops=1)\n                -> Nested loop inner join  (cost=3126 rows=810) (actual time=0.902..175 rows=20513 loops=1)\n                    -> Nested loop inner join  (cost=2691 rows=810) (actual time=0.894..166 rows=20513 loops=1)\n                        -> Nested loop inner join  (cost=8.4 rows=6) (actual time=0.513..0.859 rows=18 loops=1)\n                            -> Filter: ((reference_point.reference_latitude between '52.102902262443' and '52.283897737557') and (reference_point.reference_longitude between '20.886937299801' and '21.182802700199') and (st_distance_sphere(point(reference_point.reference_longitude,reference_point.reference_latitude),<cache>(point('21.03487','52.1934'))) <= 10000) and (reference_point.id is not null))  (cost=6.31 rows=6) (actual time=0.312..0.553 rows=18 loops=1)\n                                -> Covering index range scan on reference_point using locations_reference_box over (52.10290 < reference_latitude < 52.28390)  (cost=6.31 rows=54) (actual time=0.0165..0.0763 rows=54 loops=1)\n                            -> Filter: (locations.is_active = 1)  (cost=0.267 rows=1) (actual time=0.0162..0.0164 rows=1 loops=18)\n                                -> Single-row index lookup on locations using PRIMARY (id=reference_point.id)  (cost=0.267 rows=1) (actual time=0.0154..0.0155 rows=1 loops=18)\n                        -> Filter: ((listings.visibility = 'public') and (listings.published_at <= TIMESTAMP'2026-12-02 20:29:00') and ((listings.expires_at is null) or (listings.expires_at > TIMESTAMP'2026-12-02 20:29:00')) and (listings.category_id in (1,2,11,20,28,36,43,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,21,22,23,24,25,26,27,29,30,31,32,33,34,35,37,38,39,40,41,42,44,45,46,47,48,49,50,51)))  (cost=322 rows=135) (actual time=0.0423..9.11 rows=1140 loops=18)\n                            -> Index lookup on listings using listings_search_location_category (location_id=reference_point.id, catalog_active=1, visibility='public')  (cost=322 rows=1277) (actual time=0.0418..8.46 rows=2849 loops=18)\n                    -> Filter: (categories.is_active = 1)  (cost=0.438 rows=1) (actual time=226e-6..315e-6 rows=1 loops=20513)\n                        -> Single-row index lookup on categories using PRIMARY (id=listings.category_id)  (cost=0.438 rows=1) (actual time=99e-6..137e-6 rows=1 loops=20513)\n                -> Filter: (users.`status` = 'active')  (cost=0.25 rows=1) (actual time=273e-6..351e-6 rows=1 loops=20513)\n                    -> Single-row index lookup on users using PRIMARY (id=listings.owner_id)  (cost=0.25 rows=1) (actual time=109e-6..135e-6 rows=1 loops=20513)\n"
+                }
+            },
+            "parallel": {
+                "requests": 4,
+                "wall_ms": 651.64
+            }
+        },
+        {
+            "rows": 500000,
+            "last_id": 547453,
+            "ingest_ms": 59412.19,
+            "scenarios": {
+                "popularne": {
+                    "median": {
+                        "request_ms": 4766.99,
+                        "sql_ms": 4742.35,
+                        "queries": 7,
+                        "cpu_ms": 25.81,
+                        "peak_mib": 32,
+                        "response_bytes": 44947
+                    },
+                    "max_ms": 6732.87,
+                    "samples": 20,
+                    "p95_ms": 5959.5
+                },
+                "fraza_cena": {
+                    "median": {
+                        "request_ms": 1850.26,
+                        "sql_ms": 1823.24,
+                        "queries": 7,
+                        "cpu_ms": 27.28,
+                        "peak_mib": 32,
+                        "response_bytes": 45421
+                    },
+                    "max_ms": 2380.28,
+                    "samples": 20,
+                    "p95_ms": 2249.4
+                },
+                "kategoria_fasety": {
+                    "median": {
+                        "request_ms": 449.53,
+                        "sql_ms": 409.68,
+                        "queries": 7,
+                        "cpu_ms": 26.94,
+                        "peak_mib": 32,
+                        "response_bytes": 81652
+                    },
+                    "max_ms": 2267.55,
+                    "samples": 20,
+                    "p95_ms": 904.33
+                },
+                "atrybuty": {
+                    "median": {
+                        "request_ms": 752.06,
+                        "sql_ms": 717.45,
+                        "queries": 8,
+                        "cpu_ms": 34.51,
+                        "peak_mib": 32,
+                        "response_bytes": 126318
+                    },
+                    "max_ms": 1686.67,
+                    "samples": 20,
+                    "p95_ms": 1624.17
+                },
+                "sortowanie": {
+                    "median": {
+                        "request_ms": 3064.82,
+                        "sql_ms": 3034.63,
+                        "queries": 7,
+                        "cpu_ms": 28.15,
+                        "peak_mib": 32,
+                        "response_bytes": 80856
+                    },
+                    "max_ms": 5079.41,
+                    "samples": 20,
+                    "p95_ms": 4086.41
+                },
+                "geografia": {
+                    "median": {
+                        "request_ms": 1834.71,
+                        "sql_ms": 1811.51,
+                        "queries": 7,
+                        "cpu_ms": 21.39,
+                        "peak_mib": 32,
+                        "response_bytes": 66973
+                    },
+                    "max_ms": 2390.34,
+                    "samples": 20,
+                    "p95_ms": 2166.12
+                },
+                "mapa": {
+                    "median": {
+                        "request_ms": 171.05,
+                        "sql_ms": 164.27,
+                        "queries": 4,
+                        "cpu_ms": 6.46,
+                        "peak_mib": 32,
+                        "response_bytes": 1151
+                    },
+                    "max_ms": 221.96,
+                    "samples": 20,
+                    "p95_ms": 221.58
+                },
+                "podpowiedzi": {
+                    "median": {
+                        "request_ms": 3.18,
+                        "sql_ms": 0.82,
+                        "queries": 3,
+                        "cpu_ms": 2.41,
+                        "peak_mib": 32,
+                        "response_bytes": 144
+                    },
+                    "max_ms": 6.97,
+                    "samples": 20,
+                    "p95_ms": 3.68
+                },
+                "rzadkie": {
+                    "median": {
+                        "request_ms": 230.54,
+                        "sql_ms": 210.23,
+                        "queries": 7,
+                        "cpu_ms": 19.98,
+                        "peak_mib": 32,
+                        "response_bytes": 45272
+                    },
+                    "max_ms": 568.48,
+                    "samples": 20,
+                    "p95_ms": 468.59
+                },
+                "zero": {
+                    "median": {
+                        "request_ms": 12.59,
+                        "sql_ms": 2.84,
+                        "queries": 5,
+                        "cpu_ms": 9.87,
+                        "peak_mib": 32,
+                        "response_bytes": 36722
+                    },
+                    "max_ms": 16.71,
+                    "samples": 20,
+                    "p95_ms": 15.21
+                }
+            },
+            "plans": {
+                "fraza_cena": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "doc",
+                            "partitions": null,
+                            "type": "fulltext",
+                            "possible_keys": "PRIMARY,listing_search_text",
+                            "key": "listing_search_text",
+                            "key_len": "0",
+                            "ref": "const",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where; Ft_hints: no_ranking; Using temporary; Using filesort"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listings",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,listings_creation,listings_category_id_status_published_at_id_index,listings_location_id_status_published_at_id_index,listings_owner_state,listings_catalog_latest,listings_catalog_category,listings_catalog_location,listings_catalog_owner,listings_catalog_company,listings_popular,listings_search_category_date,listings_search_location_category",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.doc.listing_id",
+                            "rows": 1,
+                            "filtered": 6.6654863357543945,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "users",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,users_status_type_id",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.owner_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "locations",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,locations_is_active_kind_name_index,locations_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.location_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "categories",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,categories_is_active_parent_id_name_index,categories_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.category_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        }
+                    ],
+                    "actual": "-> Limit: 12 row(s)  (actual time=1368..1368 rows=12 loops=1)\n    -> Sort: search_score DESC, listings.published_at DESC, listings.id DESC, limit input to 12 row(s) per chunk  (actual time=1368..1368 rows=12 loops=1)\n        -> Stream results  (cost=1.72 rows=0.0667) (actual time=33.4..1324 rows=103060 loops=1)\n            -> Nested loop inner join  (cost=1.72 rows=0.0667) (actual time=33.3..1126 rows=103060 loops=1)\n                -> Nested loop inner join  (cost=1.68 rows=0.0667) (actual time=33.3..1006 rows=103060 loops=1)\n                    -> Nested loop inner join  (cost=1.66 rows=0.0667) (actual time=33.3..883 rows=103060 loops=1)\n                        -> Nested loop inner join  (cost=1.63 rows=0.0667) (actual time=33.3..766 rows=103060 loops=1)\n                            -> Filter: (match doc.headline,doc.searchable against ('+renowacja*' in boolean mode))  (cost=0.886 rows=1) (actual time=32.3..372 rows=125000 loops=1)\n                                -> Full-text index search on doc using listing_search_text (headline='+renowacja*')  (cost=0.886 rows=1) (actual time=31.8..361 rows=125000 loops=1)\n                            -> Filter: ((listings.visibility = 'public') and (listings.catalog_active = 1) and (listings.published_at <= TIMESTAMP'2026-12-02 20:34:39') and ((listings.expires_at is null) or (listings.expires_at > TIMESTAMP'2026-12-02 20:34:39')) and (listings.price_grosze >= 5000) and (listings.location_id is not null))  (cost=0.655 rows=0.0667) (actual time=0.00295..0.00302 rows=0.824 loops=125000)\n                                -> Single-row index lookup on listings using PRIMARY (id=doc.listing_id)  (cost=0.655 rows=1) (actual time=0.00261..0.00264 rows=1 loops=125000)\n                        -> Filter: (users.`status` = 'active')  (cost=1.75 rows=1) (actual time=905e-6..983e-6 rows=1 loops=103060)\n                            -> Single-row index lookup on users using PRIMARY (id=listings.owner_id)  (cost=1.75 rows=1) (actual time=721e-6..747e-6 rows=1 loops=103060)\n                    -> Filter: (locations.is_active = 1)  (cost=1.75 rows=1) (actual time=967e-6..0.00104 rows=1 loops=103060)\n                        -> Single-row index lookup on locations using PRIMARY (id=listings.location_id)  (cost=1.75 rows=1) (actual time=825e-6..850e-6 rows=1 loops=103060)\n                -> Filter: (categories.is_active = 1)  (cost=1.94 rows=1) (actual time=938e-6..0.00102 rows=1 loops=103060)\n                    -> Single-row index lookup on categories using PRIMARY (id=listings.category_id)  (cost=1.94 rows=1) (actual time=803e-6..829e-6 rows=1 loops=103060)\n"
+                },
+                "atrybuty": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "categories",
+                            "partitions": null,
+                            "type": "const",
+                            "possible_keys": "PRIMARY,categories_is_active_parent_id_name_index,categories_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "const",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using temporary; Using filesort"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listing_search_values",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "PRIMARY,search_value_exact,search_value_range",
+                            "key": "search_value_range",
+                            "key_len": "50",
+                            "ref": "const",
+                            "rows": 187685,
+                            "filtered": 10,
+                            "Extra": "Using where; Start temporary"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listing_search_values",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "PRIMARY,search_value_exact,search_value_range",
+                            "key": "search_value_exact",
+                            "key_len": "701",
+                            "ref": "const,const,wu06_benchmark.listing_search_values.listing_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using index"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listing_search_values",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "PRIMARY,search_value_exact,search_value_range",
+                            "key": "PRIMARY",
+                            "key_len": "58",
+                            "ref": "wu06_benchmark.listing_search_values.listing_id,const",
+                            "rows": 1,
+                            "filtered": 9.99799919128418,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listings",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,listings_creation,listings_category_id_status_published_at_id_index,listings_location_id_status_published_at_id_index,listings_owner_state,listings_catalog_latest,listings_catalog_category,listings_catalog_location,listings_catalog_owner,listings_catalog_company,listings_popular,listings_search_category_date,listings_search_location_category",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listing_search_values.listing_id",
+                            "rows": 1,
+                            "filtered": 5.945416450500488,
+                            "Extra": "Using where; End temporary"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "users",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,users_status_type_id",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.owner_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "locations",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,locations_is_active_kind_name_index,locations_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.location_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        }
+                    ],
+                    "actual": "-> Limit: 12 row(s)  (actual time=601..601 rows=12 loops=1)\n    -> Sort: listings.published_at DESC, listings.id DESC, limit input to 12 row(s) per chunk  (actual time=601..601 rows=12 loops=1)\n        -> Stream results  (cost=53950 rows=953) (actual time=0.691..591 rows=21914 loops=1)\n            -> Nested loop inner join  (cost=53950 rows=953) (actual time=0.679..558 rows=21914 loops=1)\n                -> Nested loop inner join  (cost=53617 rows=953) (actual time=0.67..530 rows=21914 loops=1)\n                    -> Remove duplicate listings rows using temporary table (weedout)  (cost=53283 rows=953) (actual time=0.637..503 rows=21914 loops=1)\n                        -> Nested loop inner join  (cost=53283 rows=953) (actual time=0.614..487 rows=21914 loops=1)\n                            -> Nested loop inner join  (cost=41576 rows=16031) (actual time=0.572..347 rows=26014 loops=1)\n                                -> Nested loop inner join  (cost=24333 rows=16031) (actual time=0.564..277 rows=26014 loops=1)\n                                    -> Filter: ((listing_search_values.value_min is not null) and (listing_search_values.value_max >= 2016.0000) and (listing_search_values.value_min <= 2024.0000))  (cost=7090 rows=16031) (actual time=0.553..184 rows=39020 loops=1)\n                                        -> Index lookup on listing_search_values using search_value_exact (attribute_key='year')  (cost=7090 rows=160344) (actual time=0.522..171 rows=100000 loops=1)\n                                    -> Covering index lookup on listing_search_values using search_value_exact (attribute_key='model', exact_value='corolla', listing_id=listing_search_values.listing_id)  (cost=0.976 rows=1) (actual time=0.00202..0.00225 rows=0.667 loops=39020)\n                                -> Covering index lookup on listing_search_values using search_value_exact (attribute_key='brand', exact_value='toyota', listing_id=listing_search_values.listing_id)  (cost=0.976 rows=1) (actual time=0.00206..0.00255 rows=1 loops=26014)\n                            -> Filter: ((listings.category_id = 113) and (listings.visibility = 'public') and (listings.catalog_active = 1) and (listings.published_at <= TIMESTAMP'2026-12-02 20:34:41') and ((listings.expires_at is null) or (listings.expires_at > TIMESTAMP'2026-12-02 20:34:41')) and (listings.location_id is not null))  (cost=0.63 rows=0.0595) (actual time=0.00517..0.00524 rows=0.842 loops=26014)\n                                -> Single-row index lookup on listings using PRIMARY (id=listing_search_values.listing_id)  (cost=0.63 rows=1) (actual time=0.00481..0.00483 rows=1 loops=26014)\n                    -> Filter: (users.`status` = 'active')  (cost=0.25 rows=1) (actual time=0.00101..0.0011 rows=1 loops=21914)\n                        -> Single-row index lookup on users using PRIMARY (id=listings.owner_id)  (cost=0.25 rows=1) (actual time=818e-6..846e-6 rows=1 loops=21914)\n                -> Filter: (locations.is_active = 1)  (cost=0.25 rows=1) (actual time=0.00104..0.00112 rows=1 loops=21914)\n                    -> Single-row index lookup on locations using PRIMARY (id=listings.location_id)  (cost=0.25 rows=1) (actual time=886e-6..913e-6 rows=1 loops=21914)\n"
+                },
+                "geografia": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "reference_point",
+                            "partitions": null,
+                            "type": "range",
+                            "possible_keys": "PRIMARY,locations_reference_box",
+                            "key": "locations_reference_box",
+                            "key_len": "6",
+                            "ref": null,
+                            "rows": 54,
+                            "filtered": 11.110000610351562,
+                            "Extra": "Using where; Using index; Using temporary; Using filesort"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "locations",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,locations_is_active_kind_name_index,locations_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.reference_point.id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "listings",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "listings_creation,listings_category_id_status_published_at_id_index,listings_location_id_status_published_at_id_index,listings_owner_state,listings_catalog_latest,listings_catalog_category,listings_catalog_location,listings_catalog_owner,listings_catalog_company,listings_popular,listings_search_category_date,listings_search_location_category",
+                            "key": "listings_search_location_category",
+                            "key_len": "12",
+                            "ref": "wu06_benchmark.reference_point.id,const,const",
+                            "rows": 7233,
+                            "filtered": 7.331660270690918,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "categories",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,categories_is_active_parent_id_name_index,categories_navigation",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.category_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        },
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "users",
+                            "partitions": null,
+                            "type": "eq_ref",
+                            "possible_keys": "PRIMARY,users_status_type_id",
+                            "key": "PRIMARY",
+                            "key_len": "8",
+                            "ref": "wu06_benchmark.listings.owner_id",
+                            "rows": 1,
+                            "filtered": 100,
+                            "Extra": "Using where"
+                        }
+                    ],
+                    "actual": "-> Limit: 12 row(s)  (actual time=1947..1947 rows=12 loops=1)\n    -> Sort: `(catalog_distance is null)`, catalog_distance, listings.published_at DESC, listings.id DESC, limit input to 12 row(s) per chunk  (actual time=1947..1947 rows=12 loops=1)\n        -> Stream results  (cost=31488 rows=3182) (actual time=0.123..1904 rows=102564 loops=1)\n            -> Nested loop inner join  (cost=31488 rows=3182) (actual time=0.114..1582 rows=102564 loops=1)\n                -> Nested loop inner join  (cost=30374 rows=3182) (actual time=0.11..1531 rows=102564 loops=1)\n                    -> Nested loop inner join  (cost=28664 rows=3182) (actual time=0.104..1485 rows=102564 loops=1)\n                        -> Nested loop inner join  (cost=8.4 rows=6) (actual time=0.0447..0.695 rows=18 loops=1)\n                            -> Filter: ((reference_point.reference_latitude between '52.102902262443' and '52.283897737557') and (reference_point.reference_longitude between '20.886937299801' and '21.182802700199') and (st_distance_sphere(point(reference_point.reference_longitude,reference_point.reference_latitude),<cache>(point('21.03487','52.1934'))) <= 10000) and (reference_point.id is not null))  (cost=6.31 rows=6) (actual time=0.036..0.49 rows=18 loops=1)\n                                -> Covering index range scan on reference_point using locations_reference_box over (52.10290 < reference_latitude < 52.28390)  (cost=6.31 rows=54) (actual time=0.0097..0.0847 rows=54 loops=1)\n                            -> Filter: (locations.is_active = 1)  (cost=0.267 rows=1) (actual time=0.00837..0.0101 rows=1 loops=18)\n                                -> Single-row index lookup on locations using PRIMARY (id=reference_point.id)  (cost=0.267 rows=1) (actual time=0.00726..0.00844 rows=1 loops=18)\n                        -> Filter: ((listings.visibility = 'public') and (listings.published_at <= TIMESTAMP'2026-12-02 20:34:42') and ((listings.expires_at is null) or (listings.expires_at > TIMESTAMP'2026-12-02 20:34:42')) and (listings.category_id in (1,2,11,20,28,36,43,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,21,22,23,24,25,26,27,29,30,31,32,33,34,35,37,38,39,40,41,42,44,45,46,47,48,49,50,51)))  (cost=4062 rows=530) (actual time=0.0172..82.1 rows=5698 loops=18)\n                            -> Index lookup on listings using listings_search_location_category (location_id=reference_point.id, catalog_active=1, visibility='public')  (cost=4062 rows=7233) (actual time=0.0167..78.6 rows=14245 loops=18)\n                    -> Filter: (categories.is_active = 1)  (cost=0.438 rows=1) (actual time=230e-6..308e-6 rows=1 loops=102564)\n                        -> Single-row index lookup on categories using PRIMARY (id=listings.category_id)  (cost=0.438 rows=1) (actual time=99.4e-6..125e-6 rows=1 loops=102564)\n                -> Filter: (users.`status` = 'active')  (cost=0.25 rows=1) (actual time=269e-6..347e-6 rows=1 loops=102564)\n                    -> Single-row index lookup on users using PRIMARY (id=listings.owner_id)  (cost=0.25 rows=1) (actual time=99.4e-6..126e-6 rows=1 loops=102564)\n"
+                }
+            },
+            "parallel": {
+                "requests": 4,
+                "wall_ms": 2983.69
+            }
+        }
+    ]
+}

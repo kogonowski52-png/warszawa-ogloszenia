@@ -35,12 +35,19 @@ jobs:
       - name: Audyt zależności Composer
         run: docker run --rm -v "$PWD/portal:/app:ro" -w /app composer:2 audit --locked
       - name: Sprawdź Laravel, migracje, paczkę i instalację Apache
-        run: bash scripts/stage05.sh
+        run: bash scripts/stage06.sh
       - name: Zachowaj paczkę i dowody testów
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: warszawa-uslugi-etap-05
-          path: test-results-stage05/
+          name: warszawa-uslugi-etap-06
+          path: test-results-stage06/
           if-no-files-found: warn
+          retention-days: 30
+      - name: Zachowaj osobny plik SQL aktualizacji
+        uses: actions/upload-artifact@v6
+        with:
+          name: aktualizacja-etap-05-do-06
+          path: test-results-stage06/upgrade-05-to-06.sql
+          if-no-files-found: error
           retention-days: 30

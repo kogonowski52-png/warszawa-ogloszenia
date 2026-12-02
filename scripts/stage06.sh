@@ -3,10 +3,11 @@ set -Eeuo pipefail
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$repo"
-output="$repo/test-results-stage05"
+output="$repo/test-results-stage06"
 mkdir -p "$repo/.stage03" "$output"
+export STAGE06_OUTPUT_DIR="$output" STAGE05_SCREENSHOTS_DIR="$output/screenshots"
 work=$(mktemp -d "$repo/.stage03/run.XXXXXXXX")
-network="wu05-$(basename "$work" | cut -d. -f2 | tr '[:upper:]' '[:lower:]')"
+network="wu06-$(basename "$work" | cut -d. -f2 | tr '[:upper:]' '[:lower:]')"
 db="${network}-mysql"
 web="${network}-apache"
 mail="${network}-smtp"
@@ -21,7 +22,7 @@ root_password=$(openssl rand -hex 18)
 app_password=$(openssl rand -hex 18)
 diagnostics_token=$(openssl rand -hex 24)
 app_key="base64:$(openssl rand -base64 32)"
-package="$work/warszawa-uslugi-etap-05-test.zip"
+package="$work/warszawa-uslugi-etap-06-test.zip"
 
 cleanup() {
   local result=$?
@@ -42,7 +43,7 @@ docker run -d --name "$db" --network "$network" --network-alias mysql \
   mysql:8.4 --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci >/dev/null
 
 db_admin() {
-  docker exec -i -e MYSQL_PWD="$root_password" "$db" mysql -h127.0.0.1 -uroot "$@"
+  docker exec -i -e MYSQL_PWD="$root_password" "$db" mysql --default-character-set=utf8mb4 -h127.0.0.1 -uroot "$@"
 }
 
 ready=0
@@ -55,15 +56,17 @@ db_admin <<'SQL'
 CREATE DATABASE wu_foundation_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu_upgrade CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu_install CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE wu06_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 GRANT ALL ON wu_upgrade.* TO 'portal'@'%';
 GRANT ALL ON wu_foundation_test.* TO 'portal'@'%';
+GRANT ALL ON wu06_benchmark.* TO 'portal'@'%';
 GRANT SELECT, INSERT, UPDATE, DELETE ON wu_install.* TO 'portal'@'%';
 SQL
 
 php_in() {
   local folder=$1 database=$2
   local runtime=local base_url="$http/ogloszenia"
-  if [[ "$database" == wu_foundation_test ]]; then
+  if [[ "$database" == wu_foundation_test || "$database" == wu06_benchmark ]]; then
     runtime=testing
     base_url=http://localhost
   fi
@@ -86,12 +89,13 @@ npm --prefix portal audit
 npm --prefix portal run build
 
 echo '=== Static analysis and MySQL tests ==='
+python3 scripts/catalog-reference.py --check
 php_in "$repo/portal" wu_reference sh -ec 'find app bin bootstrap config database lang public routes tests -type f -name "*.php" -print0 | xargs -0 -n 1 php -l'
 docker run --rm -v "$repo/deployment:/files:ro" -w /files "$image" \
   sh -ec 'find public diagnostics -type f -name "*.php" -print0 | xargs -0 -n 1 php -l'
 php_in "$repo/portal" wu_reference composer lint
 php_in "$repo/portal" wu_reference php artisan migrate --seed --force
-php_in "$repo/portal" wu_reference composer analyse
+php_in "$repo/portal" wu_reference php vendor/bin/phpstan analyse --no-progress --memory-limit=384M
 php_in "$repo/portal" wu_foundation_test composer test
 php_in "$repo/portal" wu_reference php artisan portal:cron --probe
 php_in "$repo/portal" wu_reference php artisan portal:cron --probe
@@ -114,12 +118,15 @@ cp portal/public/media/.htaccess "$public/media/"
 cp -R deployment/diagnostics/hosting-check.php deployment/diagnostics/hosting-check.local.example.php "$stage/diagnostics/"
 cp docs/INSTALLATION_AZ_PL.md "$stage/INSTALACJA.md"
 cp docs/HOSTING_DIAGNOSTICS.md "$stage/DIAGNOSTYKA.md"
-cp docs/UPGRADE_STAGE_04_TO_05.md "$stage/AKTUALIZACJA.md"
+cp docs/UPGRADE_STAGE_05_TO_06.md "$stage/AKTUALIZACJA.md"
 cp docs/GOOGLE_OAUTH.md "$stage/GOOGLE_OAUTH.md"
 cp docs/SMTP_CONFIGURATION.md "$stage/SMTP.md"
 cp docs/ACCOUNT_SECURITY.md "$stage/BEZPIECZENSTWO_KONT.md"
 cp docs/LISTING_LIFECYCLE.md "$stage/CYKLICZNE_ZADANIA.md"
 cp docs/LISTING_IMPORT_EXPORT.md "$stage/IMPORT_EKSPORT.md"
+cp docs/MAP_INTEGRATION.md "$stage/MAPY.md"
+cp docs/LOCATION_DATA_SOURCES.md "$stage/ZRODLA_DANYCH.md"
+cp docs/SAVED_SEARCHES.md "$stage/WYSZUKIWANIA_I_CRON.md"
 
 php_in "$private" wu_reference composer install --no-dev --no-interaction --no-progress --prefer-dist --classmap-authoritative
 php_in "$private" wu_reference composer check-platform-reqs --no-dev
@@ -132,7 +139,8 @@ dump() {
 }
 {
   dump --no-data wu_reference
-  dump --no-create-info wu_reference migrations categories locations roles permissions permission_role identity_installations category_listing_rules
+  dump --no-create-info wu_reference migrations categories locations roles permissions permission_role identity_installations category_listing_rules \
+    catalog_settings catalog_dictionaries catalog_dictionary_entries catalog_attributes catalog_category_attributes catalog_vocabulary search_synonyms
 } > "$stage/sql/install.sql"
 {
   cat portal/database/sql/05-listings-schema.sql
@@ -144,6 +152,16 @@ SELECT '2026_12_02_000005_expand_listings', COALESCE(MAX(batch), 0) + 1 FROM mig
 COMMIT;
 SQL
 } > "$stage/sql/upgrade-04-to-05.sql"
+{
+  cat portal/database/sql/06-catalog-schema.sql
+  printf '\nSTART TRANSACTION;\n'
+  cat portal/database/sql/06-catalog-seed.sql
+  cat <<'SQL'
+INSERT INTO migrations (migration,batch)
+SELECT '2026_12_02_000006_expand_catalog_search', COALESCE(MAX(batch),0)+1 FROM migrations;
+COMMIT;
+SQL
+} > "$stage/sql/upgrade-05-to-06.sql"
 
 echo '=== Update from the Stage 04 schema on a separate MySQL database ==='
 php_in "$repo/portal" wu_upgrade php artisan migrate --force --seed \
@@ -184,9 +202,34 @@ verify_upgrade() {
 }
 verify_upgrade db_admin
 
+echo '=== Upgrade from the Stage 05 schema on MySQL 8.4 ==='
+db_admin wu_upgrade <<'SQL'
+UPDATE listings SET parameters=JSON_OBJECT('service_type','Starsze dane'),slug='zachowana-oferta' WHERE price_grosze=125050;
+UPDATE category_listing_rules r JOIN categories c ON c.id=r.category_id
+SET r.policy=JSON_SET(r.policy,'$.duration',60) WHERE c.slug='uslugi';
+CREATE TABLE previous_catalog_ids (surface varchar(12),slug varchar(100),id bigint unsigned);
+INSERT INTO previous_catalog_ids SELECT 'category',slug,id FROM categories;
+INSERT INTO previous_catalog_ids SELECT 'location',slug,id FROM locations;
+SQL
+dump wu_upgrade > "$work/pre-upgrade-05.sql"
+db_admin wu_upgrade < "$stage/sql/upgrade-05-to-06.sql"
+verify_catalog_upgrade() {
+  local client=$1
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.migrations')" == 6 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.permission_role')" == 48 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.users WHERE email='legacy@example.test'")" == 1 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.company_profiles')" == 1 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.sessions')" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.listings WHERE price_grosze=125050 AND slug='zachowana-oferta' AND JSON_UNQUOTE(JSON_EXTRACT(parameters,'$.service_type'))='Starsze dane'")" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.category_listing_rules r JOIN wu_upgrade.categories c ON c.id=r.category_id WHERE c.slug='uslugi' AND JSON_EXTRACT(r.policy,'$.duration')=60")" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.previous_catalog_ids p LEFT JOIN wu_upgrade.categories c ON p.slug=c.slug AND p.id=c.id WHERE p.surface='category' AND c.id IS NULL")" == 0 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.previous_catalog_ids p LEFT JOIN wu_upgrade.locations l ON p.slug=l.slug AND p.id=l.id WHERE p.surface='location' AND l.id IS NULL")" == 0 ]]
+}
+verify_catalog_upgrade db_admin
+
 echo '=== Clean import and upgrade on MySQL 8.0 ==='
 docker run -d --name "$mysql80" --network "$network" -e MYSQL_ROOT_PASSWORD="$root_password" mysql:8.0 >/dev/null
-db_80() { docker exec -i -e MYSQL_PWD="$root_password" "$mysql80" mysql -h127.0.0.1 -uroot "$@"; }
+db_80() { docker exec -i -e MYSQL_PWD="$root_password" "$mysql80" mysql --default-character-set=utf8mb4 -h127.0.0.1 -uroot "$@"; }
 ready=0
 for attempt in {1..60}; do
   if db_80 -Nse 'SELECT 1' >/dev/null 2>&1; then ready=1; break; fi
@@ -197,8 +240,13 @@ db_80 -e 'CREATE DATABASE wu_clean CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai
 db_80 wu_clean < "$stage/sql/install.sql"
 db_80 wu_upgrade < "$work/pre-upgrade.sql"
 db_80 wu_upgrade < "$stage/sql/upgrade-04-to-05.sql"
-[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 5 ]]
+[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 6 ]]
 verify_upgrade db_80
+db_80 -e 'CREATE DATABASE wu_upgrade05 CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
+db_80 wu_upgrade05 < "$work/pre-upgrade-05.sql"
+db_80 wu_upgrade05 < "$stage/sql/upgrade-05-to-06.sql"
+verify_mysql80_stage05() { db_80 "$1" "${2//wu_upgrade./wu_upgrade05.}"; }
+verify_catalog_upgrade verify_mysql80_stage05
 db_80 -Nse 'SELECT VERSION()'
 docker rm -f "$mysql80" >/dev/null
 
@@ -229,8 +277,11 @@ release="$work/hosting"
 mkdir "$release"
 unzip -q "$package" -d "$release"
 (cd "$release" && sha256sum --check --quiet SHA256SUMS)
+archive=$(basename "$package")
+(cd "$work" && sha256sum "$archive" > "$archive.sha256")
+cp "$package" "$package.sha256" "$stage/sql/upgrade-05-to-06.sql" "$output/"
 db_admin wu_install < "$release/sql/install.sql"
-[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 5 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 6 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.users')" == 0 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.listings')" == 0 ]]
 [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.locations WHERE kind='district'")" == 18 ]]
@@ -247,6 +298,8 @@ DB_USERNAME=portal
 DB_PASSWORD=$app_password
 SESSION_SECURE_COOKIE=true
 PORTAL_REGISTRATION=true
+PORTAL_SEARCH_METRICS=false
+PORTAL_MAP_TILE_URL=https://map-test.invalid/{z}/{x}/{y}.png
 PORTAL_TERMS_URL=$https/ogloszenia/warunki-testowe
 PORTAL_TERMS_VERSION=ci-terms-1
 PORTAL_PRIVACY_URL=$https/ogloszenia/prywatnosc-testowa
@@ -267,6 +320,8 @@ return [
 PHP
 chmod 600 "$release/warszawa-private/.env" "$release/warszawa-private/hosting-check.local.php"
 cp "$release/diagnostics/hosting-check.php" "$release/public_html/ogloszenia/"
+cp prototypes/concept-d/cards/mieszkanie.webp "$release/public_html/ogloszenia/media/mieszkanie_test.webp"
+cp prototypes/concept-d/cards/auto.webp "$release/public_html/ogloszenia/media/auto_test.webp"
 cp prototypes/concept-d/cards/elektryk.webp "$release/public_html/ogloszenia/media/elektryk_test.webp"
 printf 'Test pliku zabronionego\n' > "$release/public_html/ogloszenia/media/blocked.php.webp"
 printf 'Test pliku zabronionego\n' > "$release/public_html/ogloszenia/media/metadata.txt"
@@ -332,7 +387,7 @@ docker exec -u www-data "$web" php /var/www/html/ogloszenia/cron-5min.php
 
 echo '=== Playwright on the installed archive ==='
 export STAGE05_URL="$https/ogloszenia/" STAGE05_TLS_SPKI="$spki"
-npx playwright test --config playwright.portal.config.js --grep-invert '@fixture|@accounts|@listings'
+npx playwright test --config playwright.portal.config.js --grep-invert '@fixture|@accounts|@listings|@catalog'
 
 echo '=== Committed FULLTEXT projection in the isolated MySQL fixture ==='
 db_admin wu_install <<'SQL'
@@ -379,6 +434,9 @@ STAGE05_PHASE=listings STAGE05_WEB_CONTAINER="$web" STAGE05_MAIL_URL="http://127
 
 echo '=== Concurrent publication attempts with one remaining slot ==='
 db_admin wu_install <<'SQL'
+CREATE TABLE ci_publication_policy (category_id bigint unsigned PRIMARY KEY, policy json NOT NULL);
+INSERT INTO ci_publication_policy
+SELECT r.category_id,r.policy FROM category_listing_rules r JOIN categories c ON c.id=r.category_id WHERE c.slug='uslugi';
 UPDATE category_listing_rules r JOIN categories c ON c.id=r.category_id
 SET r.policy=JSON_SET(r.policy,'$.active_limit',2) WHERE c.slug='uslugi';
 INSERT INTO listings (public_id,owner_id,category_id,location_id,kind,title,description,status,moderation_status,progress,draft_data)
@@ -415,12 +473,51 @@ second_attempt=$!
 wait "$first_attempt"
 wait "$second_attempt"
 [[ "$(db_admin wu_install -Nse "SELECT COUNT(*) FROM listings WHERE public_id IN ('01JC3S7X0N6XBPACWDT14R6T93','01JC3S7X0N6XBPACWDT14R6T94') AND status='published'")" == 1 ]]
+db_admin wu_install <<'SQL'
+UPDATE category_listing_rules r JOIN ci_publication_policy p ON p.category_id=r.category_id SET r.policy=p.policy;
+DROP TABLE ci_publication_policy;
+SQL
 
 echo '=== Expiration and worker with PCNTL disabled ==='
 db_admin wu_install -e "UPDATE listings SET expires_at=UTC_TIMESTAMP()-INTERVAL 1 MINUTE WHERE public_id='01JC3S7X0N6XBPACWDT14R6T98';"
 docker exec -u www-data "$web" php -d disable_functions=pcntl_alarm,pcntl_signal,pcntl_async_signals /var/www/html/ogloszenia/cron-5min.php
 [[ "$(db_admin -Nse "SELECT status FROM wu_install.listings WHERE public_id='01JC3S7X0N6XBPACWDT14R6T98'")" == expired ]]
-archive=$(basename "$package")
-(cd "$work" && sha256sum "$archive" > "$archive.sha256")
-cp "$stage/sql/upgrade-04-to-05.sql" "$output/upgrade-04-to-05.sql"
-mv "$package" "$package.sha256" "$output/"
+echo '=== Catalog filters, map, saved searches and administration ==='
+db_admin wu_install <<'SQL'
+INSERT INTO listings (public_id,owner_id,category_id,location_id,kind,title,slug,description,price_grosze,status,published_at,expires_at,cover_filename,parameters)
+SELECT fixture.public_id,u.id,c.id,l.id,fixture.kind,fixture.title,fixture.slug,fixture.description,fixture.price,
+       'published',UTC_TIMESTAMP(),UTC_TIMESTAMP()+INTERVAL 30 DAY,
+       CASE fixture.kind WHEN 'rent' THEN 'mieszkanie_test.webp' WHEN 'sell' THEN 'auto_test.webp' ELSE 'elektryk_test.webp' END,fixture.parameters
+FROM users u
+CROSS JOIN (
+  SELECT '01JC3S7X0N6XBPACWDT14R6T84' public_id,'mieszkania-na-wynajem' category,'mokotow' place,'rent' kind,
+         'Jasne mieszkanie 54 m² na Mokotowie' title,'jasne-mieszkanie-mokotow' slug,
+         'Mieszkanie na wynajem w pobliżu metra. Salon, sypialnia i wyposażona kuchnia.' description,
+         390000 price,JSON_OBJECT('area','54','rooms',2,'property_heating','city','balcony',true) parameters
+  UNION ALL SELECT '01JC3S7X0N6XBPACWDT14R6T85','samochody-osobowe','piaseczno','sell',
+        'Toyota Corolla E210 · 2021','toyota-corolla-2021','Auto hybrydowe od pierwszego właściciela, udokumentowany przegląd i przebieg pojazdu.',
+        7950000,JSON_OBJECT('brand','toyota','model','corolla','generation','corolla-e21','year',2021,'fuel','hybrid','mileage',54800)
+  UNION ALL SELECT '01JC3S7X0N6XBPACWDT14R6T86','samochody-osobowe','pruszkow','sell',
+        'Volkswagen Golf VIII · 2022','volkswagen-golf-2022','Samochód z automatyczną skrzynią i wyposażeniem miejskim, udokumentowany przebieg.',
+        8350000,JSON_OBJECT('brand','volkswagen','model','golf','generation','golf-8','year',2022)
+  UNION ALL SELECT '01JC3S7X0N6XBPACWDT14R6T87','elektrycy','piaseczno','service',
+        'Elektryk z dojazdem do Piaseczna','elektryk-dojazd-piaseczno','Naprawy instalacji i montaż oświetlenia na terenie Warszawy i Piaseczna.',
+        25000,JSON_OBJECT('service_type','Elektryk','area',JSON_ARRAY('regional'),'transport',true,'service_billing','job')
+) fixture
+JOIN categories c ON c.slug=fixture.category JOIN locations l ON l.slug=fixture.place WHERE u.email='portal-ci@example.test';
+INSERT INTO listings (public_id,owner_id,category_id,location_id,kind,title,description,status,moderation_status,progress,draft_data)
+SELECT '01JC3S7X0N6XBPACWDT14R6T88',u.id,c.id,l.id,'service','','','approved','approved',9,
+       JSON_OBJECT('category_id',c.id,'location_id',l.id,'kind','service','title','Elektryk na Woli po godzinach',
+                   'description','Naprawy instalacji oraz podłączenie sprzętu z uzgodnieniem terminu na warszawskiej Woli.',
+                   'price_mode','fixed','price_grosze',22000,'visibility','public',
+                   'parameters',JSON_OBJECT('service_type','Elektryk'),'variant','standard')
+FROM users u JOIN categories c ON c.slug='elektrycy' JOIN locations l ON l.slug='wola' WHERE u.email='portal-ci@example.test';
+SQL
+docker exec -u www-data "$web" php /var/www/html/ogloszenia/cron-5min.php
+
+STAGE05_PHASE=catalog STAGE05_WEB_CONTAINER="$web" STAGE05_MAIL_URL="http://127.0.0.1:$mail_port" \
+  STAGE05_FIXTURE_SESSION_FILE="$work/admin-session" npx playwright test --config playwright.portal.config.js --grep '@catalog'
+
+echo '=== Catalog performance with 10,000 and 100,000 synthetic offers ==='
+php_in "$repo/portal" wu06_benchmark php artisan migrate --seed --force
+php_in "$repo" wu06_benchmark php scripts/measure-search.php > "$output/benchmark.json"

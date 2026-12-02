@@ -2,7 +2,7 @@
 
 Projekt komercyjnego portalu z ogłoszeniami, katalogiem firm i giełdą zleceń z Warszawy i okolic. Planowany adres to `https://warszawa-uslugi.pl/ogloszenia/` na współdzielonym AZ.pl. Repozytorium obejmuje aplikację Laravel w `portal/` z kontami, ogłoszeniami, moderacją i panelem SaaS oraz osobne prototypy A–D. Dane demonstracyjne służą podglądowi prototypów i testom integracyjnym.
 
-## System ogłoszeń · Etap 05
+## Kategorie, lokalizacje i wyszukiwarka · Etap 06
 
 Poniższe polecenia budują testowy ZIP i sprawdzają go na Apache z PHP 8.4. Import i aktualizacja SQL są testowane na MySQL 8.0 i 8.4.
 
@@ -10,12 +10,14 @@ Poniższe polecenia budują testowy ZIP i sprawdzają go na Apache z PHP 8.4. Im
 npm ci
 npm --prefix portal ci
 npx playwright install chromium
-bash scripts/stage05.sh
+bash scripts/stage06.sh
 ```
 
-Ten przebieg używa lokalnego Dockera jako środowiska testowego. Po imporcie oddzielnej bazy operuje na plikach z rozpakowanego ZIP pod `/ogloszenia/`. Środowisko testowe sprząta swoje kontenery. Paczka, SQL aktualizacji, raport i zrzuty pozostają w `test-results-stage05/`. Workflow **Fundament Laravel** publikuje je jako artefakt `warszawa-uslugi-etap-05`.
+Ten przebieg używa lokalnego Dockera jako środowiska testowego. Po imporcie oddzielnej bazy operuje na plikach z rozpakowanego ZIP pod `/ogloszenia/`. Środowisko testowe sprząta swoje kontenery. Paczka, SQL aktualizacji, raport i zrzuty pozostają w `test-results-stage06/`. Workflow **Fundament Laravel** publikuje je jako artefakt `warszawa-uslugi-etap-06`.
 
-[Ogłoszenia](docs/LISTINGS.md) · [Audyt Etapu 05](docs/AUDYT_ETAPU_05.md) · [Galeria aplikacji](artifacts/listings/README.md) · [Instalacja przez FTPS i phpMyAdmin](docs/INSTALLATION_AZ_PL.md) · [Aktualizacja](docs/UPGRADE_STAGE_04_TO_05.md) · [Diagnostyka](docs/HOSTING_DIAGNOSTICS.md)
+[Silnik wyszukiwania](docs/SEARCH_ENGINE.md) · [Audyt Etapu 06](docs/AUDYT_ETAPU_06.md) · [Zrzuty Etapu 06](artifacts/catalog/README.md)
+
+[Ogłoszenia](docs/LISTINGS.md) · [Audyt Etapu 05](docs/AUDYT_ETAPU_05.md) · [Galeria aplikacji](artifacts/listings/README.md) · [Instalacja przez FTPS i phpMyAdmin](docs/INSTALLATION_AZ_PL.md) · [Aktualizacja](docs/UPGRADE_STAGE_05_TO_06.md) · [Diagnostyka](docs/HOSTING_DIAGNOSTICS.md)
 
 [Audyt Etapu 04](docs/AUDYT_ETAPU_04.md) · [Zrzuty kont](artifacts/accounts/README.md) · [Fundament Etapu 03](docs/AUDYT_ETAPU_03.md)
 

@@ -58,3 +58,9 @@ Profil publiczny pokazuje wybrane pola, a prywatne obrazy są reenkodowane do We
 Zdjęcia są dekodowane wyłącznie jako JPG, PNG lub WebP po sprawdzeniu rzeczywistej zawartości i ograniczeń zasobów. Pliki po ponownym kodowaniu otrzymują losową nazwę w prywatnym katalogu. Zgoda na ujawnienie telefonu działa dla pojedynczej oferty. Numer jest szyfrowany w bazie i zwracany przez odrębne żądanie zweryfikowanego konta, objęte limitami, z odpowiedzią `no-store`. W rewizji pozostaje informacja o udostępnieniu telefonu bez samego numeru.
 
 Import tworzy szkice i odrzuca zewnętrzne źródła zdjęć. Dane wychodzące do CSV przechodzą neutralizację formuł. Statystyki filtrują boty i używają kluczy z ograniczoną retencją. W publicznej odpowiedzi na wygasłe ogłoszenie pozostaje ogólny komunikat z odnośnikiem do katalogu. [Media](LISTING_MEDIA.md) · [Cykl](LISTING_LIFECYCLE.md) · [Audyt](AUDYT_ETAPU_05.md)
+
+## Kontrole wyszukiwarki Etapu 06
+
+Parametry, sortowanie, wartości atrybutów i widoczność mają białe listy sprawdzane na serwerze. Wartości są wiązane przez PDO. Czytelnicy mapy i autocomplete korzystają z osobnych limitów i wspólnej reguły publicznych ofert. Rozmiary próbek, liczba filtrów i prostokąt mapy są ograniczone.
+
+W panelu uprawnienia kategorii, atrybutów, lokalizacji, raportów i płatnych reguł są rozdzielone. Modyfikacje ID i adresu przechodzą transakcję z blokadą wspólnego stanu. Import wykonuje walidację po stronie serwera i ma małą partię. Przeglądarka może pobrać kafelki wyłącznie z hosta dopuszczonego przez CSP po konfiguracji HTTPS. Serwer nie pobiera URL przekazanego przez użytkownika. [Mapa](MAP_INTEGRATION.md) · [Analityka](SEARCH_ANALYTICS.md)

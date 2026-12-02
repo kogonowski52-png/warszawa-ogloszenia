@@ -2,80 +2,120 @@
 
 namespace App\Modules\Search;
 
-use App\Modules\Categories\Category;
+use App\Modules\Catalog\CatalogTree;
 use App\Modules\Listings\Listing;
-use App\Modules\Locations\Location;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
+use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 final class SearchController
 {
+    public function __construct(private SearchQuery $query, private CatalogTree $tree, private SearchHistory $history, private SearchMetrics $metrics, private SearchText $text) {}
+
     public function __invoke(Request $request): View|RedirectResponse
     {
-        $validator = Validator::make($request->query(), [
-            'q' => ['nullable', 'string', 'min:3', 'max:80'],
-            'kategoria' => ['nullable', 'string', 'max:100', Rule::exists('categories', 'slug')->where('is_active', true)],
-            'lokalizacja' => ['nullable', 'string', 'max:100', Rule::exists('locations', 'slug')->where('is_active', true)],
-            'cena_od' => ['nullable', 'integer', 'min:0', 'max:10000000'],
-            'cena_do' => ['nullable', 'integer', 'min:0', 'max:10000000', Rule::when($request->filled('cena_od'), 'gte:cena_od')],
-            'sortuj' => ['nullable', Rule::in(['najnowsze', 'cena'])],
-            'page' => ['nullable', 'integer', 'min:1', 'max:500'],
-        ], [
-            'string' => 'Pole :attribute musi zawierać tekst.',
-            'integer' => 'Pole :attribute musi zawierać liczbę całkowitą.',
-            'min' => [
-                'string' => 'Pole :attribute musi mieć co najmniej :min znaki.',
-                'numeric' => 'Minimalna wartość pola :attribute to :min.',
-            ],
-            'max' => [
-                'string' => 'Pole :attribute może mieć najwyżej :max znaków.',
-                'numeric' => 'Maksymalna wartość pola :attribute to :max.',
-            ],
-            'exists' => 'Wybierz pozycję z listy dla pola :attribute.',
-            'sortuj.in' => 'Wybierz dostępny sposób sortowania.',
-            'cena_do.gte' => 'Cena maksymalna musi być równa lub większa od minimalnej.',
-        ], [
-            'q' => 'Szukana fraza',
-            'kategoria' => 'Kategoria',
-            'lokalizacja' => 'Lokalizacja',
-            'cena_od' => 'Cena od',
-            'cena_do' => 'Cena do',
-            'page' => 'Numer strony',
-        ]);
-
-        if ($validator->fails()) {
-            return to_route('search')->withErrors($validator);
+        try {
+            $criteria = SearchCriteria::parse($request->query());
+        } catch (ValidationException $error) {
+            return to_route('search')->withErrors($error->errors());
         }
-        $filter = $validator->validated();
-        $query = Listing::publicCatalog();
-        $term = $filter['q'] ?? null;
-        if (is_string($term)) {
-            $query->whereFullText(['title', 'description'], $term);
+        if ((isset($criteria->values['kategoria']) && $request->query('kategoria') !== $criteria->values['kategoria'])
+            || (isset($criteria->values['lokalizacja']) && $request->query('lokalizacja') !== $criteria->values['lokalizacja'])) {
+            return redirect()->to(route('search', $criteria->values), 301);
         }
-        if (isset($filter['kategoria'])) {
-            $query->whereHas('category', fn ($query) => $query->where('slug', $filter['kategoria']));
+        $edit = null;
+        if ($request->has('edycja')) {
+            $id = $request->query('edycja');
+            abort_unless(is_string($id) && preg_match('/\A[A-Z0-9]{26}\z/D', $id) && $request->user(), 404);
+            $edit = DB::table('saved_searches')->where(['user_id' => $request->user()->id, 'public_id' => $id])->first();
+            abort_unless($edit !== null, 404);
         }
-        if (isset($filter['lokalizacja'])) {
-            $query->whereHas('location', fn ($query) => $query->where('slug', $filter['lokalizacja']));
-        }
-        if (isset($filter['cena_od'])) {
-            $query->where('price_grosze', '>=', (int) $filter['cena_od'] * 100);
-        }
-        if (isset($filter['cena_do'])) {
-            $query->where('price_grosze', '<=', (int) $filter['cena_do'] * 100);
-        }
-        if (($filter['sortuj'] ?? null) === 'cena') {
-            $query->orderByRaw('price_grosze IS NULL')->orderBy('price_grosze');
+        $start = hrtime(true);
+        $matching = $this->query->matching($criteria);
+        $results = clone $matching;
+        $this->query->sort($results, $criteria);
+        $count = $this->query->count($matching);
+        $facets = $this->query->facets($matching, $criteria);
+        $data = $this->viewData($criteria);
+        $data['searchEdit'] = $edit;
+        $data['listings'] = $results->simplePaginate(12)->appends($criteria->values);
+        $data['count'] = $count;
+        $data['facets'] = $facets;
+        $data['facetApproximate'] = $count > SearchQuery::FACET_LIMIT;
+        $data['alternative'] = $count === 0 && isset($criteria->values['q']) ? $this->text->alternative($criteria->values['q']) : null;
+        $this->history->search($request, $criteria);
+        if ($request->isMethod('GET') && ! $request->has('page')) {
+            $this->metrics->record($request, $criteria, $count, (int) round((hrtime(true) - $start) / 1000000));
         }
 
-        return view('market.search', [
-            'listings' => $query->orderByDesc('published_at')->orderByDesc('id')->simplePaginate(12)->appends($filter),
-            'categories' => Category::query()->where('is_active', true)->orderBy('name')->limit(250)->get(),
-            'locations' => Location::query()->where('is_active', true)->orderBy('name')->limit(250)->get(),
-            'filter' => $filter,
+        return view('market.search', $data);
+    }
+
+    /** @return array<string,mixed> */
+    public function viewData(SearchCriteria $criteria): array
+    {
+        $categories = $this->tree->roots();
+        if ($criteria->category && ! $categories->contains('id', $criteria->category->id)) {
+            $categories = $categories->concat([$criteria->category]);
+        }
+        if ($criteria->category) {
+            $categories = $categories->concat($this->tree->nodes('category')
+                ->where('parent_id', $criteria->category->id)->where('is_active', true)->values())->unique('id');
+        }
+
+        return ['filter' => $criteria->values, 'criteria' => $criteria, 'categories' => $categories, 'locations' => $this->tree->places(),
+            'radii' => $this->tree->radii(), 'mapOptions' => MapSettings::client()];
+    }
+
+    public function map(Request $request): JsonResponse
+    {
+        abort_unless(config('search.maps.enabled'), 404);
+        $bounds = $request->validate([
+            'south' => ['required', 'numeric', 'between:50,55'], 'north' => ['required', 'numeric', 'between:50,55', 'gt:south'],
+            'west' => ['required', 'numeric', 'between:17,25'], 'east' => ['required', 'numeric', 'between:17,25', 'gt:west'],
         ]);
+        if ((float) $bounds['north'] - (float) $bounds['south'] > 1.8 || (float) $bounds['east'] - (float) $bounds['west'] > 2.8) {
+            throw ValidationException::withMessages(['north' => 'Przybliż mapę do Warszawy i okolic.']);
+        }
+        $criteria = SearchCriteria::parse($request->query());
+        $geo = $this->query->matching($criteria)->withoutEagerLoads()
+            ->join('locations as map_location', 'map_location.id', '=', 'listings.location_id')
+            ->whereBetween('map_location.reference_latitude', [$bounds['south'], $bounds['north']])
+            ->whereBetween('map_location.reference_longitude', [$bounds['west'], $bounds['east']])
+            ->select(['listings.id as offer_id', 'map_location.id as location_id', 'map_location.name as label', 'map_location.slug as slug',
+                'map_location.reference_latitude as latitude', 'map_location.reference_longitude as longitude']);
+        $grouped = DB::query()->fromSub($geo, 'points')
+            ->selectRaw('location_id, label, slug, latitude, longitude, COUNT(*) AS quantity, MAX(offer_id) AS offer_id')
+            ->groupBy('location_id', 'label', 'slug', 'latitude', 'longitude')->orderByDesc('quantity')->limit(151)->get();
+        $singles = Listing::publicCatalog()->withoutEagerLoads()->whereIn('id', $grouped->where('quantity', 1)->pluck('offer_id'))
+            ->get(['id', 'public_id', 'slug', 'title', 'price_mode', 'price_grosze', 'price_to_grosze'])->keyBy('id');
+        $placeFilters = Arr::except($criteria->values, ['lokalizacja', 'promien', 'lat', 'lon', 'page', 'widok']);
+        if (($placeFilters['sortuj'] ?? null) === 'najblizsze') {
+            unset($placeFilters['sortuj']);
+        }
+        $points = $grouped->take(150)->values()->map(static function ($point) use ($singles, $placeFilters): array {
+            $listing = $point->quantity === 1 ? $singles->get($point->offer_id) : null;
+
+            return ['lat' => (float) $point->latitude, 'lon' => (float) $point->longitude, 'label' => $point->label,
+                'count' => (int) $point->quantity, 'title' => $listing?->title, 'url' => $listing?->url(), 'price' => $listing?->priceLabel(),
+                'placeUrl' => route('search', $placeFilters + ['lokalizacja' => $point->slug, 'widok' => 'lista'])];
+        });
+
+        return response()->json(['points' => $points, 'count' => $points->sum('count'),
+            'limited' => $grouped->count() > 150]);
+    }
+
+    public function track(Request $request): Response
+    {
+        $data = $request->validate(['event' => ['required', 'in:click,suggestion'],
+            'key' => ['required', 'in:listing,category,location,dictionary,editorial,recent,query']]);
+        $this->metrics->interaction($request, $data['event'], $data['key']);
+
+        return response()->noContent();
     }
 }

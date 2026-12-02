@@ -6,7 +6,7 @@
         <a class="brand" href="{{ rtrim(route('home'), '/') }}/" aria-label="Warszawa Usługi, strona główna">
             <img src="{{ asset(config('portal.logo_asset')) }}" alt="" width="167" height="46">
         </a>
-        <a class="location-link" href="{{ route('home') }}#lokalizacje"><x-ui.icon name="pin" /> Warszawa i okolice</a>
+        <a class="location-link" href="{{ route('catalog.locations') }}"><x-ui.icon name="pin" /> Warszawa i okolice</a>
         <div class="header-actions">
             @auth
                 <x-ui.button :href="route('account')" secondary>Moje konto</x-ui.button>
@@ -18,11 +18,17 @@
     </div>
     <div class="nav-band">
         <nav class="wrap site-nav" aria-label="Menu główne">
-            <a href="{{ route('categories') }}"><x-ui.icon name="grid" /> Kategorie</a>
+            <div class="catalog-nav-pair"><a href="{{ route('categories') }}"><x-ui.icon name="grid" /> Kategorie</a>
+                <button type="button" class="catalog-nav-trigger" aria-label="Otwórz megamenu kategorii" aria-haspopup="dialog" data-catalog-menu="{{ route('catalog.menu') }}">⌄</button></div>
             <a href="{{ route('search') }}">Ogłoszenia</a>
-            <a href="{{ route('home') }}#lokalizacje">Lokalizacje</a>
+            <a href="{{ route('catalog.locations') }}">Lokalizacje</a>
         </nav>
     </div>
+    <dialog id="portal-catalog-menu" class="catalog-menu-dialog" aria-labelledby="catalog-menu-title">
+        <header class="section-head"><h2 id="catalog-menu-title">Kategorie ogłoszeń</h2><button type="button" class="btn secondary" data-menu-close>Zamknij</button></header>
+        <div data-menu-content><p role="status">Ładowanie kategorii…</p></div>
+        <a class="text-link" href="{{ route('categories') }}">Przejdź do katalogu kategorii</a>
+    </dialog>
 </header>
 <nav class="mobile-nav" aria-label="Nawigacja mobilna">
     <a href="{{ rtrim(route('home'), '/') }}/" @if(request()->routeIs('home')) aria-current="page" @endif><x-ui.icon name="home" /> Start</a>

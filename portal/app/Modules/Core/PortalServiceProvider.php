@@ -23,12 +23,14 @@ final class PortalServiceProvider extends ServiceProvider
     {
         Gate::policy(Listing::class, ListingPolicy::class);
         Gate::policy(User::class, AccountPolicy::class);
-        foreach (['portal-admin', 'users.read', 'users.private', 'users.status', 'users.roles', 'users.permissions', 'users.sessions', 'admin.audit', 'admin.queue', 'admin.settings', 'listings.manage', 'listings.review', 'listings.rules', 'listings.reports', 'listings.transfer'] as $permission) {
+        foreach (['portal-admin', 'users.read', 'users.private', 'users.status', 'users.roles', 'users.permissions', 'users.sessions', 'admin.audit', 'admin.queue', 'admin.settings', 'listings.manage', 'listings.review', 'listings.rules', 'listings.reports', 'listings.transfer', 'catalog.categories', 'catalog.attributes', 'catalog.locations', 'search.reports'] as $permission) {
             Gate::define($permission, static fn (User $user): bool => $user->hasPermission($permission));
         }
         Session::extend('portal-database', fn (Container $app) => new PrivateDatabaseSessionHandler(DB::connection('mysql'), 'sessions', (int) config('session.lifetime'), $app));
 
         RateLimiter::for('market-search', static fn (Request $request): Limit => Limit::perMinute(60)->by((string) $request->ip()));
+        RateLimiter::for('market-suggest', static fn (Request $request): Limit => Limit::perMinute(35)->by((string) $request->ip()));
+        RateLimiter::for('market-map', static fn (Request $request): Limit => Limit::perMinute(24)->by((string) $request->ip()));
         RateLimiter::for('account-login', static fn (Request $request): Limit => Limit::perMinute(10)->by((string) $request->ip()));
         RateLimiter::for('account-address', static function (Request $request): array {
             $input = $request->input('email');

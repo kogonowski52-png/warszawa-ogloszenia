@@ -1,0 +1,226 @@
+# Kategoria|Klucz współdzielony|Etykieta|Typ|Jednostka|Słownik lub min,max|Ustawienia
+samochody|vehicle_make|Marka|select||car-makes|required,card,field:brand
+samochody|vehicle_model|Model|select||car-models|required,card,field:model,depends:brand
+samochody|vehicle_generation|Generacja|select||car-generations|field:generation,depends:model
+samochody|engine_capacity|Pojemność silnika|integer|cm³|0,25000|
+samochody|body_style|Rodzaj nadwozia|select||car-bodies|card
+samochody|vin_available|Numer VIN na życzenie|boolean|||
+samochody|doors|Liczba drzwi|integer||2,8|
+samochody|seats|Liczba miejsc|integer||1,80|
+samochody|first_registration|Pierwsza rejestracja|date|||
+samochody|inspection_valid|Ważny przegląd|date|||
+samochody-osobowe|electric_range|Zasięg elektryczny|integer|km|0,2000|
+samochody-osobowe|drive|Napęd|select|||opts:front=Przedni;rear=Tylny;awd=4×4
+samochody-dostawcze|payload_kg|Ładowność|integer|kg|0,40000|
+samochody-dostawcze|cargo_volume|Objętość ładowni|decimal|m³|0,200|
+samochody-ciezarowe|gross_vehicle_weight|Dopuszczalna masa całkowita|integer|kg|100,70000|
+jednoslady-i-quady|engine_capacity|Pojemność silnika|integer|cm³|0,25000|
+jednoslady-i-quady|license_category|Kategoria prawa jazdy|select|||opts:am=AM;a1=A1;a2=A2;a=A;b=B
+czesci-i-wyposazenie|part_number|Numer części|text||80|
+opony-i-felgi|rim_diameter|Średnica obręczy|integer|cal|8,35|
+opony-i-felgi|tire_width|Szerokość opony|integer|mm|85,500|
+opony-i-felgi|tire_aspect|Profil opony|integer|%|20,95|
+opony-i-felgi|tire_season|Sezon opony|select|||opts:summer=Letnia;winter=Zimowa;all=Całoroczna
+kampery|berths|Miejsca do spania|integer||1,16|
+nieruchomosci|property_heating|Ogrzewanie|select||heating-types|
+nieruchomosci|property_equipment|Wyposażenie|multiple||property-equipment|
+nieruchomosci|property_parking|Parking|select||parking-types|
+nieruchomosci|property_structure|Typ budynku|select||building-types|
+mieszkania|balcony|Balkon lub taras|boolean|||card
+mieszkania|total_floors|Liczba kondygnacji|integer||1,80|
+mieszkania|cellar|Piwnica w cenie|boolean|||
+mieszkania-na-wynajem|deposit|Kaucja|money|PLN|0,100000000|
+mieszkania-na-wynajem|lease_months|Minimalny okres najmu|integer|mies.|1,120|
+mieszkania-na-wynajem|animals_accepted|Zgoda na zwierzęta|boolean|||
+mieszkania-na-wynajem|available_since|Dostępne od|date|||
+domy|plot_area|Powierzchnia działki|decimal|m²|1,1000000|
+domy|building_material|Materiał konstrukcyjny|select||materials|
+domy|garden|Ogród|boolean|||
+domy|heat_pump|Pompa ciepła|boolean|||
+dzialki|access_road|Dojazd|select|||opts:paved=Utwardzony;dirt=Gruntowy;private=Prywatny
+dzialki|utilities|Media na działce|multiple|||opts:power=Prąd;water=Woda;gas=Gaz;sewer=Kanalizacja;network=Internet
+nieruchomosci-komercyjne|commercial_purpose|Przeznaczenie|multiple|||opts:office=Biuro;retail=Handel;food=Gastronomia;storage=Magazyn;service=Usługi
+nieruchomosci-komercyjne|accessible_entry|Wejście bez schodów|boolean|||
+magazyny|hall_height|Wysokość hali|decimal|m|1,45|
+garaze-i-miejsca-parkingowe|vehicle_height|Limit wysokości pojazdu|decimal|m|1,6|
+garaze-i-miejsca-parkingowe|electric_charge|Ładowanie pojazdu|boolean|||
+uslugi|service_billing|Sposób rozliczenia|select||service-billing|card
+uslugi|service_bill_receipt|Faktura lub rachunek|boolean|||
+uslugi|service_weekend|Dostępność w weekend|boolean|||
+uslugi|service_accessible|Obsługa zdalna|boolean|||
+elektrycy|electrical_measurements|Pomiary elektryczne|boolean|||
+elektrycy|electrical_emergency|Interwencje awaryjne|boolean|||
+hydraulicy|plumbing_emergency|Usuwanie awarii|boolean|||
+klimatyzacja|ac_capacity|Moc urządzenia|decimal|kW|0,100|
+klimatyzacja|ac_review|Serwis okresowy|boolean|||
+instalacje-grzewcze|property_heating|Ogrzewanie|select||heating-types|
+uslugi-remontowe|renovation_scope|Zakres robót|multiple|||opts:walls=Ściany;floor=Podłogi;bathroom=Łazienka;kitchen=Kuchnia;full=Kompleksowo
+uslugi-remontowe|materials_included|Materiały w cenie|boolean|||
+sprzatanie-mieszkan|cleaning_scope|Rodzaj sprzątania|multiple|||opts:regular=Regularne;deep=Gruntowne;after=Po remoncie;move=Po wyprowadzce
+transport-i-wynajem|payload_kg|Ładowność|integer|kg|0,40000|
+przeprowadzki|carry_upstairs|Wnoszenie po schodach|boolean|||
+przeprowadzki|packing|Pakowanie rzeczy|boolean|||
+fotografia|photo_delivery|Termin oddania zdjęć|integer|dni|1,365|
+catering|guests_count|Liczba gości od|integer|osób|1,5000|
+catering|vegan|Menu roślinne|boolean|||
+praca|work_industry|Branża|select||work-industries|card
+praca|work_start|Termin rozpoczęcia|date|||
+praca|work_language|Język pracy|text||60|
+praca|work_shifts|Praca zmianowa|boolean|||
+praca|work_training|Szkolenie wdrożeniowe|boolean|||
+praca|work_travel|Delegacje|boolean|||
+elastyczne-zatrudnienie|work_duration|Czas zatrudnienia|integer|mies.|1,120|
+staze-i-praktyki|internship_paid|Płatny staż|boolean|||
+praca-zdalna|equipment_provided|Sprzęt zapewniony|boolean|||
+elektronika|electronics_make|Producent|select||electronics-brands|field:manufacturer
+elektronika|device_power|Moc znamionowa|integer|W|0,15000|
+elektronika|original_packaging|Oryginalne opakowanie|boolean|||
+telefonia-i-komputery|storage_gb|Pamięć masowa|integer|GB|1,100000|
+telefonia-i-komputery|ram_gb|Pamięć RAM|integer|GB|1,4096|
+telefonia-i-komputery|screen_inch|Przekątna ekranu|decimal|cal|2,100|
+telefony|battery_health|Kondycja akumulatora|integer|%|1,100|
+telefony|dual_sim|Dual SIM|boolean|||
+telefony|network_5g|Obsługa 5G|boolean|||
+laptopy|processor|Procesor|text||80|
+laptopy|gpu|Karta graficzna|text||80|
+monitory|refresh_hz|Częstotliwość odświeżania|integer|Hz|20,1000|
+monitory|resolution|Rozdzielczość|select|||opts:hd=HD;fhd=Full HD;qhd=QHD;uhd=4K UHD
+aparaty-fotograficzne|sensor|Format matrycy|select|||opts:aps=APS-C;ff=Pełna klatka;mft=Mikro 4/3;medium=Średni format
+aparaty-fotograficzne|megapixels|Rozdzielczość matrycy|decimal|MP|1,200|
+agd|energy_class|Klasa energetyczna|select|||opts:a=A;b=B;c=C;d=D;e=E;f=F;g=G
+agd|appliance_width|Szerokość urządzenia|decimal|cm|5,400|
+budownictwo-i-remonty|main_material|Materiał|select||materials|card
+budownictwo-i-remonty|delivery_method|Odbiór lub dostawa|multiple||delivery|
+materialy-budowlane|package_mass|Masa opakowania|decimal|kg|0,2000|
+elektronarzedzia|tool_voltage|Napięcie|integer|V|1,400|
+elektronarzedzia|device_power|Moc znamionowa|integer|W|0,15000|
+stolarka-okienna|heat_transfer|Przenikalność cieplna Uw|decimal|W/(m²·K)|0,9|
+stolarka-okienna|glass_layers|Liczba szyb|integer||1,5|
+podlogi|floor_area|Ilość w paczce|decimal|m²|0,500|
+ogrodzenia|fence_height|Wysokość przęsła|decimal|cm|10,500|
+ogrodzenia|fence_span|Szerokość przęsła|decimal|cm|10,1200|
+dom-i-ogrod|main_material|Materiał|select||materials|card
+dom-i-ogrod|delivery_method|Odbiór lub dostawa|multiple||delivery|
+meble-do-domu|width_cm|Szerokość|decimal|cm|1,1000|
+meble-do-domu|height_cm|Wysokość|decimal|cm|1,1000|
+meble-do-domu|depth_cm|Głębokość|decimal|cm|1,1000|
+meble-do-domu|assembled|Montaż w cenie|boolean|||
+oswietlenie|light_lumens|Strumień światła|integer|lm|0,50000|
+oswietlenie|color_kelvin|Temperatura barwowa|integer|K|1500,10000|
+rosliny-ogrodowe|plant_height|Wysokość sadzonki|integer|cm|1,5000|
+rosliny-ogrodowe|frost_resistant|Mrozoodporność|boolean|||
+baseny|pool_capacity|Pojemność basenu|integer|l|1,1000000|
+moda|main_material|Materiał|select||materials|
+moda|clothing_size|Rozmiar|select||clothing-sizes|card
+moda|garment_color|Kolor|text||60|
+obuwie-i-dodatki|shoe_size|Rozmiar obuwia EU|decimal|EU|15,55|
+dla-dzieci|audiences|Odbiorcy|select||audiences|
+dla-dzieci|min_age|Wiek od|integer|mies.|0,216|
+foteliki-samochodowe|child_height|Wzrost dziecka|range|cm|40,150|
+rowery|bicycle_frame|Rozmiar ramy|decimal|cm|15,85|
+rowery|wheel_inches|Średnica kół|decimal|cal|10,40|
+rowery-elektryczne|battery_wh|Pojemność akumulatora|integer|Wh|20,4000|
+wyposazenie-przedsiebiorstw|delivery_method|Odbiór lub dostawa|multiple||delivery|
+koty-do-adopcji|sterilized|Po sterylizacji|boolean|||
+opieka-nad-zwierzetami|service_billing|Sposób rozliczenia|select||service-billing|
+edukacja|audiences|Odbiorcy|select||audiences|
+edukacja|duration_minutes|Czas zajęć|integer|min|5,1440|
+edukacja|certificate|Certyfikat uczestnictwa|boolean|||
+korepetycje|lesson_online|Lekcja online|boolean|||
+jezyki|language_level|Poziom języka|select|||opts:a1=A1;a2=A2;b1=B1;b2=B2;c1=C1;c2=C2
+uroda|duration_minutes|Czas zajęć|integer|min|5,1440|
+rehabilitacja-i-sprzet|home_visit|Wizyta domowa|boolean|||
+maszyny-i-logistyka|operating_hours|Przepracowane motogodziny|integer|h|0,200000|
+wozki-widlowe|fork_height|Wysokość podnoszenia|decimal|m|1,50|
+maszyny-rolnicze|operating_hours|Przepracowane motogodziny|integer|h|0,200000|
+produkcja-rolnicza|batch_kg|Wielkość partii|decimal|kg|0,1000000|
+noclegi|berths|Miejsca do spania|integer||1,16|
+noclegi|overnight_checkin|Samodzielny check-in|boolean|||
+wydarzenia|audiences|Odbiorcy|select||audiences|
+wydarzenia|duration_minutes|Czas zajęć|integer|min|5,1440|
+wydarzenia|accessible_entry|Wejście bez schodów|boolean|||
+ksiazki|book_language|Język wydania|text||60|
+ksiazki|isbn|ISBN|text||24|
+ksiazki|publication_year|Rok wydania|integer||1450,2100|
+ksiazki|book_pages|Liczba stron|integer||1,3000|
+nosniki|edition_format|Format wydania|select|||opts:vinyl=Winyl;cd=CD;dvd=DVD;blu=Blu-ray;tape=Taśma
+przedmioty-kolekcjonerskie|collection_origin|Pochodzenie|text||100|
+przedmioty-kolekcjonerskie|production_year|Rok wykonania|integer||1000,2100|
+antyki-i-wzornictwo|main_material|Materiał|select||materials|
+wyroby-rekodzielnicze|main_material|Materiał|select||materials|
+wyroby-rekodzielnicze|personalization|Personalizacja|boolean|||
+instrumenty-klawiszowe|instrument_keys|Liczba klawiszy|integer||12,108|
+wymiana-rzeczy|exchange_for|Oczekiwana wymiana|text||140|required
+zguby-i-znalezione|incident_date|Data zdarzenia|date|||
+# Uzupełnienia w liściach i gałęziach specjalistycznych.
+motocykle|motorcycle_abs|ABS|boolean|||
+motocykle|seat_height|Wysokość siedzenia|integer|mm|300,1500|
+motorowery|max_design_speed|Prędkość konstrukcyjna|integer|km/h|1,300|
+autobusy-i-busy|standing_places|Miejsca stojące|integer||0,160|
+przyczepy|axles_count|Liczba osi|integer||1,10|
+przyczepy|trailer_brake|Hamulec najazdowy|boolean|||
+kampery|fresh_water_capacity|Zbiornik wody czystej|integer|l|0,2000|
+kampery|onboard_shower|Prysznic|boolean|||
+czesci-samochodowe|compatible_models|Kompatybilne samochody|text||120|
+bagazniki-samochodowe|roof_load|Maksymalny udźwig|integer|kg|1,300|
+wulkanizacja|tire_storage|Przechowanie opon|boolean|||
+detailing-samochodowy|paint_protection|Zabezpieczenie lakieru|multiple|||opts:wax=Wosk;ceramic=Ceramika;ppf=Folia PPF
+kawalerki|separate_kitchen|Oddzielna kuchnia|boolean|||
+pokoje|room_access|Dostęp do części wspólnych|multiple|||opts:kitchen=Kuchnia;bathroom=Łazienka;balcony=Balkon
+apartamenty-inwestycyjne|existing_lease|Aktualna umowa najmu|boolean|||
+domy-letniskowe|year_round_use|Użytkowanie całoroczne|boolean|||
+dzialki-budowlane|local_plan|Objęta miejscowym planem|boolean|||
+dzialki-rolne|land_class|Klasa gruntu|select|||opts:i=I;ii=II;iiia=IIIa;iiib=IIIb;iva=IVa;ivb=IVb;v=V;vi=VI
+biura|office_workstations|Liczba stanowisk pracy|integer||1,2000|
+biura|meeting_rooms|Liczba sal spotkań|integer||0,200|
+lokale-uslugowe|shopfront|Witryna od ulicy|boolean|||
+hale-produkcyjne|industrial_power|Przyłącze mocy|integer|kW|0,10000|
+magazyny|loading_docks|Liczba doków|integer||0,1000|
+magazyny|temperature_controlled|Kontrola temperatury|boolean|||
+mycie-okien|windows_count|Liczba okien|integer||1,500|
+czyszczenie-tapicerki|fabric_types|Obsługiwane powierzchnie|multiple|||opts:cloth=Tkanina;leather=Skóra;velour=Welur
+odsniezanie|min_clearing_area|Minimalna powierzchnia|integer|m²|1,100000|
+transport-palet|pallets_count|Liczba palet|integer||1,200|
+transport-palet|tail_lift|Winda załadowcza|boolean|||
+projektowanie-stron-internetowych|website_platform|Platforma|select|||opts:wordpress=WordPress;shopify=Shopify;custom=Własne rozwiązanie
+uslugi-marketingowe|marketing_channels|Kanały obsługi|multiple|||opts:search=Wyszukiwarki;social=Media społecznościowe;email=E-mail;content=Treści
+ksiegowosc|accounting_scope|Rodzaj ewidencji|multiple|||opts:kpir=KPiR;ryczalt=Ryczałt;full=Pełne księgi
+uslugi-krawieckie|fitting_available|Przymiarka|boolean|||
+filmowanie|video_duration|Długość gotowego filmu|range|min|1,360|
+organizacja-imprez|outdoor_event|Obsługa plenerowa|boolean|||
+produkcja|protective_clothing|Zapewniona odzież ochronna|boolean|||
+prace-magazynowe|forklift_license|Wymagane uprawnienia UDT|boolean|||
+gastronomia|sanitary_certificate|Wymagane orzeczenie sanitarne|boolean|||
+praca-sezonowa|staff_accommodation|Zakwaterowanie pracownika|boolean|||
+praca-sezonowa|season_end|Termin zakończenia sezonu|date|||
+korepetycje|lesson_group_size|Liczebność grupy|integer|osób|1,100|
+kursy-zawodowe|course_hours|Liczba godzin kursu|integer|h|1,3000|
+ksiazki-dla-dzieci|illustrated|Wydanie ilustrowane|boolean|||
+wozki-dzieciece|stroller_config|Konfiguracja wózka|select|||opts:carrycot=Głęboki;buggy=Spacerowy;duo=2 w 1;trio=3 w 1
+foteliki-samochodowe|isofix|Mocowanie ISOFIX|boolean|||
+lozeczka|mattress_included|Materac w komplecie|boolean|||
+konsole|console_storage|Pojemność dysku|integer|GB|16,8192|
+konsole|controllers_included|Liczba kontrolerów|integer||0,8|
+sluchawki|noise_cancel|Aktywna redukcja hałasu|boolean|||
+sluchawki|headphone_connection|Łączność|multiple|||opts:jack=Jack;usb=USB;bt=Bluetooth;radio=Bezprzewodowa 2,4 GHz
+projektory|throw_ratio|Współczynnik projekcji|decimal||0,10|
+obiektywy|lens_focal_length|Ogniskowa|range|mm|4,2000|
+obiektywy|lens_aperture|Największy otwór przysłony|decimal|f/|0,45|
+drukarki|duplex_print|Druk dwustronny|boolean|||
+drukarki|paper_size|Format papieru|multiple|||opts:a3=A3;a4=A4;a5=A5;letter=Letter
+urzadzenia-sieciowe|ethernet_ports|Liczba portów Ethernet|integer||0,128|
+urzadzenia-sieciowe|wifi_standard|Standard Wi‑Fi|select|||opts:wifi4=Wi‑Fi 4;wifi5=Wi‑Fi 5;wifi6=Wi‑Fi 6;wifi6e=Wi‑Fi 6E;wifi7=Wi‑Fi 7
+meble-kuchenne|countertop_included|Blat w zestawie|boolean|||
+meble-do-lazienki|sink_included|Umywalka w zestawie|boolean|||
+nawadnianie|irrigation_zones|Liczba sekcji nawadniania|integer||1,100|
+grille|grill_fuel|Zasilanie grilla|select|||opts:charcoal=Węgiel;gas=Gaz;electric=Prąd
+parasole-i-zadaszenia|shade_area|Powierzchnia osłony|decimal|m²|0,100|
+rowery-miejskie|bicycle_gears|Liczba biegów|integer||1,36|
+rowery-gorskie|suspension_travel|Skok zawieszenia|integer|mm|0,300|
+rowery-elektryczne|assisted_range|Deklarowany zasięg wspomagania|integer|km|1,350|
+plyty-winylowe|record_speed|Prędkość obrotowa|select|||opts:r33=33⅓ obr./min;r45=45 obr./min;r78=78 obr./min
+instrumenty-strunowe|strings_count|Liczba strun|integer||1,24|
+apartamenty-krotkoterminowe|lodging_min_nights|Minimalna długość pobytu|integer|nocy|1,365|
+wycieczki-jednodniowe|trip_group_size|Liczebność grupy|integer|osób|1,250|
+ceramika-uzytkowa|dishwasher_safe|Można myć w zmywarce|boolean|||
+swiece-recznie-robione|burn_time|Czas palenia|integer|h|1,500|

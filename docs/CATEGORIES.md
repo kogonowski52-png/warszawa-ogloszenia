@@ -46,3 +46,9 @@ Każdy wiersz przedstawia korzeń i powiązania drugiego oraz trzeciego poziomu.
 ## Słownik lokalizacji
 
 18 dzielnic to Bemowo, Białołęka, Bielany, Mokotów, Ochota, Praga-Południe, Praga-Północ, Rembertów, Śródmieście, Targówek, Ursus, Ursynów, Wawer, Wesoła, Wilanów, Włochy, Wola i Żoliborz. Miejscowości startowe do weryfikacji obejmują Legionowo, Piaseczno, Pruszków, Ząbki, Marki, Józefów, Otwock, Piastów, Ożarów Mazowiecki, Łomianki, Grodzisk Mazowiecki, Konstancin-Jeziornę i Sulejówek. Używać słownika z synonimami, kodem typu i źródłem. Dzielnice i miejsca mają stabilny slug z aliasami pisowni. Nie mylić dzielnicy z punktem adresowym. [TERYT GUS](https://eteryt.stat.gov.pl/) · [SEO](SEO_STRATEGY.md)
+
+## Taksonomia Etapu 06
+
+Działające drzewo w `portal/database/reference/categories.tsv` obejmuje 24 korzenie, grupy pośrednie i liście. Taksonomia odróżnia przedmioty, usługi i ofertę pracy. Etykieta o innym znaczeniu w dwóch gałęziach otrzymuje osobny slug. Kategorie Oddam i Zamienię zachowują dotychczasowe identyfikatory i przypisane rodzaje. Rodzaj ogłoszenia można również filtrować w innych gałęziach.
+
+Ścieżki publiczne wykorzystują stabilne identyfikatory i kanoniczne slugi. `/kategorie/menu` ładuje kompaktową nawigację na żądanie. Przyjęta polityka reklam rozróżnia dopuszczenie, ograniczenie i wyłączenie. Niedozwolone treści podlegają zasadom moderacji, a nie osobnej kategorii. [Administracja](CATEGORY_ADMINISTRATION.md) · [Atrybuty](CATEGORY_ATTRIBUTES.md) · [Lokalizacje](LOCATIONS.md)

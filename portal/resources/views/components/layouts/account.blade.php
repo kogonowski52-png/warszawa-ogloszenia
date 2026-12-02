@@ -11,6 +11,7 @@
                     @endforeach
                     <a href="{{ route('listings.mine') }}" @if(request()->routeIs('listings.*')) aria-current="page" @endif>Moje ogłoszenia</a>
                     <a href="{{ route('favorites') }}">Ulubione</a>
+                    <a href="{{ route('search.saved') }}" @if(request()->routeIs('search.saved')) aria-current="page" @endif>Zapisane wyszukiwania</a>
                     <a href="{{ route('reports.mine') }}" @if(request()->routeIs('reports.mine')) aria-current="page" @endif>Moje zgłoszenia</a>
                     @if(auth()->user()->account_type === 'company')
                         <a href="{{ route('account.company') }}" @if(request()->routeIs('account.company')) aria-current="page" @endif>Dane firmy</a>

@@ -3,6 +3,9 @@
 namespace App\Modules\System;
 
 use App\Modules\Listings\ListingMaintenance;
+use App\Modules\Search\SavedSearchAlerts;
+use App\Modules\Search\SearchIndex;
+use App\Modules\Search\SearchMetrics;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Support\Facades\Cache;
@@ -43,6 +46,11 @@ final class RunPortalCron extends Command
         try {
             DB::statement('SET SESSION innodb_lock_wait_timeout = 3');
             $listings->tick($deadline);
+            if (hrtime(true) < $deadline) {
+                app(SearchIndex::class)->tick();
+                app(SavedSearchAlerts::class)->tick($deadline);
+                app(SearchMetrics::class)->prune();
+            }
             DB::table('sessions')->where('last_activity', '<', now()->subMinutes((int) config('session.lifetime'))->timestamp)->limit(200)->delete();
             DB::table('account_tokens')->where('expires_at', '<', now())->limit(200)->delete();
             DB::table('account_events')->where('occurred_at', '<', now()->subDays((int) config('accounts.security_retention_days')))->limit(200)->delete();

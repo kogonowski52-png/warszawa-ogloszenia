@@ -2,6 +2,7 @@
 
 namespace App\Modules\Listings;
 
+use App\Modules\Catalog\CatalogTree;
 use App\Modules\Categories\Category;
 use App\Modules\Locations\Location;
 use Illuminate\Contracts\View\View;
@@ -56,7 +57,7 @@ final class ListingWizardController
             'listing' => $listing, 'step' => $step, 'progress' => $progress, 'data' => $data, 'categories' => $categories,
             'allowedTypes' => $step === 1 ? $this->allowedTypes($request, $categories) : [],
             'policy' => $policy, 'definitions' => $definitions, 'images' => in_array($step, [4, 7], true) ? $listing->images()->get() : [],
-            'locations' => $step === 6 ? Cache::remember('listing-locations', 300, fn () => Location::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'kind'])) : [],
+            'locations' => $step === 6 ? app(CatalogTree::class)->places() : [],
             'categoryLabel' => Category::query()->whereKey($data['category_id'])->value('name'),
             'locationLabel' => isset($data['location_id']) ? Location::query()->whereKey($data['location_id'])->value('name') : null,
             'companyAvailable' => $step === 6 && $request->user()->account_type === 'company' && $request->user()->company()->exists(),
@@ -87,7 +88,7 @@ final class ListingWizardController
     private function categories(): Collection
     {
         return Cache::remember('listing-wizard-categories', 300, fn () => Category::query()->where('is_active', true)
-            ->with('parent:id,name')->orderBy('name')->limit(350)->get(['id', 'name', 'parent_id']));
+            ->with('parent:id,name')->orderBy('sort_order')->orderBy('id')->get(['id', 'name', 'parent_id']));
     }
 
     /** @param iterable<Category> $categories
@@ -95,11 +96,11 @@ final class ListingWizardController
      */
     private function allowedTypes(Request $request, iterable $categories): array
     {
-        $types = [];
+        $ids = [];
         foreach ($categories as $category) {
-            $types[$category->id] = $this->rules->policy($category->id, 'other', $request->user()->account_type)['allowed'];
+            $ids[] = $category->id;
         }
 
-        return $types;
+        return $this->rules->allowedTypes($ids, $request->user()->account_type);
     }
 }

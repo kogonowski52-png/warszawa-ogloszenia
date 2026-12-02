@@ -1,0 +1,24 @@
+# Klucz|Nazwa|Słownik nadrzędny|Opcje. Model ma postać marka/model:etykieta.
+car-makes|Marki samochodów||audi:Audi;bmw:BMW;dacia:Dacia;fiat:Fiat;ford:Ford;honda:Honda;hyundai:Hyundai;kia:Kia;mazda:Mazda;mercedes:Mercedes-Benz;nissan:Nissan;opel:Opel;peugeot:Peugeot;renault:Renault;skoda:Škoda;toyota:Toyota;volkswagen:Volkswagen;volvo:Volvo
+car-models|Modele samochodów|car-makes|audi/a3:A3;audi/a4:A4;audi/q5:Q5;bmw/seria-3:Seria 3;bmw/seria-5:Seria 5;bmw/x3:X3;dacia/duster:Duster;dacia/sandero:Sandero;fiat/500:500;fiat/panda:Panda;ford/focus:Focus;ford/kuga:Kuga;ford/mondeo:Mondeo;honda/civic:Civic;honda/cr-v:CR-V;hyundai/i30:i30;hyundai/tucson:Tucson;kia/ceed:Ceed;kia/sportage:Sportage;mazda/cx-5:CX-5;mazda/mazda3:Mazda3;mercedes/klasa-a:Klasa A;mercedes/klasa-c:Klasa C;mercedes/glc:GLC;nissan/juke:Juke;nissan/qashqai:Qashqai;opel/astra:Astra;opel/corsa:Corsa;peugeot/208:208;peugeot/308:308;peugeot/3008:3008;renault/clio:Clio;renault/megane:Mégane;skoda/fabia:Fabia;skoda/octavia:Octavia;skoda/superb:Superb;toyota/aygo:Aygo;toyota/corolla:Corolla;toyota/rav4:RAV4;toyota/yaris:Yaris;volkswagen/golf:Golf;volkswagen/passat:Passat;volkswagen/polo:Polo;volkswagen/tiguan:Tiguan;volvo/xc40:XC40;volvo/xc60:XC60
+car-generations|Generacje wybranych modeli|car-models|a4/a4-b8:B8;a4/a4-b9:B9;seria-3/3-f30:F30/F31;seria-3/3-g20:G20/G21;corolla/corolla-e12:E120;corolla/corolla-e15:E150;corolla/corolla-e21:E210;golf/golf-7:Golf VII;golf/golf-8:Golf VIII;octavia/octavia-3:Octavia III;octavia/octavia-4:Octavia IV
+fuels|Rodzaje paliwa||petrol:Benzyna;diesel:Diesel;electric:Elektryczny;hybrid:Hybryda;lpg:LPG;phev:Hybryda plug-in;hydrogen:Wodór
+gearboxes|Skrzynie biegów||manual:Manualna;automatic:Automatyczna
+car-bodies|Nadwozia||sedan:Sedan;hatchback:Hatchback;wagon:Kombi;suv:SUV;coupe:Coupé;van:Van;cabrio:Kabriolet;pickup:Pick-up
+property-types|Rodzaje nieruchomości||flat:Mieszkanie;house:Dom;land:Działka;office:Lokal;warehouse:Magazyn;garage:Garaż
+building-types|Rodzaje zabudowy||block:Blok;tenement:Kamienica;apartment:Apartamentowiec;detached:Wolnostojący;terrace:Szeregowy;semi:Bliźniak
+parking-types|Rodzaje parkingu||street:Ulica;yard:Naziemny;garage:Garaż;covered:Podziemny
+heating-types|Źródła ogrzewania||city:Miejskie;gas:Gazowe;electric:Elektryczne;pump:Pompa ciepła;solid:Paliwo stałe
+property-equipment|Wyposażenie nieruchomości||elevator:Winda;furnished:Umeblowane;kitchen:Wyposażona kuchnia;ac:Klimatyzacja;cellar:Piwnica;access:Dostęp bez schodów
+contracts|Rodzaje umów||employment:Umowa o pracę;contract:Umowa zlecenia;b2b:B2B;internship:Staż;other:Inna
+work-modes|Tryby pracy||onsite:Stacjonarna;remote:Zdalna;hybrid:Hybrydowa
+work-industries|Branże||building:Budownictwo;service:Usługi;it:IT;logistics:Logistyka;retail:Handel;health:Ochrona zdrowia;industry:Produkcja;education:Edukacja
+service-billing|Rozliczenia usług||hour:Za godzinę;job:Za realizację;m2:Za metr kwadratowy;quote:Wycena indywidualna;subscription:Abonament
+service-areas|Obszary wykonania||city:Warszawa;regional:Okolice;remote:Zdalnie;onsite:U wykonawcy
+electronics-brands|Marki elektroniki||apple:Apple;asus:ASUS;acer:Acer;canon:Canon;dell:Dell;hp:HP;lenovo:Lenovo;lg:LG;nikon:Nikon;panasonic:Panasonic;philips:Philips;samsung:Samsung;sony:Sony;xiaomi:Xiaomi
+materials|Materiały||wood:Drewno;metal:Metal;glass:Szkło;cotton:Bawełna;plastic:Tworzywo;stone:Kamień;ceramic:Ceramika;leather:Skóra;composite:Kompozyt
+clothing-sizes|Rozmiary odzieży||xs:XS;s:S;m:M;l:L;xl:XL;xxl:XXL;xxxl:3XL;universal:Uniwersalny
+product-conditions|Stan produktów||new:Nowy;used:Używany;refurbished:Odnowiony;damaged:Uszkodzony
+dimensions|Jednostki długości||mm:mm;cm:cm;m:m
+audiences|Grupy odbiorców||child:Dzieci;youth:Młodzież;adult:Dorośli;senior:Seniorzy;all:Wszystkie grupy
+delivery|Odbiór i dostawa||pickup:Odbiór osobisty;local:Dostawa lokalna;shipment:Wysyłka

@@ -163,3 +163,25 @@ erDiagram
 | Publikacje | Rejestr zużycia kwoty limitu, rewizji i jednorazowego uprawnienia. Klucz uprawnienia publikacyjnego może wystąpić w historii tylko raz. |
 | Katalog | Indeksy cyklu, widoczności, relacji i kolejności katalogowej oraz zachowany FULLTEXT tytułu/opisu. Wirtualna kolumna `catalog_active` odpowiada za dwa stany publiczne. |
 | Tablice pomocnicze | Unikat ulubionego na parę konto–oferta, agregat na parę oferta–dzień, kolejka zgłoszeń i jednorazowy identyfikator właściciela podglądu importu. |
+
+## ERD Etapu 06
+
+Szósta migracja dodaje kolumny do istniejących kategorii i lokalizacji oraz tabele słowników, atrybutów, przekierowań, dokumentów wyszukiwania, filtrów, zapisów i raportów. Współrzędne referencyjne używają pary liczb dziesiętnych. Odczyty sprawdzają publiczną ofertę również po podłączeniu indeksu.
+
+```mermaid
+erDiagram
+    CATEGORIES o|--o{ CATEGORIES : zawiera
+    LOCATIONS o|--o{ LOCATIONS : grupuje
+    CATEGORIES ||--o{ CATEGORY_CONNECTIONS : laczy
+    CATEGORIES ||--o{ CATALOG_CATEGORY_ATTRIBUTES : przypisuje
+    CATALOG_ATTRIBUTES ||--o{ CATALOG_CATEGORY_ATTRIBUTES : opisuje
+    CATALOG_ATTRIBUTES ||--o{ CATALOG_ATTRIBUTE_VERSIONS : wersjonuje
+    CATALOG_DICTIONARIES o|--o{ CATALOG_DICTIONARIES : zaleznosc
+    CATALOG_DICTIONARIES ||--o{ CATALOG_DICTIONARY_ENTRIES : zawiera
+    CATALOG_DICTIONARIES o|--o{ CATALOG_ATTRIBUTES : waliduje
+    LISTINGS ||--o| LISTING_SEARCH_DOCUMENTS : indeksuje
+    LISTINGS ||--o{ LISTING_SEARCH_VALUES : filtruje
+    USERS ||--o{ SAVED_SEARCHES : zapisuje
+```
+
+`catalog_redirects` zachowuje adres i docelowy identyfikator powierzchni. `catalog_vocabulary` oraz `search_synonyms` wspierają dopasowanie prefiksów. `search_daily_metrics` zachowuje agregaty bez identyfikatorów odwiedzających. `catalog_settings` serializuje zmiany drzewa i wskazuje wersję indeksu. [Aktualizacja](UPGRADE_STAGE_05_TO_06.md)

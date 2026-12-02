@@ -3,6 +3,7 @@
 namespace App\Modules\Security;
 
 use App\Modules\Identity\GoogleController;
+use App\Modules\Search\MapSettings;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,15 +18,16 @@ final class PortalHeaders
     public static function apply(Response $response, Request $request): Response
     {
         $destinations = GoogleController::enabled() ? "'self' https://accounts.google.com" : "'self'";
-        $response->headers->set('Content-Security-Policy', "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action $destinations; object-src 'none'; img-src 'self' data:");
+        $mapOrigin = $request->routeIs('search') && config('search.maps.enabled') ? MapSettings::client()['origin'] : null;
+        $response->headers->set('Content-Security-Policy', "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action $destinations; object-src 'none'; img-src 'self' data:".($mapOrigin ? " $mapOrigin" : ''));
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-        if ($request->is('konto', 'konto/*', 'admin', 'admin/*', 'logowanie', 'logowanie/*', 'rejestracja', 'odzyskaj-haslo', 'potwierdz-email', 'potwierdzenie/*', 'instalacja/*', 'wylogowanie', 'dodaj', 'ulubione', 'ulubione/*', 'kontakt/*', 'zgloszenie/*')) {
+        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation='.($request->routeIs('search', 'home') ? '(self)' : '()'));
+        if ($request->routeIs('search.history', 'catalog.menu') || ($request->routeIs('search') && $request->has('edycja')) || $request->is('konto', 'konto/*', 'admin', 'admin/*', 'logowanie', 'logowanie/*', 'rejestracja', 'odzyskaj-haslo', 'potwierdz-email', 'potwierdzenie/*', 'instalacja/*', 'wylogowanie', 'dodaj', 'ulubione', 'ulubione/*', 'kontakt/*', 'zgloszenie/*')) {
             $response->headers->set('Cache-Control', 'private, no-store');
             $response->headers->set('Referrer-Policy', 'no-referrer');
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
-        } elseif (! config('portal.seo.index') || $request->routeIs('search') || $response->isClientError()) {
+        } elseif (! config('portal.seo.index') || $request->routeIs('search', 'search.*', 'catalog.combination') || $response->isClientError()) {
             $response->headers->set('X-Robots-Tag', 'noindex, follow');
         }
 
