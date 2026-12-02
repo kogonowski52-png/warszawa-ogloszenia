@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="46" viewBox="0 0 216 46">
+  <title>Warszawa Usługi</title>
+  <g fill="none" stroke="#10233f" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 36h39M7 36V23l6-3v-6h5V9h3V3m-3 6h6v5h5v6l6 3v13M14 36V26h5v10m5 0V26h5v10"/>
+    <path d="M2 42c8-4 14-4 22-1 6 2 12 2 19-1" stroke="#dc263d"/>
+  </g>
+  <text x="52" y="23" fill="#10233f" font-family="system-ui,sans-serif" font-size="21" font-weight="800" letter-spacing="-.8">Warszawa</text>
+  <text x="53" y="39" fill="#2458e6" font-family="system-ui,sans-serif" font-size="11" font-weight="800" letter-spacing="3.3">USŁUGI</text>
+</svg>

@@ -1,8 +1,12 @@
 # Warszawa Usługi
 
-Projekt komercyjnego portalu z ogłoszeniami, katalogiem firm i giełdą zleceń z Warszawy i okolic. Planowany adres to `https://warszawa-uslugi.pl/ogloszenia/` na współdzielonym AZ.pl. Repozytorium obejmuje Etap 01, czyli dokumentację i prototypy z danymi demonstracyjnymi.
+Projekt komercyjnego portalu z ogłoszeniami, katalogiem firm i giełdą zleceń z Warszawy i okolic. Planowany adres to `https://warszawa-uslugi.pl/ogloszenia/` na współdzielonym AZ.pl. Repozytorium obejmuje dokumentację, prototypy archiwalne A–C oraz koncepcję D z Etapu 02. Wszystkie używają jawnie oznaczonych danych demonstracyjnych.
 
-## Podgląd koncepcji
+## Koncepcja D · Warsaw Marketplace Premium
+
+Po uruchomieniu `npm run dev` otwórz `http://127.0.0.1:4173/ogloszenia/concept-d/`. Stopka zawiera spis wszystkich 40 widoków, a górny pasek prowadzi do biblioteki komponentów. [Zrzuty](artifacts/design-final/README.md) · [Projekt](docs/DESIGN_FINAL.md) · [Audyt](docs/AUDYT_ETAPU_02.md)
+
+## Archiwum A–C
 
 [Prezentacja A, B i C oraz PNG do pobrania](artifacts/design-review/README.md) obejmuje pełne strony główne na desktopie i telefonie, listy, szczegóły oraz porównanie koncepcji.
 

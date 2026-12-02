@@ -46,3 +46,7 @@ Node.js 24.22.3, Playwright 1.65.2, axe-core/playwright 4.12.1, Chromium 156.0.8
 ## Audyt po pierwszym wydaniu dokumentacji
 
 [Audyt Etapu 01](AUDYT_ETAPU_01.md) dokumentuje drugą weryfikację, poprawki, aktualny wynik 69 testów i decyzje potrzebne do rozpoczęcia Etapu 02.
+
+## Etap 02 · Warsaw Marketplace Premium
+
+Właściciel zlecił opracowanie odrębnej koncepcji D. Prototyp, komponenty i macierz 40 widoków są dostępne do przeglądu. Odbiór projektu D oraz potwierdzenie zgodności planu AZ.pl są warunkami Etapu 03. [Projekt D](DESIGN_FINAL.md) · [Zrzuty](../artifacts/design-final/README.md) · [Audyt Etapu 02](AUDYT_ETAPU_02.md)
