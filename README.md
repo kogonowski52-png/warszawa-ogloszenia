@@ -2,22 +2,24 @@
 
 Projekt komercyjnego portalu z ogłoszeniami, katalogiem firm i giełdą zleceń z Warszawy i okolic. Planowany adres to `https://warszawa-uslugi.pl/ogloszenia/` na współdzielonym AZ.pl. Repozytorium obejmuje aplikację Laravel w `portal/` z kontami, ogłoszeniami, moderacją i panelem SaaS oraz osobne prototypy A–D. Dane demonstracyjne służą podglądowi prototypów i testom integracyjnym.
 
-## Komunikator i powiadomienia · Etap 07
+## Katalog firm, wizytówki i opinie · Etap 08
 
-Poniższe polecenia sprawdzają publiczną i prywatną część portalu z rozpakowanego testowego ZIP pod `/ogloszenia/` przez Apache i PHP 8.4. Przebieg obejmuje czysty import i aktualizację MySQL 8.0 i 8.4.
+Pod `/ogloszenia/firmy` portal udostępnia katalog z wyszukiwaniem, wizytówkami i opiniami klientów. Panel biznesowy korzysta z istniejących kont przedsiębiorców oraz komunikatora. Uprawniony administrator moderuje treść i przyznaje czasowe pakiety.
 
 ```bash
 npm ci
 npm --prefix portal ci
 npx playwright install chromium
-bash scripts/stage07.sh
+bash scripts/stage08.sh
 ```
 
-Docker służy wyłącznie izolowanym próbom. Paczka, oddzielny SQL, raporty i zrzuty pozostają w `test-results-stage07/`. Workflow **Fundament Laravel** publikuje je jako `warszawa-uslugi-etap-07` oraz oddzielny artefakt `aktualizacja-etap-06-do-07`.
+Skrypt uruchamia PHP 8.4, Apache i MySQL w odizolowanych kontenerach. Instaluje portal z testowego ZIP pod `/ogloszenia/`. Workflow **Fundament Laravel** zapisuje paczkę z SHA-256, SQL, raporty i zrzuty w artefakcie `warszawa-uslugi-etap-08` oraz oddzielny plik `aktualizacja-etap-07-do-08`. Lokalnie pliki trafiają do `test-results-stage08/`.
 
-[Komunikator](docs/MESSAGING.md) · [Powiadomienia](docs/NOTIFICATIONS.md) · [Audyt Etapu 07](docs/AUDYT_ETAPU_07.md) · [Zrzuty Etapu 07](artifacts/communications/README.md) · [Aktualizacja](docs/UPGRADE_STAGE_06_TO_07.md)
+[Katalog firm](docs/COMPANY_DIRECTORY.md) · [Audyt Etapu 08](docs/AUDYT_ETAPU_08.md) · [Galeria Etapu 08](artifacts/companies/README.md) · [Aktualizacja](docs/UPGRADE_STAGE_07_TO_08.md)
 
 ## Poprzednie etapy aplikacji
+
+[Komunikator](docs/MESSAGING.md) · [Powiadomienia](docs/NOTIFICATIONS.md) · [Audyt Etapu 07](docs/AUDYT_ETAPU_07.md) · [Zrzuty Etapu 07](artifacts/communications/README.md)
 
 [Silnik wyszukiwania](docs/SEARCH_ENGINE.md) · [Audyt Etapu 06](docs/AUDYT_ETAPU_06.md) · [Zrzuty Etapu 06](artifacts/catalog/README.md)
 

@@ -3,6 +3,7 @@
 namespace App\Modules\Core;
 
 use App\Modules\Administration\AccountPolicy;
+use App\Modules\Companies\CompanyAccess;
 use App\Modules\Identity\PrivateDatabaseSessionHandler;
 use App\Modules\Identity\Registration;
 use App\Modules\Listings\Listing;
@@ -23,9 +24,10 @@ final class PortalServiceProvider extends ServiceProvider
     {
         Gate::policy(Listing::class, ListingPolicy::class);
         Gate::policy(User::class, AccountPolicy::class);
-        foreach (['portal-admin', 'users.read', 'users.private', 'users.status', 'users.roles', 'users.permissions', 'users.sessions', 'admin.audit', 'admin.queue', 'admin.settings', 'listings.manage', 'listings.review', 'listings.rules', 'listings.reports', 'listings.transfer', 'catalog.categories', 'catalog.attributes', 'catalog.locations', 'search.reports', 'messages.moderate', 'communications.configure', 'communications.announce', 'communications.monitor'] as $permission) {
+        foreach (['portal-admin', 'users.read', 'users.private', 'users.status', 'users.roles', 'users.permissions', 'users.sessions', 'admin.audit', 'admin.queue', 'admin.settings', 'listings.manage', 'listings.review', 'listings.rules', 'listings.reports', 'listings.transfer', 'catalog.categories', 'catalog.attributes', 'catalog.locations', 'search.reports', 'messages.moderate', 'communications.configure', 'communications.announce', 'communications.monitor', 'companies.moderate', 'companies.verify', 'companies.manage', 'companies.grants'] as $permission) {
             Gate::define($permission, static fn (User $user): bool => $user->hasPermission($permission));
         }
+        Gate::define('company.resource', static fn (User $user, \stdClass $site, string $ability): bool => CompanyAccess::permitted($site, $user, $ability));
         Session::extend('portal-database', fn (Container $app) => new PrivateDatabaseSessionHandler(DB::connection('mysql'), 'sessions', (int) config('session.lifetime'), $app));
 
         RateLimiter::for('market-search', static fn (Request $request): Limit => Limit::perMinute(60)->by((string) $request->ip()));

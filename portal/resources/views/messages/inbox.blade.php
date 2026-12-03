@@ -26,7 +26,7 @@
                         <li>
                             <a class="message-row" href="{{ route('messages.show',['threadId'=>$item->public_id,...$filters]) }}" data-open-thread data-inbox-id="{{ $item->public_id }}" @if($thread?->public_id === $item->public_id) aria-current="page" @endif>
                                 @if($currentOffer?->coverUrl())<img src="{{ $currentOffer->coverUrl() }}" width="48" height="48" alt="" decoding="async" loading="lazy">@else<span class="message-thumb"><x-ui.icon name="chat" /></span>@endif
-                                <span class="message-row-main"><strong>{{ $item->peer_name }}</strong><span>{{ $currentOffer?->title ?? 'Ogłoszenie niedostępne' }}</span>
+                                <span class="message-row-main"><strong>{{ $item->peer_name }}</strong><span>{{ $currentOffer?->title ?? ($item->company_site_id ? $item->listing_title : 'Ogłoszenie niedostępne') }}</span>
                                     <span class="meta" data-inbox-preview>{{ $item->preview ?: ($item->last_position ? 'Zdjęcie' : 'Nowa rozmowa') }}</span></span>
                                 <span class="message-row-meta"><small data-inbox-date>{{ \Carbon\CarbonImmutable::parse($item->inbox_activity)->setTimezone(config('portal.display_timezone'))->format('d.m') }}</small>
                                     @if($item->unread_count || $item->manual_unread)<span class="message-badge" aria-label="Nieprzeczytane wiadomości">{{ max($item->unread_count,1) }}</span>@endif

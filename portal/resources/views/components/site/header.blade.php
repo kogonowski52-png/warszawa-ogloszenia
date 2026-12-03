@@ -35,6 +35,7 @@
             <div class="catalog-nav-pair"><a href="{{ route('categories') }}"><x-ui.icon name="grid" /> Kategorie</a>
                 <button type="button" class="catalog-nav-trigger" aria-label="Otwórz megamenu kategorii" aria-haspopup="dialog" data-catalog-menu="{{ route('catalog.menu') }}">⌄</button></div>
             <a href="{{ route('search') }}">Ogłoszenia</a>
+            <a href="{{ route('companies.index') }}" @if(request()->routeIs('companies.index','companies.category','companies.location','companies.show')) aria-current="page" @endif>Firmy</a>
             <a href="{{ route('catalog.locations') }}">Lokalizacje</a>
         </nav>
     </div>

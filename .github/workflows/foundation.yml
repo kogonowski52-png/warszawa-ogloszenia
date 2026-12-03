@@ -37,15 +37,15 @@ jobs:
       - name: Sprawdź Laravel, migracje, paczkę i instalację Apache
         run: |
           set -o pipefail
-          if bash scripts/stage07.sh 2>&1 | tee "$RUNNER_TEMP/etap-07.log"; then
+          if bash scripts/stage08.sh 2>&1 | tee "$RUNNER_TEMP/etap-08.log"; then
             exit 0
           fi
           node --input-type=module <<'JS'
           import { existsSync, readdirSync, readFileSync } from 'node:fs';
-          const log = readFileSync(process.env.RUNNER_TEMP + '/etap-07.log', 'utf8');
+          const log = readFileSync(process.env.RUNNER_TEMP + '/etap-08.log', 'utf8');
           const phase = log.split('\n').filter(line => /^=== [\w ,/()-]+ ===$/.test(line)).at(-1) ?? 'Uruchomienie skryptu';
-          console.log('::error title=Przebieg Etapu 07::' + phase);
-          const root = 'test-results-stage07';
+          console.log('::error title=Przebieg Etapu 08::' + phase);
+          const root = 'test-results-stage08';
           if (existsSync(root)) {
             for (const file of readdirSync(root).filter(name => /^playwright.*\.json$/.test(name))) {
               const { suites, stats } = JSON.parse(readFileSync(root + '/' + file, 'utf8'));
@@ -68,14 +68,14 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: warszawa-uslugi-etap-07
-          path: test-results-stage07/
+          name: warszawa-uslugi-etap-08
+          path: test-results-stage08/
           if-no-files-found: warn
           retention-days: 30
       - name: Zachowaj osobny plik SQL aktualizacji
         uses: actions/upload-artifact@v6
         with:
-          name: aktualizacja-etap-06-do-07
-          path: test-results-stage07/upgrade-06-to-07.sql
+          name: aktualizacja-etap-07-do-08
+          path: test-results-stage08/upgrade-07-to-08.sql
           if-no-files-found: error
           retention-days: 30

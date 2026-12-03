@@ -2,6 +2,7 @@
 
 use App\Modules\Identity\IdentityAccess;
 use App\Modules\Identity\ProtectAccountSession;
+use App\Modules\Security\DocumentSession;
 use App\Modules\Security\PortalHeaders;
 use App\Modules\Security\VerifyFormOrigin;
 use App\Modules\System\RunPortalCron;
@@ -11,6 +12,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -24,7 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
             return is_string($host) ? ['^'.preg_quote($host, '/').'$'] : [];
         });
         $middleware->alias(['identity' => IdentityAccess::class]);
-        $middleware->web(append: [ProtectAccountSession::class], replace: [PreventRequestForgery::class => VerifyFormOrigin::class]);
+        $middleware->web(append: [ProtectAccountSession::class], replace: [StartSession::class => DocumentSession::class, PreventRequestForgery::class => VerifyFormOrigin::class]);
         $middleware->append(PortalHeaders::class);
         $middleware->redirectGuestsTo(static fn () => route('login'));
         $middleware->redirectUsersTo(static fn () => route('account'));

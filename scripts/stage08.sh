@@ -3,11 +3,11 @@ set -Eeuo pipefail
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$repo"
-output="$repo/test-results-stage07"
+output="$repo/test-results-stage08"
 mkdir -p "$repo/.stage03" "$output"
-export STAGE07_OUTPUT_DIR="$output" STAGE05_SCREENSHOTS_DIR="$output/screenshots"
+export STAGE08_OUTPUT_DIR="$output" STAGE05_SCREENSHOTS_DIR="$output/screenshots"
 work=$(mktemp -d "$repo/.stage03/run.XXXXXXXX")
-network="wu07-$(basename "$work" | cut -d. -f2 | tr '[:upper:]' '[:lower:]')"
+network="wu08-$(basename "$work" | cut -d. -f2 | tr '[:upper:]' '[:lower:]')"
 db="${network}-mysql"
 web="${network}-apache"
 mail="${network}-smtp"
@@ -22,7 +22,7 @@ root_password=$(openssl rand -hex 18)
 app_password=$(openssl rand -hex 18)
 diagnostics_token=$(openssl rand -hex 24)
 app_key="base64:$(openssl rand -base64 32)"
-package="$work/warszawa-uslugi-etap-07-test.zip"
+package="$work/warszawa-uslugi-etap-08-test.zip"
 
 cleanup() {
   local result=$?
@@ -58,17 +58,19 @@ CREATE DATABASE wu_upgrade CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu_install CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu06_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu07_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE wu08_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 GRANT ALL ON wu_upgrade.* TO 'portal'@'%';
 GRANT ALL ON wu_foundation_test.* TO 'portal'@'%';
 GRANT ALL ON wu06_benchmark.* TO 'portal'@'%';
 GRANT ALL ON wu07_benchmark.* TO 'portal'@'%';
+GRANT ALL ON wu08_benchmark.* TO 'portal'@'%';
 GRANT SELECT, INSERT, UPDATE, DELETE ON wu_install.* TO 'portal'@'%';
 SQL
 
 php_in() {
   local folder=$1 database=$2
   local runtime=local base_url="$http/ogloszenia"
-  if [[ "$database" == wu_foundation_test || "$database" == wu06_benchmark || "$database" == wu07_benchmark ]]; then
+  if [[ "$database" == wu_foundation_test || "$database" == wu06_benchmark || "$database" == wu07_benchmark || "$database" == wu08_benchmark ]]; then
     runtime=testing
     base_url=http://localhost
   fi
@@ -120,7 +122,7 @@ cp portal/public/media/.htaccess "$public/media/"
 cp -R deployment/diagnostics/hosting-check.php deployment/diagnostics/hosting-check.local.example.php "$stage/diagnostics/"
 cp docs/INSTALLATION_AZ_PL.md "$stage/INSTALACJA.md"
 cp docs/HOSTING_DIAGNOSTICS.md "$stage/DIAGNOSTYKA.md"
-cp docs/UPGRADE_STAGE_06_TO_07.md "$stage/AKTUALIZACJA.md"
+cp docs/UPGRADE_STAGE_07_TO_08.md "$stage/AKTUALIZACJA.md"
 cp docs/GOOGLE_OAUTH.md "$stage/GOOGLE_OAUTH.md"
 cp docs/SMTP_CONFIGURATION.md "$stage/SMTP.md"
 cp docs/ACCOUNT_SECURITY.md "$stage/BEZPIECZENSTWO_KONT.md"
@@ -132,6 +134,7 @@ cp docs/SAVED_SEARCHES.md "$stage/WYSZUKIWANIA_I_CRON.md"
 cp docs/MESSAGING.md "$stage/WIADOMOSCI.md"
 cp docs/MESSAGE_ATTACHMENTS.md "$stage/ZALACZNIKI.md"
 cp docs/NOTIFICATION_QUEUE.md "$stage/POWIADOMIENIA_I_CRON.md"
+cp docs/COMPANY_DIRECTORY.md "$stage/KATALOG_FIRM.md"
 
 php_in "$private" wu_reference composer install --no-dev --no-interaction --no-progress --prefer-dist --classmap-authoritative
 php_in "$private" wu_reference composer check-platform-reqs --no-dev
@@ -145,7 +148,7 @@ dump() {
 {
   dump --no-data wu_reference
   dump --no-create-info wu_reference migrations categories locations roles permissions permission_role identity_installations category_listing_rules \
-    catalog_settings catalog_dictionaries catalog_dictionary_entries catalog_attributes catalog_category_attributes catalog_vocabulary search_synonyms communication_settings
+    catalog_settings catalog_dictionaries catalog_dictionary_entries catalog_attributes catalog_category_attributes catalog_vocabulary search_synonyms communication_settings company_settings company_tiers
 } > "$stage/sql/install.sql"
 {
   cat portal/database/sql/05-listings-schema.sql
@@ -177,6 +180,17 @@ SELECT '2026_12_02_000007_create_communications', COALESCE(MAX(batch),0)+1 FROM 
 COMMIT;
 SQL
 } > "$stage/sql/upgrade-06-to-07.sql"
+
+{
+  cat portal/database/sql/08-companies-schema.sql
+  printf '\nSTART TRANSACTION;\n'
+  cat portal/database/sql/08-companies-seed.sql
+  cat <<'SQL'
+INSERT INTO migrations (migration,batch)
+SELECT '2026_12_02_000008_expand_companies', COALESCE(MAX(batch),0)+1 FROM migrations;
+COMMIT;
+SQL
+} > "$stage/sql/upgrade-07-to-08.sql"
 
 echo '=== Update from the Stage 04 schema on a separate MySQL database ==='
 php_in "$repo/portal" wu_upgrade php artisan migrate --force --seed \
@@ -276,6 +290,48 @@ verify_communication_upgrade() {
 }
 verify_communication_upgrade db_admin
 
+echo '=== Upgrade from the Stage 07 schema on MySQL 8.4 ==='
+db_admin wu_upgrade <<'SQL'
+INSERT INTO users (public_id,name,email,password,email_verified_at)
+VALUES ('01JC3S7X0N6XBPACWDT14R6T50','Klient z Etapu 07','legacy-client@example.test','testowy-hash-klienta',UTC_TIMESTAMP());
+INSERT INTO message_threads (public_id,listing_id,initiator_id,owner_id,company_id,listing_title,last_position,created_at,activity_at)
+SELECT '01JC3S7X0N6XBPACWDT14R6T53',l.id,u.id,l.owner_id,p.user_id,l.title,1,UTC_TIMESTAMP(),UTC_TIMESTAMP()
+FROM listings l JOIN users u ON u.email='legacy-client@example.test' JOIN company_profiles p ON p.user_id=l.owner_id WHERE l.slug='zachowana-oferta';
+INSERT INTO message_members (thread_id,user_id,activity_at,read_position)
+SELECT id,initiator_id,UTC_TIMESTAMP(),1 FROM message_threads
+UNION ALL SELECT id,owner_id,UTC_TIMESTAMP(),0 FROM message_threads;
+INSERT INTO messages (thread_id,position,sender_id,client_key,request_hash,body,created_at)
+SELECT id,1,initiator_id,UUID(),REPEAT('b',64),'Treść rozmowy z Etapu 07',UTC_TIMESTAMP() FROM message_threads;
+INSERT INTO message_attachments (public_id,thread_id,user_id,message_id,upload_key,file_key,digest,bytes,created_at)
+SELECT '01JC3S7X0N6XBPACWDT14R6T52',thread_id,sender_id,id,UUID(),REPEAT('c',32),REPEAT('d',64),1024,UTC_TIMESTAMP() FROM messages;
+INSERT INTO notifications (public_id,user_id,type,event_key,reference,event_position,label,in_app,created_at)
+SELECT '01JC3S7X0N6XBPACWDT14R6T54',owner_id,'message','migration-07-message',public_id,1,'Starsze powiadomienie',1,UTC_TIMESTAMP()
+FROM message_threads;
+INSERT INTO notification_preferences (user_id,topic,in_app,email)
+SELECT owner_id,'messages',1,'daily' FROM message_threads;
+INSERT INTO account_events (actor_id,subject_id,kind,details,occurred_at)
+SELECT owner_id,initiator_id,'test.przed-08',JSON_OBJECT('kod','kontrola'),UTC_TIMESTAMP() FROM message_threads;
+SQL
+dump wu_upgrade > "$work/pre-upgrade-07.sql"
+db_admin wu_upgrade < "$stage/sql/upgrade-07-to-08.sql"
+verify_company_upgrade() {
+  local client=$1
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.migrations')" == 8 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.permission_role')" == 65 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.company_profiles WHERE nip='5260250274'")" == 1 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.company_sites')" == 0 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.company_tiers')" == 4 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.listings WHERE slug='zachowana-oferta' AND price_grosze=125050 AND company_site_id IS NULL")" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.message_threads t JOIN wu_upgrade.messages m ON m.thread_id=t.id JOIN wu_upgrade.message_attachments a ON a.message_id=m.id WHERE t.listing_id IS NOT NULL AND t.company_site_id IS NULL AND m.operator_id IS NULL AND m.body='Treść rozmowy z Etapu 07' AND a.bytes=1024")" == 1 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.message_members')" == 2 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.notifications n JOIN wu_upgrade.message_threads t ON n.reference=t.public_id WHERE n.event_key='migration-07-message' AND n.event_position=1")" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.notification_preferences WHERE topic='messages' AND email='daily'")" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.account_events WHERE kind='test.przed-08' AND JSON_UNQUOTE(JSON_EXTRACT(details,'$.kod'))='kontrola'")" == 1 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.saved_searches WHERE publication_cursor=429')" == 1 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.sessions')" == 1 ]]
+}
+verify_company_upgrade db_admin
+
 echo '=== Clean import and upgrade on MySQL 8.0 ==='
 docker run -d --name "$mysql80" --network "$network" -e MYSQL_ROOT_PASSWORD="$root_password" mysql:8.0 >/dev/null
 db_80() { docker exec -i -e MYSQL_PWD="$root_password" "$mysql80" mysql --default-character-set=utf8mb4 -h127.0.0.1 -uroot "$@"; }
@@ -289,7 +345,7 @@ db_80 -e 'CREATE DATABASE wu_clean CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai
 db_80 wu_clean < "$stage/sql/install.sql"
 db_80 wu_upgrade < "$work/pre-upgrade.sql"
 db_80 wu_upgrade < "$stage/sql/upgrade-04-to-05.sql"
-[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 7 ]]
+[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 8 ]]
 verify_upgrade db_80
 db_80 -e 'CREATE DATABASE wu_upgrade05 CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
 db_80 wu_upgrade05 < "$work/pre-upgrade-05.sql"
@@ -301,6 +357,11 @@ db_80 wu_upgrade06 < "$work/pre-upgrade-06.sql"
 db_80 wu_upgrade06 < "$stage/sql/upgrade-06-to-07.sql"
 verify_mysql80_stage06() { db_80 "$1" "${2//wu_upgrade./wu_upgrade06.}"; }
 verify_communication_upgrade verify_mysql80_stage06
+db_80 -e 'CREATE DATABASE wu_upgrade07 CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
+db_80 wu_upgrade07 < "$work/pre-upgrade-07.sql"
+db_80 wu_upgrade07 < "$stage/sql/upgrade-07-to-08.sql"
+verify_mysql80_stage07() { db_80 "$1" "${2//wu_upgrade./wu_upgrade07.}"; }
+verify_company_upgrade verify_mysql80_stage07
 db_80 -Nse 'SELECT VERSION()'
 docker rm -f "$mysql80" >/dev/null
 
@@ -333,11 +394,14 @@ unzip -q "$package" -d "$release"
 (cd "$release" && sha256sum --check --quiet SHA256SUMS)
 archive=$(basename "$package")
 (cd "$work" && sha256sum "$archive" > "$archive.sha256")
-cp "$package" "$package.sha256" "$stage/sql/upgrade-06-to-07.sql" "$output/"
+cp "$package" "$package.sha256" "$stage/sql/upgrade-07-to-08.sql" "$stage/sql/install.sql" "$output/"
 db_admin wu_install < "$release/sql/install.sql"
-[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 7 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 8 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.users')" == 0 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.listings')" == 0 ]]
+for table in company_sites company_entries company_reviews company_assets company_daily_metrics company_metric_events company_reply_templates; do
+  [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.$table")" == 0 ]]
+done
 [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.locations WHERE kind='district'")" == 18 ]]
 printf '<!doctype html><html lang="pl"><main>Istniejąca strona testowa</main></html>\n' > "$release/public_html/index.html"
 
@@ -441,7 +505,7 @@ docker exec -u www-data "$web" php /var/www/html/ogloszenia/cron-5min.php
 
 echo '=== Playwright on the installed archive ==='
 export STAGE05_URL="$https/ogloszenia/" STAGE05_TLS_SPKI="$spki"
-npx playwright test --config playwright.portal.config.js --grep-invert '@fixture|@accounts|@listings|@catalog|@communications'
+npx playwright test --config playwright.portal.config.js --grep-invert '@fixture|@accounts|@listings|@catalog|@communications|@companies'
 
 echo '=== Committed FULLTEXT projection in the isolated MySQL fixture ==='
 db_admin wu_install <<'SQL'
@@ -468,7 +532,7 @@ docker exec -u www-data "$web" php -r '
     $user = App\Modules\Users\User::query()->where("email", "portal-ci@example.test")->firstOrFail();
     $user->forceFill(["two_factor_secret" => $app->make(App\Modules\Identity\Totp::class)->secret()])->save();
     Illuminate\Support\Facades\Auth::login($user);
-    $store->put(["identity.version" => $user->auth_version, "identity.factor" => true]);
+    $store->put(["identity.version" => $user->auth_version, "identity.factor" => true, "identity.confirmed" => time()]);
     $store->save();
     $encrypter = $app->make("encrypter");
     $prefix = Illuminate\Cookie\CookieValuePrefix::create($store->getName(), $encrypter->getKey());
@@ -576,6 +640,10 @@ echo '=== Isolated communication with two accounts, SMTP, moderation and private
 STAGE05_PHASE=communications STAGE05_WEB_CONTAINER="$web" STAGE05_MAIL_URL="http://127.0.0.1:$mail_port" \
   STAGE05_FIXTURE_SESSION_FILE="$work/admin-session" npx playwright test --config playwright.portal.config.js --grep '@communications'
 
+echo '=== Company directory end-to-end flows and accessibility ==='
+STAGE05_PHASE=companies STAGE05_WEB_CONTAINER="$web" STAGE05_MAIL_URL="http://127.0.0.1:$mail_port" \
+  STAGE05_FIXTURE_SESSION_FILE="$work/admin-session" npx playwright test --config playwright.portal.config.js --grep '@companies'
+
 echo '=== Catalog performance with 10,000 and 100,000 synthetic offers ==='
 php_in "$repo/portal" wu06_benchmark php artisan migrate --seed --force
 php_in "$repo" wu06_benchmark php scripts/measure-search.php > "$output/benchmark.json"
@@ -583,3 +651,17 @@ php_in "$repo" wu06_benchmark php scripts/measure-search.php > "$output/benchmar
 echo '=== Messaging performance with 10,000 and 100,000 synthetic messages ==='
 php_in "$repo/portal" wu07_benchmark php artisan migrate --seed --force
 php_in "$repo" wu07_benchmark php scripts/measure-messaging.php > "$output/messaging-benchmark.json"
+
+echo '=== Company directory performance with up to 100,000 companies ==='
+php_in "$repo/portal" wu08_benchmark php artisan migrate --seed --force
+php_in "$repo" wu08_benchmark php scripts/measure-companies.php > "$output/company-benchmark.json"
+
+node --input-type=module - "$output/company-benchmark.json" <<'JS'
+import { readFileSync } from 'node:fs';
+const { results } = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+if (results.map(result => result.companies).join(',') !== '1000,10000,50000,100000'
+    || results.some(result => result.parallel?.requests !== 4
+        || Object.values(result.scenarios).some(scenario => scenario.samples < 20))) {
+    throw new Error('Niekompletny benchmark katalogu firm.');
+}
+JS

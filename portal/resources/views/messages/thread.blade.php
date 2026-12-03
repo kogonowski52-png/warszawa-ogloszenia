@@ -28,7 +28,7 @@
             </div>
         </details>
     </header>
-    <details class="message-offer-mobile"><summary>Ogłoszenie w rozmowie</summary>@include('messages.offer')</details>
+    <details class="message-offer-mobile"><summary>{{ $thread->company_site_id ? 'Firma w rozmowie' : 'Ogłoszenie w rozmowie' }}</summary>@include('messages.offer')</details>
     <div class="message-timeline" data-timeline tabindex="0" aria-label="Historia wiadomości">
         <x-ui.form-feedback />
         @if($history['older'])

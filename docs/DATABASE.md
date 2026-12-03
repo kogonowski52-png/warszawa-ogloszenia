@@ -219,3 +219,28 @@ erDiagram
 | `communication_settings`, `notification_templates` | Walidowana konfiguracja w jednym rekordzie i osobne szablony według typu zdarzenia. |
 
 Migracja `2026_12_02_000007_create_communications` ma ten sam schemat i dane bazowe w Laravel i w pliku aktualizacyjnym. Aktualizacja dodaje 14 tabel oraz indeks powiadomień o ulubionych. Wypowiedzi i daty zdarzeń zachowują kolejność w bazie, a znaczniki czasu są przechowywane w UTC. [Aktualizacja](UPGRADE_STAGE_06_TO_07.md)
+
+## ERD Etapu 08
+
+```mermaid
+erDiagram
+  COMPANY_PROFILES o|--o| COMPANY_SITES : "dane rejestrowe Etapu 04"
+  USERS ||--o{ COMPANY_SITES : "właściciel"
+  COMPANY_SITES ||--o{ COMPANY_MEMBERS : "uprawnienia zespołu"
+  COMPANY_SITES ||--o{ COMPANY_ENTRIES : "usługi, ceny, portfolio i oddziały"
+  COMPANY_ENTRIES o|--o{ COMPANY_ASSETS : "warianty WebP"
+  COMPANY_REVIEWS o|--o{ COMPANY_ASSETS : "zdjęcia opinii"
+  COMPANY_SITES ||--o{ COMPANY_REVIEWS : "reputacja"
+  COMPANY_REVIEWS ||--o{ COMPANY_REVIEW_HISTORY : "decyzje i zmiany"
+  COMPANY_SITES ||--o{ COMPANY_CASES : "weryfikacja i własność"
+  COMPANY_SITES ||--o{ COMPANY_GRANTS : "przydział pakietu"
+  COMPANY_SITES ||--o{ COMPANY_REPLY_TEMPLATES : "szablony skrzynki firmowej"
+  COMPANY_SITES ||--o{ COMPANY_DAILY_METRICS : "agregaty ruchu"
+  COMPANY_SITES o|--o{ MESSAGE_THREADS : "zapytanie klienta"
+  MESSAGE_THREADS ||--o{ COMPANY_NOTES : "notatki zespołu"
+  MESSAGE_THREADS ||--o{ COMPANY_INQUIRIES : "dane zapytania"
+```
+
+Indeksy katalogu obejmują status, datę publikacji, lokalizację, reputację oraz współrzędne. Indeks FULLTEXT obejmuje nazwę i tekst wyszukiwania. Relacje pośrednie mają klucze zaczynające się od kategorii albo lokalizacji. Zdjęcia i wpisy zachowują dane oraz kolejność wersji opublikowanej. Historia uprawnień, weryfikacji, moderacji i zaproszeń pozostaje odrębna od publicznych treści.
+
+Zmieniono klucze relacji `listings` i `message_threads` oraz dodano ślad operatora w `messages`. CHECK rozmowy wymaga dokładnie jednego kontekstu. Dane z poprzednich etapów używają istniejącego powiązania z ogłoszeniem. [Próba migracji](UPGRADE_STAGE_07_TO_08.md)

@@ -1,3 +1,9 @@
+@if($thread->company_site_id)
+    <div class="message-offer-card"><div><strong>{{ $thread->listing_title }}</strong>
+        @if($companySite)<a class="text-link" href="{{ \App\Modules\Companies\CompanyData::url($companySite) }}">Otwórz wizytówkę</a>
+        @else<p class="meta">Wizytówka jest niedostępna.</p>@endif
+    </div></div>
+@else
 <div class="message-offer-card">
     @if($offer?->coverUrl())<img src="{{ $offer->coverUrl() }}" width="140" height="90" alt="" decoding="async">@endif
     <div>
@@ -10,3 +16,4 @@
         @endif
     </div>
 </div>
+@endif

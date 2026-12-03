@@ -68,3 +68,11 @@ W panelu uprawnienia kategorii, atrybutów, lokalizacji, raportów i płatnych r
 ## Komunikacja w Etapie 07
 
 Prywatną rozmowę i zdjęcie można odczytać wyłącznie jako uprawniony uczestnik. Osobna trasa dowodu moderacyjnego weryfikuje zakres zgłoszenia i zapisuje audyt. Idempotencja, CSRF, limity i kontrola członkostwa obejmują API oraz interfejs. Retencja zawiera obsługę zgłoszeń, szablonów i zdjęć. W kopiach zapasowych należy uwzględnić poufność danych MySQL i prywatnego katalogu. [Prywatność](MESSAGING_SECURITY.md) · [Zdjęcia](MESSAGE_ATTACHMENTS.md) · [Moderacja](MESSAGING_MODERATION.md)
+
+## Etap 08 · Granica firmy
+
+Widoki zespołu i mutacje muszą zawsze rozwiązać zasób w bieżącym kontekście firmy. Uprawnienia konta przestają działać po cofnięciu, wygaśnięciu pakietu albo zmianie właściciela. Klient zachowuje swoją kopię rozmowy i odczyt własnych załączników. Administrator ma jawne uprawnienia do moderacji, weryfikacji, konfiguracji i ręcznych uprawnień pakietu. Dostęp do dowodów sprawy ma zapis audytowy.
+
+Zaproszenia używają jednorazowego tokenu w fragmencie adresu i wymagają przypisanego zweryfikowanego konta. Token w bazie jest tylko skrótem. Aplikacja ogranicza rate zaproszeń, spraw, edycji i przesyłania zdjęć. Warianty obrazów trafiają do prywatnego katalogu. Dokładne adresy i współrzędne objęte wyłączeniem widoczności nie przechodzą do opublikowanych danych.
+
+[Uprawnienia](COMPANY_TEAMS.md) · [Własność](COMPANY_OWNERSHIP.md) · [Moderacja opinii](REVIEW_MODERATION.md)

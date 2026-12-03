@@ -70,3 +70,7 @@ Gałąź `etap-06/kategorie-lokalizacje-wyszukiwarka` bazuje na zweryfikowanym P
 ## Etap 07 · Komunikator i powiadomienia
 
 Etap bazuje na commicie `30f89346c4b70255e0306de5610a218631c48b49` z PR #5. Obejmuje komunikator ogłoszeń, prywatne zdjęcia, narzędzia firmowe, powiadomienia i audytowaną administrację. Próby aktualizacji i wydajności dokumentują oddzielne raporty. Wdrożenie wymaga potwierdzenia warunków rzeczywistej usługi AZ.pl, a problemy katalogu i wyszukiwarki trafiają do rejestru przed publikacją. [Audyt](AUDYT_ETAPU_07.md) · [Pomiary](MESSAGING_BENCHMARK.md) · [Dług techniczny](TECHNICAL_DEBT.md)
+
+## Etap 08 · Katalog firm i opinie
+
+Prace oparto na PR #6 i commicie `2f3c61e1a82f73b756c310425649f696f8c8cede`. Zakres obejmuje katalog, wizytówki, zespół, weryfikację, opinie, zapytania i pakiety nadawane ręcznie. Wyniki, zakres potwierdzony w testach i otwarte ograniczenia znajdują się w audycie Etapu 08. [Audyt](AUDYT_ETAPU_08.md)

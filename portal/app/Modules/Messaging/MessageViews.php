@@ -41,8 +41,10 @@ final class MessageViews
         $query = DB::table('message_members as m')->join('message_threads as t', 't.id', '=', 'm.thread_id')
             ->join('users as peer', static fn ($join) => $join->whereRaw('peer.id = IF(t.owner_id = m.user_id,t.initiator_id,t.owner_id)'))
             ->leftJoin('company_profiles as company', 'company.user_id', '=', 'peer.id')
+            ->leftJoin('company_sites as business', 'business.id', '=', 't.company_site_id')
             ->leftJoin('messages as last', static fn ($join) => $join->on('last.thread_id', '=', 't.id')->on('last.position', '=', 't.last_position'))
-            ->where('m.user_id', $actor->id)->whereNull('t.retiring_at')->where(static fn ($offer) => $offer->where('t.last_position', '>', 0)->orWhere('t.initiator_id', $actor->id));
+            ->where('m.user_id', $actor->id)->whereNull('t.retiring_at')
+            ->where(static fn ($q) => $q->whereNull('t.company_site_id')->orWhere('t.initiator_id', $actor->id))->where(static fn ($offer) => $offer->where('t.last_position', '>', 0)->orWhere('t.initiator_id', $actor->id));
         if ($filter === 'archived') {
             $query->whereNotNull('m.archived_at');
         } else {
@@ -71,9 +73,9 @@ final class MessageViews
                 }
             });
         }
-        $query->select('t.public_id', 't.listing_id', 't.listing_title', 't.last_position', 'm.unread_count', 'm.manual_unread', 'm.muted', 'm.important', 'm.archived_at',
+        $query->select('t.public_id', 't.listing_id', 't.listing_title', 't.last_position', 'm.unread_count', 'm.manual_unread', 'm.muted', 'm.important', 'm.archived_at', 't.company_site_id',
             'm.thread_id as inbox_thread', 'm.activity_at as inbox_activity')
-            ->selectRaw('COALESCE(company.name,peer.name) as peer_name,LEFT(last.body,100) as preview');
+            ->selectRaw('COALESCE(business.name,company.name,peer.name) as peer_name,LEFT(last.body,100) as preview');
 
         return $query;
     }
@@ -124,7 +126,9 @@ final class MessageViews
     /** @return array{messages:int,notifications:int} */
     public static function badges(int $actor): array
     {
-        $messages = DB::table('message_members')->where('user_id', $actor)->whereNull('archived_at')
+        $messages = DB::table('message_members as members')->join('message_threads as t', 't.id', '=', 'members.thread_id')
+            ->where('members.user_id', $actor)->whereNull('members.archived_at')->whereNull('t.retiring_at')
+            ->where(static fn ($q) => $q->whereNull('t.company_site_id')->orWhere('t.initiator_id', $actor))
             ->selectRaw('COALESCE(SUM(GREATEST(unread_count,manual_unread)),0) AS unread')->value('unread');
         $unread = DB::table('notifications')->where(['user_id' => $actor, 'in_app' => true])->whereNull('archived_at')->whereNull('read_at')->limit(100)->select('id');
         $notices = DB::query()->fromSub($unread, 'unread')->count();

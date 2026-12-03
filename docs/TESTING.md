@@ -63,8 +63,16 @@ Playwright testuje mieszkanie, samochód, promień, mapę w przypadku awarii kaf
 
 ## Uruchomienie Etapu 07
 
-Po `npm ci`, `npm --prefix portal ci` i instalacji Chromium wykonaj `bash scripts/stage07.sh`. Wyniki powstają w `test-results-stage07/`. Dotychczasowy przebieg Etapu 06 jest dostępny z commitu `30f89346`. Aktualny skrypt zachowuje jego kontrole. GitHub Actions uruchamia również osobny workflow prototypów A–D oraz audyty zależności.
+Historyczny przebieg `bash scripts/stage07.sh` i jego wyniki `test-results-stage07/` dotyczą commitu `2f3c61e1`. Bieżący przebieg zachowuje te kontrole i dodaje Etap 08. GitHub Actions uruchamia również osobny workflow prototypów A–D i audyty zależności.
 
 Najnowsze kontrole obejmują instalację i aktualizację SQL na MySQL 8.0 i 8.4. Playwright otwiera rozpakowaną paczkę na Apache pod `/ogloszenia/`, używa oddzielnych sesji kupującego, ogłoszeniodawcy, osoby spoza wątku i moderatora. Symuluje utratę odpowiedzi po zapisaniu wiadomości, odmowę połączenia SMTP i wznowienie CRON bez PCNTL. Sprawdza status odczytu, ilość e-maili w Mailpit, uprawnienia do zdjęć, CSRF, stan po blokadzie, zrzuty z Chromium i automatyczne reguły dostępności. PHPUnit obejmuje dodatkowo reguły transakcji, retencję, wyszukiwanie, aktualizowanie preferencji oraz deduplikację.
 
 `scripts/measure-messaging.php` używa bazy `wu07_benchmark`. Pomiary 10 tys. i 100 tys. działają w zwykłym przebiegu, a milion przez `WU07_BENCH_LARGE=1` w oddzielnej próbie. [Benchmark](MESSAGING_BENCHMARK.md) · [Wyniki Etapu 07](AUDYT_ETAPU_07.md)
+
+## Etap 08 · Katalog firm
+
+Uruchom `bash scripts/stage08.sh` po instalacji zależności npm i Chromium. Poprzedni skrypt Etapu 07 znajduje się w zweryfikowanym commicie `2f3c61e1a82f73b756c310425649f696f8c8cede`. Bieżący przebieg zachowuje kontrole z poprzednich etapów i dodaje import aktualizacji SQL na kopii Etapu 07. Sprawdza zachowanie konta, danych firmowych, oferty, rozmowy i załącznika. Sprawdza pustą instalację w MySQL 8.0 i 8.4.
+
+Nowe testy PHPUnit wykonują ścieżki publikacji, weryfikacji i transferu, moderacji opinii, odczytu zasobów, uprawnień i statystyk. Pięć przepływów Playwright używa aplikacji uruchomionej z ZIP pod Apache i `/ogloszenia/`. Sprawdza rejestrację, wyszukiwanie na zatwierdzonych transakcjach, pocztę z Mailpit, pracowników, opinie i pakiety. Zrzuty są generowane przez przeglądarkę po testach axe i kontroli przewijania poziomego.
+
+[Raport](AUDYT_ETAPU_08.md) · [Benchmark](COMPANY_BENCHMARK.md) · [Galeria](../artifacts/companies/README.md)

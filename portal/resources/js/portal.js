@@ -48,3 +48,7 @@ import './catalog.js';
 if (document.querySelector('[data-thread],[data-inbox-poll],[data-communication-header]')) {
     void import('./communications.js');
 }
+
+if (document.querySelector('[data-company-gallery],[data-company-track],[data-company-reply]')) {
+    void import('./companies.js');
+}

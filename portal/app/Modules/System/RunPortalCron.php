@@ -2,6 +2,7 @@
 
 namespace App\Modules\System;
 
+use App\Modules\Companies\CompanyMaintenance;
 use App\Modules\Listings\ListingMaintenance;
 use App\Modules\Messaging\CommunicationRetention;
 use App\Modules\Notifications\ListingNotices;
@@ -62,6 +63,9 @@ final class RunPortalCron extends Command
             }
             if (hrtime(true) < $deadline) {
                 app(CommunicationRetention::class)->tick($deadline);
+            }
+            if (hrtime(true) < $deadline) {
+                app(CompanyMaintenance::class)->tick($deadline);
             }
             DB::table('sessions')->where('last_activity', '<', now()->subMinutes((int) config('session.lifetime'))->timestamp)->limit(200)->delete();
             DB::table('account_tokens')->where('expires_at', '<', now())->limit(200)->delete();

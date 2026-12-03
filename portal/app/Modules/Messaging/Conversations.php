@@ -2,6 +2,7 @@
 
 namespace App\Modules\Messaging;
 
+use App\Modules\Companies\CompanyAccess;
 use App\Modules\Listings\Listing;
 use App\Modules\Notifications\NotificationType;
 use App\Modules\Notifications\Notify;
@@ -20,6 +21,7 @@ final class Conversations
     {
         $record = DB::table('message_threads as t')->join('message_members as m', 'm.thread_id', '=', 't.id')
             ->where('m.user_id', $actor->id)->where('t.public_id', $publicId)->whereNull('t.retiring_at')
+            ->where(static fn ($q) => $q->whereNull('t.company_site_id')->orWhere('t.initiator_id', $actor->id))
             ->where(static fn ($q) => $q->where('t.last_position', '>', 0)->orWhere('t.initiator_id', $actor->id))
             ->first(['t.*', 'm.muted', 'm.important', 'm.archived_at', 'm.manual_unread', 'm.read_position', 'm.unread_count']);
         abort_unless($record !== null, 404);
@@ -53,9 +55,7 @@ final class Conversations
                 return $existing;
             }
             $this->assertUnblocked($actor->id, $offer->owner_id);
-            $recent = DB::table('message_threads')->where('initiator_id', $actor->id)->where('created_at', '>=', now()->subHour())
-                ->limit(CommunicationSettings::get('starts_per_hour'))->pluck('id');
-            abort_if($recent->count() >= CommunicationSettings::get('starts_per_hour'), 429, 'Przekroczono limit nowych rozmów. Spróbuj później.');
+            $this->assertStartLimit($actor->id);
             $id = (string) Str::ulid();
             $time = now();
             $thread = DB::table('message_threads')->insertGetId(['public_id' => $id, 'listing_id' => $offer->id,
@@ -71,13 +71,29 @@ final class Conversations
     }
 
     /** @param list<string> $files */
-    public function send(stdClass $known, User $actor, string $key, string $text, ?int $reply, array $files): int
+    public function send(stdClass $known, User $actor, string $key, string $text, ?int $reply, array $files, ?User $operator = null): int
     {
         $text = trim($text);
         sort($files, SORT_STRING);
-        $hash = hash('sha256', json_encode([$text, $reply, $files], JSON_THROW_ON_ERROR));
+        $payload = [$text, $reply, $files];
+        if ($operator !== null) {
+            $payload[] = $operator->id;
+        }
+        $hash = hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
 
-        return DB::transaction(function () use ($known, $actor, $key, $text, $reply, $files, $hash): int {
+        return DB::transaction(function () use ($known, $actor, $key, $text, $reply, $files, $hash, $operator): int {
+            $site = null;
+            if ($known->company_site_id !== null) {
+                $site = DB::table('company_sites')->where('id', $known->company_site_id)->lockForUpdate()->first();
+                abort_unless($site && $site->owner_id === $known->owner_id, 409, 'Rozmowa została zamknięta.');
+                if ($operator !== null) {
+                    abort_unless($actor->id === $site->owner_id && CompanyAccess::permitted($site, $operator, 'messages'), 404);
+                } else {
+                    abort_unless($actor->id === $known->initiator_id, 404);
+                }
+            } else {
+                abort_if($operator !== null, 404);
+            }
             $peer = self::peer($known, $actor->id);
             $this->lockPair($actor->id, $peer);
             $thread = $this->lockThread($known->id);
@@ -87,6 +103,7 @@ final class Conversations
 
                 return (int) $existing->position;
             }
+            abort_if($thread->company_state === 'closed', 409, 'Rozmowa została zamknięta.');
             $this->assertUnblocked($actor->id, $peer);
             if ($text === '' && $files === []) {
                 throw ValidationException::withMessages(['body' => 'Wpisz wiadomość lub dodaj zdjęcie.']);
@@ -104,9 +121,12 @@ final class Conversations
             $time = now();
             $message = DB::table('messages')->insertGetId(['thread_id' => $thread->id, 'sender_id' => $actor->id, 'position' => $position,
                 'client_key' => $key, 'request_hash' => $hash, 'body_hash' => $bodyHash, 'body' => $text, 'reply_position' => $reply,
-                'flagged' => MessageRisk::warning($text), 'created_at' => $time]);
+                'flagged' => MessageRisk::warning($text), 'created_at' => $time, 'operator_id' => $operator?->id]);
             DB::table('message_attachments')->whereIn('public_id', $uploads)->update(['message_id' => $message]);
             $changes = ['last_position' => $position, 'activity_at' => $time];
+            if ($site && $operator) {
+                $changes['company_state'] = 'answered';
+            }
             if ($thread->first_reply_seconds === null && $thread->last_position > 0 && $actor->id === $thread->owner_id) {
                 $first = DB::table('messages')->where(['thread_id' => $thread->id, 'position' => 1])->value('created_at');
                 $changes['first_reply_seconds'] = max(0, $time->timestamp - strtotime($first));
@@ -118,7 +138,11 @@ final class Conversations
             $recipient->increment('unread_count', 1, ['activity_at' => $time, 'archived_at' => null]);
             $members->where('user_id', $actor->id)->update(['activity_at' => $time, 'archived_at' => null]);
             if (! $muted) {
-                $this->notify->record($peer, NotificationType::Message, "message:{$thread->id}:$position", $thread->public_id, position: $position);
+                if ($site && $operator === null) {
+                    $this->notify->record($peer, NotificationType::CompanyInquiry, "company-message:{$thread->id}:$position", $site->public_id, position: $position);
+                } else {
+                    $this->notify->record($peer, NotificationType::Message, "message:{$thread->id}:$position", $thread->public_id, position: $position);
+                }
             }
 
             return $position;
@@ -140,6 +164,11 @@ final class Conversations
                 ->where('position', '>', $through)->count();
             $members->update(['read_position' => $through, 'unread_count' => $unread, 'manual_unread' => false]);
             $this->notify->readThrough($actor->id, $thread->public_id, $through);
+            if ($thread->company_site_id !== null && $thread->owner_id === $actor->id) {
+                DB::table('notifications')->where(['user_id' => $actor->id, 'type' => NotificationType::CompanyInquiry->value])
+                    ->where('event_key', 'like', "company-message:{$thread->id}:%")->where('event_position', '<=', $through)
+                    ->whereNull('read_at')->update(['read_at' => now(), 'mail_due_at' => null]);
+            }
         }, 3);
     }
 
@@ -181,6 +210,13 @@ final class Conversations
             $this->lockPair($actor->id, $id, requirePeer: false);
             DB::table('message_blocks')->where(['user_id' => $actor->id, 'peer_id' => $id])->delete();
         }, 3);
+    }
+
+    public function assertStartLimit(int $actor): void
+    {
+        $limit = CommunicationSettings::get('starts_per_hour');
+        $recent = DB::table('message_threads')->where('initiator_id', $actor)->where('created_at', '>=', now()->subHour())->limit($limit)->pluck('id');
+        abort_if($recent->count() >= $limit, 429, 'Przekroczono limit nowych rozmów. Spróbuj później.');
     }
 
     public function lockPair(int $actor, int $other, bool $requirePeer = true): void

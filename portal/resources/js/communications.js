@@ -116,7 +116,7 @@ function bubble(item) {
     const actions = element('div','','message-bubble-actions');
     if (composer) actions.append(button('Odpowiedz','reply'));
     if (item.text) actions.append(button('Kopiuj','copy'));
-    if (!item.mine) {
+    if (!item.mine && thread.dataset.report) {
         const report = new URL(thread.dataset.report);
         report.searchParams.set('position', item.position);
         actions.append(link('Zgłoś wiadomość', report.href));

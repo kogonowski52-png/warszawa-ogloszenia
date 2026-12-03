@@ -10,3 +10,10 @@
 | P2 | Eksport dużej liczby wiadomości korzysta z porcjowanej odpowiedzi HTTP i podlega limitowi wykonania na hostingu. | Przed publikacją zweryfikować proces dostępu do większych zbiorów i procedurę usuwania danych osobowych z treści i kopii. |
 
 [Pomiary wyszukiwarki](SEARCH_BENCHMARK.md) · [Dane lokalizacyjne](LOCATION_DATA_SOURCES.md) · [Diagnostyka hostingu](HOSTING_DIAGNOSTICS.md)
+
+## Etap 08
+
+- Warunki konta AZ.pl, rzeczywiste limity MySQL i CRON oraz kompatybilność FTPS i phpMyAdmin wymagają sprawdzenia na odizolowanej instalacji dostawcy. Wyniki CI mierzą kontrolowane środowisko.
+- Aktualność TERYT, precyzja punktów referencyjnych i pomiary wydajności wyszukiwarki Etapu 06 pozostają otwarte. [Źródła](LOCATION_DATA_SOURCES.md) · [Benchmark ofert](SEARCH_BENCHMARK.md)
+- Integracje CEIDG, KRS i REGON zależą od warunków dostępu i analizy podstaw prawnych. Weryfikacja Etapu 08 ma ścieżkę ręczną.
+- Dowód wykonania usługi, automatyczne płatności i emisja sponsorowana wymagają źródeł i procesów kolejnych etapów. [Wiarygodność opinii](REVIEW_VERIFICATION.md) · [Pakiety](COMPANY_ENTITLEMENTS.md)

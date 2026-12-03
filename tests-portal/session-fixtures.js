@@ -4,7 +4,7 @@ import { promisify } from 'node:util';
 
 const command = promisify(execFile);
 
-export async function mailLink(request, email, title) {
+export async function mailLink(request, email, title, kind = 'account') {
   const mailbox = process.env.STAGE05_MAIL_URL;
   const container = process.env.STAGE05_WEB_CONTAINER;
   let messageId;
@@ -18,7 +18,10 @@ export async function mailLink(request, email, title) {
   }, { timeout: 20_000, intervals: [300, 650, 1200] }).toBe(true);
   const response = await request.get(`${mailbox}/api/v1/message/${messageId}`);
   const message = await response.json();
-  const url = message.Text.match(/https:\/\/127\.0\.0\.1:[0-9]+\/ogloszenia\/potwierdzenie\/[a-z-]+\/[A-Z0-9]{26}#[a-zA-Z0-9]{48}/)?.[0];
+  const pattern = kind === 'company'
+    ? /https:\/\/127\.0\.0\.1:[0-9]+\/ogloszenia\/zaproszenie-firmowe\/[A-Z0-9]{26}#[a-zA-Z0-9]{48}/
+    : /https:\/\/127\.0\.0\.1:[0-9]+\/ogloszenia\/potwierdzenie\/[a-z-]+\/[A-Z0-9]{26}#[a-zA-Z0-9]{48}/;
+  const url = message.Text.match(pattern)?.[0];
   expect(Boolean(url)).toBe(true);
   expect(message.HTML.includes('Warszawa Usługi')).toBe(true);
   return url;
