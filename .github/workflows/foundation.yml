@@ -36,6 +36,7 @@ jobs:
         run: docker run --rm -v "$PWD/portal:/app:ro" -w /app composer:2 audit --locked
       - name: Sprawdź Laravel, migracje, paczkę i instalację Apache
         run: |
+          set -o pipefail
           if bash scripts/stage07.sh 2>&1 | tee "$RUNNER_TEMP/etap-07.log"; then
             exit 0
           fi
