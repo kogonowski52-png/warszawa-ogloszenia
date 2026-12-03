@@ -12,7 +12,7 @@
 <x-layouts.public :title="$site->name.' · '.($locations[$site->location_id] ?? 'Warszawa')" :canonical="$companyUrl"
         :description="\Illuminate\Support\Str::limit($data['description'] ?? '',155)" :image="$brandImage" :noindex="request()->hasAny(['opinie','projekt'])">
     <div class="wrap page company-profile">
-        <nav class="crumbs" aria-label="Okruszki"><a href="{{ route('home') }}">Start</a><a href="{{ route('companies.index') }}">Firmy</a><span aria-current="page">{{ $site->name }}</span></nav>
+        <x-ui.breadcrumb :label="$site->name" :parents="['Firmy'=>route('companies.index')]" />
         <header @class(['company-hero','company-extended'=>$extended])>
             @if($brandImage)<img class="company-cover" src="{{ $brandImage }}" width="1280" height="320" alt="">@endif
             <div class="company-identity">

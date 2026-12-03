@@ -35,7 +35,7 @@ Oceny zbiorcze wynikają z opublikowanych opinii. „Kontakt przez portal” wyn
 | Instalacja i aktualizacja | Czysty import oraz aktualizacja wcześniejszych schematów na MySQL 8.0.46 i 8.4.13. Sprawdzono pustą instalację, zachowanie danych i odpowiedzi 403 lub 404 dla prywatnych ścieżek i CRON przez HTTP. |
 | Analiza statyczna i zależności | PHP lint, Pint, Larastan i Composer validate. Audyty npm wykazały 0 podatności. Lokalny Composer audit wymagał niedostępnego endpointu Packagist. Wynik GitHub Actions jest dostępny w PR. |
 
-Podczas prób poprawiono poziome przewijanie menu przy 320 px, adres powrotu do formularza po wczytaniu prywatnego zdjęcia i zapytanie SQL liczące zdjęcia realizacji. Przegląd objął oba warianty wizytówki, karty katalogu, formularze i panele na rzeczywistych zrzutach. [Galeria](../artifacts/companies/README.md) · [PR #7 i kontrole](https://github.com/kogonowski52-png/warszawa-ogloszenia/pull/7/checks)
+Podczas prób poprawiono poziome przewijanie menu przy 320 px, odstępy na ścieżce nawigacji, adres powrotu do formularza po wczytaniu prywatnego zdjęcia i zapytanie SQL liczące zdjęcia realizacji. Przegląd objął oba warianty wizytówki, karty katalogu, formularze i panele na rzeczywistych zrzutach. [Galeria](../artifacts/companies/README.md) · [PR #7 i kontrole](https://github.com/kogonowski52-png/warszawa-ogloszenia/pull/7/checks)
 
 ## Wydajność
 

@@ -1,7 +1,7 @@
 <x-layouts.public :title="$fields['title'].' · '.$site->name" :canonical="route('companies.detail',[\App\Modules\Companies\CompanyData::slug($site),$item->public_id])"
         :description="\Illuminate\Support\Str::limit($fields['description'] ?? '',155)">
     <div class="wrap page company-profile">
-        <nav class="crumbs" aria-label="Okruszki"><a href="{{ route('companies.index') }}">Firmy</a><a href="{{ \App\Modules\Companies\CompanyData::url($site) }}">{{ $site->name }}</a><span aria-current="page">{{ $fields['title'] }}</span></nav>
+        <x-ui.breadcrumb :label="$fields['title']" :parents="['Firmy'=>route('companies.index'),$site->name=>\App\Modules\Companies\CompanyData::url($site)]" />
         <section class="panel company-panel company-detail">
             <div class="section-head"><div><h1>{{ $fields['title'] }}</h1>
                 <p class="meta">{{ $locations[$fields['location_id'] ?? 0] ?? '' }} {{ $fields['completed_on'] ?? '' }}</p></div>

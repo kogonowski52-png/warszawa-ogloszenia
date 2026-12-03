@@ -1,6 +1,6 @@
 <x-layouts.public :title="$title" :canonical="$canonical" :noindex="$noindex" description="Znajdź warszawskie firmy. Porównaj usługi, realizacje i opinie klientów.">
     <div class="wrap page companies-directory">
-        <nav class="crumbs" aria-label="Okruszki"><a href="{{ route('home') }}">Start</a><span aria-current="page">Firmy</span></nav>
+        <x-ui.breadcrumb label="Firmy" />
         <div class="company-directory-head">
             <div><h1>{{ $title }}</h1><p class="meta">Usługi, realizacje i opinie o firmach z Warszawy i okolic.</p></div>
             <x-ui.button :href="route('business.index')" secondary>Panel firmy</x-ui.button>
