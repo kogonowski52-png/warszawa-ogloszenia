@@ -35,7 +35,34 @@ jobs:
       - name: Audyt zależności Composer
         run: docker run --rm -v "$PWD/portal:/app:ro" -w /app composer:2 audit --locked
       - name: Sprawdź Laravel, migracje, paczkę i instalację Apache
-        run: bash scripts/stage07.sh
+        run: |
+          if bash scripts/stage07.sh 2>&1 | tee "$RUNNER_TEMP/etap-07.log"; then
+            exit 0
+          fi
+          node --input-type=module <<'JS'
+          import { existsSync, readdirSync, readFileSync } from 'node:fs';
+          const log = readFileSync(process.env.RUNNER_TEMP + '/etap-07.log', 'utf8');
+          const phase = log.split('\n').filter(line => /^=== [\w ,/()-]+ ===$/.test(line)).at(-1) ?? 'Uruchomienie skryptu';
+          console.log('::error title=Przebieg Etapu 07::' + phase);
+          const root = 'test-results-stage07';
+          if (existsSync(root)) {
+            for (const file of readdirSync(root).filter(name => /^playwright.*\.json$/.test(name))) {
+              const { suites, stats } = JSON.parse(readFileSync(root + '/' + file, 'utf8'));
+              if (!stats?.unexpected) continue;
+              const visit = ({ specs = [], suites = [] }) => {
+                for (const spec of specs.filter(item => !item.ok)) {
+                  const errors = spec.tests.flatMap(test => test.results.flatMap(result => result.errors));
+                  const message = errors[0]?.message?.replace(/\x1b\[[0-9;]*m/g, '').split('\n').filter(line => line.trim()).slice(0, 7).join(' ') ?? '';
+                  const safe = message.replace(/https?:\/\/[^\s]+/g, '[URL]').replace(/%/g, '%25').replace(/\r/g, '%0D');
+                  console.log(`::error file=${spec.file},line=${spec.line}::${spec.title} · ${safe}`);
+                }
+                suites.forEach(visit);
+              };
+              suites.forEach(visit);
+            }
+          }
+          JS
+          exit 1
       - name: Zachowaj paczkę i dowody testów
         if: always()
         uses: actions/upload-artifact@v6
