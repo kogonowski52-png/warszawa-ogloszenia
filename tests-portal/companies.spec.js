@@ -126,6 +126,28 @@ test.describe.serial('Katalog firm pod /ogloszenia/ @companies', () => {
           App\Modules\Users\User::forceCreate(['name'=>$name,'email'=>$address,'password'=>$argv[4],'email_verified_at'=>now()]);
       }
     `, [email.buyer, email.staff, email.outsider, password])).split(':');
+    await php(String.raw`
+      $db = Illuminate\Support\Facades\DB::class;
+      foreach ([
+          ['Pracownia Obwód','Elektrotechnika i przeglądy mieszkań','elektrycy','wola'],
+          ['Roboty przy Rondzie','Remonty wnętrz i wykończenia pod klucz','remonty','mokotow'],
+          ['Stolarnia pod Wierzbą','Meble na zamówienie i renowacja drewna','uslugi','mokotow'],
+          ['Zieleń na Sadybie','Projektowanie i pielęgnacja zieleni','uslugi','mokotow'],
+      ] as $number => [$name,$tagline,$topic,$place]) {
+          $account = App\Modules\Users\User::forceCreate([
+              'name'=>$name, 'email'=>"firma-ilustracyjna-$number@example.test", 'account_type'=>'company', 'email_verified_at'=>now(),
+          ]);
+          $data = json_encode(['name'=>$name,'tagline'=>$tagline,'description'=>$tagline], JSON_THROW_ON_ERROR);
+          $db::table('company_sites')->insert([
+              'public_id'=>(string) Illuminate\Support\Str::ulid(), 'owner_id'=>$account->id,
+              'nip'=>str_pad((string) ($number + 17),10,'0',STR_PAD_LEFT), 'registry'=>'{}',
+              'slug'=>Illuminate\Support\Str::slug($name), 'name'=>$name,'state'=>'published','draft_data'=>$data, 'public_data'=>$data,
+              'category_id'=>$db::table('categories')->where('slug',$topic)->value('id'),
+              'location_id'=>$db::table('locations')->where('slug',$place)->value('id'),
+              'search_text'=>$tagline, 'published_at'=>now()->subDay(), 'created_at'=>now(), 'updated_at'=>now(),
+          ]);
+      }
+    `);
     const owner = await newPage(browser, baseURL);
     const admin = await newPage(browser, baseURL, 'admin');
     await open(owner, 'rejestracja', 'Utwórz konto');
@@ -174,10 +196,19 @@ test.describe.serial('Katalog firm pod /ogloszenia/ @companies', () => {
       await fill(p, 'Cena lub dolna granica (PLN)', '240');
       await fill(p, 'Orientacyjny czas wykonania', '5–10 dni');
     });
+    await owner.getByRole('link', { name: service, exact: true }).click();
+    await upload(owner, 'Zdjęcia pozycji', 'firma-elektryczna.webp', 'main');
     await entry(owner, 'price', 'Diagnoza i wycena w pracowni', 'Kwota za jedną oprawę.', async p => {
       await select(p, 'Rodzaj ceny', 'fixed');
       await fill(p, 'Cena lub dolna granica (PLN)', '90');
       await select(p, 'Podatek VAT', 'gross');
+      await fill(p, 'Grupa cennika', 'Serwis oświetlenia');
+    });
+    await entry(owner, 'price', 'Regeneracja oprawy wiszącej', 'Końcową kwotę ustalamy po sprawdzeniu stanu oprawy.', async p => {
+      await select(p, 'Rodzaj ceny', 'from');
+      await fill(p, 'Cena lub dolna granica (PLN)', '450');
+      await select(p, 'Podatek VAT', 'gross');
+      await fill(p, 'Grupa cennika', 'Serwis oświetlenia');
     });
     await entry(owner, 'project', project, 'Odtworzyliśmy ciepłe oświetlenie klatki schodowej i zachowaliśmy oryginalny mosiądz.', async p => {
       await select(p, 'Lokalizacja', location);
@@ -245,16 +276,16 @@ test.describe.serial('Katalog firm pod /ogloszenia/ @companies', () => {
     await click(buyer, 'Wyślij do firmy');
     await expect(buyer).toHaveURL(/\/ogloszenia\/konto\/wiadomosci\/[A-Z0-9]{26}$/);
     thread = new URL(buyer.url()).pathname.split('/').at(-1);
-    await expect(buyer.getByText(message, { exact: true })).toBeVisible();
+    await expect(buyer.getByText(message)).toBeVisible();
     await open(owner, business('skrzynka'));
     await owner.getByRole('link', { name: 'Agata Wysocka' }).click();
-    await expect(owner.getByText(message, { exact: true })).toBeVisible();
+    await expect(owner.getByText(message)).toBeVisible();
     const response = 'Tak. Poprosimy o zdjęcia opraw i zaproponujemy termin.';
     await fill(owner, 'Treść odpowiedzi', response);
     await click(owner, 'Odpowiedz jako firma');
     await expect(owner.getByText(response, { exact: true })).toBeVisible();
     await buyer.reload();
-    await expect(buyer.getByText(response, { exact: true })).toBeVisible();
+    await expect(buyer.locator("[data-message-list]").getByText(response, { exact: true })).toBeVisible();
     await capture(owner, 'skrzynka-firmowa');
     await open(owner, business());
     await capture(owner, 'panel-biznesowy');

@@ -42,7 +42,8 @@ final class CompanyPublic
         $criteria = $this->catalog->criteria($request, $category, $location);
         $filters = Arr::except($criteria['filters'], ['page']);
         $rows = $this->catalog->matching($criteria)->select('c.id', 'c.public_id', 'c.slug', 'c.name', 'c.location_id', 'c.category_id',
-            'c.verified_until', 'c.rating_count', 'c.rating_total', 'c.has_portfolio')->simplePaginate(18)->appends($filters);
+            'c.verified_until', 'c.rating_count', 'c.rating_total', 'c.has_portfolio')
+            ->selectRaw("JSON_UNQUOTE(JSON_EXTRACT(c.public_data, '$.tagline')) AS tagline")->simplePaginate(18)->appends($filters);
         $logos = DB::table('company_assets')->whereIn('company_id', array_column($rows->items(), 'id'))->where('kind', 'logo')
             ->whereNotNull('published_at')->get(['company_id', 'public_id'])->keyBy('company_id');
         $canonical = $this->catalog->landing($criteria['category'], $criteria['location']);
@@ -57,7 +58,9 @@ final class CompanyPublic
             : [52.22968, 21.01223];
         $mapOptions = MapSettings::client();
         $noindex = $rows->isEmpty() || $request->has('page') || Arr::except($filters, ['kategoria', 'lokalizacja']) !== []
-            || (($category === null && $location === null) && $filters !== []);
+            || (($category === null && $location === null) && $filters !== [])
+            || ($criteria['category'] !== null && ! $criteria['category']->seo_indexable)
+            || ($criteria['location'] !== null && ! $criteria['location']->seo_indexable);
 
         return view('companies.directory', compact('rows', 'logos', 'title', 'canonical', 'filters', 'locationNames', 'categories',
             'places', 'mode', 'origin', 'mapOptions', 'noindex'));
@@ -109,9 +112,9 @@ final class CompanyPublic
         $locations = CompanyData::locations();
         $categoryNames = CompanyData::categories();
         $available = $request->user() && DB::table('company_favorites')->where(['company_id' => $site->id, 'user_id' => $request->user()->id])->exists();
-        $listings = Listing::publicCatalog()->where(static fn ($q) => $q->where('company_site_id', $site->id)
+        $listings = Listing::publicCatalog()->where('owner_id', $site->owner_id)->where(static fn ($q) => $q->where('company_site_id', $site->id)
             ->orWhere(static fn ($legacy) => $legacy->whereNull('company_site_id')->where('company_id', $site->profile_user_id)
-                ->whereNotNull('company_id')->where('owner_id', $site->owner_id)))->orderByDesc('published_at')->limit(6)->get();
+                ->whereNotNull('company_id')))->orderByDesc('published_at')->limit(6)->get();
         $related = CompanyData::publicQuery()->where('c.category_id', $site->category_id)->where('c.location_id', $site->location_id)
             ->where('c.id', '<>', $site->id)->select('c.slug', 'c.public_id', 'c.name')->orderByDesc('c.rating_rank')->limit(3)->get();
         $verified = $site->verified_until && $site->verified_until > now()->toDateTimeString();

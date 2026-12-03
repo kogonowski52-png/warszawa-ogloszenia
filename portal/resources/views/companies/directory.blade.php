@@ -56,6 +56,7 @@
                         <div><h2><a href="{{ \App\Modules\Companies\CompanyData::url($item) }}">{{ $item->name }}</a></h2>
                             <p class="meta">{{ $locationNames[$item->location_id] ?? '' }} @if($item->category_id && ($node = $categories->firstWhere('id',$item->category_id))) · {{ $node->name }}@endif</p></div>
                     </div>
+                    @if($item->tagline)<p class="company-card-description">{{ $item->tagline }}</p>@endif
                     <div class="company-card-foot">
                         <span class="company-score"><x-ui.icon name="star" :size="16" /> {{ $item->rating_count ? number_format($item->rating_total/$item->rating_count,1,',','').' · '.$item->rating_count.' opinii' : 'Bez ocen' }}</span>
                         @if($item->verified_until && $item->verified_until > now()->toDateTimeString())<span class="company-verified">Zweryfikowana</span>@endif

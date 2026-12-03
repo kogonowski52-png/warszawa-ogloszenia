@@ -118,7 +118,7 @@ final class CompanyCatalog
 
     private static function scopeOffers(Builder $query): Builder
     {
-        return $query->where(static fn ($links) => $links->whereColumn('listings.company_site_id', 'c.id')->orWhere(static fn ($legacy) => $legacy
+        return $query->whereColumn('listings.owner_id', 'c.owner_id')->where(static fn ($links) => $links->whereColumn('listings.company_site_id', 'c.id')->orWhere(static fn ($legacy) => $legacy
             ->whereNull('listings.company_site_id')->whereColumn('listings.company_id', 'c.profile_user_id')->whereColumn('c.owner_id', 'c.profile_user_id')));
     }
 

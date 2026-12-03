@@ -28,7 +28,14 @@ final class CompanyProfileRequest extends FormRequest
                 'address' => ['nullable', 'string', 'max:160'], 'show_address' => ['nullable', 'boolean'],
                 'lat' => ['nullable', 'required_with:lng', 'numeric', 'between:-90,90'], 'lng' => ['nullable', 'required_with:lat', 'numeric', 'between:-180,180']],
             5 => ['phone' => ['nullable', 'regex:/\A\+?[0-9]{9,15}\z/'], 'email' => ['nullable', 'email:rfc', 'max:254'],
-                'website' => ['nullable', 'url:https,http', 'max:350'], 'social' => ['nullable', 'url:https', 'max:350']],
+                'website' => ['nullable', 'url:https,http', 'max:350'],
+                'social' => ['bail', 'nullable', 'url:https', 'max:350', static function (string $attribute, string $url, \Closure $fail): void {
+                    $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+                    $host = preg_replace('/\A(?:www\.|m\.)/', '', $host);
+                    if (! in_array($host, ['facebook.com', 'instagram.com', 'linkedin.com', 'youtube.com', 'tiktok.com', 'x.com'], true)) {
+                        $fail('Podaj link do profilu w obsługiwanym serwisie społecznościowym.');
+                    }
+                }]],
             7 => ['description' => ['required', 'string', 'min:30', 'max:7000']],
             9 => ['hours_mode' => ['nullable', Rule::in(array_keys(CompanyHours::MODES))], 'weekly' => ['nullable', 'array:1,2,3,4,5,6,7'],
                 'weekly.*' => ['nullable', 'string', 'max:55'], 'holidays' => ['nullable', 'list', 'max:12'],
