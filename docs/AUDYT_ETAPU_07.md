@@ -42,6 +42,7 @@ Portal utrzymuje Laravel 13, PHP 8.4, MySQL, Blade i Vite. Publiczny Apache serw
 
 ## Wykryte problemy i ograniczenia
 
+- Kontrola GitHub Actions ujawniła, że opóźnione zdarzenie zamknięcia megamenu mogło przenieść fokus z aktywnego pola wyszukiwania. Poprawka zawsze zachowuje fokus, który użytkownik zdążył przenieść na inny element. Test regresji odtwarza tę kolejność przed sprawdzeniem podpowiedzi i nawigacji klawiaturą.
 - Niezależny kursor odczytu usuwa przedwczesne potwierdzenie po wysłaniu własnego tekstu. Utrata odpowiedzi po zapisie zachowuje tę samą próbę, a kolejny odczyt potwierdza zapis.
 - Powtarzany koszt FULLTEXT ograniczono przez jednorazowe wyznaczenie pasujących wątków w obrębie konta. Mediana wyszukiwania frazy testowej przy milionie wiadomości spadła z 3,15 s do około 214 ms.
 - Przyjęcie e-maila przez serwer SMTP to wynik transportu. Niejednoznaczny wynik widać na monitorze kolejki i podlega weryfikacji z dostawcą. Prawdziwy SMTP i harmonogram AZ.pl wymagają próby.

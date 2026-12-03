@@ -122,7 +122,10 @@ if (menuToggle) {
             target.textContent = 'Menu jest chwilowo niedostępne. Poniżej znajduje się odnośnik do katalogu.';
         }
     });
-    dialog.addEventListener('close', () => menuToggle.focus());
+    dialog.addEventListener('close', () => {
+        const focused = document.activeElement;
+        if (focused === document.body || dialog.contains(focused)) menuToggle.focus();
+    });
     dialog.querySelector('[data-menu-close]').addEventListener('click', () => dialog.close());
 }
 
