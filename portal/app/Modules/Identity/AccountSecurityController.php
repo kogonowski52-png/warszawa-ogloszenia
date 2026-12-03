@@ -10,7 +10,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\LazyCollection;
 use Illuminate\Validation\ValidationException;
+use stdClass;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class AccountSecurityController
@@ -105,6 +107,14 @@ final class AccountSecurityController
             'firma' => $user->company?->only(['name', 'nip', 'regon', 'address', 'postal_code', 'city', 'contact_name', 'contact_email', 'contact_phone', 'verification_status']),
             'zgody' => DB::table('user_consents')->where('user_id', $user->id)->orderBy('id')->select('kind', 'granted', 'document_version', 'occurred_at'),
             'oferty' => DB::table('listings')->where('owner_id', $user->id)->orderBy('id')->select('public_id', 'title', 'description', 'status', 'price_grosze', 'published_at'),
+            'wiadomosci_wyslane' => $this->exportPage(DB::table('messages as m')->join('message_threads as t', 't.id', '=', 'm.thread_id')
+                ->where('m.sender_id', $user->id)->whereNull('t.retiring_at')
+                ->select('t.public_id as rozmowa', 'm.position', 'm.body', 'm.created_at', 'm.reply_position'), 'm.id'),
+            'rozmowy' => $this->exportPage(DB::table('message_members as m')->join('message_threads as t', 't.id', '=', 'm.thread_id')
+                ->where('m.user_id', $user->id)->whereNull('t.retiring_at')
+                ->select('t.public_id', 't.created_at', 'm.archived_at', 'm.muted', 'm.important', 'm.read_position'), 'm.thread_id'),
+            'powiadomienia' => $this->exportPage(DB::table('notifications')->where('user_id', $user->id)->select('type', 'label', 'created_at', 'read_at'), 'id'),
+            'preferencje_powiadomien' => DB::table('notification_preferences')->where('user_id', $user->id)->orderBy('topic')->select('topic', 'in_app', 'email'),
         ];
 
         return response()->streamDownload(static function () use ($data): void {
@@ -112,10 +122,11 @@ final class AccountSecurityController
             $separator = '';
             foreach ($data as $name => $section) {
                 echo $separator.json_encode($name, JSON_THROW_ON_ERROR).':';
-                if ($section instanceof Builder) {
+                if ($section instanceof Builder || $section instanceof LazyCollection) {
                     echo '[';
                     $joiner = '';
-                    foreach ($section->cursor() as $row) {
+                    $rows = $section instanceof Builder ? $section->cursor() : $section;
+                    foreach ($rows as $row) {
                         echo $joiner.json_encode($row, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
                         $joiner = ',';
                     }
@@ -129,6 +140,18 @@ final class AccountSecurityController
         }, 'warszawa-uslugi-moje-dane.json', ['Content-Type' => 'application/json; charset=UTF-8']);
     }
 
+    /** @return LazyCollection<int,stdClass> */
+    private function exportPage(Builder $query, string $key): LazyCollection
+    {
+        return $query->addSelect($key.' as export_cursor')->lazyById(250, $key, 'export_cursor')
+            ->map(static function (stdClass $row): stdClass {
+                $fields = clone $row;
+                unset($fields->export_cursor);
+
+                return $fields;
+            });
+    }
+
     public function close(Request $request, ProfileImages $images): RedirectResponse
     {
         $request->validate(['confirm_close' => ['accepted']]);
@@ -137,9 +160,10 @@ final class AccountSecurityController
             abort_if($user->hasPermission('portal-admin') || $user->isSuperadmin(), 403);
             $previousEmail = $user->email;
             $keys = [$user->profile?->avatar_key, $user->company?->logo_key];
-            foreach (['user_profiles', 'company_profiles', 'oauth_identities', 'account_tokens', 'recovery_codes', 'role_user', 'permission_user', 'saved_searches'] as $table) {
+            foreach (['user_profiles', 'company_profiles', 'oauth_identities', 'account_tokens', 'recovery_codes', 'role_user', 'permission_user', 'saved_searches', 'notification_preferences', 'message_templates', 'message_blocks'] as $table) {
                 DB::table($table)->where('user_id', $user->id)->delete();
             }
+            DB::table('notifications')->where('user_id', $user->id)->whereNotNull('mail_due_at')->update(['mail_due_at' => null]);
             $listings = DB::table('listings')->where('owner_id', $user->id);
             $toArchive = (clone $listings)->whereNotIn('status', ['archived', 'deleted']);
             DB::table('listing_events')->insertUsing(

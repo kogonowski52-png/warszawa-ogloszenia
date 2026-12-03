@@ -1,8 +1,8 @@
-@props(['title', 'canonical' => null, 'description' => null, 'image' => null, 'noindex' => false])
+@props(['title', 'canonical' => null, 'description' => null, 'image' => null, 'noindex' => false, 'bodyClass' => ''])
 <!doctype html>
 <html lang="pl">
 <head><x-layouts.head :title="$title" :canonical="$canonical" :description="$description" :image="$image" :noindex="$noindex" /></head>
-<body class="public-body">
+<body @class(['public-body', $bodyClass])>
     <a class="skip" href="#tresc">Przejdź do treści</a>
     <x-site.header />
     <main id="tresc" tabindex="-1">

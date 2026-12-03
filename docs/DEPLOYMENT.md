@@ -58,3 +58,7 @@ Próba wydania uruchamia serwer z plików rozpakowanej paczki. Upload, moderacj�
 ## Paczka Etapu 06
 
 Artefakt `warszawa-uslugi-etap-06` zawiera testowy ZIP, SHA-256, samodzielny SQL aktualizacji i wyniki testów. ZIP rozszerza instalator o dane referencyjne, konfigurację map oraz instrukcję przetwarzania zapisanych wyszukiwań. Próba wykonuje czysty import oraz etapowane przejście bazy na MySQL 8.0 i 8.4. [Instalacja](INSTALLATION_AZ_PL.md) · [Aktualizacja](UPGRADE_STAGE_05_TO_06.md)
+
+## Etap 07 · Aktualizacja komunikacji
+
+Workflow **Fundament Laravel** przygotowuje ZIP z pełnym `install.sql`, przyrostowym `upgrade-06-to-07.sql` i SHA-256. Kopia istniejącego portalu obejmuje bazę, `.env`, znaczniki instalacji i cały prywatny `storage`, w tym obrazy rozmów. Przy aktualizacji utrzymaj osobno główny docroot i pliki publiczne w `/ogloszenia/`. CRON korzysta z istniejącego prywatnego wejścia CLI, a klient pobiera zmiany zwykłym HTTPS. Próby wykorzystują Apache, MySQL i Mailpit, a zgodność z pakietem AZ.pl wymaga oddzielnej weryfikacji. [Instalacja](INSTALLATION_AZ_PL.md) · [Aktualizacja i wycofanie](UPGRADE_STAGE_06_TO_07.md) · [Obsługa kolejki](NOTIFICATION_QUEUE.md)

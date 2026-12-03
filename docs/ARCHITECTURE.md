@@ -110,3 +110,23 @@ Ulubione gościa są związane z sesją i scalane przy logowaniu. Statystyki ofe
 Moduł Catalog korzysta z istniejących tabel `categories` i `locations`. Rozszerza je o wskazania do wiarygodnych źródeł, przekierowania, atrybuty, słowniki i ustawienia nawigacji. Rdzeń reguł Etapu 05 składa istniejące definicje z przypisaniami katalogu. Zmiany polityk płatności nadal przechodzą osobną ścieżkę uprawnień. [Kategorie](CATEGORIES.md) · [Lokalizacje](LOCATIONS.md)
 
 Search używa projekcji FULLTEXT i typowanych parametrów. Publiczny warunek pozostaje w rekordzie oferty, więc indeks pomocniczy nie nadaje widoczności. Ten sam obiekt kryteriów zasila listę, mapę i alerty. Przeglądarka porusza mapą Leaflet i pobiera tylko prostokąt. Odświeżanie indeksu, retencja raportów i alerty pracują w krótkim prywatnym CRON razem z kolejką. [Silnik](SEARCH_ENGINE.md) · [Mapa](MAP_INTEGRATION.md) · [Zapisy](SAVED_SEARCHES.md)
+
+## Etap 07 · Komunikacja i powiadomienia
+
+`Messaging` obsługuje rozmowy z kontekstem oferty, członkostwo i prywatne pliki. Kontroler używa tras Blade, JSON zmiennej historii i potwierdzeń. Transport HTTPS jest wymienny na przyszłym etapie, ponieważ główny stan wynika z pozycji wiadomości w bazie i aktualizacji kursora. Wątek ma stabilny publiczny identyfikator oraz oddzielne klucze oferty, właściciela, inicjatora i firmy. Dalszy kontekst zlecenia, oferty wykonawcy, obsługi klienta lub kampanii będzie korzystał z jawnej relacji domenowej i własnej polityki członkostwa.
+
+```mermaid
+flowchart LR
+  A[Blade i przeglądarka] -->|HTTPS /ogloszenia/| B[Kontrolery i uwierzytelnianie]
+  B --> C[Messaging]
+  C --> D[(MySQL)]
+  C --> E[Prywatne warianty WebP]
+  B --> F[Notifications]
+  C --> F
+  F --> D
+  G[Krótki CRON CLI] --> F
+  G --> D
+  G --> H[SMTP]
+```
+
+`Notifications` ma wspólny kontrakt typu, klucza źródła i decyzji preferencji. Dane z ogłoszeń, zapisanych wyszukiwań, bezpieczeństwa i administracji zapisują zdarzenia idempotentne. Skrzynka użytkownika korzysta z chronionych odczytów, a CRON z harmonogramu i kolejki bazodanowej. Produkcja zachowuje file cache, PHP, MySQL i SMTP. [Komunikator](MESSAGING.md) · [Kolejka](NOTIFICATION_QUEUE.md) · [ERD](DATABASE.md#erd-etapu-07)

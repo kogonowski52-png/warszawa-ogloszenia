@@ -1,0 +1,432 @@
+{
+    "php": "8.4.28",
+    "mysql": "8.4.13",
+    "results": [
+        {
+            "rows": 10000,
+            "ingest_ms": 674.5,
+            "last_id": 10000,
+            "scenarios": {
+                "skrzynka": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 17.3,
+                        "sql_ms": 8.23,
+                        "queries": 7,
+                        "cpu_ms": 8.87,
+                        "peak_mib": 32,
+                        "response_bytes": 29120
+                    },
+                    "max_ms": 121.3,
+                    "p95_ms": 76.44
+                },
+                "rozmowa": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 27.88,
+                        "sql_ms": 12.14,
+                        "queries": 17,
+                        "cpu_ms": 15.91,
+                        "peak_mib": 32,
+                        "response_bytes": 43131
+                    },
+                    "max_ms": 57.88,
+                    "p95_ms": 44.97
+                },
+                "odswiezanie": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 8.86,
+                        "sql_ms": 5.85,
+                        "queries": 7,
+                        "cpu_ms": 3.47,
+                        "peak_mib": 32,
+                        "response_bytes": 488
+                    },
+                    "max_ms": 22.55,
+                    "p95_ms": 15.16
+                },
+                "wysylanie": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 12.88,
+                        "sql_ms": 7.82,
+                        "queries": 18,
+                        "cpu_ms": 5.79,
+                        "peak_mib": 34,
+                        "response_bytes": 15
+                    },
+                    "max_ms": 56.8,
+                    "p95_ms": 29.49
+                },
+                "liczniki": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 2.73,
+                        "sql_ms": 1.27,
+                        "queries": 3,
+                        "cpu_ms": 1.71,
+                        "peak_mib": 34,
+                        "response_bytes": 37
+                    },
+                    "max_ms": 4.49,
+                    "p95_ms": 4.21
+                },
+                "powiadomienia": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 14.04,
+                        "sql_ms": 2.25,
+                        "queries": 5,
+                        "cpu_ms": 11.06,
+                        "peak_mib": 36,
+                        "response_bytes": 41603
+                    },
+                    "max_ms": 29.04,
+                    "p95_ms": 22.92
+                },
+                "szukanie": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 14.59,
+                        "sql_ms": 6.45,
+                        "queries": 7,
+                        "cpu_ms": 8.99,
+                        "peak_mib": 36,
+                        "response_bytes": 29445
+                    },
+                    "max_ms": 21.09,
+                    "p95_ms": 18.84
+                }
+            },
+            "plans": {
+                "cursor": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "messages",
+                            "partitions": null,
+                            "type": "range",
+                            "possible_keys": "message_position,message_idempotency,message_unread_range",
+                            "key": "message_position",
+                            "key_len": "12",
+                            "ref": null,
+                            "rows": 2,
+                            "filtered": 100,
+                            "Extra": "Using index condition"
+                        }
+                    ],
+                    "actual": "-> Limit: 11 row(s)  (cost=1.16 rows=2) (actual time=0.0143..0.0193 rows=2 loops=1)\n    -> Index range scan on messages using message_position over (thread_id = 1 AND 8 < position), with index condition: ((messages.thread_id = 1) and (messages.position > 8))  (cost=1.16 rows=2) (actual time=0.0137..0.0186 rows=2 loops=1)\n"
+                },
+                "inbox": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "message_members",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "message_inbox,message_inbox_important",
+                            "key": "message_inbox",
+                            "key_len": "17",
+                            "ref": "const,const",
+                            "rows": 503,
+                            "filtered": 100,
+                            "Extra": "Using where; Using index"
+                        }
+                    ],
+                    "actual": "-> Limit: 17 row(s)  (cost=51.3 rows=17) (actual time=0.024..0.0272 rows=17 loops=1)\n    -> Filter: (message_members.archived_at is null)  (cost=51.3 rows=503) (actual time=0.0235..0.0257 rows=17 loops=1)\n        -> Covering index lookup on message_members using message_inbox (user_id=1, archived_at=NULL)  (cost=51.3 rows=503) (actual time=0.0229..0.0241 rows=17 loops=1)\n"
+                }
+            },
+            "parallel": {
+                "requests": 4,
+                "wall_ms": 29.77
+            }
+        },
+        {
+            "rows": 100000,
+            "ingest_ms": 3307.77,
+            "last_id": 106403,
+            "scenarios": {
+                "skrzynka": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 15.8,
+                        "sql_ms": 6.47,
+                        "queries": 7,
+                        "cpu_ms": 9.55,
+                        "peak_mib": 36,
+                        "response_bytes": 29126
+                    },
+                    "max_ms": 40.74,
+                    "p95_ms": 32.32
+                },
+                "rozmowa": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 22.86,
+                        "sql_ms": 9.7,
+                        "queries": 17,
+                        "cpu_ms": 14.3,
+                        "peak_mib": 36,
+                        "response_bytes": 53310
+                    },
+                    "max_ms": 44.54,
+                    "p95_ms": 29.35
+                },
+                "odswiezanie": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 4.62,
+                        "sql_ms": 2.29,
+                        "queries": 7,
+                        "cpu_ms": 2.93,
+                        "peak_mib": 36,
+                        "response_bytes": 494
+                    },
+                    "max_ms": 6.15,
+                    "p95_ms": 5.84
+                },
+                "wysylanie": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 6.42,
+                        "sql_ms": 3.31,
+                        "queries": 18,
+                        "cpu_ms": 3.86,
+                        "peak_mib": 36,
+                        "response_bytes": 15
+                    },
+                    "max_ms": 11.32,
+                    "p95_ms": 8.86
+                },
+                "liczniki": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 2.59,
+                        "sql_ms": 1.2,
+                        "queries": 3,
+                        "cpu_ms": 1.61,
+                        "peak_mib": 36,
+                        "response_bytes": 37
+                    },
+                    "max_ms": 3.17,
+                    "p95_ms": 2.96
+                },
+                "powiadomienia": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 12.64,
+                        "sql_ms": 2.01,
+                        "queries": 5,
+                        "cpu_ms": 10.62,
+                        "peak_mib": 36,
+                        "response_bytes": 41605
+                    },
+                    "max_ms": 53.32,
+                    "p95_ms": 47.29
+                },
+                "szukanie": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 30.99,
+                        "sql_ms": 19.87,
+                        "queries": 7,
+                        "cpu_ms": 12.07,
+                        "peak_mib": 36,
+                        "response_bytes": 29481
+                    },
+                    "max_ms": 143.85,
+                    "p95_ms": 75.34
+                }
+            },
+            "plans": {
+                "cursor": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "messages",
+                            "partitions": null,
+                            "type": "range",
+                            "possible_keys": "message_position,message_idempotency,message_unread_range",
+                            "key": "message_position",
+                            "key_len": "12",
+                            "ref": null,
+                            "rows": 2,
+                            "filtered": 100,
+                            "Extra": "Using index condition"
+                        }
+                    ],
+                    "actual": "-> Limit: 11 row(s)  (cost=1.16 rows=2) (actual time=0.0137..0.0184 rows=2 loops=1)\n    -> Index range scan on messages using message_position over (thread_id = 1 AND 98 < position), with index condition: ((messages.thread_id = 1) and (messages.position > 98))  (cost=1.16 rows=2) (actual time=0.0131..0.0177 rows=2 loops=1)\n"
+                },
+                "inbox": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "message_members",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "message_inbox,message_inbox_important",
+                            "key": "message_inbox",
+                            "key_len": "17",
+                            "ref": "const,const",
+                            "rows": 503,
+                            "filtered": 100,
+                            "Extra": "Using where; Using index"
+                        }
+                    ],
+                    "actual": "-> Limit: 17 row(s)  (cost=51.3 rows=17) (actual time=0.0143..0.0169 rows=17 loops=1)\n    -> Filter: (message_members.archived_at is null)  (cost=51.3 rows=503) (actual time=0.0138..0.0155 rows=17 loops=1)\n        -> Covering index lookup on message_members using message_inbox (user_id=1, archived_at=NULL)  (cost=51.3 rows=503) (actual time=0.0133..0.0143 rows=17 loops=1)\n"
+                }
+            },
+            "parallel": {
+                "requests": 4,
+                "wall_ms": 39.94
+            }
+        },
+        {
+            "rows": 1000000,
+            "ingest_ms": 38996.33,
+            "last_id": 1047493,
+            "scenarios": {
+                "skrzynka": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 17.5,
+                        "sql_ms": 7.64,
+                        "queries": 7,
+                        "cpu_ms": 10.32,
+                        "peak_mib": 36,
+                        "response_bytes": 29126
+                    },
+                    "max_ms": 32.99,
+                    "p95_ms": 29.08
+                },
+                "rozmowa": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 25.3,
+                        "sql_ms": 11.88,
+                        "queries": 17,
+                        "cpu_ms": 15.95,
+                        "peak_mib": 36,
+                        "response_bytes": 53442
+                    },
+                    "max_ms": 156.98,
+                    "p95_ms": 42.86
+                },
+                "odswiezanie": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 4.53,
+                        "sql_ms": 2.31,
+                        "queries": 7,
+                        "cpu_ms": 2.8,
+                        "peak_mib": 36,
+                        "response_bytes": 501
+                    },
+                    "max_ms": 9.22,
+                    "p95_ms": 9.01
+                },
+                "wysylanie": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 7.97,
+                        "sql_ms": 3.9,
+                        "queries": 18,
+                        "cpu_ms": 4.93,
+                        "peak_mib": 36,
+                        "response_bytes": 15
+                    },
+                    "max_ms": 15.35,
+                    "p95_ms": 11.09
+                },
+                "liczniki": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 3.13,
+                        "sql_ms": 1.46,
+                        "queries": 3,
+                        "cpu_ms": 2.04,
+                        "peak_mib": 36,
+                        "response_bytes": 37
+                    },
+                    "max_ms": 3.71,
+                    "p95_ms": 3.6
+                },
+                "powiadomienia": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 12.49,
+                        "sql_ms": 2.17,
+                        "queries": 5,
+                        "cpu_ms": 10.75,
+                        "peak_mib": 36,
+                        "response_bytes": 41606
+                    },
+                    "max_ms": 16.78,
+                    "p95_ms": 16.71
+                },
+                "szukanie": {
+                    "samples": 20,
+                    "median": {
+                        "request_ms": 213.89,
+                        "sql_ms": 204.38,
+                        "queries": 7,
+                        "cpu_ms": 10.91,
+                        "peak_mib": 36,
+                        "response_bytes": 29497
+                    },
+                    "max_ms": 493.52,
+                    "p95_ms": 460.41
+                }
+            },
+            "plans": {
+                "cursor": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "messages",
+                            "partitions": null,
+                            "type": "range",
+                            "possible_keys": "message_position,message_idempotency,message_unread_range",
+                            "key": "message_position",
+                            "key_len": "12",
+                            "ref": null,
+                            "rows": 2,
+                            "filtered": 100,
+                            "Extra": "Using index condition"
+                        }
+                    ],
+                    "actual": "-> Limit: 11 row(s)  (cost=2.34 rows=2) (actual time=0.0132..0.0179 rows=2 loops=1)\n    -> Index range scan on messages using message_position over (thread_id = 1 AND 998 < position), with index condition: ((messages.thread_id = 1) and (messages.position > 998))  (cost=2.34 rows=2) (actual time=0.0126..0.0172 rows=2 loops=1)\n"
+                },
+                "inbox": {
+                    "explain": [
+                        {
+                            "id": 1,
+                            "select_type": "SIMPLE",
+                            "table": "message_members",
+                            "partitions": null,
+                            "type": "ref",
+                            "possible_keys": "message_inbox,message_inbox_important",
+                            "key": "message_inbox",
+                            "key_len": "17",
+                            "ref": "const,const",
+                            "rows": 503,
+                            "filtered": 100,
+                            "Extra": "Using where; Using index"
+                        }
+                    ],
+                    "actual": "-> Limit: 17 row(s)  (cost=52 rows=17) (actual time=0.0142..0.0323 rows=17 loops=1)\n    -> Filter: (message_members.archived_at is null)  (cost=52 rows=503) (actual time=0.0137..0.031 rows=17 loops=1)\n        -> Covering index lookup on message_members using message_inbox (user_id=1, archived_at=NULL)  (cost=52 rows=503) (actual time=0.0132..0.0142 rows=17 loops=1)\n"
+                }
+            },
+            "parallel": {
+                "requests": 4,
+                "wall_ms": 40.07
+            }
+        }
+    ]
+}

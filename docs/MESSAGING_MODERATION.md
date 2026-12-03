@@ -1,0 +1,7 @@
+# Moderacja komunikacji
+
+Uczestnik może zgłosić wiadomość rozmówcy, całą rozmowę albo rozmówcę. Formularz przyjmuje podejrzenie oszustwa, spam, nękanie i niedozwoloną treść oraz opcjonalną notatkę. Zgłoszenie jest deduplikowane w zakresie reportera, wątku, typu, pozycji i powodu. Blokada obowiązuje pomiędzy kontami we wszystkich ofertach i wstrzymuje nowe wiadomości w obu kierunkach. Właściciel blokady może ją zdjąć z listy zablokowanych użytkowników. Zachowana historia nadal działa dla uczestników.
+
+Zgłoszenia są dostępne w **Administracja → Komunikacja → Moderacja**. Widoki i dowody wymagają `messages.moderate` oraz zabezpieczeń panelu administracyjnego. Pojedyncze zgłoszenie pokazuje wybraną wiadomość albo do trzech wiadomości zgłoszonej strony zapisanych do momentu zgłoszenia rozmowy lub osoby. Wybrane zdjęcie otwiera się w autoryzowanej trasie dotyczącej tego zgłoszenia. Widok kolejki, odczyt dowodu, otwarcie zdjęcia i decyzja mają rejestrowane zdarzenia audytu. Obsługa zgłoszenia nie przyznaje uczestnictwa w rozmowie.
+
+Moderator po ponownym potwierdzeniu tożsamości może potwierdzić lub oddalić zgłoszenie i zapisać uzasadnienie. Zamknięta sprawa zachowuje decyzję i termin. Konto użytkownika podlega osobnym uprawnieniom i procedurze moderacji Etapu 04. Podejrzany tekst jest oznaczany jako potencjalne ryzyko, a kwalifikację ustala moderator. [Prywatność i retencja](MESSAGING_SECURITY.md)

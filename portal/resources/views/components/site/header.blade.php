@@ -7,6 +7,20 @@
             <img src="{{ asset(config('portal.logo_asset')) }}" alt="" width="167" height="46">
         </a>
         <a class="location-link" href="{{ route('catalog.locations') }}"><x-ui.icon name="pin" /> Warszawa i okolice</a>
+        @auth
+            @if(auth()->user()->email_verified_at)
+                @php($activityBadges = \App\Modules\Messaging\MessageViews::badges(auth()->id()))
+                <nav aria-label="Wiadomości i powiadomienia" class="communication-links" data-communication-header="{{ route('messages.badges') }}"
+                     data-delay="{{ \App\Modules\Messaging\CommunicationSettings::get('header_seconds') }}" data-backoff="{{ \App\Modules\Messaging\CommunicationSettings::get('backoff_seconds') }}">
+                    @foreach(['messages'=>['messages.index','Wiadomości','chat'],'notifications'=>['notifications.index','Powiadomienia','bell']] as $type=>[$link,$label,$icon])
+                        <a href="{{ route($link) }}" class="communication-shortcut" aria-label="{{ $label }}" @if(request()->routeIs($type.'.*')) aria-current="page" @endif>
+                            <x-ui.icon :name="$icon" />
+                            <span class="communication-count" data-communication-count="{{ $type }}" @if(!$activityBadges[$type]) hidden @endif>{{ $activityBadges[$type] > 99 ? '99+' : $activityBadges[$type] }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+            @endif
+        @endauth
         <div class="header-actions">
             @auth
                 <x-ui.button :href="route('account')" secondary>Moje konto</x-ui.button>

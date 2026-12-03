@@ -21,6 +21,11 @@
         @case('leaf')<path d="M20 3C10 3 5 6 5 13a6 6 0 0 0 6 6c7 0 10-8 9-16ZM3 21l11-11"/>@break
         @case('calendar')<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>@break
         @case('tool')@case('tools')<path d="m14 7 3 3 4-4a6 6 0 0 1-7.8 7.8l-7 7a2 2 0 0 1-2.8-2.8l7-7A6 6 0 0 1 18 3l-4 4Z"/>@break
+        @case('chat')<path d="M20 6H4v11h3v4l5-4h8V6Z"/><path d="M8 10h8m-8 3h5"/>@break
+        @case('bell')<path d="M12 3a5 5 0 0 1 5 5v4l2 4H5l2-4V8a5 5 0 0 1 5-5Zm-2 17a2 2 0 0 0 4 0"/>@break
+        @case('back')<path d="M20 12H4m6-6-6 6 6 6"/>@break
+        @case('shield')<path d="M12 3c3 2 6 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6c2 0 5-1 8-3Z"/><path d="m9 12 2 2 4-4"/>@break
+        @case('clip')<path d="m8 13 6-6a3 3 0 1 1 4 4l-8 8a4.5 4.5 0 0 1-6-6l8-8m-6 11 8-8"/>@break
         @default<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/>
     @endswitch
 </svg>

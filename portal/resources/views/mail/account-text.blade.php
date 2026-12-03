@@ -5,6 +5,7 @@ Warszawa Usługi
 {{ $messageBody }}
 @if($actionUrl)
 
-Otwórz formularz: {!! $actionUrl !!}
-Kod do wpisania w formularzu: {{ $code }}
+{{ $code ? "Otwórz formularz" : "Otwórz w portalu" }} · {!! $actionUrl !!}
+@if($code)Kod do wpisania w formularzu · {{ $code }}
+@endif
 @endif

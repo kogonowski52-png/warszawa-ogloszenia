@@ -3,6 +3,10 @@
 namespace App\Modules\System;
 
 use App\Modules\Listings\ListingMaintenance;
+use App\Modules\Messaging\CommunicationRetention;
+use App\Modules\Notifications\ListingNotices;
+use App\Modules\Notifications\NotificationMailWork;
+use App\Modules\Notifications\PortalAnnouncements;
 use App\Modules\Search\SavedSearchAlerts;
 use App\Modules\Search\SearchIndex;
 use App\Modules\Search\SearchMetrics;
@@ -47,9 +51,17 @@ final class RunPortalCron extends Command
             DB::statement('SET SESSION innodb_lock_wait_timeout = 3');
             $listings->tick($deadline);
             if (hrtime(true) < $deadline) {
+                app(ListingNotices::class)->tick($deadline);
+                app(PortalAnnouncements::class)->tick($deadline);
+                app(NotificationMailWork::class)->tick($deadline);
+            }
+            if (hrtime(true) < $deadline) {
                 app(SearchIndex::class)->tick();
                 app(SavedSearchAlerts::class)->tick($deadline);
                 app(SearchMetrics::class)->prune();
+            }
+            if (hrtime(true) < $deadline) {
+                app(CommunicationRetention::class)->tick($deadline);
             }
             DB::table('sessions')->where('last_activity', '<', now()->subMinutes((int) config('session.lifetime'))->timestamp)->limit(200)->delete();
             DB::table('account_tokens')->where('expires_at', '<', now())->limit(200)->delete();

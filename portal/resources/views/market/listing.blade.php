@@ -50,6 +50,9 @@
                     <p class="price">{{ $listing->priceLabel() }}</p>
                     <a class="text-link" href="{{ route('search',['lokalizacja'=>$listing->location?->slug]) }}"><x-ui.icon name="pin" :size="17" /> {{ $listing->location?->name }}</a>
                     @if($listing->postal_code)<p class="meta">Kod pocztowy · {{ $listing->postal_code }}</p>@endif
+                    @if(auth()->id() !== $listing->owner_id)
+                        <x-ui.button :href="route('messages.compose',$listing->public_id)"><x-ui.icon name="chat" /> Napisz wiadomość</x-ui.button>
+                    @endif
                     @if($listing->phone_cipher)
                         <form method="post" action="{{ route('listing.contact', $listing->public_id) }}">
                             @csrf <x-ui.button type="submit">Pokaż numer telefonu</x-ui.button>
