@@ -106,3 +106,5 @@ Katalog korzysta z InnoDB, FULLTEXT, istniejącego cache plikowego, GD/WebP, pry
 Wymagany MySQL 8.0.16 lub nowszy, PHP 8.4, GD z WebP i zapis w prywatnym storage. Wersje ofert i uprawnienia wykorzystują transakcje InnoDB. WebSocket, Redis, Node.js i Composer nie są potrzebne na hostingu docelowym. Kompilacja i produkcyjny vendor są przygotowywane w CI.
 
 Giełda korzysta ze wspólnego `cron-5min.php`. Dopasowania mają partie i limit czasu, a wiadomości zachowują odpytywanie skonfigurowane w Etapie 07. Konfiguracja map i SMTP pozostaje prywatna. Kontrolę Apache i MySQL traktuj jako próbę techniczną. Limity zasobów i konfigurację mechanizmu AZ.pl potwierdza się oddzielnie na docelowym pakiecie. [Aktualizacja](UPGRADE_STAGE_08_TO_09.md)
+
+Ponowna próba otwarcia artykułu o CRON 3 grudnia 2026 zakończyła się odpowiedzią proxy `CONNECT 403`. Zachowano osobną diagnostykę i listę parametrów do potwierdzenia na rzeczywistym pakiecie. [Instrukcja CRON AZ.pl](https://pomoc.az.pl/kategorie/jak-korzystac-z-mechanizmu-cron-w-nowym-az-pl/)

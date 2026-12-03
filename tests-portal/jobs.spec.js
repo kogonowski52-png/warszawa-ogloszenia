@@ -421,7 +421,14 @@ test.describe.serial('Giełda i oferty w rzeczywistym Apache @jobs', () => {
             await command('docker', ['start', mail]);
         }
         const mailbox = process.env.STAGE05_MAIL_URL + '/api/v1/search';
-        await expect.poll(async () => (await request.get(mailbox, { params: { query: 'to:a-zlecenia@example.test' } })).ok()).toBe(true);
+        await expect.poll(async () => {
+            try {
+                return (await request.get(mailbox, { params: { query: 'to:a-zlecenia@example.test' }, timeout: 2000 })).ok();
+            } catch (error) {
+                if (!/ECONN(?:RESET|REFUSED)|socket hang up|timed out|Timeout/i.test(error.message)) throw error;
+                return false;
+            }
+        }, { timeout: 15_000 }).toBe(true);
         await php(String.raw`$db::table('jobs')->where('queue','default')->whereNull('reserved_at')->update(['available_at'=>now()->timestamp]);`);
         await command('docker', ['exec', '-u', 'www-data', web, 'php', script]);
         await command('docker', ['exec', '-u', 'www-data', web, 'php', script]);

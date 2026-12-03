@@ -181,6 +181,7 @@ CREATE TABLE request_offers (
     authority_id bigint unsigned NOT NULL,
     actor_id bigint unsigned NOT NULL,
     state ENUM('draft','sent','viewed','waiting','negotiating','revised','withdrawn','rejected','chosen','expired') NOT NULL DEFAULT 'draft',
+    state_before_selection ENUM('sent','viewed','waiting','negotiating','revised') NULL,
     draft_version int unsigned NOT NULL DEFAULT 1,
     version int unsigned NOT NULL DEFAULT 0,
     draft_data JSON NOT NULL,
@@ -257,6 +258,7 @@ CREATE TABLE request_reports (
     reporter_id bigint unsigned NOT NULL,
     company_id bigint unsigned NULL,
     company_authority_id bigint unsigned NULL,
+    access_entry_id bigint unsigned NULL,
     kind ENUM('spam','duplicate','category','privacy','fraud','contact','dispute','appeal') NOT NULL,
     state ENUM('open','details','upheld','dismissed') NOT NULL DEFAULT 'open',
     reason varchar(900) NOT NULL,
@@ -353,11 +355,14 @@ CREATE TABLE lead_ledger (
     reason varchar(600) NULL,
     created_at datetime(6) NOT NULL,
     INDEX lead_history (company_id,id DESC),
+    INDEX lead_usage_history (access_id,kind,id DESC),
     FOREIGN KEY (company_id) REFERENCES company_sites(id) ON DELETE RESTRICT,
     FOREIGN KEY (grant_id) REFERENCES lead_grants(id) ON DELETE RESTRICT,
     FOREIGN KEY (access_id) REFERENCES lead_access(id) ON DELETE RESTRICT,
     FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+ALTER TABLE request_reports ADD FOREIGN KEY (access_entry_id) REFERENCES lead_ledger(id) ON DELETE RESTRICT;
 
 ALTER TABLE message_threads
     DROP INDEX company_conversation,

@@ -7,6 +7,7 @@ use App\Modules\Companies\CompanyPlans;
 use App\Modules\Users\User;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use stdClass;
 
@@ -23,6 +24,14 @@ final class LeadAccess
         $previous = (clone $key)->lockForUpdate()->first();
         if ($previous?->state === 'consumed') {
             return;
+        }
+        if ($previous?->state === 'reserved') {
+            if ($previous->expires_at > now()->toDateTimeString()) {
+                $this->commitUse($previous->id, $site->id, $previous->grant_id, $actor->id, 'resume:'.Str::ulid());
+
+                return;
+            }
+            $this->release($previous);
         }
         $options = RequestData::options();
         $policy = $options[$kind.'_mode'];
@@ -48,16 +57,21 @@ final class LeadAccess
         } else {
             $access = DB::table('lead_access')->insertGetId($scope + $reservation);
         }
-        $entry = "{$access}:".$time->format('Uu');
+        $entry = "{$access}:".Str::ulid();
         if ($grant) {
             DB::table('lead_grants')->where('id', $grant->id)->update(['available' => DB::raw('available - 1'), 'reserved' => DB::raw('reserved + 1')]);
         }
         self::ledger($site->id, $grant?->id, $access, $actor->id, "$entry:reserve", 'reserve', -1);
-        $key->update(['state' => 'consumed', 'expires_at' => null]);
-        if ($grant) {
-            DB::table('lead_grants')->where('id', $grant->id)->decrement('reserved');
+        $this->commitUse($access, $site->id, $grant?->id, $actor->id, $entry);
+    }
+
+    private function commitUse(int $access, int $company, ?int $grant, int $actor, string $entry): void
+    {
+        DB::table('lead_access')->where('id', $access)->update(['state' => 'consumed', 'expires_at' => null, 'updated_at' => now()]);
+        if ($grant !== null) {
+            DB::table('lead_grants')->where('id', $grant)->decrement('reserved');
         }
-        self::ledger($site->id, $grant?->id, $access, $actor->id, "$entry:consume", 'consume', 0);
+        self::ledger($company, $grant, $access, $actor, "$entry:consume", 'consume', 0);
     }
 
     private function requireLimit(bool $condition): void
@@ -127,7 +141,8 @@ final class LeadAccess
         $key = DB::table('lead_access')->where(['request_id' => $report->request_id, 'company_id' => $site->id,
             'authority_id' => $site->owner_id, 'kind' => 'contact']);
         $access = (clone $key)->lockForUpdate()->first();
-        abort_unless($access?->state === 'consumed', 409);
+        abort_unless($access?->state === 'consumed' && $report->access_entry_id !== null
+            && $report->access_entry_id === DB::table('lead_ledger')->where(['access_id' => $access->id, 'kind' => 'consume'])->latest('id')->value('id'), 409);
         if ($access->grant_id) {
             DB::table('lead_grants')->where('id', $access->grant_id)->increment('available');
         }

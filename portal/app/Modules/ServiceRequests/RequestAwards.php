@@ -36,6 +36,8 @@ final class RequestAwards
         $others = DB::table('request_offers as o')->join('company_sites as c', 'c.id', '=', 'o.company_id')
             ->whereColumn('c.owner_id', 'o.authority_id')->where('o.request_id', $job->id)->whereIn('o.state', RequestOffers::OPEN)
             ->limit(100)->get(['o.authority_id', 'c.public_id', 'o.id']);
+        DB::table('request_offers')->where('request_id', $job->id)->whereIn('state', RequestOffers::OPEN)
+            ->update(['state_before_selection' => DB::raw('CAST(state AS CHAR)'), 'state' => 'rejected', 'updated_at' => now()]);
         foreach ($others as $other) {
             $this->notify->record($other->authority_id, NotificationType::RequestCompany, "award:$awardId:other:{$other->id}", $other->public_id,
                 'Klient wybrał inną ofertę');
@@ -109,6 +111,9 @@ final class RequestAwards
         DB::table('request_awards')->where('id', $award->id)->update(['cancelled_at' => now()]);
         DB::table('request_offers')->where('id', $award->offer_id)->update(['state' => 'withdrawn', 'updated_at' => now()]);
         DB::table('request_contact_permissions')->where(['request_id' => $job->id, 'company_id' => $award->company_id])->update(['revoked_at' => now()]);
+        DB::table('request_offers')->where(['request_id' => $job->id, 'state' => 'rejected'])->whereNotNull('state_before_selection')
+            ->update(['state' => DB::raw("IF(valid_until>UTC_TIMESTAMP(6),CAST(state_before_selection AS CHAR),'expired')"),
+                'state_before_selection' => null, 'updated_at' => now()]);
         RequestData::update($job->id, ['state' => 'active', 'active_award_id' => null,
             'closes_at' => now()->addDays((int) RequestData::options()['request_days'])]);
         RequestWorkflow::queueMatches($job->id, $job->published_version);

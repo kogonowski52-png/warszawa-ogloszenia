@@ -290,4 +290,24 @@ final class ServiceRequestsTest extends TestCase
         $offer = DB::table('request_offers')->value('public_id');
         $this->asUser($buyer)->get(route('jobs.offer.print', [$job->public_id, $offer]))->assertOk()->assertSee('7,50 zł');
     }
+
+    public function test_unconfirmed_choice_restores_only_competing_live_offers(): void
+    {
+        $customer = $this->account('Klient z wyborem po terminie');
+        $first = $this->account('Spóźniony wykonawca');
+        $second = $this->account('Wykonawca z ważną ofertą');
+        $firstSite = $this->company($first, '5260250274', 'Pierwsza firma przy wyborze');
+        $secondSite = $this->company($second, '9918002307', 'Druga firma przy wyborze');
+        $job = $this->active($customer, 'Zlecenie z terminem potwierdzenia');
+        $chosen = $this->offer($first, $firstSite, $job);
+        $competing = $this->offer($second, $secondSite, $job);
+        $this->asUser($customer)->post(route('jobs.offer.choose', [$job->public_id, $chosen->public_id]), ['version' => 1, 'confirmed' => 1])->assertRedirect();
+        $this->assertDatabaseHas('request_offers', ['id' => $competing->id, 'state' => 'rejected', 'state_before_selection' => 'sent']);
+        DB::table('request_awards')->where('request_id', $job->id)->update(['confirm_by' => now()->subSecond()]);
+        app(RequestMaintenance::class)->tick(hrtime(true) + 2_000_000_000);
+        $this->assertDatabaseHas('service_requests', ['id' => $job->id, 'state' => 'active', 'active_award_id' => null]);
+        $this->assertDatabaseHas('request_offers', ['id' => $chosen->id, 'state' => 'withdrawn']);
+        $this->assertDatabaseHas('request_offers', ['id' => $competing->id, 'state' => 'sent', 'state_before_selection' => null]);
+        $this->assertNotNull(DB::table('request_awards')->where('request_id', $job->id)->value('cancelled_at'));
+    }
 }

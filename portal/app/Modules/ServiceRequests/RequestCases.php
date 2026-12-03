@@ -21,16 +21,21 @@ final class RequestCases
 
     public function create(stdClass $job, User $actor, string $kind, string $reason, ?stdClass $site = null): void
     {
+        $entry = null;
         if ($kind === 'contact') {
-            abort_unless($site && DB::table('lead_access')->where(['request_id' => $job->id, 'company_id' => $site->id,
-                'authority_id' => $site->owner_id, 'kind' => 'contact', 'state' => 'consumed'])->exists(), 404);
+            abort_unless($site !== null, 404);
+            $entry = DB::table('lead_access as a')->join('lead_ledger as l', 'l.access_id', '=', 'a.id')
+                ->where(['a.request_id' => $job->id, 'a.company_id' => $site->id, 'a.authority_id' => $site->owner_id,
+                    'a.kind' => 'contact', 'a.state' => 'consumed', 'l.kind' => 'consume'])->latest('l.id')->value('l.id');
+            abort_unless($entry !== null, 404);
         } elseif ($kind === 'appeal') {
             abort_unless($job->owner_id === $actor->id && in_array($job->review_state, ['changes', 'rejected'], true), 409);
         } elseif ($kind === 'dispute') {
             abort_unless(in_array($job->state, ['selected', 'in_progress', 'submitted', 'completed'], true), 409);
         }
         $scope = ['request_id' => $job->id, 'reporter_id' => $actor->id, 'kind' => $kind, 'company_id' => $site?->id];
-        $found = DB::table('request_reports')->where($scope)->whereIn('state', ['open', 'details'])->orderByDesc('id')->first();
+        $found = DB::table('request_reports')->where($scope)->where('access_entry_id', $entry)
+            ->whereIn('state', ['open', 'details'])->orderByDesc('id')->first();
         if ($found) {
             if ($found->state === 'details') {
                 $note = mb_substr($found->reason."\n\nUzupełnienie\n".$reason, 0, 900);
@@ -40,7 +45,7 @@ final class RequestCases
             return;
         }
         $id = (string) Str::ulid();
-        DB::table('request_reports')->insert($scope + ['public_id' => $id, 'reason' => $reason, 'company_authority_id' => $site?->owner_id,
+        DB::table('request_reports')->insert($scope + ['public_id' => $id, 'reason' => $reason, 'company_authority_id' => $site?->owner_id, 'access_entry_id' => $entry,
             'created_at' => now(), 'updated_at' => now()]);
         RequestData::event($job, $actor, 'case.opened', details: ['kind' => $kind, 'case' => $id]);
     }

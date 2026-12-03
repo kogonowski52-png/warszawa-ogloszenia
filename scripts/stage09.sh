@@ -30,7 +30,7 @@ cleanup() {
     docker logs --tail 60 "$web" >&2 || true
     docker logs --tail 20 "$db" >&2 || true
   fi
-  docker rm -f "$web" "$db" "$mail" "$mysql80" >/dev/null 2>&1 || true
+  docker rm -fv "$web" "$db" "$mail" "$mysql80" >/dev/null 2>&1 || true
   docker network rm "$network" >/dev/null 2>&1 || true
   rm -rf -- "$work"
 }
@@ -403,7 +403,7 @@ db_80 wu_upgrade08 < "$stage/sql/upgrade-08-to-09.sql"
 verify_mysql80_stage08() { db_80 "$1" "${2//wu_upgrade./wu_upgrade08.}"; }
 verify_request_upgrade verify_mysql80_stage08
 db_80 -Nse 'SELECT VERSION()'
-docker rm -f "$mysql80" >/dev/null
+docker rm -fv "$mysql80" >/dev/null
 
 find "$stage" -type f -exec chmod a+r {} +
 
