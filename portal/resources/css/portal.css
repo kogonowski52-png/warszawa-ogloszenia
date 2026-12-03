@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./companies.css";
 @source "../views";
 @font-face {
   font-family: Manrope;
@@ -234,7 +235,7 @@ th { background: var(--soft); text-align: left; }
     .search-bar label svg { display: none; }
     .search-bar :is(input,select) { font-size: .72rem; }
     .section-head .text-link { font-size: .75rem; }
-    .site-nav { gap: 13px; }
+    .site-nav { gap: 8px; flex-wrap: wrap; }
 }
 
 .auth-page { padding-block: 18px 38px; }

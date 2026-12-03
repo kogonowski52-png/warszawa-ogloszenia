@@ -19,6 +19,9 @@
                     @if(auth()->user()->account_type === 'company')
                         <a href="{{ route('account.company') }}" @if(request()->routeIs('account.company')) aria-current="page" @endif>Dane firmy</a>
                     @endif
+                    <a href="{{ route('business.index') }}" @if(request()->routeIs('business.*')) aria-current="page" @endif>Panel biznesowy</a>
+                    <a href="{{ route('companies.favorites') }}">Obserwowane firmy</a>
+                    <a href="{{ route('companies.myCases') }}">Sprawy firmowe</a>
                     @can('portal-admin')<a href="{{ route('admin.home') }}">Administracja</a>@endcan
                 </nav>
                 <form method="post" action="{{ route('logout') }}">@csrf <x-ui.button type="submit" secondary>Wyloguj się</x-ui.button></form>

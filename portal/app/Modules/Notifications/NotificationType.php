@@ -2,6 +2,8 @@
 
 namespace App\Modules\Notifications;
 
+use App\Modules\Companies\CompanyData;
+
 enum NotificationType: string
 {
     case Message = 'message';
@@ -17,12 +19,17 @@ enum NotificationType: string
     case Security = 'account.security';
     case Announcement = 'portal.announcement';
     case SecurityAnnouncement = 'portal.security';
+    case CompanyProfile = 'company.profile';
+    case CompanyInquiry = 'company.inquiry';
+    case CompanyUpdate = 'company.update';
+    case CompanyReview = 'company.review';
 
     public function topic(): string
     {
         return match ($this) {
             self::Message => 'messages',
-            self::Favorite => 'favorites',
+            self::Favorite, self::CompanyUpdate => 'favorites',
+            self::CompanyProfile, self::CompanyInquiry, self::CompanyReview => 'business',
             self::SavedSearch => 'searches',
             self::Announcement => 'portal',
             self::Security, self::SecurityAnnouncement => 'security',
@@ -46,17 +53,34 @@ enum NotificationType: string
             self::Security => 'Zmiana ustawień bezpieczeństwa',
             self::Announcement => 'Komunikat portalu',
             self::SecurityAnnouncement => 'Komunikat bezpieczeństwa',
+            self::CompanyProfile => 'Zmiana dotycząca firmy',
+            self::CompanyInquiry => 'Nowa wiadomość do firmy',
+            self::CompanyUpdate => 'Obserwowana firma zaktualizowała wizytówkę',
+            self::CompanyReview => 'Sprawa dotycząca firmy lub opinii',
         };
     }
 
     public function url(?string $reference): string
     {
+        if ($this === self::CompanyUpdate && $reference !== null) {
+            $site = CompanyData::publicQuery()->where('c.public_id', $reference)->first();
+
+            return $site ? CompanyData::url($site) : route('companies.favorites');
+        }
+        if ($this === self::CompanyInquiry && $reference !== null) {
+            return route('business.inbox', $reference);
+        }
+        if ($this === self::CompanyReview) {
+            return route('companies.myCases');
+        }
+
         return match ($this->topic()) {
             'messages' => $reference ? route('messages.show', $reference) : route('messages.index'),
             'favorites' => route('favorites'),
             'searches' => route('search.saved'),
             'security' => $this === self::Security ? route('security.index') : route('notifications.index'),
             'portal' => route('notifications.index'),
+            'business' => route('business.index'),
             default => route('listings.mine'),
         };
     }

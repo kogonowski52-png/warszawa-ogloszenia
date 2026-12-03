@@ -96,3 +96,7 @@ Paczka Etapu 06 używa InnoDB, `FULLTEXT`, indeksów złożonych oraz funkcji `S
 - Przed instalacją na pakiecie AZ.pl trzeba sprawdzić prywatny katalog i `open_basedir`, PHP 8.4 wraz z CLI, WebP i Fileinfo, wersję i limity MySQL, rewrite, import SQL, harmonogram, SSL oraz konfigurację SMTP. Próba wydania obejmuje FTPS i phpMyAdmin w odizolowanym środowisku testowym.
 
 [Instalacja](INSTALLATION_AZ_PL.md) · [Kolejka](NOTIFICATION_QUEUE.md) · [Wyniki i ograniczenia](AUDYT_ETAPU_07.md)
+
+## Katalog firm Etapu 08
+
+Katalog korzysta z InnoDB, FULLTEXT, istniejącego cache plikowego, GD/WebP, prywatnego katalogu i kolejki MySQL. Przyrost SQL zmienia tabele rozmów i ofert oraz tworzy schemat firm. Na kopii trzeba sprawdzić czas przebudowy tabel, miejsce i limity importu phpMyAdmin. Wydawanie zdjęć i podkatalog używają istniejącego układu Apache, a krótki CRON agreguje i usuwa dane partiami. Dokumenty pomocy AZ.pl o parametrach, CRON i interpreterze oraz oficjalna oferta ponownie zwróciły odmowę proxy CONNECT 403 w środowisku roboczym 3 grudnia 2026. Faktyczna zgodność pakietu pozostaje otwarta. [Aktualizacja](UPGRADE_STAGE_07_TO_08.md) · [Benchmark firm](COMPANY_BENCHMARK.md)

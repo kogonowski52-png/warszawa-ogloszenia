@@ -1,6 +1,6 @@
 # Testowa instalacja Warszawa Usługi na AZ.pl
 
-Paczka Etapu 07 służy do próby na osobnej bazie i odizolowanym środowisku testowym. Wybierz PHP 8.4 z PDO MySQL, GD z obsługą JPG, PNG i WebP, XMLWriter i pozostałymi rozszerzeniami wskazanymi w diagnostyce. EXIF służy automatycznej korekcie orientacji JPG. Użyj MySQL 8.0.16 lub nowszego, silnika InnoDB i `utf8mb4`. Parametry rzeczywistego pakietu wymagają sprawdzenia. [Diagnostyka](HOSTING_DIAGNOSTICS.md)
+Paczka Etapu 08 służy do próby na osobnej bazie i odizolowanym środowisku testowym. Wybierz PHP 8.4 z PDO MySQL, GD z obsługą JPG, PNG i WebP, XMLWriter i pozostałymi rozszerzeniami wskazanymi w diagnostyce. EXIF służy automatycznej korekcie orientacji JPG. Użyj MySQL 8.0.16 lub nowszego, silnika InnoDB i `utf8mb4`. Parametry rzeczywistego pakietu wymagają sprawdzenia. [Diagnostyka](HOSTING_DIAGNOSTICS.md)
 
 Docelowa ścieżka portalu to `https://warszawa-uslugi.pl/ogloszenia/`. Pierwszy test używa niezależnego środowiska. Główny portal domeny i jego konfiguracja pozostają odizolowane od plików instalacji.
 
@@ -12,6 +12,7 @@ Docelowa ścieżka portalu to `https://warszawa-uslugi.pl/ogloszenia/`. Pierwszy
 | `warszawa-private/` | Katalog rodzeństwa całego docroot. Laravel, `vendor/` bez zależności deweloperskich, konfiguracja, storage i CLI. |
 | `sql/install.sql` | Import tylko do pustej, dedykowanej bazy. Zawiera schemat, znaczniki migracji i słowniki systemowe. |
 | `sql/upgrade-06-to-07.sql` | Import na kopii istniejącej bazy Etapu 06. [Aktualizacja](UPGRADE_STAGE_06_TO_07.md) |
+| `sql/upgrade-07-to-08.sql` | Import na kopii istniejącej bazy Etapu 07. [Aktualizacja](UPGRADE_STAGE_07_TO_08.md) |
 | `sql/upgrade-05-to-06.sql` | Import na kopii istniejącej bazy Etapu 05 według osobnej instrukcji. [Aktualizacja](UPGRADE_STAGE_05_TO_06.md) |
 | `diagnostics/` i `SHA256SUMS` | Tymczasowe narzędzie i manifest do lokalnego sprawdzenia paczki. |
 
@@ -34,3 +35,5 @@ Po imporcie możesz utworzyć pierwszego superadministratora po HTTPS i zakończ
 Wyszukiwanie i autocomplete korzystają z lokalnego MySQL. Mapa może użyć dostawcy HTTPS po konfiguracji w prywatnym pliku. Z pustym adresem dostępna jest mapa referencyjna. CRON oprócz bieżącej kolejki aktualizuje indeks i sprawdza powiadomienia z zapisów. [Mapa](MAP_INTEGRATION.md) · [Dane](LOCATION_DATA_SOURCES.md) · [Powiadomienia](SAVED_SEARCHES.md)
 
 Po uruchomieniu zweryfikuj dwa niezależne konta, rozpoczęcie rozmowy z oferty, odczyt, załączenie zdjęcia, zmianę częstotliwości powiadomień i wywołanie CRON przy działającym SMTP. Sprawdź odmowę zdjęcia zalogowanemu użytkownikowi spoza rozmowy. W **Komunikacja → Kolejka** sprawdź stan testowej wysyłki. [Instrukcja kolejki](NOTIFICATION_QUEUE.md) · [Kompatybilność AZ.pl](HOSTING_AZ_PL.md)
+
+Po instalacji sprawdź `/ogloszenia/firmy`, publikację pierwszej rzeczywistej wizytówki i dostęp do zachowanych rozmów po aktualizacji. Zadania katalogu używają tego samego prywatnego CRON co ogłoszenia i poczta. [Katalog firm](COMPANY_DIRECTORY.md)

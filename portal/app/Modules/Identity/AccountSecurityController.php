@@ -114,6 +114,12 @@ final class AccountSecurityController
                 ->where('m.user_id', $user->id)->whereNull('t.retiring_at')
                 ->select('t.public_id', 't.created_at', 'm.archived_at', 'm.muted', 'm.important', 'm.read_position'), 'm.thread_id'),
             'powiadomienia' => $this->exportPage(DB::table('notifications')->where('user_id', $user->id)->select('type', 'label', 'created_at', 'read_at'), 'id'),
+            'firmy' => $this->exportPage(DB::table('company_sites')->where('owner_id', $user->id)
+                ->select('public_id', 'name', 'nip', 'registry', 'draft_data', 'state'), 'id'),
+            'opinie_firm' => $this->exportPage(DB::table('company_reviews as r')->join('company_sites as c', 'c.id', '=', 'r.company_id')
+                ->where('r.user_id', $user->id)->select('r.public_id', 'c.public_id as firma', 'r.rating', 'r.body', 'r.scores', 'r.basis', 'r.state', 'r.created_at'), 'r.id'),
+            'zapytania_firm' => $this->exportPage(DB::table('company_inquiries as i')->join('company_sites as c', 'c.id', '=', 'i.company_id')
+                ->where('i.customer_id', $user->id)->select('c.public_id as firma', 'i.location_id', 'i.budget_grosze', 'i.requested_on', 'i.created_at'), 'i.id'),
             'preferencje_powiadomien' => DB::table('notification_preferences')->where('user_id', $user->id)->orderBy('topic')->select('topic', 'in_app', 'email'),
         ];
 
@@ -158,6 +164,12 @@ final class AccountSecurityController
         $keys = DB::transaction(function () use ($request): array {
             $user = $this->lockedOwner($request);
             abort_if($user->hasPermission('portal-admin') || $user->isSuperadmin(), 403);
+            abort_if(DB::table('company_sites')->where('owner_id', $user->id)->exists(), 409,
+                'Przekaż prawo do zarządzania wizytówką przed zamknięciem konta.');
+            DB::table('company_members')->where('user_id', $user->id)->whereNull('revoked_at')->update(['revoked_at' => now()]);
+            DB::table('company_invites')->where(static fn ($q) => $q->where('recipient_id', $user->id)->orWhere('actor_id', $user->id))
+                ->whereNull('used_at')->whereNull('revoked_at')->update(['revoked_at' => now()]);
+            DB::table('company_favorites')->where('user_id', $user->id)->delete();
             $previousEmail = $user->email;
             $keys = [$user->profile?->avatar_key, $user->company?->logo_key];
             foreach (['user_profiles', 'company_profiles', 'oauth_identities', 'account_tokens', 'recovery_codes', 'role_user', 'permission_user', 'saved_searches', 'notification_preferences', 'message_templates', 'message_blocks'] as $table) {

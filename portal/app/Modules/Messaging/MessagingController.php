@@ -2,6 +2,7 @@
 
 namespace App\Modules\Messaging;
 
+use App\Modules\Companies\CompanyData;
 use App\Modules\Listings\Listing;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -55,15 +56,20 @@ final class MessagingController
         $peer = DB::table('users as u')->leftJoin('company_profiles as co', 'co.user_id', '=', 'u.id')
             ->leftJoin('user_profiles as p', 'p.user_id', '=', 'u.id')->where('u.id', $peerId)
             ->first(['u.public_id', 'u.status', 'u.email_verified_at', 'p.is_public', DB::raw('COALESCE(co.name,u.name) AS name')]);
-        $offer = Listing::publicCatalog()->whereKey($thread->listing_id)->first();
+        $companySite = $thread->company_site_id === null ? null : CompanyData::publicQuery()->where('c.id', $thread->company_site_id)->first();
+        if ($thread->company_site_id !== null && $peer !== null) {
+            $peer->name = $companySite->name ?? $thread->listing_title;
+            $peer->is_public = false;
+        }
+        $offer = $thread->listing_id === null ? null : Listing::publicCatalog()->whereKey($thread->listing_id)->first();
         $status = $offer->status ?? DB::table('listings')->where('id', $thread->listing_id)->value('status');
         $blocks = $this->conversations->blocks($actor->id, $peerId)->pluck('user_id');
         $templates = $actor->account_type === 'company' ? DB::table('message_templates')->where('user_id', $actor->id)->orderBy('name')->limit(25)->get() : collect();
         $history = $this->views->history($thread, $actor, $before);
         $filters = $this->filters($request);
 
-        return view('messages.inbox', $this->views->inbox($actor, $filters) + compact('thread', 'peer', 'offer', 'status', 'templates', 'history', 'filters', 'before') + [
-            'blockedByMe' => $blocks->contains($actor->id), 'canSend' => $peer?->status === 'active' && $peer->email_verified_at && $blocks->isEmpty(),
+        return view('messages.inbox', $this->views->inbox($actor, $filters) + compact('thread', 'peer', 'offer', 'status', 'companySite', 'templates', 'history', 'filters', 'before') + [
+            'blockedByMe' => $blocks->contains($actor->id), 'canSend' => $peer?->status === 'active' && $peer->email_verified_at && $blocks->isEmpty() && $thread->company_state !== 'closed',
             'sendKey' => (string) Str::uuid(), 'settings' => CommunicationSettings::all(),
             'pending' => DB::table('message_attachments')->where(['thread_id' => $thread->id, 'user_id' => $actor->id])->whereNull('message_id')
                 ->where('created_at', '>=', now()->subDay())->limit(8)->pluck('public_id')->map(fn ($id) => MessageViews::attachment($threadId, $id))->all(),
@@ -123,6 +129,7 @@ final class MessagingController
     {
         $actor = $request->user();
         $thread = $this->conversations->find($threadId, $actor);
+        abort_if($thread->company_state === 'closed', 409);
         $data = $request->validate(['key' => ['required', 'uuid'], 'image' => ['required', 'file', 'max:'.CommunicationSettings::get('image_kib')]]);
         $file = $request->file('image');
         abort_unless($file instanceof UploadedFile && $file->isValid(), 422);

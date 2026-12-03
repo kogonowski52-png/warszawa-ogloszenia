@@ -130,3 +130,24 @@ flowchart LR
 ```
 
 `Notifications` ma wspólny kontrakt typu, klucza źródła i decyzji preferencji. Dane z ogłoszeń, zapisanych wyszukiwań, bezpieczeństwa i administracji zapisują zdarzenia idempotentne. Skrzynka użytkownika korzysta z chronionych odczytów, a CRON z harmonogramu i kolejki bazodanowej. Produkcja zachowuje file cache, PHP, MySQL i SMTP. [Komunikator](MESSAGING.md) · [Kolejka](NOTIFICATION_QUEUE.md) · [ERD](DATABASE.md#erd-etapu-07)
+
+## Etap 08 · Katalog firm
+
+CompanyProfiles rozszerza dane rejestrowe konta o stabilną wizytówkę i wersjonowane dane publiczne. CompanyCatalog buduje filtrowanie z drzewa Catalog, FULLTEXT i rzutów lokalizacji, godzin, usług oraz ocen. Publiczne widoki używają Blade i krótkiego cache plikowego. Wszystkie mutacje zarządzania przechodzą przez uprawnienia CompanyAccess i transakcyjne blokady firmy.
+
+```mermaid
+flowchart LR
+  A[Istniejące konto przedsiębiorcy] --> B[Szkic i treść wizytówki]
+  B --> C[Moderacja i audyt]
+  C --> D[Wersja publiczna]
+  D --> E[Katalog, mapa i usługi]
+  E --> F[Zapytanie klienta]
+  F --> G[Komunikator i skrzynka firmy]
+  E --> H[Opinie i metryki]
+  H --> I[(MySQL)]
+  G --> I
+  J[Prywatny CRON] --> I
+  J --> K[SMTP]
+```
+
+Pakiety definiują możliwości czasowe, a sprawy weryfikacyjne, własność i dowody opinii mają odrębne cykle życia. Klucze publiczne usług, zdjęć i wątków są sprawdzane razem z relacją do firmy. Aktualizacja z Etapu 07 zachowuje wątki ofertowe i ich załączniki. [Katalog firm](COMPANY_DIRECTORY.md) · [ERD Etapu 08](DATABASE.md#erd-etapu-08)

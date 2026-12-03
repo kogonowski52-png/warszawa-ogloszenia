@@ -10,7 +10,7 @@ final class NotificationPreferences
     public const TOPICS = [
         'messages' => 'Wiadomości prywatne', 'listings' => 'Moje ogłoszenia', 'favorites' => 'Obserwowane oferty',
         'searches' => 'Zapisane wyszukiwania', 'portal' => 'Komunikaty portalu', 'marketing' => 'Informacje handlowe',
-        'newsletter' => 'Newsletter', 'business' => 'Przyszłe komunikaty firmowe', 'advertising' => 'Przyszłe komunikaty reklamowe',
+        'newsletter' => 'Newsletter', 'business' => 'Firmy i opinie', 'advertising' => 'Przyszłe komunikaty reklamowe',
     ];
 
     public const FREQUENCIES = ['instant' => 'Na bieżąco', 'daily' => 'Podsumowanie dzienne',
