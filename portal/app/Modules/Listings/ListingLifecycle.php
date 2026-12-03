@@ -2,7 +2,7 @@
 
 namespace App\Modules\Listings;
 
-use App\Modules\Identity\AccountTokens;
+use App\Modules\Notifications\ListingNotices;
 use App\Modules\Search\SearchIndex;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\DB;
@@ -120,7 +120,6 @@ final class ListingLifecycle
             };
             $current->decision_reason = $reason;
             self::event($current, $target, 'review.'.$decision, $reviewer->id, $reason, $note);
-            AccountTokens::notify($owner->email, 'Decyzja dotycząca ogłoszenia', 'Sprawdź decyzję i jej uzasadnienie w panelu Moje ogłoszenia.');
 
             return $current;
         });
@@ -214,9 +213,10 @@ final class ListingLifecycle
         $previous = $listing->status;
         $listing->status = $status;
         $listing->save();
-        DB::table('listing_events')->insert([
+        $event = DB::table('listing_events')->insertGetId([
             'listing_id' => $listing->id, 'actor_id' => $actor, 'action' => $action, 'old_status' => $previous,
             'new_status' => $status, 'reason' => $reason, 'internal_note' => $note, 'event_key' => $key, 'created_at' => now(),
         ]);
+        app(ListingNotices::class)->changed($listing, $event, $previous, $action);
     }
 }

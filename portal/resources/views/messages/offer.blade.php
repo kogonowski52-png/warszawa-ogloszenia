@@ -1,0 +1,12 @@
+<div class="message-offer-card">
+    @if($offer?->coverUrl())<img src="{{ $offer->coverUrl() }}" width="140" height="90" alt="" decoding="async">@endif
+    <div>
+        <strong>{{ $offer?->title ?? (in_array($status,['expired','completed'],true) ? $thread->listing_title : 'Ogłoszenie niedostępne') }}</strong>
+        @if($offer)
+            <p class="price">{{ $offer->priceLabel() }}</p><p class="meta">{{ $offer->location?->name }} · {{ $offer->status === 'reserved' ? 'Zarezerwowane' : 'Aktywne' }}</p>
+            <a class="text-link" href="{{ $offer->url() }}">Otwórz ogłoszenie</a>
+        @else
+            <p class="meta">{{ match($status) {'expired'=>'Oferta wygasła.', 'completed'=>'Oferta została zakończona.', 'deleted'=>'Oferta została usunięta.', default=>'Oferta jest obecnie niedostępna.'} }}</p>
+        @endif
+    </div>
+</div>

@@ -23,6 +23,7 @@ Route::get('/uzytkownik/{publicId}/awatar', [PublicProfileController::class, 'av
 
 require __DIR__.'/listings.php';
 require __DIR__.'/catalog.php';
+require __DIR__.'/communications.php';
 
 Route::controller(AuthenticationController::class)->group(function (): void {
     Route::get('/logowanie', 'login')->name('login');

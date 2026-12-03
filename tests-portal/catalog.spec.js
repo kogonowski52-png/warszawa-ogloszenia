@@ -38,6 +38,8 @@ test.describe('Katalog i wyszukiwanie @catalog', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button',{name:'Otwórz megamenu kategorii'})).toBeFocused();
     await page.getByLabel('Szukana fraza').fill('zabk');
+    await page.locator('#portal-catalog-menu').dispatchEvent('close');
+    await expect(page.getByLabel('Szukana fraza')).toBeFocused();
     await expect(page.getByRole('option',{name:/Ząbki Lokalizacje/})).toBeVisible();
     await capture(page,'autocomplete');
     await page.getByLabel('Szukana fraza').press('ArrowDown');

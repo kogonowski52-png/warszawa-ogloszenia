@@ -64,3 +64,7 @@ Import tworzy szkice i odrzuca zewnętrzne źródła zdjęć. Dane wychodzące d
 Parametry, sortowanie, wartości atrybutów i widoczność mają białe listy sprawdzane na serwerze. Wartości są wiązane przez PDO. Czytelnicy mapy i autocomplete korzystają z osobnych limitów i wspólnej reguły publicznych ofert. Rozmiary próbek, liczba filtrów i prostokąt mapy są ograniczone.
 
 W panelu uprawnienia kategorii, atrybutów, lokalizacji, raportów i płatnych reguł są rozdzielone. Modyfikacje ID i adresu przechodzą transakcję z blokadą wspólnego stanu. Import wykonuje walidację po stronie serwera i ma małą partię. Przeglądarka może pobrać kafelki wyłącznie z hosta dopuszczonego przez CSP po konfiguracji HTTPS. Serwer nie pobiera URL przekazanego przez użytkownika. [Mapa](MAP_INTEGRATION.md) · [Analityka](SEARCH_ANALYTICS.md)
+
+## Komunikacja w Etapie 07
+
+Prywatną rozmowę i zdjęcie można odczytać wyłącznie jako uprawniony uczestnik. Osobna trasa dowodu moderacyjnego weryfikuje zakres zgłoszenia i zapisuje audyt. Idempotencja, CSRF, limity i kontrola członkostwa obejmują API oraz interfejs. Retencja zawiera obsługę zgłoszeń, szablonów i zdjęć. W kopiach zapasowych należy uwzględnić poufność danych MySQL i prywatnego katalogu. [Prywatność](MESSAGING_SECURITY.md) · [Zdjęcia](MESSAGE_ATTACHMENTS.md) · [Moderacja](MESSAGING_MODERATION.md)

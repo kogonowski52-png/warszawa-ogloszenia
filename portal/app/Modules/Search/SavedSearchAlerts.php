@@ -3,6 +3,8 @@
 namespace App\Modules\Search;
 
 use App\Modules\Identity\AccountMail;
+use App\Modules\Notifications\NotificationType;
+use App\Modules\Notifications\Notify;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -61,10 +63,15 @@ final class SavedSearchAlerts
         if ($matches->isEmpty()) {
             return;
         }
-        $titles = implode("\n", $matches->pluck('title')->all());
-        $mail = new AccountMail('Nowe ogłoszenia pasują do wyszukiwania',
-            "Wyszukiwanie: {$record->name}\n{$titles}", route('search', $criteria->persistent()));
-        Mail::to($account->email)->queue($mail->beforeCommit());
+        $usesLegacyMail = ! DB::table('notification_preferences')->where(['user_id' => $account->id, 'topic' => 'searches'])->exists();
+        app(Notify::class)->record($account->id, NotificationType::SavedSearch, 'saved:'.$record->id.':'.$ceiling,
+            $record->public_id, $record->name, email: ! $usesLegacyMail);
+        if ($usesLegacyMail) {
+            $titles = implode("\n", $matches->pluck('title')->all());
+            $mail = new AccountMail('Nowe ogłoszenia pasują do wyszukiwania',
+                "Wyszukiwanie: {$record->name}\n{$titles}", route('search', $criteria->persistent()));
+            Mail::to($account->email)->queue($mail->beforeCommit());
+        }
         $changes['last_alert_at'] = now();
     }
 }

@@ -44,3 +44,7 @@ window.addEventListener('pageshow', () => {
 });
 
 import './catalog.js';
+
+if (document.querySelector('[data-thread],[data-inbox-poll],[data-communication-header]')) {
+    void import('./communications.js');
+}

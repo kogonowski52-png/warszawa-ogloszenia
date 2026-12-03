@@ -185,3 +185,37 @@ erDiagram
 ```
 
 `catalog_redirects` zachowuje adres i docelowy identyfikator powierzchni. `catalog_vocabulary` oraz `search_synonyms` wspierają dopasowanie prefiksów. `search_daily_metrics` zachowuje agregaty bez identyfikatorów odwiedzających. `catalog_settings` serializuje zmiany drzewa i wskazuje wersję indeksu. [Aktualizacja](UPGRADE_STAGE_05_TO_06.md)
+
+## ERD Etapu 07
+
+```mermaid
+erDiagram
+  listings ||--o{ message_threads : "kontekst"
+  users ||--o{ message_members : "uczestnik"
+  message_threads ||--|{ message_members : "członkostwo"
+  message_threads ||--o{ messages : "historia"
+  users ||--o{ messages : "nadawca"
+  messages ||--o{ message_attachments : "wspólne zdjęcia"
+  message_threads ||--o{ message_attachments : "własne szkice i zdjęcia"
+  message_threads ||--o{ message_reports : "zakres dowodu"
+  users ||--o{ message_reports : "reporter"
+  users ||--o{ message_blocks : "właściciel blokady"
+  users ||--o{ message_templates : "autor"
+  users ||--o{ notification_preferences : "ustawienia"
+  users ||--o{ notifications : "odbiorca"
+  users ||--o{ notification_deliveries : "odbiorca SMTP"
+  notification_deliveries |o--o{ notifications : "grupa dostawy"
+  users ||--o{ portal_announcements : "administrator"
+  listing_events ||--o| favorite_notice_batches : "kursory powiadomień"
+```
+
+| Obszar | Schemat i koszt operacji |
+| --- | --- |
+| `message_threads`, `message_members` | Unikalny zakres oferty i pary. Indeks członkostwa według konta, archiwizacji, aktywności, wątku. Uczestnik ma oddzielne pozycje i ustawienia. Powiązanie firmy jest opcjonalne. |
+| `messages`, `message_attachments` | Unikalne `(thread_id,position)` i `(thread_id,sender_id,client_key)`. Indeksy autora i czasu, skrótu antyspamowego oraz FULLTEXT służą własnym rozmowom i kontrolom nadużyć. Załącznik ma klucz idempotencji, ścieżkę logiczną, rozmiar i opcjonalne przypisanie do wiadomości. |
+| `message_blocks`, `message_reports`, `message_templates` | Blokada w parze, raport deduplikowany per zakres i powód, osobiste szablony. Raport utrwala granicę historii oraz decyzję i moderatora. |
+| `notifications`, `notification_deliveries`, `notification_preferences` | Klucz użytkownika i zdarzenia jest unikalny. Odczyty skrzynki, terminy i stan wysyłki mają odrębne indeksy. Powiadomienia są grupowane pod identyfikatorem wysyłki. Preferencja ma klucz użytkownika i tematu. |
+| `portal_announcements`, `favorite_notice_batches` | Kursory odbiorców i małe porcje aktywnych zadań. Odwrotny indeks `listing_favorites(listing_id,user_id)` obsługuje odbiorców istniejących zapisów. |
+| `communication_settings`, `notification_templates` | Walidowana konfiguracja w jednym rekordzie i osobne szablony według typu zdarzenia. |
+
+Migracja `2026_12_02_000007_create_communications` ma ten sam schemat i dane bazowe w Laravel i w pliku aktualizacyjnym. Aktualizacja dodaje 14 tabel oraz indeks powiadomień o ulubionych. Wypowiedzi i daty zdarzeń zachowują kolejność w bazie, a znaczniki czasu są przechowywane w UTC. [Aktualizacja](UPGRADE_STAGE_06_TO_07.md)

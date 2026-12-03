@@ -2,8 +2,6 @@
 
 namespace App\Modules\Listings;
 
-use App\Modules\Identity\AccountTokens;
-use App\Modules\Users\User;
 use Illuminate\Support\Facades\DB;
 
 final class ListingMaintenance
@@ -19,12 +17,9 @@ final class ListingMaintenance
             if (hrtime(true) >= $deadline) {
                 return;
             }
-            ListingLocks::change($listing, null, static function (Listing $current, User $owner): void {
+            ListingLocks::change($listing, null, static function (Listing $current): void {
                 if (in_array($current->status, Listing::ACTIVE, true) && $current->expires_at?->isPast()) {
                     ListingLifecycle::event($current, 'expired', 'expire', reason: 'Koniec okresu publikacji.');
-                    if ($owner->isAvailable()) {
-                        AccountTokens::notify($owner->email, 'Ogłoszenie wygasło', 'W panelu Moje ogłoszenia sprawdzisz zasady odnowienia.');
-                    }
                 }
             });
         }
@@ -37,7 +32,7 @@ final class ListingMaintenance
             if (hrtime(true) >= $deadline) {
                 return;
             }
-            ListingLocks::change($listing, null, static function (Listing $current, User $owner): void {
+            ListingLocks::change($listing, null, static function (Listing $current): void {
                 $ends = $current->expires_at;
                 if ($ends === null || ! in_array($current->status, Listing::ACTIVE, true) || $ends->isPast() || $ends->gt(now()->addDays(2))) {
                     return;
@@ -47,9 +42,6 @@ final class ListingMaintenance
                     return;
                 }
                 ListingLifecycle::event($current, $current->status, 'expiry.warning', key: $key);
-                if ($owner->isAvailable()) {
-                    AccountTokens::notify($owner->email, 'Ogłoszenie wkrótce wygaśnie', 'Termin publikacji i dostępne działania znajdziesz w panelu konta.');
-                }
             });
         }
         $this->analytics->rollup($deadline);

@@ -57,6 +57,14 @@ PHPUnit testuje stan i uprawnienia, limity, atrybuty, pieniądze, media, rewizje
 
 ## Uruchomienie Etapu 06
 
-Po instalacji zależności npm i Chromium uruchom `bash scripts/stage06.sh`. Skrypt powtarza wcześniejsze kontrole i dodaje import Etapu 05, aktualizację na MySQL 8.0 i 8.4, testy katalogu, geograficzne odczyty i benchmark. Historyczny przebieg Etapu 05 jest dostępny z commitu `19d4e49`.
+Na historycznym commicie `30f89346`, po instalacji npm i Chromium, uruchom `bash scripts/stage06.sh`. Skrypt powtarza wcześniejsze kontrole i dodaje import Etapu 05, aktualizację na MySQL 8.0 i 8.4, testy katalogu, geograficzne odczyty i benchmark. Historyczny przebieg Etapu 05 jest dostępny z commitu `19d4e49`.
 
 Playwright testuje mieszkanie, samochód, promień, mapę w przypadku awarii kafelków, konfigurację kategorii i powiadomienie SMTP. Zrzuty są pomiarami widoków od 320 do 1920 px, a axe i klawiatura pozostają częścią automatycznej próby. [Audyt](AUDYT_ETAPU_06.md) · [Benchmark](SEARCH_BENCHMARK.md)
+
+## Uruchomienie Etapu 07
+
+Po `npm ci`, `npm --prefix portal ci` i instalacji Chromium wykonaj `bash scripts/stage07.sh`. Wyniki powstają w `test-results-stage07/`. Dotychczasowy przebieg Etapu 06 jest dostępny z commitu `30f89346`. Aktualny skrypt zachowuje jego kontrole. GitHub Actions uruchamia również osobny workflow prototypów A–D oraz audyty zależności.
+
+Najnowsze kontrole obejmują instalację i aktualizację SQL na MySQL 8.0 i 8.4. Playwright otwiera rozpakowaną paczkę na Apache pod `/ogloszenia/`, używa oddzielnych sesji kupującego, ogłoszeniodawcy, osoby spoza wątku i moderatora. Symuluje utratę odpowiedzi po zapisaniu wiadomości, odmowę połączenia SMTP i wznowienie CRON bez PCNTL. Sprawdza status odczytu, ilość e-maili w Mailpit, uprawnienia do zdjęć, CSRF, stan po blokadzie, zrzuty z Chromium i automatyczne reguły dostępności. PHPUnit obejmuje dodatkowo reguły transakcji, retencję, wyszukiwanie, aktualizowanie preferencji oraz deduplikację.
+
+`scripts/measure-messaging.php` używa bazy `wu07_benchmark`. Pomiary 10 tys. i 100 tys. działają w zwykłym przebiegu, a milion przez `WU07_BENCH_LARGE=1` w oddzielnej próbie. [Benchmark](MESSAGING_BENCHMARK.md) · [Wyniki Etapu 07](AUDYT_ETAPU_07.md)

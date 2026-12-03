@@ -2,18 +2,22 @@
 
 Projekt komercyjnego portalu z ogłoszeniami, katalogiem firm i giełdą zleceń z Warszawy i okolic. Planowany adres to `https://warszawa-uslugi.pl/ogloszenia/` na współdzielonym AZ.pl. Repozytorium obejmuje aplikację Laravel w `portal/` z kontami, ogłoszeniami, moderacją i panelem SaaS oraz osobne prototypy A–D. Dane demonstracyjne służą podglądowi prototypów i testom integracyjnym.
 
-## Kategorie, lokalizacje i wyszukiwarka · Etap 06
+## Komunikator i powiadomienia · Etap 07
 
-Poniższe polecenia budują testowy ZIP i sprawdzają go na Apache z PHP 8.4. Import i aktualizacja SQL są testowane na MySQL 8.0 i 8.4.
+Poniższe polecenia sprawdzają publiczną i prywatną część portalu z rozpakowanego testowego ZIP pod `/ogloszenia/` przez Apache i PHP 8.4. Przebieg obejmuje czysty import i aktualizację MySQL 8.0 i 8.4.
 
 ```bash
 npm ci
 npm --prefix portal ci
 npx playwright install chromium
-bash scripts/stage06.sh
+bash scripts/stage07.sh
 ```
 
-Ten przebieg używa lokalnego Dockera jako środowiska testowego. Po imporcie oddzielnej bazy operuje na plikach z rozpakowanego ZIP pod `/ogloszenia/`. Środowisko testowe sprząta swoje kontenery. Paczka, SQL aktualizacji, raport i zrzuty pozostają w `test-results-stage06/`. Workflow **Fundament Laravel** publikuje je jako artefakt `warszawa-uslugi-etap-06`.
+Docker służy wyłącznie izolowanym próbom. Paczka, oddzielny SQL, raporty i zrzuty pozostają w `test-results-stage07/`. Workflow **Fundament Laravel** publikuje je jako `warszawa-uslugi-etap-07` oraz oddzielny artefakt `aktualizacja-etap-06-do-07`.
+
+[Komunikator](docs/MESSAGING.md) · [Powiadomienia](docs/NOTIFICATIONS.md) · [Audyt Etapu 07](docs/AUDYT_ETAPU_07.md) · [Zrzuty Etapu 07](artifacts/communications/README.md) · [Aktualizacja](docs/UPGRADE_STAGE_06_TO_07.md)
+
+## Poprzednie etapy aplikacji
 
 [Silnik wyszukiwania](docs/SEARCH_ENGINE.md) · [Audyt Etapu 06](docs/AUDYT_ETAPU_06.md) · [Zrzuty Etapu 06](artifacts/catalog/README.md)
 

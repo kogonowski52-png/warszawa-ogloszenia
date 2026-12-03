@@ -66,3 +66,7 @@ Gałąź `etap-05/system-ogloszeniowy` bazuje na commicie `445c9e0` z PR #3. Apl
 ## Etap 06 · Katalog i wyszukiwanie
 
 Gałąź `etap-06/kategorie-lokalizacje-wyszukiwarka` bazuje na zweryfikowanym PR #4. Katalog ma źródła referencyjne, a wyszukiwarka korzysta z MySQL i tych samych warunków dla listy, mapy i alertu. Odbiór obejmuje ZIP pod `/ogloszenia/`, pomiary obciążenia i zrzuty widoków. [Audyt](AUDYT_ETAPU_06.md) · [Źródła](LOCATION_DATA_SOURCES.md)
+
+## Etap 07 · Komunikator i powiadomienia
+
+Etap bazuje na commicie `30f89346c4b70255e0306de5610a218631c48b49` z PR #5. Obejmuje komunikator ogłoszeń, prywatne zdjęcia, narzędzia firmowe, powiadomienia i audytowaną administrację. Próby aktualizacji i wydajności dokumentują oddzielne raporty. Wdrożenie wymaga potwierdzenia warunków rzeczywistej usługi AZ.pl, a problemy katalogu i wyszukiwarki trafiają do rejestru przed publikacją. [Audyt](AUDYT_ETAPU_07.md) · [Pomiary](MESSAGING_BENCHMARK.md) · [Dług techniczny](TECHNICAL_DEBT.md)

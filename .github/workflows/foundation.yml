@@ -16,7 +16,7 @@ concurrency:
 jobs:
   apache-mysql:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -35,19 +35,47 @@ jobs:
       - name: Audyt zależności Composer
         run: docker run --rm -v "$PWD/portal:/app:ro" -w /app composer:2 audit --locked
       - name: Sprawdź Laravel, migracje, paczkę i instalację Apache
-        run: bash scripts/stage06.sh
+        run: |
+          set -o pipefail
+          if bash scripts/stage07.sh 2>&1 | tee "$RUNNER_TEMP/etap-07.log"; then
+            exit 0
+          fi
+          node --input-type=module <<'JS'
+          import { existsSync, readdirSync, readFileSync } from 'node:fs';
+          const log = readFileSync(process.env.RUNNER_TEMP + '/etap-07.log', 'utf8');
+          const phase = log.split('\n').filter(line => /^=== [\w ,/()-]+ ===$/.test(line)).at(-1) ?? 'Uruchomienie skryptu';
+          console.log('::error title=Przebieg Etapu 07::' + phase);
+          const root = 'test-results-stage07';
+          if (existsSync(root)) {
+            for (const file of readdirSync(root).filter(name => /^playwright.*\.json$/.test(name))) {
+              const { suites, stats } = JSON.parse(readFileSync(root + '/' + file, 'utf8'));
+              if (!stats?.unexpected) continue;
+              const visit = ({ specs = [], suites = [] }) => {
+                for (const spec of specs.filter(item => !item.ok)) {
+                  const errors = spec.tests.flatMap(test => test.results.flatMap(result => result.errors));
+                  const message = errors[0]?.message?.replace(/\x1b\[[0-9;]*m/g, '').split('\n').filter(line => line.trim()).slice(0, 7).join(' ') ?? '';
+                  const safe = message.replace(/https?:\/\/[^\s]+/g, '[URL]').replace(/%/g, '%25').replace(/\r/g, '%0D');
+                  console.log(`::error file=${spec.file},line=${spec.line}::${spec.title} · ${safe}`);
+                }
+                suites.forEach(visit);
+              };
+              suites.forEach(visit);
+            }
+          }
+          JS
+          exit 1
       - name: Zachowaj paczkę i dowody testów
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: warszawa-uslugi-etap-06
-          path: test-results-stage06/
+          name: warszawa-uslugi-etap-07
+          path: test-results-stage07/
           if-no-files-found: warn
           retention-days: 30
       - name: Zachowaj osobny plik SQL aktualizacji
         uses: actions/upload-artifact@v6
         with:
-          name: aktualizacja-etap-05-do-06
-          path: test-results-stage06/upgrade-05-to-06.sql
+          name: aktualizacja-etap-06-do-07
+          path: test-results-stage07/upgrade-06-to-07.sql
           if-no-files-found: error
           retention-days: 30

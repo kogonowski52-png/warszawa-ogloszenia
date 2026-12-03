@@ -87,3 +87,12 @@ Etap 04 używa tej samej bazy do kont, szyfrowanych sesji i kolejki pocztowej. L
 ## Katalog i wyszukiwarka w Etapie 06
 
 Paczka Etapu 06 używa InnoDB, `FULLTEXT`, indeksów złożonych oraz funkcji `ST_Distance_Sphere`. Aktualizacja dodaje indeksy i osobną projekcję tekstu i atrybutów. Przed podmianą plików należy sprawdzić w phpMyAdmin limit importu oraz zapas miejsca na indeksy i przebudowę tabeli ogłoszeń. Po imporcie prywatny CRON uzupełnia projekcję po 25 ofert. Na koncie docelowym pozostają do sprawdzenia limity importu, prywatny CRON, poczta, liczba połączeń oraz czasy popularnych zapytań. [Aktualizacja](UPGRADE_STAGE_05_TO_06.md) · [Benchmark](SEARCH_BENCHMARK.md) · [Konfiguracja map](MAP_INTEGRATION.md)
+
+## Komunikacja w Etapie 07
+
+- Aktywne rozmowy używają kursora i krótkich żądań HTTPS. Częstotliwość dla rozmów, skrzynki i nagłówka ustala administrator. Odpytywanie w tle jest wstrzymywane, a błędy wydłużają odstęp.
+- Baza MySQL przechowuje wiadomości, liczniki, preferencje i kolejkę. Cache ustawień korzysta z lokalnych plików. Prywatne załączniki wymagają GD z WebP, zapisu pod `storage/app/private/message-images` i dostępu aplikacji poza katalogiem publicznym.
+- Poczta, retencja i powiadomienia masowe działają partiami w CRON. Kontrola z wyłączonymi funkcjami PCNTL wykorzystuje to samo wejście `cron-5min.php`. Administrator widzi stany SMTP w panelu. Rzeczywista częstotliwość zależy od konfiguracji pakietu.
+- Przed instalacją na pakiecie AZ.pl trzeba sprawdzić prywatny katalog i `open_basedir`, PHP 8.4 wraz z CLI, WebP i Fileinfo, wersję i limity MySQL, rewrite, import SQL, harmonogram, SSL oraz konfigurację SMTP. Próba wydania obejmuje FTPS i phpMyAdmin w odizolowanym środowisku testowym.
+
+[Instalacja](INSTALLATION_AZ_PL.md) · [Kolejka](NOTIFICATION_QUEUE.md) · [Wyniki i ograniczenia](AUDYT_ETAPU_07.md)
