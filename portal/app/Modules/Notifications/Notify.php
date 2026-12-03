@@ -10,9 +10,13 @@ final class Notify
 {
     public function __construct(private NotificationPreferences $preferences) {}
 
-    public function record(int $userId, NotificationType $type, string $key, ?string $reference = null, ?string $label = null, int $position = 0, bool $email = true): void
+    public function record(int $userId, NotificationType $type, string $key, ?string $reference = null, ?string $label = null, int $position = 0, bool $email = true, ?string $frequency = null, bool $inApp = true): void
     {
         $settings = $this->preferences->forUser($userId)[$type->topic()];
+        $settings['in_app'] = $settings['in_app'] && $inApp;
+        if ($frequency !== null && $settings['email'] !== 'off') {
+            $settings['email'] = $frequency;
+        }
         if (! $settings['in_app'] && (! $email || $settings['email'] === 'off')) {
             return;
         }

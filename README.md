@@ -10,10 +10,10 @@ Pod `/ogloszenia/firmy` portal udostępnia katalog z wyszukiwaniem, wizytówkami
 npm ci
 npm --prefix portal ci
 npx playwright install chromium
-bash scripts/stage08.sh
+bash scripts/stage09.sh
 ```
 
-Skrypt uruchamia PHP 8.4, Apache i MySQL w odizolowanych kontenerach. Instaluje portal z testowego ZIP pod `/ogloszenia/`. Workflow **Fundament Laravel** zapisuje paczkę z SHA-256, SQL, raporty i zrzuty w artefakcie `warszawa-uslugi-etap-08` oraz oddzielny plik `aktualizacja-etap-07-do-08`. Lokalnie pliki trafiają do `test-results-stage08/`.
+Skrypt uruchamia PHP 8.4, Apache i MySQL w odizolowanych kontenerach. Instaluje portal z testowego ZIP pod `/ogloszenia/`. Workflow **Fundament Laravel** zapisuje paczkę z SHA-256, SQL, raporty i zrzuty w artefakcie `warszawa-uslugi-etap-08` oraz oddzielny plik `aktualizacja-etap-07-do-08`. Lokalnie pliki trafiają do `test-results-stage09/`.
 
 [Katalog firm](docs/COMPANY_DIRECTORY.md) · [Audyt Etapu 08](docs/AUDYT_ETAPU_08.md) · [Galeria Etapu 08](artifacts/companies/README.md) · [Aktualizacja](docs/UPGRADE_STAGE_07_TO_08.md)
 
@@ -72,3 +72,9 @@ Linux może wymagać też zależności systemowych z `npx playwright install --w
 - Projekt, użytkownik i SEO [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) · [USER_FLOWS](docs/USER_FLOWS.md) · [CATEGORIES](docs/CATEGORIES.md) · [SEO_STRATEGY](docs/SEO_STRATEGY.md)
 - Operacje portalu [MONETIZATION](docs/MONETIZATION.md) · [PAYMENTS](docs/PAYMENTS.md) · [ADVERTISING](docs/ADVERTISING.md) · [ADMIN_PANEL](docs/ADMIN_PANEL.md)
 - Jakość i zasady pracy [SECURITY](docs/SECURITY.md) · [TESTING](docs/TESTING.md) · [AGENTS](AGENTS.md)
+
+## Etap 09
+
+Giełda zleceń ma ścieżkę `/ogloszenia/zlecenia/`. Pozwala przygotować zlecenie, zebrać kosztorysy firm, negocjować i potwierdzić wykonanie. Paczkę testową, `install.sql`, osobny upgrade i galerię Chromium publikuje przebieg **Fundament Laravel**. Instalacja używa FTPS i phpMyAdmin.
+
+[Zakres funkcji](docs/SERVICE_REQUESTS.md) · [Aktualizacja](docs/UPGRADE_STAGE_08_TO_09.md) · [Raport odbioru](docs/AUDYT_ETAPU_09.md)

@@ -13,6 +13,7 @@
                     <a href="{{ route('notifications.index') }}" @if(request()->routeIs('notifications.index')) aria-current="page" @endif>Powiadomienia</a>
                     <a href="{{ route('notifications.preferences') }}" @if(request()->routeIs('notifications.preferences')) aria-current="page" @endif>Ustawienia powiadomień</a>
                     <a href="{{ route('listings.mine') }}" @if(request()->routeIs('listings.*')) aria-current="page" @endif>Moje ogłoszenia</a>
+                    <a href="{{ route('jobs.mine') }}" @if(request()->routeIs('jobs.mine','jobs.customer','jobs.compare')) aria-current="page" @endif>Moje zlecenia</a>
                     <a href="{{ route('favorites') }}">Ulubione</a>
                     <a href="{{ route('search.saved') }}" @if(request()->routeIs('search.saved')) aria-current="page" @endif>Zapisane wyszukiwania</a>
                     <a href="{{ route('reports.mine') }}" @if(request()->routeIs('reports.mine')) aria-current="page" @endif>Moje zgłoszenia</a>

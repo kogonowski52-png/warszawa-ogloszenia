@@ -100,3 +100,9 @@ Paczka Etapu 06 używa InnoDB, `FULLTEXT`, indeksów złożonych oraz funkcji `S
 ## Katalog firm Etapu 08
 
 Katalog korzysta z InnoDB, FULLTEXT, istniejącego cache plikowego, GD/WebP, prywatnego katalogu i kolejki MySQL. Przyrost SQL zmienia tabele rozmów i ofert oraz tworzy schemat firm. Na kopii trzeba sprawdzić czas przebudowy tabel, miejsce i limity importu phpMyAdmin. Wydawanie zdjęć i podkatalog używają istniejącego układu Apache, a krótki CRON agreguje i usuwa dane partiami. Dokumenty pomocy AZ.pl o parametrach, CRON i interpreterze oraz oficjalna oferta ponownie zwróciły odmowę proxy CONNECT 403 w środowisku roboczym 3 grudnia 2026. Faktyczna zgodność pakietu pozostaje otwarta. [Aktualizacja](UPGRADE_STAGE_07_TO_08.md) · [Benchmark firm](COMPANY_BENCHMARK.md)
+
+## Etap 09 · giełda
+
+Wymagany MySQL 8.0.16 lub nowszy, PHP 8.4, GD z WebP i zapis w prywatnym storage. Wersje ofert i uprawnienia wykorzystują transakcje InnoDB. WebSocket, Redis, Node.js i Composer nie są potrzebne na hostingu docelowym. Kompilacja i produkcyjny vendor są przygotowywane w CI.
+
+Giełda korzysta ze wspólnego `cron-5min.php`. Dopasowania mają partie i limit czasu, a wiadomości zachowują odpytywanie skonfigurowane w Etapie 07. Konfiguracja map i SMTP pozostaje prywatna. Kontrolę Apache i MySQL traktuj jako próbę techniczną. Limity zasobów i konfigurację mechanizmu AZ.pl potwierdza się oddzielnie na docelowym pakiecie. [Aktualizacja](UPGRADE_STAGE_08_TO_09.md)

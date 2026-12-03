@@ -1,0 +1,3 @@
+<dl class="jobs-metrics">
+    @foreach($metrics as $label=>$value)<div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>@endforeach
+</dl>

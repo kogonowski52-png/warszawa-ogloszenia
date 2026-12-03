@@ -59,5 +59,28 @@
                 </div>
             </details>
         </section>
+        <section class="jobs-home-section" aria-labelledby="home-jobs">
+            <div class="jobs-section-head"><div><h2 id="home-jobs">Zlecenia z Warszawy i okolic</h2><p class="meta">Znajdź wykonawcę albo odpowiedz klientowi na jego zlecenie.</p></div>
+                <div class="jobs-actions"><x-ui.button :href="route('jobs.start')">Dodaj zlecenie</x-ui.button><x-ui.button secondary :href="route('jobs.index')">Znajdź zlecenia</x-ui.button></div>
+            </div>
+            @if($jobs->isNotEmpty())
+                <div class="jobs-grid" aria-label="Najnowsze zlecenia">@foreach($jobs as $item)@include('jobs.card')@endforeach</div>
+                <div class="jobs-field-grid">
+                    <div><h3>Popularne specjalizacje</h3><nav class="jobs-quick" aria-label="Popularne specjalizacje">
+                        @foreach($jobTopics['specialties'] as $node)<a href="{{ route('jobs.landing',$node->slug) }}">{{ $node->name }}</a>@endforeach
+                    </nav></div>
+                    <div><h3>Gdzie są zlecenia</h3><nav class="jobs-quick" aria-label="Miejsca aktywnych zleceń">
+                        <a href="{{ route('jobs.landing','warszawa') }}">Warszawa</a>
+                        @foreach($jobTopics['places']->where('slug','<>','warszawa') as $node)<a href="{{ route('jobs.landing',$node->slug) }}">{{ $node->name }}</a>@endforeach
+                    </nav></div>
+                </div>
+            @else
+                <div class="panel jobs-content"><h3>Dodaj pierwsze zlecenie</h3><p>Opisz zakres prac i wskaż termin. Po publikacji firmy będą mogły przesłać swoje oferty.</p></div>
+            @endif
+            <div class="jobs-field-grid" aria-label="Jak działa giełda">
+                <div class="panel jobs-content"><h3>Dla klientów</h3><p>Opisz potrzebną usługę, porównaj kosztorysy i ustal warunki z wybraną firmą.</p></div>
+                <div class="panel jobs-content"><h3>Dla wykonawców</h3><p>Przeglądaj dopasowania i składaj oferty pod nazwą swojej firmy.</p><a class="text-link" href="{{ route('business.index') }}">Otwórz panel firmy</a></div>
+            </div>
+        </section>
     </div>
 </x-layouts.public>

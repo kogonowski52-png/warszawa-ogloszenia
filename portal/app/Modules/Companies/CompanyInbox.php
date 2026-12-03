@@ -63,7 +63,7 @@ final class CompanyInbox
                 ->whereNotNull('public_data')->first(['id', 'public_data']) : null;
             abort_if(isset($input['service']) && $entry === null, 404);
             $keys = ['company_site_id' => $site->id, 'owner_id' => $site->owner_id, 'initiator_id' => $actor->id, 'company_service_key' => $entry->id ?? 0];
-            $previous = DB::table('message_threads')->where($keys)->first();
+            $previous = DB::table('message_threads')->where($keys)->whereNull('service_request_id')->first();
             if ($previous === null) {
                 $this->conversations->assertStartLimit($actor->id);
                 $id = (string) Str::ulid();
@@ -142,9 +142,10 @@ final class CompanyInbox
         $people = DB::table('company_members as m')->join('users as u', 'u.id', '=', 'm.user_id')->where('m.company_id', $site->id)
             ->whereNull('m.revoked_at')->where('u.status', 'active')->orderBy('m.joined_at')->orderBy('m.user_id')->limit(CompanyPlans::limit($site->id, 'members'))
             ->get(['u.id', 'u.public_id', 'u.name', 'm.role', 'm.capabilities'])->filter(static fn ($member) => in_array('messages', CompanyAccess::ROLES[$member->role][1], true)
-                && ($member->capabilities === null || in_array('messages', CompanyData::decode($member->capabilities), true)));
+                && ($member->capabilities === null ? $member->role !== 'employee' : in_array('messages', CompanyData::decode($member->capabilities), true)));
         $services = DB::table('company_entries')->where(['company_id' => $site->id, 'kind' => 'service'])->limit(100)->pluck('title', 'public_id');
         $record = $thread === null ? null : $this->thread($site, $thread);
+        $jobId = $record?->service_request_id ? DB::table('service_requests')->where('id', $record->service_request_id)->value('public_id') : null;
         $history = null;
         $notes = $inquiries = $assignments = collect();
         $templates = $canMessage ? DB::table('company_reply_templates')->where('company_id', $site->id)
@@ -173,7 +174,7 @@ final class CompanyInbox
         $states = self::STATES;
 
         return view('business.inbox', compact('site', 'rows', 'record', 'history', 'notes', 'inquiries', 'people', 'services', 'filters',
-            'places', 'states', 'templates', 'assignments', 'capabilities', 'canMessage', 'canHandle'));
+            'places', 'states', 'templates', 'assignments', 'capabilities', 'canMessage', 'canHandle', 'jobId'));
     }
 
     public function template(Request $request, string $company): RedirectResponse
@@ -203,11 +204,18 @@ final class CompanyInbox
     public function reply(Request $request, string $company, string $thread): RedirectResponse
     {
         $actor = $request->user();
-        $input = $request->validate(['body' => ['required', 'string', 'min:1', 'max:3000'], 'key' => ['required', 'uuid']]);
+        $input = $request->validate(['body' => ['required', 'string', 'min:1', 'max:3000'], 'key' => ['required', 'uuid'],
+            'images' => ['nullable', 'list', 'max:'.CommunicationSettings::get('files_per_message')],
+            'images.*' => ['file', 'max:'.CommunicationSettings::get('image_kib')]]);
         DB::transaction(function () use ($company, $thread, $actor, $input): void {
             $site = CompanyAccess::site($company, $actor, 'messages', lock: true);
-            $this->conversations->send($this->thread($site, $thread), User::query()->findOrFail($site->owner_id),
-                strtolower($input['key']), $input['body'], null, [], $actor);
+            $context = $this->thread($site, $thread);
+            $party = User::query()->findOrFail($site->owner_id);
+            $photos = [];
+            foreach ($input['images'] ?? [] as $index => $image) {
+                $photos[] = $this->files->store($context, $party, $image, Uuid::uuid5(Uuid::NAMESPACE_URL, $input['key'].':'.$index)->toString());
+            }
+            $this->conversations->send($context, $party, strtolower($input['key']), $input['body'], null, $photos, $actor);
         }, 3);
 
         return to_route('business.inbox.show', [$company, $thread])->with('notice', 'Wiadomość została wysłana.');
@@ -288,7 +296,7 @@ final class CompanyInbox
     private function threads(stdClass $site): Builder
     {
         return DB::table('message_threads as t')->where(['t.company_site_id' => $site->id, 't.owner_id' => $site->owner_id])
-            ->whereNull('t.retiring_at')->where('t.last_position', '>', 0);
+            ->whereNull('t.retiring_at')->where(static fn ($query) => $query->where('t.last_position', '>', 0)->orWhereNotNull('t.service_request_id'));
     }
 
     private function thread(stdClass $site, string $thread): stdClass

@@ -76,3 +76,9 @@ Uruchom `bash scripts/stage08.sh` po instalacji zależności npm i Chromium. Pop
 Nowe testy PHPUnit wykonują ścieżki publikacji, weryfikacji i transferu, moderacji opinii, odczytu zasobów, uprawnień i statystyk. Pięć przepływów Playwright używa aplikacji uruchomionej z ZIP pod Apache i `/ogloszenia/`. Sprawdza rejestrację, wyszukiwanie na zatwierdzonych transakcjach, pocztę z Mailpit, pracowników, opinie i pakiety. Zrzuty są generowane przez przeglądarkę po testach axe i kontroli przewijania poziomego.
 
 [Raport](AUDYT_ETAPU_08.md) · [Benchmark](COMPANY_BENCHMARK.md) · [Galeria](../artifacts/companies/README.md)
+
+## Etap 09
+
+Aktualny przebieg uruchamia `bash scripts/stage09.sh`. Zachowuje wcześniejsze testy i dodaje migrację Etapu 08 do 09 na MySQL 8.0 i 8.4, próby dostępu do cudzych ofert i zdjęć, transakcje o ostatni kredyt oraz badanie dostępności i responsywności interfejsu.
+
+`ServiceRequestsTest` obejmuje szkic i współbieżność wersji, zatwierdzenie, zakres publiczny, dopasowania, wersje ofert, wybór, opinię po potwierdzeniu, dostęp do kontaktu, delegację i reklamację. Wykonanie w przeglądarce zapisuje PNG do artefaktu **galeria-etap-09**. [Protokół pomiaru](REQUEST_BENCHMARK.md) · [Raport](AUDYT_ETAPU_09.md)

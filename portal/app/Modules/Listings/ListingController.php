@@ -2,6 +2,7 @@
 
 namespace App\Modules\Listings;
 
+use App\Modules\ServiceRequests\RequestData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,9 +62,12 @@ final class ListingController
             $urls = [rtrim(route('home'), '/').'/', route('categories')];
             $size = Listing::publicCatalog()->count();
             if ($size > 1000) {
-                $maps = [route('catalog.sitemap'), ...array_map(fn (int $page): string => route('listing.sitemap', $page), range(1, (int) ceil($size / 1000)))];
+                $maps = [route('catalog.sitemap'), route('companies.sitemap'), route('jobs.sitemap'), ...array_map(fn (int $page): string => route('listing.sitemap', $page), range(1, (int) ceil($size / 1000)))];
 
                 return response()->view('market.sitemap-index', compact('maps', 'urls'), headers: ['Content-Type' => 'application/xml; charset=UTF-8']);
+            }
+            if (RequestData::publicQuery()->where('j.state', 'active')->exists()) {
+                $urls[] = route('jobs.index').'/';
             }
             $urls = [...$urls, ...$this->listingUrls(1)];
         }

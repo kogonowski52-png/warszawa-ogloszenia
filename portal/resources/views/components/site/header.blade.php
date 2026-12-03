@@ -36,6 +36,7 @@
                 <button type="button" class="catalog-nav-trigger" aria-label="Otwórz megamenu kategorii" aria-haspopup="dialog" data-catalog-menu="{{ route('catalog.menu') }}">⌄</button></div>
             <a href="{{ route('search') }}">Ogłoszenia</a>
             <a href="{{ route('companies.index') }}" @if(request()->routeIs('companies.index','companies.category','companies.location','companies.show')) aria-current="page" @endif>Firmy</a>
+            <a class="jobs-main-nav" href="{{ route('jobs.index') }}" @if(request()->routeIs('jobs.index','jobs.landing','jobs.show')) aria-current="page" @endif>Zlecenia</a>
             <a href="{{ route('catalog.locations') }}">Lokalizacje</a>
         </nav>
     </div>
@@ -49,5 +50,6 @@
     <a href="{{ rtrim(route('home'), '/') }}/" @if(request()->routeIs('home')) aria-current="page" @endif><x-ui.icon name="home" /> Start</a>
     <a href="{{ route('search') }}" @if(request()->routeIs('search')) aria-current="page" @endif><x-ui.icon name="search" /> Szukaj</a>
     <a href="{{ route('categories') }}" @if(request()->routeIs('categories')) aria-current="page" @endif><x-ui.icon name="grid" /> Kategorie</a>
+    <a href="{{ route('jobs.index') }}" @if(request()->routeIs('jobs.index','jobs.landing','jobs.show')) aria-current="page" @endif><x-ui.icon name="briefcase" /> Zlecenia</a>
     <a href="{{ route(auth()->check() ? 'account' : 'login') }}" @if(request()->routeIs('account*', 'login')) aria-current="page" @endif><x-ui.icon name="user" /> Konto</a>
 </nav>

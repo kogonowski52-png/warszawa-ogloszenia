@@ -3,7 +3,10 @@ import 'leaflet/dist/leaflet.css';
 
 export function mount(container) {
     const companyMap = container.dataset.mapKind === 'company';
-    const groupNoun = companyMap ? 'firm' : 'ofert';
+    const jobMap = container.dataset.mapKind === 'job';
+    const groupNoun = jobMap ? 'zleceń' : (companyMap ? 'firm' : 'ofert');
+    const singleNoun = jobMap ? 'zlecenie' : (companyMap ? 'firma' : 'oferta');
+    const fewNoun = jobMap ? 'zlecenia' : (companyMap ? 'firmy' : 'oferty');
     const options = JSON.parse(container.dataset.mapOptions);
     const origin = JSON.parse(container.dataset.mapOrigin);
     const radius = Number(container.dataset.mapRadius);
@@ -43,7 +46,7 @@ export function mount(container) {
         pending?.abort();
         pending = new AbortController();
         const signal = pending.signal;
-        heading.textContent = companyMap ? 'Sprawdzam firmy w obszarze…' : 'Sprawdzam oferty w obszarze…';
+        heading.textContent = jobMap ? 'Sprawdzam zlecenia w obszarze…' : (companyMap ? 'Sprawdzam firmy w obszarze…' : 'Sprawdzam oferty w obszarze…');
         const bounds = map.getBounds();
         const url = new URL(container.dataset.resultsMap);
         for (const [key,value] of Object.entries({ south:bounds.getSouth(),north:bounds.getNorth(),west:bounds.getWest(),east:bounds.getEast() })) {
@@ -86,7 +89,7 @@ export function mount(container) {
                 const title = document.createElement('strong');
                 title.textContent = point.label;
                 const count = document.createElement('p');
-                count.textContent = point.count + (point.count === 1 ? (companyMap ? ' firma' : ' oferta') : ' ' + groupNoun) + ' w tej lokalizacji';
+                count.textContent = point.count + (point.count === 1 ? ' ' + singleNoun : ' ' + groupNoun) + ' w tej lokalizacji';
                 content.append(title,count);
                 const link = document.createElement('a');
                 if (point.url) {
@@ -106,7 +109,7 @@ export function mount(container) {
                 L.marker([point.lat,point.lon], { icon, title:point.label, alt:point.label }).bindPopup(content).addTo(group);
             }
             const plural = new Intl.PluralRules('pl').select(result.count);
-            const noun = plural === 'one' ? (companyMap ? 'firma' : 'oferta') : plural === 'few' ? (companyMap ? 'firmy' : 'oferty') : groupNoun;
+            const noun = plural === 'one' ? singleNoun : plural === 'few' ? fewNoun : groupNoun;
             heading.textContent = (result.limited ? 'Co najmniej ' : '') + result.count + ' ' + noun + ' w widocznym obszarze';
         } catch (error) {
             if (error.name !== 'AbortError') heading.textContent = 'Dane mapy są chwilowo niedostępne. Skorzystaj z listy.';

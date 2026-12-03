@@ -17,3 +17,13 @@
 - Aktualność TERYT, precyzja punktów referencyjnych i pomiary wydajności wyszukiwarki Etapu 06 pozostają otwarte. [Źródła](LOCATION_DATA_SOURCES.md) · [Benchmark ofert](SEARCH_BENCHMARK.md)
 - Integracje CEIDG, KRS i REGON zależą od warunków dostępu i analizy podstaw prawnych. Weryfikacja Etapu 08 ma ścieżkę ręczną.
 - Dowód wykonania usługi, automatyczne płatności i emisja sponsorowana wymagają źródeł i procesów kolejnych etapów. [Wiarygodność opinii](REVIEW_VERIFICATION.md) · [Pakiety](COMPANY_ENTITLEMENTS.md)
+
+## Otwarte kwestie giełdy
+
+- Sprawdzenie wpływu popularnych fraz i sortowania budżetu przy setkach tysięcy wierszy na limity AZ.pl.
+- Potwierdzenie limitów CPU, RAM, wykonania CRON, liczby połączeń i konta MySQL na docelowym hostingu.
+- Konfiguracja SMTP, DNS oraz produkcyjnego OAuth Google.
+- Aktualizacja źródłowych danych TERYT i uzupełnienie brakujących punktów referencyjnych.
+- Weryfikacja prawna opinii, umów, okresów retencji i zasad udostępniania lub sprzedaży kontaktów.
+- Określenie obsługi istotnej zmiany warunków po wyborze, jeśli strony mają przyjąć ją bez rezygnacji i ponownego procesu ofertowego.
+- Weryfikacja infrastruktury i zabezpieczeń płatności przed włączeniem sprzedaży.

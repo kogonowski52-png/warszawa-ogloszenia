@@ -180,7 +180,7 @@ final class BusinessController
     {
         $input = $request->validate(['kind' => ['required', 'in:team,review,transfer'], 'email' => ['required', 'email:rfc', 'max:254'],
             'role' => ['required_if:kind,team', 'nullable', Rule::in(array_keys(CompanyAccess::ROLES))],
-            'limited' => ['nullable', 'boolean'], 'capabilities' => ['nullable', 'list', 'max:10'],
+            'limited' => ['nullable', 'boolean'], 'capabilities' => ['nullable', 'list', 'max:'.count(CompanyAccess::CAPABILITIES)],
             'capabilities.*' => ['distinct', Rule::in(array_keys(CompanyAccess::CAPABILITIES))]]);
         $actor = $request->user();
         DB::transaction(function () use ($company, $actor, $input): void {
@@ -200,7 +200,7 @@ final class BusinessController
     {
         $input = $request->validate(['action' => ['required', 'in:remove,permissions'],
             'role' => ['required_if:action,permissions', 'nullable', Rule::in(array_keys(CompanyAccess::ROLES))],
-            'limited' => ['nullable', 'boolean'], 'capabilities' => ['nullable', 'list', 'max:10'],
+            'limited' => ['nullable', 'boolean'], 'capabilities' => ['nullable', 'list', 'max:'.count(CompanyAccess::CAPABILITIES)],
             'capabilities.*' => ['distinct', Rule::in(array_keys(CompanyAccess::CAPABILITIES))]]);
         $actor = $request->user();
         DB::transaction(function () use ($company, $member, $actor, $input): void {

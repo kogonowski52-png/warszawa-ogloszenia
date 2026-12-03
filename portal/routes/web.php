@@ -25,6 +25,7 @@ require __DIR__.'/listings.php';
 require __DIR__.'/catalog.php';
 require __DIR__.'/communications.php';
 require __DIR__.'/companies.php';
+require __DIR__.'/jobs.php';
 
 Route::controller(AuthenticationController::class)->group(function (): void {
     Route::get('/logowanie', 'login')->name('login');

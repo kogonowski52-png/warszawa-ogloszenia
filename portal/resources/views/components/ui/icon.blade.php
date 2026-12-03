@@ -25,6 +25,9 @@
         @case('bell')<path d="M12 3a5 5 0 0 1 5 5v4l2 4H5l2-4V8a5 5 0 0 1 5-5Zm-2 17a2 2 0 0 0 4 0"/>@break
         @case('back')<path d="M20 12H4m6-6-6 6 6 6"/>@break
         @case('shield')<path d="M12 3c3 2 6 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6c2 0 5-1 8-3Z"/><path d="m9 12 2 2 4-4"/>@break
+        @case('plus')<path d="M12 5v14M5 12h14"/>@break
+        @case('link')<path d="m10 13 4-4m-6 6-1 1a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 0 1-1a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0"/>@break
+        @case('image')<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="8" r="1"/>@break
         @case('clip')<path d="m8 13 6-6a3 3 0 1 1 4 4l-8 8a4.5 4.5 0 0 1-6-6l8-8m-6 11 8-8"/>@break
         @default<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/>
     @endswitch
