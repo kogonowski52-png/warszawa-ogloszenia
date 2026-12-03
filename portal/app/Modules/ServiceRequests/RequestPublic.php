@@ -75,7 +75,8 @@ final class RequestPublic
         $data = RequestData::decode($job->public_data);
         $category = $this->tree->nodes('category')->get($job->category_id);
         $place = $this->tree->nodes('location')->get($job->location_id);
-        $photos = DB::table('request_images')->where('request_id', $job->id)->whereNotNull('public_position')->orderBy('public_position')->get();
+        $photos = DB::table('request_images')->where('request_id', $job->id)->whereNotNull('public_position')
+            ->orderByRaw('public_id = ? DESC', [$job->public_cover])->orderBy('public_position')->get();
         $similar = (clone RequestCatalog::listing())->where('j.id', '<>', $job->id)->where('j.category_id', $job->category_id)
             ->where('j.state', 'active')->orderByDesc('j.published_at')->limit(3)->get();
         $businesses = collect();

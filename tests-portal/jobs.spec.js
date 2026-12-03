@@ -315,7 +315,7 @@ test.describe.serial('Giełda i oferty w rzeczywistym Apache @jobs', () => {
             for ($i=1;$i<=2;$i++) {
                 $clone=(array)$prototype;
                 unset($clone['id']);
-                $job=$db::table('service_requests')->insertGetId(array_replace($clone,['public_id'=>$uid=(string)$str::ulid(),'creation_key'=>(string)$str::uuid(),'title'=>"Prace dodatkowe przy ogrodzeniu, część $i",'state'=>'active','active_award_id'=>null,'offer_count'=>0,'first_offer_at'=>null]));
+                $job=$db::table('service_requests')->insertGetId(array_replace($clone,['public_id'=>$uid=(string)$str::ulid(),'creation_key'=>(string)$str::uuid(),'title'=>"Prace dodatkowe przy ogrodzeniu, część $i",'state'=>'active','active_award_id'=>null,'offer_count'=>0,'first_offer_at'=>null,'public_cover'=>null]));
                 $db::table('request_private_details')->insert(['request_id'=>$job,'cipher'=>Illuminate\Support\Facades\Crypt::encryptString('{"phone":"691555435"}'),'changed_at'=>now()]);
                 $result[]=$uid;
             }
@@ -438,8 +438,10 @@ test.describe.serial('Giełda i oferty w rzeczywistym Apache @jobs', () => {
         `, [ids.extra[0]]);
         expect(result).toBe('active:1:1:0');
         expect(await delivery()).toBe('sent:2');
-        const received = await request.get(mailbox, { params: { query: 'to:a-zlecenia@example.test' } });
-        const { messages } = await received.json();
-        expect((messages ?? []).filter(message => message.Subject === 'Zmiana dotycząca oferty wykonawcy')).toHaveLength(1);
+        await expect.poll(async () => {
+            const received = await request.get(mailbox, { params: { query: 'to:a-zlecenia@example.test' } });
+            const { messages } = await received.json();
+            return (messages ?? []).filter(message => message.Subject === 'Zmiana dotycząca oferty wykonawcy · Warszawa Usługi').length;
+        }).toBe(1);
     });
 });
