@@ -117,7 +117,9 @@ const fixtureCompany = String.raw`
 async function addGalleryRequests() {
     const images = ['kuchnia.webp', 'elektryk.webp', 'poradnik-przeprowadzka.webp'];
     for (const photo of images) {
-        await command('docker', ['cp', 'prototypes/concept-d/cards/' + photo, web + ':/tmp/stage09-' + photo]);
+        const destination = '/tmp/stage09-' + photo;
+        await command('docker', ['cp', 'prototypes/concept-d/cards/' + photo, web + ':' + destination]);
+        await command('docker', ['exec', web, 'chmod', '644', destination]);
     }
     await php(String.raw`
         $owner=$db::table('users')->where('email',$argv[1])->value('id');
@@ -392,7 +394,7 @@ test.describe.serial('Giełda i oferty w rzeczywistym Apache @jobs', () => {
         await capture(admin, '14-statystyki-1440');
     });
 
-    test('retry CRON zachowuje zlecenie, liczbę alertów i rozliczony kredyt', async () => {
+    test('awaria SMTP oraz przerwa pomiędzy kolejką i wykonawcą zachowują alert i kredyt', async ({ request }) => {
         test.setTimeout(60_000);
         const script = '/var/www/html/ogloszenia/cron-5min.php';
         await php(String.raw`
@@ -401,14 +403,26 @@ test.describe.serial('Giełda i oferty w rzeczywistym Apache @jobs', () => {
             App\Modules\ServiceRequests\RequestWorkflow::queueMatches($r->id,$r->published_version);
             $db::table('notification_preferences')->updateOrInsert(['user_id'=>$p->owner_id,'topic'=>'jobs'],['in_app'=>true,'email'=>'instant']);
             app(App\Modules\Notifications\Notify::class)->record($p->owner_id,App\Modules\Notifications\NotificationType::RequestCompany,'stage09-smtp-outage',$p->public_id);
+            app(App\Modules\Notifications\NotificationMailWork::class)->tick(hrtime(true)+2000000000);
         `, [ids.extra[0], ids.a]);
+        const delivery = () => php(String.raw`
+            $event=$db::table('notifications')->where('event_key','stage09-smtp-outage')->first();
+            $x=$db::table('notification_deliveries')->where('id',$event->delivery_id)->first();
+            echo "$x->state:$x->attempts";
+        `);
+        expect(await delivery()).toBe('queued:0');
         const mail = process.env.STAGE09_MAIL_CONTAINER;
-        if (mail) await command('docker', ['stop', mail]);
+        expect(mail).toBeTruthy();
+        await command('docker', ['stop', mail]);
         try {
             await command('docker', ['exec', '-u', 'www-data', web, 'php', script]);
+            expect(await delivery()).toBe('queued:1');
         } finally {
-            if (mail) await command('docker', ['start', mail]);
+            await command('docker', ['start', mail]);
         }
+        const mailbox = process.env.STAGE05_MAIL_URL + '/api/v1/search';
+        await expect.poll(async () => (await request.get(mailbox, { params: { query: 'to:a-zlecenia@example.test' } })).ok()).toBe(true);
+        await php(String.raw`$db::table('jobs')->where('queue','default')->whereNull('reserved_at')->update(['available_at'=>now()->timestamp]);`);
         await command('docker', ['exec', '-u', 'www-data', web, 'php', script]);
         await command('docker', ['exec', '-u', 'www-data', web, 'php', script]);
         const result = await php(String.raw`
@@ -416,5 +430,9 @@ test.describe.serial('Giełda i oferty w rzeczywistym Apache @jobs', () => {
             echo $j->state.':'.$db::table('notifications')->where('event_key','stage09-smtp-outage')->count().':'.$db::table('lead_grants')->where('kind','contact')->count().':'.$db::table('request_match_work')->where('request_id',$j->id)->count();
         `, [ids.extra[0]]);
         expect(result).toBe('active:1:1:0');
+        expect(await delivery()).toBe('sent:2');
+        const received = await request.get(mailbox, { params: { query: 'to:a-zlecenia@example.test' } });
+        const { messages } = await received.json();
+        expect((messages ?? []).filter(message => message.Subject === 'Zmiana dotycząca oferty wykonawcy')).toHaveLength(1);
     });
 });

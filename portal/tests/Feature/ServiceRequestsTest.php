@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Modules\Identity\Role;
 use App\Modules\Identity\Totp;
 use App\Modules\ServiceRequests\RequestData;
+use App\Modules\ServiceRequests\RequestMaintenance;
 use App\Modules\ServiceRequests\RequestMatching;
 use App\Modules\ServiceRequests\RequestWorkflow;
 use App\Modules\Users\User;
@@ -215,5 +216,78 @@ final class ServiceRequestsTest extends TestCase
         $this->asUser($admin)->post(route('jobs.admin.decide', $case), ['state' => 'upheld', 'reason' => 'Weryfikacja potwierdziła brak poprawnego kontaktu.', 'refund' => 1])->assertRedirect();
         $this->assertDatabaseHas('lead_grants', ['available' => 1])->assertDatabaseHas('lead_access', ['kind' => 'contact', 'state' => 'returned']);
         $this->asUser($operator)->get(route('jobs.business.contact', $target))->assertNotFound();
+    }
+
+    public function test_invitation_and_public_seo_exclude_private_and_expired_requests(): void
+    {
+        config(['portal.seo.index' => true, 'search.maps.enabled' => true]);
+        $owner = $this->account('Klient zaproszeń');
+        $companyA = $this->account('Pierwszy adresat');
+        $companyB = $this->account('Drugi adresat');
+        $a = $this->company($companyA, '5260250274', 'Firma zaproszona');
+        $b = $this->company($companyB, '9918002307', 'Firma bez zaproszenia');
+        $private = $this->active($owner, 'Prace w projekcie prywatnym', private: true);
+        $public = $this->active($owner, 'Prace w projekcie publicznym');
+        DB::table('service_requests')->where('id', $public->id)->update(['closes_at' => now()->subMinute()]);
+        RequestWorkflow::queueMatches($private->id, 1);
+        app(RequestMatching::class)->tick(hrtime(true) + 2_000_000_000);
+        $this->assertDatabaseCount('request_matches', 2)->assertDatabaseCount('notifications', 0);
+        $this->asUser($owner)->post(route('jobs.invite', [$private->public_id, $a->public_id]))->assertRedirect();
+        $this->post(route('jobs.invite', [$private->public_id, $a->public_id]))->assertRedirect();
+        $this->assertDatabaseCount('notifications', 1);
+        $this->asUser($companyA)->get(route('jobs.business.offer', [$a->public_id, $private->public_id]))->assertOk()->assertSee($private->title);
+        $this->asUser($companyB)->get(route('jobs.business.offer', [$b->public_id, $private->public_id]))->assertNotFound();
+        $this->get(RequestData::url($private))->assertNotFound();
+        $this->get(RequestData::url($public))->assertNotFound();
+        $this->get(route('jobs.sitemap'))->assertOk()->assertDontSee($private->public_id)->assertDontSee($public->public_id);
+        $this->getJson(route('jobs.map', ['south' => 52.12, 'north' => 52.29, 'west' => 20.96, 'east' => 21.1]))
+            ->assertOk()->assertJson(['count' => 0, 'points' => []]);
+        $this->get(route('jobs.landing', 'ogrodzenia'))->assertMovedPermanently()->assertRedirect(route('jobs.landing', 'montaz-ogrodzen'));
+        app(RequestMaintenance::class)->tick(hrtime(true) + 2_000_000_000);
+        $this->assertDatabaseHas('service_requests', ['id' => $public->id, 'state' => 'expired']);
+        $this->assertDatabaseHas('request_events', ['request_id' => $public->id, 'kind' => 'expired']);
+    }
+
+    public function test_rejected_revision_keeps_previous_publication_and_can_be_appealed(): void
+    {
+        $owner = $this->account('Klient odwołania');
+        $admin = $this->account('Moderator odwołania', true);
+        $job = $this->active($owner, 'Prace przed zatwierdzoną publikacją');
+        DB::table('service_requests')->where('id', $job->id)->update(['review_state' => 'pending', 'draft_version' => 2]);
+        DB::table('request_revisions')->insert(['request_id' => $job->id, 'version' => 2, 'author_id' => $owner->id,
+            'snapshot' => RequestData::json(['title' => 'Wersja do odrzucenia']), 'created_at' => now()]);
+        $this->asUser($admin)->post(route('jobs.admin.moderate', $job->public_id), [
+            'version' => 2, 'action' => 'reject', 'reason' => 'Rewizja wymaga wyjaśnienia zakresu.',
+        ])->assertRedirect();
+        $this->get(RequestData::url($job))->assertOk()->assertSee($job->title)->assertDontSee('Wersja do odrzucenia');
+        $this->asUser($owner)->post(route('jobs.case', $job->public_id), ['kind' => 'appeal', 'reason' => 'Proszę o ponowne sprawdzenie rewizji.'])->assertRedirect();
+        $case = DB::table('request_reports')->where('request_id', $job->id)->value('public_id');
+        $this->asUser($admin)->post(route('jobs.admin.evidence', $case), ['purpose' => 'Porównanie treści odrzuconej rewizji.'])->assertOk();
+        $this->post(route('jobs.admin.decide', $case), ['state' => 'details', 'reason' => 'Opisz uzgodniony zakres wykonania.'])->assertRedirect();
+        $this->asUser($owner)->post(route('jobs.case', $job->public_id), ['kind' => 'appeal', 'reason' => 'Uzupełniam szczegóły w tej samej sprawie.'])->assertRedirect();
+        $this->assertDatabaseCount('request_reports', 1)->assertDatabaseHas('request_reports', ['public_id' => $case, 'state' => 'open']);
+    }
+
+    public function test_estimate_calculates_fractional_units_and_declines_invalid_total(): void
+    {
+        $buyer = $this->account('Nabywca wyceny');
+        $seller = $this->account('Wykonawca wyceny');
+        $company = $this->company($seller, '5260250274', 'Kosztorysy Warszawa');
+        $job = $this->active($buyer, 'Zlecenie z precyzyjnym kosztorysem');
+        $url = route('jobs.business.save', [$company->public_id, $job->public_id]);
+        $request = ['version' => 0, 'action' => 'send', 'price_mode' => 'fixed', 'rate' => 'gross',
+            'scope' => 'Wycena przygotowania krótkiego odcinka ogrodzenia.', 'valid_until' => now()->addWeek()->toDateString(),
+            'items' => [
+                ['name' => 'Montaż', 'unit' => 'mb', 'quantity' => '0,500', 'price' => '25,01', 'group' => 'labor', 'vat' => '23'],
+                ['name' => 'Upust', 'unit' => 'mb', 'quantity' => '0,500', 'price' => '10,01', 'group' => 'discount'],
+            ]];
+        $this->asUser($seller)->postJson($url, $request + ['amount' => '7,49'])->assertUnprocessable()->assertJsonValidationErrors('amount');
+        $this->post($url, $request + ['amount' => '7,50'])->assertRedirect()->assertSessionHasNoErrors();
+        $stored = RequestData::decode(DB::table('request_offer_versions')->value('snapshot'));
+        self::assertSame(1251, $stored['items'][0]['value']);
+        self::assertSame(501, $stored['items'][1]['value']);
+        self::assertSame(750, $stored['total']);
+        $offer = DB::table('request_offers')->value('public_id');
+        $this->asUser($buyer)->get(route('jobs.offer.print', [$job->public_id, $offer]))->assertOk()->assertSee('7,50 zł');
     }
 }
