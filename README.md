@@ -6,15 +6,6 @@ Projekt komercyjnego portalu z ogłoszeniami, katalogiem firm i giełdą zleceń
 
 Pod `/ogloszenia/firmy` portal udostępnia katalog z wyszukiwaniem, wizytówkami i opiniami klientów. Panel biznesowy korzysta z istniejących kont przedsiębiorców oraz komunikatora. Uprawniony administrator moderuje treść i przyznaje czasowe pakiety.
 
-```bash
-npm ci
-npm --prefix portal ci
-npx playwright install chromium
-bash scripts/stage09.sh
-```
-
-Skrypt uruchamia PHP 8.4, Apache i MySQL w odizolowanych kontenerach. Instaluje portal z testowego ZIP pod `/ogloszenia/`. Workflow **Fundament Laravel** zapisuje paczkę z SHA-256, SQL, raporty i zrzuty w artefakcie `warszawa-uslugi-etap-08` oraz oddzielny plik `aktualizacja-etap-07-do-08`. Lokalnie pliki trafiają do `test-results-stage09/`.
-
 [Katalog firm](docs/COMPANY_DIRECTORY.md) · [Audyt Etapu 08](docs/AUDYT_ETAPU_08.md) · [Galeria Etapu 08](artifacts/companies/README.md) · [Aktualizacja](docs/UPGRADE_STAGE_07_TO_08.md)
 
 ## Poprzednie etapy aplikacji
@@ -74,6 +65,15 @@ Linux może wymagać też zależności systemowych z `npx playwright install --w
 - Jakość i zasady pracy [SECURITY](docs/SECURITY.md) · [TESTING](docs/TESTING.md) · [AGENTS](AGENTS.md)
 
 ## Etap 09
+
+```bash
+npm ci
+npm --prefix portal ci
+npx playwright install chromium
+bash scripts/stage09.sh
+```
+
+Skrypt uruchamia PHP 8.4, Apache i MySQL w odizolowanych kontenerach. Instaluje portal z testowego ZIP pod `/ogloszenia/`. Workflow **Fundament Laravel** zapisuje paczkę z SHA-256, SQL, raporty i zrzuty w artefakcie `warszawa-uslugi-etap-09` oraz galerię `galeria-etap-09` i oddzielny SQL `aktualizacja-etap-08-do-09`. Lokalnie pliki trafiają do `test-results-stage09/`.
 
 Giełda zleceń ma ścieżkę `/ogloszenia/zlecenia/`. Pozwala przygotować zlecenie, zebrać kosztorysy firm, negocjować i potwierdzić wykonanie. Paczkę testową, `install.sql`, osobny upgrade i galerię Chromium publikuje przebieg **Fundament Laravel**. Instalacja używa FTPS i phpMyAdmin.
 

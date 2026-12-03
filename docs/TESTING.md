@@ -71,7 +71,7 @@ Najnowsze kontrole obejmują instalację i aktualizację SQL na MySQL 8.0 i 8.4.
 
 ## Etap 08 · Katalog firm
 
-Uruchom `bash scripts/stage08.sh` po instalacji zależności npm i Chromium. Poprzedni skrypt Etapu 07 znajduje się w zweryfikowanym commicie `2f3c61e1a82f73b756c310425649f696f8c8cede`. Bieżący przebieg zachowuje kontrole z poprzednich etapów i dodaje import aktualizacji SQL na kopii Etapu 07. Sprawdza zachowanie konta, danych firmowych, oferty, rozmowy i załącznika. Sprawdza pustą instalację w MySQL 8.0 i 8.4.
+Historyczny przebieg `scripts/stage08.sh` jest dostępny w zweryfikowanym commicie `74ecacc671cbc8037e543e795e4ad5eb23be141c`. Zawiera kontrole poprzednich etapów i import aktualizacji SQL na kopii Etapu 07. Sprawdza zachowanie konta, danych firmowych, oferty, rozmowy i załącznika. Sprawdza pustą instalację w MySQL 8.0 i 8.4.
 
 Nowe testy PHPUnit wykonują ścieżki publikacji, weryfikacji i transferu, moderacji opinii, odczytu zasobów, uprawnień i statystyk. Pięć przepływów Playwright używa aplikacji uruchomionej z ZIP pod Apache i `/ogloszenia/`. Sprawdza rejestrację, wyszukiwanie na zatwierdzonych transakcjach, pocztę z Mailpit, pracowników, opinie i pakiety. Zrzuty są generowane przez przeglądarkę po testach axe i kontroli przewijania poziomego.
 

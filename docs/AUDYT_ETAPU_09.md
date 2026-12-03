@@ -26,6 +26,10 @@ W przeglądarce zarejestrowano użytkownika, wysłano zlecenie do moderacji i po
 
 Testowy interfejs pod Apache zachowuje ścieżki w podkatalogu `/ogloszenia/`. Instalator, oddzielne pliki publiczne i prywatne, diagnostyka, wywołanie CRON, konfiguracja SMTP i map pochodzą z tej samej paczki. Strona główna testowej domeny zachowuje swój plik kontrolny.
 
+## Wynik kontroli lokalnych
+
+Pełny przebieg PHPUnit przeszedł z wynikiem 74 testów i 1083 asercji. Przeszło także siedem przepływów Chromium, w tym odrzucenie dostępu do cudzych danych, odtworzenie SMTP po utracie połączenia i dwa równoczesne żądania o ostatni kredyt. Próby szerokości obejmowały 320, 390, 768, 1024 i 1920 px. Galeria zawiera 19 zapisanych widoków.
+
 ## Wynik pomiaru kontrolnego
 
 Dla 500 tys. zleceń p95 listy wyniosło 31,32 ms, a pełnotekstowego wyszukiwania 1020,86 ms. Statystyki bez odczytu z cache osiągnęły p95 289,41 ms. Wąskim gardłem pełnego tekstu pozostaje czas zapytania SQL przy popularnych frazach. Ograniczenia AZ.pl i czas domenowego SMTP pozostają poza zakresem tego pomiaru.
