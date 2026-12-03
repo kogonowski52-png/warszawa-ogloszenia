@@ -63,7 +63,7 @@ Playwright testuje mieszkanie, samochód, promień, mapę w przypadku awarii kaf
 
 ## Uruchomienie Etapu 07
 
-Po `npm ci`, `npm --prefix portal ci` i instalacji Chromium wykonaj `bash scripts/stage07.sh`. Wyniki powstają w `test-results-stage07/`. Dotychczasowy przebieg Etapu 06 jest dostępny z commitu `30f89346`. Aktualny skrypt zachowuje jego kontrole. GitHub Actions uruchamia również osobny workflow prototypów A–D oraz audyty zależności.
+Historyczny przebieg `bash scripts/stage07.sh` i jego wyniki `test-results-stage07/` dotyczą commitu `2f3c61e1`. Bieżący przebieg zachowuje te kontrole i dodaje Etap 08. GitHub Actions uruchamia również osobny workflow prototypów A–D i audyty zależności.
 
 Najnowsze kontrole obejmują instalację i aktualizację SQL na MySQL 8.0 i 8.4. Playwright otwiera rozpakowaną paczkę na Apache pod `/ogloszenia/`, używa oddzielnych sesji kupującego, ogłoszeniodawcy, osoby spoza wątku i moderatora. Symuluje utratę odpowiedzi po zapisaniu wiadomości, odmowę połączenia SMTP i wznowienie CRON bez PCNTL. Sprawdza status odczytu, ilość e-maili w Mailpit, uprawnienia do zdjęć, CSRF, stan po blokadzie, zrzuty z Chromium i automatyczne reguły dostępności. PHPUnit obejmuje dodatkowo reguły transakcji, retencję, wyszukiwanie, aktualizowanie preferencji oraz deduplikację.
 

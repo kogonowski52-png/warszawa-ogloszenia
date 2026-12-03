@@ -304,6 +304,13 @@ INSERT INTO messages (thread_id,position,sender_id,client_key,request_hash,body,
 SELECT id,1,initiator_id,UUID(),REPEAT('b',64),'Treść rozmowy z Etapu 07',UTC_TIMESTAMP() FROM message_threads;
 INSERT INTO message_attachments (public_id,thread_id,user_id,message_id,upload_key,file_key,digest,bytes,created_at)
 SELECT '01JC3S7X0N6XBPACWDT14R6T52',thread_id,sender_id,id,UUID(),REPEAT('c',32),REPEAT('d',64),1024,UTC_TIMESTAMP() FROM messages;
+INSERT INTO notifications (public_id,user_id,type,event_key,reference,event_position,label,in_app,created_at)
+SELECT '01JC3S7X0N6XBPACWDT14R6T54',owner_id,'message','migration-07-message',public_id,1,'Starsze powiadomienie',1,UTC_TIMESTAMP()
+FROM message_threads;
+INSERT INTO notification_preferences (user_id,topic,in_app,email)
+SELECT owner_id,'messages',1,'daily' FROM message_threads;
+INSERT INTO account_events (actor_id,subject_id,kind,details,occurred_at)
+SELECT owner_id,initiator_id,'test.przed-08',JSON_OBJECT('kod','kontrola'),UTC_TIMESTAMP() FROM message_threads;
 SQL
 dump wu_upgrade > "$work/pre-upgrade-07.sql"
 db_admin wu_upgrade < "$stage/sql/upgrade-07-to-08.sql"
@@ -317,6 +324,9 @@ verify_company_upgrade() {
   [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.listings WHERE slug='zachowana-oferta' AND price_grosze=125050 AND company_site_id IS NULL")" == 1 ]]
   [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.message_threads t JOIN wu_upgrade.messages m ON m.thread_id=t.id JOIN wu_upgrade.message_attachments a ON a.message_id=m.id WHERE t.listing_id IS NOT NULL AND t.company_site_id IS NULL AND m.operator_id IS NULL AND m.body='Treść rozmowy z Etapu 07' AND a.bytes=1024")" == 1 ]]
   [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.message_members')" == 2 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.notifications n JOIN wu_upgrade.message_threads t ON n.reference=t.public_id WHERE n.event_key='migration-07-message' AND n.event_position=1")" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.notification_preferences WHERE topic='messages' AND email='daily'")" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.account_events WHERE kind='test.przed-08' AND JSON_UNQUOTE(JSON_EXTRACT(details,'$.kod'))='kontrola'")" == 1 ]]
   [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.saved_searches WHERE publication_cursor=429')" == 1 ]]
   [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.sessions')" == 1 ]]
 }
@@ -389,7 +399,7 @@ db_admin wu_install < "$release/sql/install.sql"
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 8 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.users')" == 0 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.listings')" == 0 ]]
-for table in company_sites company_entries company_reviews company_assets company_daily_metrics company_metric_events; do
+for table in company_sites company_entries company_reviews company_assets company_daily_metrics company_metric_events company_reply_templates; do
   [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.$table")" == 0 ]]
 done
 [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.locations WHERE kind='district'")" == 18 ]]

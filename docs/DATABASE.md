@@ -234,6 +234,7 @@ erDiagram
   COMPANY_REVIEWS ||--o{ COMPANY_REVIEW_HISTORY : "decyzje i zmiany"
   COMPANY_SITES ||--o{ COMPANY_CASES : "weryfikacja i własność"
   COMPANY_SITES ||--o{ COMPANY_GRANTS : "przydział pakietu"
+  COMPANY_SITES ||--o{ COMPANY_REPLY_TEMPLATES : "szablony skrzynki firmowej"
   COMPANY_SITES ||--o{ COMPANY_DAILY_METRICS : "agregaty ruchu"
   COMPANY_SITES o|--o{ MESSAGE_THREADS : "zapytanie klienta"
   MESSAGE_THREADS ||--o{ COMPANY_NOTES : "notatki zespołu"

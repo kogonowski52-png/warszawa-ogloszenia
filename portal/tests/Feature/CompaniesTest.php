@@ -154,6 +154,11 @@ final class CompaniesTest extends TestCase
         $inbox = route('business.inbox.show', [$company->public_id, $thread]);
         $this->get(route('messages.show', $thread))->assertOk()->assertSee('Potrzebuję wyceny');
         $this->asAccount($outsider)->get($inbox)->assertNotFound();
+        DB::table('message_templates')->insert(['user_id' => $owner->id, 'name' => 'Szablon prywatny właściciela', 'body' => 'Poza skrzynką firmy.']);
+        $template = route('business.inbox.template', $company->public_id);
+        $payload = ['action' => 'save', 'name' => 'Wycena pracowni', 'body' => 'Proszę przesłać zdjęcie do wyceny.'];
+        $this->post($template, $payload)->assertNotFound();
+        $this->asAccount($owner)->post($template, $payload)->assertRedirect();
         $this->asAccount($owner)->post(route('business.team.invite', $company->public_id), ['kind' => 'team', 'email' => $support->email, 'role' => 'support'])->assertRedirect();
         $invite = DB::table('company_invites')->value('public_id');
         $token = null;
@@ -170,12 +175,19 @@ final class CompaniesTest extends TestCase
         $this->asAccount($support)->post(route('companies.invite.accept', $invite), ['token' => $token])->assertRedirect(route('business.dashboard', $company->public_id));
         $this->get(route('business.team', $company->public_id))->assertNotFound();
         $this->get(route('business.wizard', [$company->public_id, 2]))->assertNotFound();
-        $this->get($inbox)->assertOk()->assertSee('Potrzebuję wyceny');
+        $this->get($inbox)->assertOk()->assertSee('Potrzebuję wyceny')->assertSee('Wycena pracowni')->assertDontSee('Szablon prywatny właściciela');
+        $this->post(route('business.inbox.actions', [$company->public_id, $thread]), ['action' => 'assign', 'assignee' => $support->public_id])->assertRedirect();
+        $this->get($inbox)->assertSee('Historia przydziałów')->assertSee('Przydzielono · Obsluga');
         $this->post(route('business.inbox.actions', [$company->public_id, $thread]), ['action' => 'note', 'note' => 'Prywatna notatka wewnętrzna'])->assertRedirect();
         $this->post(route('business.inbox.reply', [$company->public_id, $thread]), ['key' => (string) Str::uuid(), 'body' => 'Możemy wykonać renowację w tym tygodniu.'])->assertRedirect();
         $this->assertDatabaseHas('messages', ['operator_id' => $support->id, 'sender_id' => $owner->id]);
         $this->asAccount($buyer)->get(route('messages.show', $thread))->assertOk()->assertSee('Możemy wykonać renowację')->assertDontSee('Prywatna notatka');
-        $this->asAccount($owner)->post(route('business.team.member', [$company->public_id, $support->public_id]), ['action' => 'remove'])->assertRedirect();
+        $update = route('business.team.member', [$company->public_id, $support->public_id]);
+        $this->asAccount($owner)->post($update, ['action' => 'permissions', 'role' => 'support', 'limited' => 1,
+            'capabilities' => ['inquiries']])->assertRedirect();
+        $this->asAccount($support)->get($inbox)->assertOk()->assertDontSee('Potrzebuję wyceny')->assertDontSee('Wycena pracowni');
+        $this->getJson(route('business.inbox.poll', [$company->public_id, $thread]))->assertNotFound();
+        $this->asAccount($owner)->post($update, ['action' => 'remove'])->assertRedirect();
         $this->asAccount($support)->get($inbox)->assertNotFound();
         $this->getJson(route('business.inbox.poll', [$company->public_id, $thread]))->assertNotFound();
     }

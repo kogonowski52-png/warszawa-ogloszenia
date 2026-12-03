@@ -12,7 +12,7 @@
         'ownership'=>['business.verification',$site->public_id,'Weryfikacja'],
         'statistics'=>['business.statistics',$site->public_id,'Statystyki'],
     ] as $cap=>[$route,$args,$name])
-        @if(in_array($cap,$capabilities,true))<a href="{{ route($route,$args) }}" @if(request()->routeIs($route) && $route!=='business.entries')aria-current="page"@endif>{{ $name }}</a>@endif
+        @if(in_array($cap,$capabilities,true) || ($cap==='messages' && in_array('inquiries',$capabilities,true)))<a href="{{ route($route,$args) }}" @if(request()->routeIs($route) && $route!=='business.entries')aria-current="page"@endif>{{ $name }}</a>@endif
     @endforeach
     @if($site->state === 'published')<a href="{{ \App\Modules\Companies\CompanyData::url($site) }}">Zobacz publiczną wizytówkę</a>@endif
 </nav>

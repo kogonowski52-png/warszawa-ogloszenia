@@ -71,6 +71,7 @@ Route::middleware(['auth', 'identity:verified'])->group(function (): void {
             Route::get('/ogloszenia', 'listings')->name('listings');
             Route::post('/ogloszenia', 'createListing')->middleware('throttle:account-write')->name('listings.create');
             Route::get('/skrzynka', [CompanyInbox::class, 'index'])->name('inbox');
+            Route::post('/skrzynka/szablon', [CompanyInbox::class, 'template'])->middleware('throttle:communication-write')->name('inbox.template');
             Route::prefix('skrzynka/{thread}')->where(['thread' => '[0-7][0-9A-HJKMNP-TV-Z]{25}'])->group(function (): void {
                 Route::get('/', [CompanyInbox::class, 'index'])->name('inbox.show');
                 Route::get('/nowe', [CompanyInbox::class, 'poll'])->middleware('throttle:communication-read')->name('inbox.poll');

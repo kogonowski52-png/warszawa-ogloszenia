@@ -343,6 +343,15 @@ CREATE TABLE company_notes (
     FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE company_reply_templates (
+    id bigint unsigned AUTO_INCREMENT PRIMARY KEY,
+    company_id bigint unsigned NOT NULL,
+    name varchar(60) NOT NULL,
+    body varchar(1000) NOT NULL,
+    UNIQUE KEY company_template_name (company_id,name),
+    FOREIGN KEY (company_id) REFERENCES company_sites(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE company_metric_events (
     id bigint unsigned AUTO_INCREMENT PRIMARY KEY,
     company_id bigint unsigned NOT NULL,

@@ -16,7 +16,7 @@ Etap 08 rozbudowuje zweryfikowany commit `2f3c61e1a82f73b756c310425649f696f8c8ce
 | Administracja | Kolejki profili, opinii i spraw, uzasadnienia, raport, dostosowanie limitów, kategorii i ram ważności pakietów, ślad dostępu do dowodów. |
 | Dystrybucja | Archiwum z prywatną aplikacją, publicznym podkatalogiem, vendor, zbudowanymi zasobami, instrukcjami i SQL do instalacji lub aktualizacji. |
 
-Migracja tworzy 22 tabele i rozszerza tabele ogłoszeń, rozmów oraz wiadomości. Wykorzystuje istniejące konta, katalog lokalizacji i kategorii, moduł komunikacji, kolejkę, SMTP i normalne mechanizmy hostingu współdzielonego. Test przejścia zachowuje starszy profil, sesję, ogłoszenie, odwzorowanie filtra, rozmowę i załącznik. [Architektura](ARCHITECTURE.md#etap-08--katalog-firm) · [ERD](DATABASE.md#erd-etapu-08) · [Aktualizacja](UPGRADE_STAGE_07_TO_08.md)
+Migracja tworzy 23 tabele i rozszerza tabele ogłoszeń, rozmów oraz wiadomości. Wykorzystuje istniejące konta, katalog lokalizacji i kategorii, moduł komunikacji, kolejkę, SMTP i normalne mechanizmy hostingu współdzielonego. Test przejścia zachowuje starszy profil, sesję, ogłoszenie, odwzorowanie filtra, rozmowę, załącznik, powiadomienie, preferencje i wcześniejsze zdarzenie audytu. [Architektura](ARCHITECTURE.md#etap-08--katalog-firm) · [ERD](DATABASE.md#erd-etapu-08) · [Aktualizacja](UPGRADE_STAGE_07_TO_08.md)
 
 ## Bezpieczeństwo i prywatność
 
@@ -28,7 +28,7 @@ Oceny zbiorcze wynikają z opublikowanych opinii. „Kontakt przez portal” wyn
 
 | Kontrola | Wynik lokalny |
 | --- | --- |
-| PHPUnit na MySQL 8.4 | 67 testów i 919 asercji. |
+| PHPUnit na MySQL 8.4 | 67 testów i 931 asercji. |
 | Playwright katalogu | Pięć pełnych przepływów na aplikacji pod Apache i §/ogloszenia/§. |
 | Regresja prototypów A–D | 116 testów. |
 | Dostępność i układ | axe WCAG A/AA na 21 zrzutach. Kontrola poziomego przewijania od 320 do 1920 px. Sprawdzono klawiaturę galerii, zmianę zdjęcia i powrót fokusu. |

@@ -1,6 +1,3 @@
-@php
-$capabilities = \App\Modules\Companies\CompanyAccess::capabilities($site,auth()->user());
-@endphp
 <x-layouts.account :title="'Skrzynka firmowa · '.$site->name" focus-mode>
     @include('business.nav')
     <div @class(['company-editor-layout','company-shared-inbox','has-conversation'=>$record])>
@@ -27,7 +24,8 @@ $capabilities = \App\Modules\Companies\CompanyAccess::capabilities($site,auth()-
             <x-ui.pagination :paginator="$rows" />
         </section>
         @if($record)
-            <div class="company-profile-main"><section class="panel account-panel company-team-chat"
+            <div class="company-profile-main">
+                @if($canMessage)<section class="panel account-panel company-team-chat"
                     data-thread="{{ $record->public_id }}" data-poll="{{ isset($filters['before'])?'':route('business.inbox.poll',[$site->public_id,$record->public_id]) }}"
                     data-seen="{{ route('business.inbox.seen',[$site->public_id,$record->public_id]) }}"
                     data-delay="{{ \App\Modules\Messaging\CommunicationSettings::get('thread_seconds') }}"
@@ -63,7 +61,10 @@ $capabilities = \App\Modules\Companies\CompanyAccess::capabilities($site,auth()-
                             <x-ui.button type="submit">Odpowiedz jako firma</x-ui.button>
                         </form>
                     @endif
-                </section>
+                </section>@else
+                    <section class="panel account-panel company-timeline"><a class="text-link company-inbox-back" href="{{ route('business.inbox',$site->public_id) }}">Wróć do skrzynki firmowej</a>
+                        <h2>{{ $record->listing_title }}</h2><p class="meta">{{ $states[$record->company_state] }}</p></section>
+                @endif
                 @if($inquiries->isNotEmpty())<section class="panel account-panel"><h2>Zapytania o wycenę</h2>
                     <ul class="company-link-list">@foreach($inquiries as $inquiry)<li>{{ \App\Modules\Messaging\MessageViews::time($inquiry->created_at) }}
                         @if($inquiry->location_id)· {{ $places[$inquiry->location_id] ?? '' }}@endif
@@ -71,16 +72,23 @@ $capabilities = \App\Modules\Companies\CompanyAccess::capabilities($site,auth()-
                         @if($inquiry->requested_on)· Preferowany termin {{ $inquiry->requested_on }}@endif
                     </li>@endforeach</ul>
                 </section>@endif
-                @if(in_array('inquiries',$capabilities,true))
+                @if($canHandle)
                     <section class="panel account-panel"><h2>Obsługa zapytania</h2>
                         <form method="post" class="company-inline-form" action="{{ route('business.inbox.actions',[$site->public_id,$record->public_id]) }}">@csrf
                             <label>Osoba przypisana<select name="assignee"><option value="">Bez przydziału</option>
-                                @foreach($people as $person)<option value="{{ $person->public_id }}">{{ $person->name }}</option>@endforeach
+                                @foreach($people as $person)<option value="{{ $person->public_id }}" @selected($record->company_assignee_id === $person->id)>{{ $person->name }}</option>@endforeach
                             </select></label><button name="action" value="assign" class="btn secondary">Przydziel</button>
                             <label>Status obsługi<select name="state">@foreach($states as $key=>$label)<option value="{{ $key }}" @selected($record->company_state===$key)>{{ $label }}</option>@endforeach</select></label>
                             <button name="action" value="status" class="btn secondary">Zapisz status</button>
                             <button name="action" value="important" class="btn secondary">{{ $record->company_important ? 'Cofnij oznaczenie ważna' : 'Oznacz jako ważną' }}</button>
                         </form>
+                        @if($assignments->isNotEmpty())
+                            <details class="company-evidence"><summary>Historia przydziałów</summary><ul class="company-link-list">
+                                @foreach($assignments as $assignment)
+                                    <li>{{ \App\Modules\Messaging\MessageViews::time($assignment->created_at) }} · {{ $assignment->operator ?? 'Usunięte konto' }} · {{ $assignment->assignee ? 'Przydzielono · '.$assignment->assignee : 'Cofnięto przydział' }}</li>
+                                @endforeach
+                            </ul></details>
+                        @endif
                     </section>
                     <section class="panel account-panel"><h2>Notatki zespołu</h2>
                         @foreach($notes as $note)<blockquote class="company-answer"><span class="meta">{{ $note->name }} · {{ \App\Modules\Messaging\MessageViews::time($note->created_at) }}</span><p class="company-text">{{ $note->body }}</p></blockquote>@endforeach
@@ -93,4 +101,22 @@ $capabilities = \App\Modules\Companies\CompanyAccess::capabilities($site,auth()-
             </div>
         @else<div class="panel account-panel company-empty"><h2>Wybierz rozmowę</h2><p class="meta">Tutaj znajdziesz pytania klientów, historię wiadomości i przydziały zespołu.</p></div>@endif
     </div>
+    @if($canMessage && $canHandle)
+        <details class="panel account-panel company-evidence">
+            <summary>Szablony odpowiedzi firmy</summary>
+            <form method="post" class="account-form" action="{{ route('business.inbox.template',$site->public_id) }}">@csrf
+                <input type="hidden" name="action" value="save">
+                <x-ui.field name="name" id="company-template-name" label="Nazwa szablonu" maxlength="60" required />
+                <x-ui.field name="body" id="company-template-body" type="textarea" label="Treść szablonu" maxlength="1000" required />
+                <x-ui.button type="submit" secondary>Zapisz szablon</x-ui.button>
+            </form>
+            @foreach($templates as $template)
+                <form method="post" class="notice-row" action="{{ route('business.inbox.template',$site->public_id) }}">@csrf
+                    <input type="hidden" name="action" value="remove"><input type="hidden" name="name" value="{{ $template->name }}">
+                    <span>{{ $template->name }}</span>
+                    <button class="text-link" type="submit" aria-label="Usuń szablon {{ $template->name }}">Usuń szablon</button>
+                </form>
+            @endforeach
+        </details>
+    @endif
 </x-layouts.account>

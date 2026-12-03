@@ -114,7 +114,11 @@ final class CompanyInbox
     public function index(Request $request, string $company, ?string $thread = null): View
     {
         $actor = $request->user();
-        $site = CompanyAccess::site($company, $actor, 'messages');
+        $site = CompanyAccess::site($company, $actor);
+        $capabilities = CompanyAccess::capabilities($site, $actor);
+        $canMessage = in_array('messages', $capabilities, true);
+        $canHandle = in_array('inquiries', $capabilities, true);
+        abort_unless($canMessage || $canHandle, 404);
         $filters = $request->validate(['status' => ['nullable', Rule::in(array_keys(self::STATES))], 'pracownik' => ['nullable', 'ulid'],
             'usluga' => ['nullable', 'ulid'], 'wazna' => ['nullable', 'boolean'], 'before' => ['nullable', 'integer', 'min:1']]);
         $query = $this->threads($site)->join('users as u', 'u.id', '=', 't.initiator_id')
@@ -137,12 +141,15 @@ final class CompanyInbox
             ->withQueryString();
         $people = DB::table('company_members as m')->join('users as u', 'u.id', '=', 'm.user_id')->where('m.company_id', $site->id)
             ->whereNull('m.revoked_at')->where('u.status', 'active')->orderBy('m.joined_at')->orderBy('m.user_id')->limit(CompanyPlans::limit($site->id, 'members'))
-            ->get(['u.public_id', 'u.name', 'm.role', 'm.capabilities'])->filter(static fn ($member) => in_array('messages',
-                $member->capabilities === null ? CompanyAccess::ROLES[$member->role][1] : CompanyData::decode($member->capabilities), true));
+            ->get(['u.id', 'u.public_id', 'u.name', 'm.role', 'm.capabilities'])->filter(static fn ($member) => in_array('messages', CompanyAccess::ROLES[$member->role][1], true)
+                && ($member->capabilities === null || in_array('messages', CompanyData::decode($member->capabilities), true)));
         $services = DB::table('company_entries')->where(['company_id' => $site->id, 'kind' => 'service'])->limit(100)->pluck('title', 'public_id');
         $record = $thread === null ? null : $this->thread($site, $thread);
-        $history = $notes = $inquiries = $templates = null;
-        if ($record !== null) {
+        $history = null;
+        $notes = $inquiries = $assignments = collect();
+        $templates = $canMessage ? DB::table('company_reply_templates')->where('company_id', $site->id)
+            ->orderBy('name')->limit(25)->get(['name', 'body']) : collect();
+        if ($record !== null && $canMessage) {
             $party = User::query()->findOrFail($site->owner_id);
             $history = $this->views->history($record, $party, before: isset($filters['before']) ? (int) $filters['before'] : null);
             if (! isset($filters['before'])) {
@@ -152,15 +159,45 @@ final class CompanyInbox
                     $this->conversations->seen($record, $party, $history['position']);
                 });
             }
+        }
+        if ($record !== null && $canHandle) {
             $notes = DB::table('company_notes as n')->join('users as u', 'u.id', '=', 'n.author_id')->where('n.thread_id', $record->id)
                 ->orderByDesc('n.id')->limit(25)->get(['n.body', 'n.created_at', 'u.name']);
             $inquiries = DB::table('company_inquiries')->where('thread_id', $record->id)->orderByDesc('id')->limit(8)->get();
-            $templates = DB::table('message_templates')->where('user_id', $site->owner_id)->orderBy('name')->limit(25)->get(['name', 'body']);
+            $assignments = DB::table('company_changes as log')->leftJoin('users as operator', 'operator.id', '=', 'log.actor_id')
+                ->leftJoin('users as assignee', 'assignee.id', '=', DB::raw("JSON_EXTRACT(log.detail, '$.company_assignee_id')"))
+                ->where(['log.company_id' => $site->id, 'log.action' => 'conversation_assign', 'log.detail->thread' => $thread])
+                ->orderByDesc('log.id')->limit(25)->get(['log.created_at', 'operator.name as operator', 'assignee.name as assignee']);
         }
         $places = CompanyData::locations();
         $states = self::STATES;
 
-        return view('business.inbox', compact('site', 'rows', 'record', 'history', 'notes', 'inquiries', 'people', 'services', 'filters', 'places', 'states', 'templates'));
+        return view('business.inbox', compact('site', 'rows', 'record', 'history', 'notes', 'inquiries', 'people', 'services', 'filters',
+            'places', 'states', 'templates', 'assignments', 'capabilities', 'canMessage', 'canHandle'));
+    }
+
+    public function template(Request $request, string $company): RedirectResponse
+    {
+        $input = $request->validate(['action' => ['required', 'in:save,remove'], 'name' => ['required', 'string', 'max:60'],
+            'body' => ['required_if:action,save', 'nullable', 'string', 'max:1000']]);
+        $actor = $request->user();
+        DB::transaction(static function () use ($company, $actor, $input): void {
+            $site = CompanyAccess::site($company, $actor, 'messages', lock: true);
+            abort_unless(CompanyAccess::permitted($site, $actor, 'inquiries'), 404);
+            $templates = DB::table('company_reply_templates')->where('company_id', $site->id);
+            $keys = ['company_id' => $site->id, 'name' => $input['name']];
+            if ($input['action'] === 'remove') {
+                $templates->where('name', $input['name'])->delete();
+            } else {
+                if ($templates->count() >= 25 && ! (clone $templates)->where('name', $input['name'])->exists()) {
+                    throw ValidationException::withMessages(['name' => 'Osiągnięto limit 25 szablonów.']);
+                }
+                DB::table('company_reply_templates')->updateOrInsert($keys, ['body' => $input['body']]);
+            }
+            CompanyData::audit($site->id, $actor, 'template_'.$input['action']);
+        }, 3);
+
+        return back()->with('notice', 'Zapisano szablony firmy.');
     }
 
     public function reply(Request $request, string $company, string $thread): RedirectResponse
