@@ -12,7 +12,7 @@ use stdClass;
 
 final class MessageViews
 {
-    /** @param array{q?:string,filter?:string} $filters
+    /** @param array{q?:string,filter?:string,cursor?:string} $filters
      * @return array{threads:CursorPaginator<int,stdClass>,offers:array<int,Listing>}
      */
     public function inbox(User $actor, array $filters): array
@@ -71,8 +71,9 @@ final class MessageViews
                 }
             });
         }
-        $query->select('t.public_id', 't.listing_id', 't.listing_title', 't.last_position', 'm.unread_count', 'm.manual_unread', 'm.muted', 'm.important', 'm.archived_at')
-            ->selectRaw('m.thread_id as inbox_thread,m.activity_at as inbox_activity,COALESCE(company.name,peer.name) as peer_name,LEFT(last.body,100) as preview');
+        $query->select('t.public_id', 't.listing_id', 't.listing_title', 't.last_position', 'm.unread_count', 'm.manual_unread', 'm.muted', 'm.important', 'm.archived_at',
+            'm.thread_id as inbox_thread', 'm.activity_at as inbox_activity')
+            ->selectRaw('COALESCE(company.name,peer.name) as peer_name,LEFT(last.body,100) as preview');
 
         return $query;
     }

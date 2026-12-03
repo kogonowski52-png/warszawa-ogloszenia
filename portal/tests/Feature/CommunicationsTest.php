@@ -20,6 +20,7 @@ use App\Modules\Notifications\PortalAnnouncements;
 use App\Modules\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -173,6 +174,9 @@ final class CommunicationsTest extends TestCase
         $this->getJson(route('messages.poll', ['threadId' => $thread, 'after' => 0]))->assertJsonCount(10, 'messages')->assertJsonPath('more', true);
         $this->get(route('messages.show', ['threadId' => $thread, 'before' => 3]))->assertOk()->assertSee('Wiadomość z próby 2')
             ->assertDontSee('data-position="26"', false);
+        $inboxCursor = (new Cursor(['inbox_activity' => now()->toDateTimeString(), 'inbox_thread' => 1], true))->encode();
+        $this->get(route('messages.show', ['threadId' => $thread, 'cursor' => $inboxCursor]))->assertOk()
+            ->assertSee(route('messages.index', ['cursor' => $inboxCursor]), false);
         $this->asAccount($b)->post(route('messages.templates.save'), ['name' => 'Termin', 'body' => 'Odpowiedź firmowa'])->assertRedirect();
         $this->get(route('messages.show', $thread))->assertSee('Termin');
         $this->get(route('messages.index', ['q' => 'Serwis lamp']))->assertOk()->assertSee('Serwis lamp');

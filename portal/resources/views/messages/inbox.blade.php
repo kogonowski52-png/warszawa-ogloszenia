@@ -17,7 +17,7 @@
                 </form>
                 <nav class="message-filters" aria-label="Filtry rozmów">
                     @foreach(['active'=>'Skrzynka','unread'=>'Nieprzeczytane','important'=>'Ważne','archived'=>'Archiwum'] as $value=>$label)
-                        <a href="{{ route('messages.index',array_replace($filters,['filter'=>$value])) }}" @if(($filters['filter'] ?? 'active') === $value) aria-current="page" @endif>{{ $label }}</a>
+                        <a href="{{ route('messages.index',array_replace(\Illuminate\Support\Arr::except($filters,['cursor']),['filter'=>$value])) }}" @if(($filters['filter'] ?? 'active') === $value) aria-current="page" @endif>{{ $label }}</a>
                     @endforeach
                 </nav>
                 <ul class="message-thread-list">

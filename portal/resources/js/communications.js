@@ -234,13 +234,15 @@ if (timeline && thread?.dataset.poll) {
 }
 const inboxList = document.querySelector('[data-inbox-list]');
 if (inboxList && !thread) {
+    const inboxLocation = new URL(location.href);
+    inboxLocation.searchParams.sort();
     inboxList.addEventListener('click', event => {
         if (!(event.target instanceof Element) || !event.target.closest('[data-open-thread]')) return;
-        try { sessionStorage.setItem(scrollKey,JSON.stringify([location.href,scrollY,inboxList.scrollTop])); } catch { /* Browser storage is optional. */ }
+        try { sessionStorage.setItem(scrollKey,JSON.stringify([inboxLocation.href,scrollY,inboxList.scrollTop])); } catch { /* Browser storage is optional. */ }
     });
     try {
         const previous = JSON.parse(sessionStorage.getItem(scrollKey) || 'null');
-        if (previous?.[0] === location.href) {
+        if (previous?.[0] === inboxLocation.href) {
             requestAnimationFrame(() => { window.scrollTo(0,previous[1]); inboxList.scrollTop = previous[2]; });
             sessionStorage.removeItem(scrollKey);
         }

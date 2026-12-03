@@ -159,9 +159,10 @@ final class MessagingController
         return response()->json(MessageViews::badges($request->user()->id));
     }
 
-    /** @return array{q?:string,filter?:string} */
+    /** @return array{q?:string,filter?:string,cursor?:string} */
     private function filters(Request $request): array
     {
-        return array_filter($request->validate(['q' => ['nullable', 'string', 'min:3', 'max:70'], 'filter' => ['nullable', 'in:active,unread,important,archived']]));
+        return array_filter($request->validate(['q' => ['nullable', 'string', 'min:3', 'max:70'],
+            'filter' => ['nullable', 'in:active,unread,important,archived'], 'cursor' => ['nullable', 'string', 'max:1024']]));
     }
 }
