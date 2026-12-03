@@ -165,7 +165,7 @@ test.describe.serial('Katalog firm pod /ogloszenia/ @companies', () => {
     await signIn(owner, email.owner, password);
     await open(owner, 'konto/biznes', 'Panel biznesowy');
     for (const [label, value] of Object.entries({
-      'Nazwa firmy': company, NIP: '5260250274', 'Adres rejestrowy': 'Prywatna 15', 'Kod pocztowy': '00-120',
+      'Nazwa firmy': company, NIP: '9918002307', 'Adres rejestrowy': 'Prywatna 15', 'Kod pocztowy': '00-120',
       'Miejscowość rejestrowa': 'Warszawa', 'Osoba do kontaktu administracyjnego': 'Alicja Kowalska',
       'Adres e-mail do kontaktu administracyjnego': email.owner,
     })) await fill(owner, label, value);
