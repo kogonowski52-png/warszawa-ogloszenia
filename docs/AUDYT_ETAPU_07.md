@@ -29,7 +29,7 @@ Portal utrzymuje Laravel 13, PHP 8.4, MySQL, Blade i Vite. Publiczny Apache serw
 | Kontrola | Zweryfikowany efekt |
 | --- | --- |
 | PHP 8.4, Composer validate, lint PHP, Pint i Larastan | Sprawdzony format, platforma i typy z kodu aplikacji. Laravel uruchomiony na MySQL. |
-| PHPUnit | 62 testy i 704 asercje. Regresja kont, ogłoszeń i wyszukiwarki oraz testy dostępu, historii, załączników, blokad, powiadomień i retencji. |
+| PHPUnit | 63 testy i 708 asercji. Regresja kont, ogłoszeń i wyszukiwarki oraz testy dostępu, historii, załączników, blokad, powiadomień i retencji. |
 | MySQL 8.0.46 i 8.4.13 | Czysty import i aktualizacja kopii. Sprawdzone konta, trasy i powiązania katalogu oraz zachowany kursor starego alertu i jego ustawienie tygodniowe. |
 | Apache, Playwright i axe | 14 kontroli instalacji, 4 regresje z danymi katalogu, 6 przepływów kont, 2 przepływy ogłoszeń, 4 przepływy katalogu oraz oddzielny scenariusz komunikacji. |
 | Prototypy A–D | 116 testów Chromium, bez niepowodzeń i ponowień. |

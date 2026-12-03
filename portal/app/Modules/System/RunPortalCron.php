@@ -53,7 +53,7 @@ final class RunPortalCron extends Command
             if (hrtime(true) < $deadline) {
                 app(ListingNotices::class)->tick($deadline);
                 app(PortalAnnouncements::class)->tick($deadline);
-                app(NotificationMailWork::class)->tick($deadline);
+                app(NotificationMailWork::class)->tick($deadline, $supportsSignals ? 8 : 1);
             }
             if (hrtime(true) < $deadline) {
                 app(SearchIndex::class)->tick();

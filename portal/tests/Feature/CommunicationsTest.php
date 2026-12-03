@@ -273,4 +273,23 @@ final class CommunicationsTest extends TestCase
         app(NotificationMailWork::class)->tick(PHP_INT_MAX);
         $this->assertDatabaseCount('notification_deliveries', 0);
     }
+
+    public function test_scheduling_waits_when_the_notification_queue_is_full(): void
+    {
+        Queue::fake();
+        $waiting = $this->account('waiting');
+        $user = $this->account('target');
+        DB::table('notification_deliveries')->insert(array_fill(0, 32, [
+            'user_id' => $waiting->id, 'state' => 'queued', 'created_at' => now(), 'updated_at' => now(),
+        ]));
+        app(Notify::class)->record($user->id, NotificationType::Security, 'isolated-backpressure');
+        app(NotificationMailWork::class)->tick(PHP_INT_MAX, 1);
+        Queue::assertNothingPushed();
+        $this->assertDatabaseHas('notifications', ['event_key' => 'isolated-backpressure', 'delivery_id' => null]);
+
+        DB::table('notification_deliveries')->where('user_id', $waiting->id)->orderBy('id')->limit(1)->delete();
+        app(NotificationMailWork::class)->tick(PHP_INT_MAX, 1);
+        Queue::assertPushed(DeliverNotificationMail::class, 1);
+        $this->assertDatabaseCount('notification_deliveries', 32);
+    }
 }

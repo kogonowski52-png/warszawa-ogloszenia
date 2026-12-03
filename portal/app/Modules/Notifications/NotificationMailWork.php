@@ -7,11 +7,17 @@ use Illuminate\Support\Facades\Queue;
 
 final class NotificationMailWork
 {
-    public function tick(int|float $deadline): void
+    private const MAX_QUEUED = 32;
+
+    public function tick(int|float $deadline, int $batchSize = 8): void
     {
         $now = now();
-        $groups = DB::table('notifications')->whereNull('delivery_id')->where('mail_due_at', '<=', $now)
-            ->orderBy('mail_due_at')->limit(80)->get(['id', 'user_id'])->groupBy('user_id')->take(8);
+        $pending = DB::table('notification_deliveries')->where('state', 'queued')->limit(self::MAX_QUEUED)->select('id');
+        $available = min($batchSize, self::MAX_QUEUED - DB::query()->fromSub($pending, 'pending')->count());
+        $groups = $available > 0
+            ? DB::table('notifications')->whereNull('delivery_id')->where('mail_due_at', '<=', $now)
+                ->orderBy('mail_due_at')->limit(80)->get(['id', 'user_id'])->groupBy('user_id')->take($available)
+            : collect();
         foreach ($groups as $recipient => $batch) {
             if (hrtime(true) >= $deadline) {
                 return;
