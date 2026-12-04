@@ -9,6 +9,7 @@ final class Reconciliation
 {
     public const COLUMNS = ['entry', 'transaction', 'kind', 'gross', 'fee', 'net', 'date'];
 
+    /** @phpstan-impure */
     public function import(User $actor, string $operator, string $mode, string $merchant, string $file): int
     {
         $stream = fopen($file, 'rb');

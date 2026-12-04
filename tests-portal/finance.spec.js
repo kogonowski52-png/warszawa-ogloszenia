@@ -180,9 +180,10 @@ test('@finance faktura PDF, XML FA(3) i widoki administracyjne', async ({ page }
     const state = await fixtureCommand('state', firstOrder, 'xml');
     expect(state.xml).toContain('<RodzajFaktury>VAT</RodzajFaktury>');
     const pdf = await page.request.get('konto/zakupy/' + firstOrder + '/dokument/' + state.document + '/pdf');
-    expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
-    await writeFile(join(folder, '08-faktura-testowa.pdf'), await pdf.body());
-    // Chromium renders the actual PDF through its native PDF viewer in the full browser.
+    const bytes = await pdf.body();
+    expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(bytes.includes('DejaVuSans')).toBe(true);
+    await writeFile(join(folder, '08-faktura-testowa.pdf'), bytes);
     await page.goto('konto/zakupy/' + firstOrder);
     await expect(page.getByText('Faktura', { exact: true })).toBeVisible();
     await actor(page, 'admin');

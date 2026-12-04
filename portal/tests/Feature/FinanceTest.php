@@ -157,7 +157,9 @@ final class FinanceTest extends TestCase
         $this->assertDatabaseHas('finance_documents', ['order_id' => $order->id, 'kind' => 'invoice', 'gross' => 1230]);
         $invoice = DB::table('finance_documents')->where('kind', 'invoice')->firstOrFail();
         $this->assertStringContainsString('TEST-FV/', $invoice->number);
-        $this->assertStringStartsWith('%PDF-', app(Documents::class)->pdf($invoice));
+        $pdf = app(Documents::class)->pdf($invoice);
+        $this->assertStringStartsWith('%PDF-', $pdf);
+        $this->assertStringContainsString('DejaVuSans', $pdf);
         $this->assertStringContainsString('<P_13_1>10.00</P_13_1>', app(InvoiceXml::class)->generate($invoice));
         $this->assertStringNotContainsString('Pierwotne dane', $order->buyer_cipher);
         $this->signedIn($this->account('Inny użytkownik'))->get(route('finance.document', [$order->public_id, $invoice->public_id, 'pdf']))->assertNotFound();

@@ -5,6 +5,7 @@ namespace App\Modules\Finance;
 use App\Modules\Finance\Providers\ProviderFailure;
 use BaconQrCode\Renderer\GDLibRenderer;
 use BaconQrCode\Writer;
+use DOMDocument;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Support\Carbon;
@@ -146,7 +147,15 @@ final class Documents implements BillingProvider
         $brand = public_path(config('portal.logo_asset'));
         $logo = null;
         if (is_file($brand) && pathinfo($brand, PATHINFO_EXTENSION) === 'svg') {
-            $logo = 'data:image/svg+xml;base64,'.base64_encode(file_get_contents($brand));
+            $icon = new DOMDocument;
+            if ($icon->load($brand, LIBXML_NONET) && $icon->documentElement && ! $icon->doctype) {
+                foreach (iterator_to_array($icon->getElementsByTagName('text')) as $text) {
+                    $text->parentNode?->removeChild($text);
+                }
+                $icon->documentElement->setAttribute('width', '46');
+                $icon->documentElement->setAttribute('viewBox', '0 0 46 46');
+                $logo = 'data:image/svg+xml;base64,'.base64_encode($icon->saveXML($icon->documentElement));
+            }
         }
         $options = new Options(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'isJavascriptEnabled' => false,
             'defaultFont' => 'DejaVu Sans', 'fontCache' => storage_path('framework/cache/data')]);

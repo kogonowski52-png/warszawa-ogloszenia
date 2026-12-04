@@ -3,9 +3,9 @@
 <head><meta charset="utf-8"><title>{{ $document->number }}</title>
 <style>
 @page { margin: 36px 40px; }
-body { color: #17263d; font: 10px DejaVu Sans, sans-serif; line-height: 1.55; }
+body { color: #17263d; font-family: "DejaVu Sans"; font-size: 10px; line-height: 1.55; }
 h1 { margin: 8px 0 2px; font-size: 24px; } h2 { font-size: 11px; margin: 0 0 5px; }
-.brand { color: #043c99; font-size: 18px; font-weight: bold; } .flag { background: #ffe9cc; padding: 8px 10px; }
+.brand { color: #043c99; font-size: 18px; font-weight: bold; } .brand img { vertical-align: middle; margin-right: 7px; } .flag { background: #ffe9cc; padding: 8px 10px; }
 .meta { color: #425675; margin-bottom: 18px; } .parties { width: 100%; margin: 16px 0; background: #f1f5fb; }
 .parties td { width: 50%; padding: 10px 12px; vertical-align: top; }
 table.items { width: 100%; border-collapse: collapse; } .items th { background: #14365d; color: white; text-align: left; }
@@ -15,7 +15,7 @@ table.items { width: 100%; border-collapse: collapse; } .items th { background: 
 footer { border-top: 1px solid #dfe7ef; margin-top: 28px; padding-top: 10px; color: #425675; }
 </style></head>
 <body>
-@if($logo)<img src="{{ $logo }}" alt="Warszawa Usługi" width="145">@else<div class="brand">Warszawa Usługi</div>@endif
+<div class="brand">@if($logo)<img src="{{ $logo }}" alt="" width="42" height="42">@endif Warszawa Usługi</div>
 <h1>{{ \App\Modules\Finance\Documents::LABELS[$document->kind] }}</h1>
 <div class="meta">{{ $document->number }}<br>Data wystawienia {{ $document->issued_on }}
 @if($document->sold_on) · Data sprzedaży {{ $document->sold_on }}@endif</div>
