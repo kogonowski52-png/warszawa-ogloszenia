@@ -46,8 +46,7 @@ jobs:
           const phase = log.split('\n').filter(line => /^=== [\w ,/()-]+ ===$/.test(line)).at(-1) ?? 'Uruchomienie skryptu';
           console.log('::error title=Przebieg Etapu 11::' + phase);
 
-          const checks = log.split('
-').map(line => line.replace(/\[[0-9;]*m/g, '').trim())
+          const checks = log.split('\n').map(line => line.replace(/\x1b\[[0-9;]*m/g, '').trim())
             .filter(line => /^(?:\[ERROR\]|\[FAIL\]|(?:ERROR|FAIL) +\.|Tests:|Failed asserting|Parse error:|Errors parsing|\d+\) Tests\)/.test(line))
             .slice(-12).join(' ').replace(/https?:\/\/[^\s]+/g, '[URL]').replace(/%/g, '%25');
           if (checks) console.log('::error title=Kontrole Etapu 11::' + checks);
