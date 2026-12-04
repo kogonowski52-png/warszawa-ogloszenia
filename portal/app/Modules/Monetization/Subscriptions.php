@@ -14,8 +14,6 @@ use stdClass;
 
 final class Subscriptions
 {
-    public const AUTOMATIC_RENEWAL = false;
-
     public static function grant(?stdClass $site, stdClass $order, stdClass $item, array $data, string $origin = 'subscription'): int
     {
         if (! $site || (int) $site->owner_id !== (int) $order->authority_id) {

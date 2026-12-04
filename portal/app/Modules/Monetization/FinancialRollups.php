@@ -7,6 +7,7 @@ use App\Modules\Finance\Reports;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use stdClass;
 
 final class FinancialRollups
@@ -35,8 +36,8 @@ final class FinancialRollups
 
     public static function mark(string $mode, string $day): void
     {
-        DB::statement('INSERT INTO mon_finance_dirty (mode,day,revision) VALUES (?,?,1)
-            ON DUPLICATE KEY UPDATE revision=revision+1', [$mode, $day]);
+        $revision = (string) Str::uuid();
+        DB::table('mon_finance_dirty')->upsert([['mode' => $mode, 'day' => $day, 'revision' => $revision]], ['mode', 'day'], ['revision']);
     }
 
     public static function read(string $mode, string $from, string $until): ?array

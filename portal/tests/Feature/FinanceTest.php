@@ -22,7 +22,6 @@ use App\Modules\Monetization\Credits;
 use App\Modules\Monetization\FinancialRollups;
 use App\Modules\Monetization\PromotionInventory;
 use App\Modules\Monetization\Promotions;
-use App\Modules\Monetization\Subscriptions;
 use App\Modules\Notifications\DeliverNotificationMail;
 use App\Modules\Notifications\NotificationMailWork;
 use App\Modules\Notifications\NotificationPreferences;
@@ -435,7 +434,6 @@ final class FinanceTest extends TestCase
         $this->assertSame($periods[0]->ends_at, $periods[1]->starts_at);
         $this->signedIn($actor)->post(route('monetization.cancel', $site->public_id))->assertRedirect();
         $this->get(route('monetization.company', $site->public_id))->assertOk()->assertSee('Automatyczne obciążenia są wyłączone');
-        $this->assertFalse(Subscriptions::AUTOMATIC_RENEWAL);
         $this->travel(61)->days();
         $this->assertSame('free', CompanyPlans::active($site->id)['code']);
         $this->assertDatabaseCount('finance_orders', 2)->assertDatabaseHas('company_sites', ['id' => $site->id, 'state' => 'published']);

@@ -21,3 +21,13 @@ Podstawa to Etap 10 na commicie `c93988d` z PR #9. Etap 11 wykorzystuje istniej�
 - Operator płatności, sposób fakturowania, VAT i obowiązki KSeF wymagają decyzji właściciela i księgowości. Automatyczne płatności są wyłączone. Integrację testową weryfikujemy z dostawcą deterministycznym i podpisanymi zdarzeniami.
 - Należy potwierdzić na koncie AZ.pl konfigurację PHP, MySQL, CRON i SMTP oraz wykonać próbę przywrócenia kopii. Proxy nie pozwoliło zweryfikować aktualnych stron pomocy AZ.pl i operatorów.
 - Kampanie i AdSense pozostają na etapie kontraktu istniejących miejsc. Aktywacja wymaga zgody właściciela.
+
+### Rejestr spraw otwartych
+
+| Obszar | Brakujące potwierdzenie |
+|---|---|
+| Operatorzy | Rzeczywiste przejścia Sandbox P24 i PayU, podpisy zwrotów, umowa operatora, dostępność cykliczności i dane sprzedawcy. |
+| KSeF i fiskalizacja | KSeF TEST, XAdES, tryby offline i szczególne, stawki VAT, fakturowanie i obowiązki fiskalne. |
+| Hosting | Próba na koncie AZ.pl, rzeczywiste parametry PHP, CRON i MySQL, SMTP, DNS oraz Google OAuth. |
+| Dane Warszawy i wyszukiwanie | Aktualizacja TERYT, kontrola współrzędnych oraz dalszy pomiar i optymalizacja pełnotekstowego wyszukiwania ofert oraz zleceń. |
+| Prawo i sprzedaż | Przegląd opinii, zasad udostępniania kontaktów, regulaminu sprzedaży, subskrypcji, odstąpień, obniżek cen i zwrotów świadczeń. |

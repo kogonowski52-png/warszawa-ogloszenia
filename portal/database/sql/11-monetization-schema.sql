@@ -206,7 +206,7 @@ CREATE TABLE mon_finance_state (
 CREATE TABLE mon_finance_dirty (
     mode enum('SANDBOX','AUTOMATED_TEST','LIVE') NOT NULL,
     day date NOT NULL,
-    revision bigint unsigned NOT NULL DEFAULT 1,
+    revision char(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     PRIMARY KEY (mode,day)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
