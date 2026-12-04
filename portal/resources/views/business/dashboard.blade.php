@@ -2,6 +2,7 @@
     @include('business.nav')
     @if(\App\Modules\Companies\CompanyAccess::permitted($site, auth()->user(), 'billing_read'))
         <p><a class="text-link" href="{{ route('finance.company', $site->public_id) }}">Rozliczenia i zakupy firmy</a></p>
+        <p><a class="text-link" href="{{ route('monetization.company',$site->public_id) }}">Abonament i widoczność firmy</a></p>
     @endif
     <section class="panel account-panel company-dashboard"><div class="section-head">
         <div><h2>Stan wizytówki</h2><p>{{ ['draft'=>'Szkic','published'=>'Opublikowana','suspended'=>'Zawieszona'][$site->state] }} · {{ ['editing'=>'Edycja','pending'=>'Przekazana do moderacji','changes'=>'Wymaga zmian'][$site->submission] }}</p></div>

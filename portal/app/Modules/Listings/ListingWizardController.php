@@ -50,7 +50,7 @@ final class ListingWizardController
         }
         $data = $this->input->toForm($listing->working());
         $categories = $step === 1 ? $this->categories() : [];
-        $policy = $this->rules->policy((int) $data['category_id'], $data['kind'], $request->user()->account_type);
+        $policy = $this->rules->forListing($listing, $request->user());
         $definitions = $this->rules->definitions((int) $data['category_id']);
 
         return view('listing.wizard', [

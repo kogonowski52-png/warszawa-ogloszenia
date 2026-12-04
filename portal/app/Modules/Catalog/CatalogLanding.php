@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog;
 
 use App\Modules\Listings\Listing;
+use App\Modules\Monetization\PromotionInventory;
 use App\Modules\Search\SearchController;
 use App\Modules\Search\SearchCriteria;
 use App\Modules\Search\SearchHistory;
@@ -73,8 +74,14 @@ final class CatalogLanding
             && ($category->seo_indexable ?? true) && ($location->seo_indexable ?? true);
         $path = $category ? $this->tree->path('category', $category->id) : $this->tree->path('location', $location->id);
 
+        $surfaces = $category ? ($location ? ['category', 'location'] : ['category']) : ['location'];
+        $sponsored = $latest->isEmpty() ? collect() : PromotionInventory::select((clone $query)->where('listings.status', 'published'),
+            'listings', $surfaces, $category ? $this->tree->descendants('category', $category->id) : [],
+            $location ? $this->tree->descendants('location', $location->id) : []);
+        $highlighted = PromotionInventory::highlights($latest->pluck('id')->concat($popular->pluck('id')));
+
         return view('search.landing', $this->controller->viewData($criteria) + compact('canonical', 'title', 'description', 'indexable',
-            'category', 'location', 'latest', 'popular', 'sections', 'children', 'relatedCategories', 'places', 'path'));
+            'category', 'location', 'latest', 'popular', 'sections', 'children', 'relatedCategories', 'places', 'path', 'sponsored', 'highlighted'));
     }
 
     private function popularCategories(stdClass $location): Collection

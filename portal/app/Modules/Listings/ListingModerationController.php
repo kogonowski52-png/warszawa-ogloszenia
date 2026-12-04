@@ -81,6 +81,10 @@ final class ListingModerationController
         $fields = $request->validate([
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'moderated' => ['required', 'boolean'], 'fee' => ['nullable', 'string', 'max:20'],
+            'renewal_fee' => ['nullable', 'string', 'max:20'], 'renewal_duration' => ['nullable', 'integer', Rule::in([7, 14, 30, 60, 90])],
+            'quota_days' => ['nullable', 'integer', 'between:7,90'],
+            'plan' => ['nullable', Rule::in(['free', 'premium', 'business', 'pro'])], 'plan_active_limit' => ['nullable', 'integer', 'between:1,120'],
+            'plan_photos' => ['nullable', 'integer', 'between:0,30', 'gte:min_photos'], 'plan_free' => ['nullable', 'integer', 'between:0,240'],
             'active_limit' => ['required', 'integer', 'between:1,120'], 'free_per_month' => ['required', 'integer', 'between:0,240'],
             'duration' => ['required', 'integer', Rule::in([7, 14, 30, 60, 90])], 'renewals' => ['required', 'integer', 'between:0,20'],
             'photos' => ['required', 'integer', 'between:0,30'], 'min_photos' => ['required', 'integer', 'between:0,30', 'lte:photos'],
@@ -90,10 +94,14 @@ final class ListingModerationController
         ]);
         $category = (int) $fields['category_id'];
         $fee = ListingPrice::parse((string) ($fields['fee'] ?? '0'));
+        $renewalFee = isset($fields['renewal_fee']) ? ListingPrice::parse((string) $fields['renewal_fee']) : null;
+        if (isset($fields['renewal_fee']) && $renewalFee === null) {
+            throw ValidationException::withMessages(['renewal_fee' => 'Podaj poprawną kwotę odnowienia w PLN.']);
+        }
         if ($fee === null) {
             throw ValidationException::withMessages(['fee' => 'Podaj poprawną kwotę publikacji w PLN.']);
         }
-        DB::transaction(function () use ($category, $fields, $fee, $request): void {
+        DB::transaction(function () use ($category, $fields, $fee, $renewalFee, $request): void {
             Category::query()->lockForUpdate()->findOrFail($category);
             $previous = DB::table('category_listing_rules')->where('category_id', $category)->first();
             $change = $previous ? json_decode($previous->policy, true, flags: JSON_THROW_ON_ERROR) : [];
@@ -103,6 +111,22 @@ final class ListingModerationController
             $change['allowed'] = $fields['allowed'];
             $change['fee_grosze'] = $fee;
             $change['moderated'] = (bool) $fields['moderated'];
+            if (array_key_exists('renewal_fee', $fields)) {
+                $change['renewal_fee_grosze'] = $renewalFee;
+            }
+            foreach (['renewal_duration', 'quota_days'] as $name) {
+                if (isset($fields[$name])) {
+                    $change[$name] = (int) $fields[$name];
+                }
+            }
+            if (isset($fields['plan'])) {
+                $plan = $fields['plan'];
+                foreach (['plan_active_limit' => 'active_limit', 'plan_photos' => 'photos', 'plan_free' => 'free_per_month'] as $input => $config) {
+                    if (isset($fields[$input])) {
+                        $change['plans'][$plan][$config] = (int) $fields[$input];
+                    }
+                }
+            }
             $change['accounts']['company'] = array_replace($change['accounts']['company'] ?? [], [
                 'photos' => (int) $fields['company_photo_limit'], 'active_limit' => (int) $fields['company_active_limit'],
                 'free_per_month' => (int) $fields['company_free_per_month'],

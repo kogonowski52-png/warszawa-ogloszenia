@@ -82,3 +82,9 @@ Sklep pod `/ogloszenia/sklep` obsługuje własne produkty portalu. Panel klienta
 Giełda zleceń ma ścieżkę `/ogloszenia/zlecenia/`. Pozwala przygotować zlecenie, zebrać kosztorysy firm, negocjować i potwierdzić wykonanie. Paczkę testową, `install.sql`, osobny upgrade i galerię Chromium publikuje przebieg **Fundament Laravel**. Instalacja używa FTPS i phpMyAdmin.
 
 [Zakres funkcji](docs/SERVICE_REQUESTS.md) · [Aktualizacja](docs/UPGRADE_STAGE_08_TO_09.md) · [Raport odbioru](docs/AUDYT_ETAPU_09.md)
+
+## Etap 11 · pakiety, abonamenty i promocja
+
+Cennik portalu znajduje się w `/ogloszenia/cennik/`. W zakresie wydania działają płatne publikacje i odnowienia, pule ogłoszeń, promocje, abonamenty ręcznie odnawiane, zestawy, programy opcjonalne i agregaty dzienne do raportów. Nowe produkty i programy wymagają konfiguracji. Produkcyjne płatności są domyślnie wyłączone.
+
+`bash scripts/stage11.sh` buduje testową paczkę AZ.pl, sprawdza aktualizację MySQL 8.0 i 8.4 oraz testuje portal przez HTTPS. Artifacts w GitHub Actions zawierają ZIP, `install.sql`, `upgrade-10-to-11.sql`, pomiary i galerię. Lokalnie wynik trafia do `test-results-stage11/`. [Audyt](docs/AUDYT_ETAPU_11.md) · [Instalacja](docs/INSTALLATION_AZ_PL.md) · [Monetyzacja](docs/MONETIZATION.md)

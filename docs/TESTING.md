@@ -88,3 +88,7 @@ Aktualny przebieg uruchamia `bash scripts/stage10.sh`. Zachowuje wcześniejsze t
 `bash scripts/stage10.sh` uruchamia poprzedni zestaw oraz testy modułu finansowego. Próby obejmują kontrakty HTTP P24, PayU i KSeF, testową wpłatę, autoryzację PDF, podpisy, przekroczenie salda zwrotu, wznowienie nadawania uprawnień, korekty, import SQL Etapu 09 i kontrolę ZIP. Playwright sprawdza realnie wykonaną instalację w HTTPS z odseparowanym testowym operatorem i osobną bazą. Rzeczywiste próby operatorów mają odrębną procedurę.
 
 [Wyniki](AUDYT_ETAPU_10.md) · [Benchmark](PAYMENT_BENCHMARK.md) · [KSeF TEST](KSEF_TESTING.md)
+
+## Etap 11 · monetyzacja
+
+Aktualny zestaw uruchamia `bash scripts/stage11.sh`. Weryfikuje zachowanie danych Etapu 10, instalację z paczki, moduł monetyzacji, testy dostępności i osobny pomiar 500 tys. zamówień. Wcześniejsze etapy pozostają w regresji. [Audyt](AUDYT_ETAPU_11.md)

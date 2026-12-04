@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Crypt;
  * @property CarbonImmutable|null $published_at
  * @property CarbonImmutable|null $expires_at
  * @property int|null $company_id
+ * @property int|null $company_site_id
+ * @property string $publication_intent
  * @property int|null $cover_image_id
  * @property string $kind
  * @property string|null $slug

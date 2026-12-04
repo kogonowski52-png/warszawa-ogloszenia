@@ -299,3 +299,7 @@ erDiagram
 Dodatkowe tabele przechowują konfigurację i wersje sprzedawcy, sekwencje numerów, szyfrowany profil zakupowy, reklamacje, uzgodnienia, zdarzenia i trwałą kolejkę. FK i unikalne klucze zabezpieczają dostawę, identyfikatory transakcji, limit kupującego oraz kojarzenie wpisów z dokumentami. Przejście z Etapu 09 dodaje opcjonalne powiązania w tabelach grantów, pozostawiając obowiązujące rekordy.
 
 [Migracja](UPGRADE_STAGE_09_TO_10.md) · [Audyt](FINANCIAL_AUDIT.md)
+
+## Etap 11 · monetyzacja
+
+Tabele z prefiksem mon_ zapisują salda i użycia publikacji, promocje, metryki dzienne, preferencje, próby, polecenia i stany agregacji. Istniejące granty firmowe zapisują źródło, termin i migawkę warunków. Rejestry finansów wciąż przechowują dokumenty i wyniki rozliczeń. [Agregaty](FINANCIAL_AGGREGATES.md)

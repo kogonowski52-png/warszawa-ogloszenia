@@ -2,6 +2,7 @@
 
 namespace App\Modules\Listings;
 
+use App\Modules\Monetization\PromotionAnalytics;
 use App\Modules\Users\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -21,12 +22,14 @@ final class ListingInteractions
         if ($user instanceof User) {
             if (DB::table('listing_favorites')->insertOrIgnore(['listing_id' => $listing->id, 'user_id' => $user->id, 'created_at' => now()]) === 1) {
                 $this->analytics->record($request, $listing, 'favorites');
+                PromotionAnalytics::attribute($request, 'favorites', listing: $listing->id);
             }
         } else {
             $saved = $request->session()->get('listings.favorites', []);
             if (! in_array($listing->id, $saved, true)) {
                 $request->session()->put('listings.favorites', array_slice([$listing->id, ...$saved], 0, 50));
                 $this->analytics->record($request, $listing, 'favorites');
+                PromotionAnalytics::attribute($request, 'favorites', listing: $listing->id);
             }
         }
 
@@ -94,6 +97,7 @@ final class ListingInteractions
         abort_unless($listing->phone_cipher !== null, 404);
         $request->session()->put('listing.reveal', ['id' => $listing->id, 'until' => now()->addMinutes(10)->timestamp]);
         $this->analytics->record($request, $listing, 'reveals');
+        PromotionAnalytics::attribute($request, 'contacts', listing: $listing->id);
 
         return view('listing.contact', ['listing' => $listing, 'phone' => $listing->phone()]);
     }

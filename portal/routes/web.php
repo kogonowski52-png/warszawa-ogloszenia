@@ -27,6 +27,7 @@ require __DIR__.'/communications.php';
 require __DIR__.'/companies.php';
 require __DIR__.'/jobs.php';
 require __DIR__.'/finance.php';
+require __DIR__.'/monetization.php';
 
 Route::controller(AuthenticationController::class)->group(function (): void {
     Route::get('/logowanie', 'login')->name('login');

@@ -52,7 +52,7 @@ final class ListingDrafts
                 $progress = 2;
             }
             if ($step === 4) {
-                $policy = $this->categories->policy((int) $previous['category_id'], $previous['kind'], $owner->account_type);
+                $policy = $this->categories->forListing($current, $owner);
                 if ($current->images()->count() < $policy['min_photos']) {
                     throw ValidationException::withMessages(['images' => 'Dodaj zdjęcia wymagane w wybranej kategorii.']);
                 }

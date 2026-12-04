@@ -6,6 +6,11 @@ use App\Modules\Companies\CompanyMaintenance;
 use App\Modules\Finance\FinanceWork;
 use App\Modules\Listings\ListingMaintenance;
 use App\Modules\Messaging\CommunicationRetention;
+use App\Modules\Monetization\FinancialRollups;
+use App\Modules\Monetization\PromotionAnalytics;
+use App\Modules\Monetization\Promotions;
+use App\Modules\Monetization\Referrals;
+use App\Modules\Monetization\Subscriptions;
 use App\Modules\Notifications\ListingNotices;
 use App\Modules\Notifications\NotificationMailWork;
 use App\Modules\Notifications\PortalAnnouncements;
@@ -55,6 +60,14 @@ final class RunPortalCron extends Command
             $listings->tick($deadline);
             if (hrtime(true) < $deadline) {
                 app(FinanceWork::class)->tick($deadline, 4);
+                Promotions::tick(min($deadline, hrtime(true) + 1_800_000_000));
+            }
+            if (hrtime(true) < $deadline) {
+                Subscriptions::remind(12);
+                Subscriptions::notifyBoundaries(6);
+                Referrals::settle(8);
+                PromotionAnalytics::prune();
+                app(FinancialRollups::class)->tick(min($deadline, hrtime(true) + 2_800_000_000));
             }
             if (hrtime(true) < $deadline) {
                 app(ListingNotices::class)->tick($deadline);

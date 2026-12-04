@@ -39,3 +39,7 @@ Zakres obejmuje wymianę ofert na usługi, dopasowanie firm, kosztorysy, negocja
 Etap obejmuje sprzedaż własnych produktów portalu, rejestr wpłat i zwrotów, realizację uprawnień, faktury, korekty, krajowy profil KSeF, panel finansów i testową paczkę AZ.pl. Aktywacja produkcyjna ma osobną bramkę. Rozliczenia wykonawców, abonamenty cykliczne i nowe mechanizmy promocji nie należą do odbioru tego etapu.
 
 [Finanse](PAYMENTS.md) · [Weryfikacja](AUDYT_ETAPU_10.md)
+
+## Etap 11 · monetyzacja
+
+Etap 11 obejmuje monetyzację, publikacje, promocje, ręczne odnowienia i optymalizację raportów. Niezależne kampanie, AdSense, miejscówki i treści sponsorowane zachowują swój status planu. [Zakres Etapu 11](MONETIZATION.md)

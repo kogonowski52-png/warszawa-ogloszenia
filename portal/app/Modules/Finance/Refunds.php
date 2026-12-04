@@ -4,6 +4,7 @@ namespace App\Modules\Finance;
 
 use App\Modules\Finance\Providers\ProviderFailure;
 use App\Modules\Finance\Providers\Providers;
+use App\Modules\Monetization\Credits;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -136,6 +137,9 @@ final class Refunds
                 $refunded = $order->refunded + $refund->gross;
                 $query->update(['refunded' => $refunded, 'status' => $refunded === (int) $order->gross ? 'refunded' : 'partially_refunded']);
                 FinanceWork::queue('documents', $order->id, true);
+                if ($refunded === (int) $order->gross) {
+                    Credits::revokeOrder($order);
+                }
                 if ($order->delivery_status === 'done') {
                     Finance::issue('refund_entitlements:'.$refund->id, 'refund_entitlements', $order->id);
                 }

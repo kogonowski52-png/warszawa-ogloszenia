@@ -16,6 +16,7 @@ Docelowa ścieżka portalu to `https://warszawa-uslugi.pl/ogloszenia/`. Pierwszy
 | `sql/upgrade-05-to-06.sql` | Import na kopii istniejącej bazy Etapu 05 według osobnej instrukcji. [Aktualizacja](UPGRADE_STAGE_05_TO_06.md) |
 | `sql/upgrade-08-to-09.sql` | Import na kopii istniejącej bazy Etapu 08. [Aktualizacja](UPGRADE_STAGE_08_TO_09.md) |
 | `sql/upgrade-09-to-10.sql` | Import na kopii bazy Etapu 09. [Aktualizacja](UPGRADE_STAGE_09_TO_10.md) |
+| `sql/upgrade-10-to-11.sql` | Import na kopii bazy Etapu 10. [Aktualizacja](UPGRADE_STAGE_10_TO_11.md) |
 | `diagnostics/` i `SHA256SUMS` | Tymczasowe narzędzie i manifest do lokalnego sprawdzenia paczki. |
 
 Przy innym położeniu katalogów zmień ścieżkę wskazującą na ten sam prywatny katalog w `index.php`, opcjonalnym `cron-5min.php` i kopii skryptu diagnostycznego. Powinna znajdować się poza docroot wszystkich domen konta i być dostępna przez `open_basedir` dla tego PHP. Zanim dodasz PHP, zapisz kontrolne odpowiedzi istniejącej strony i podstrony w katalogu głównym. [Kontrakt public/private](HOSTING_AZ_PL.md)

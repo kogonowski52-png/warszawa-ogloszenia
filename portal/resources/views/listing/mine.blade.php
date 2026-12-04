@@ -34,9 +34,11 @@
         </form>
         <div class="owner-list">
         @foreach($items as $item)
-            @php($data = $item->working())
-            @php($title = $data['title'] ?? 'Nowe ogłoszenie')
-            @php($metrics = $totals[$item->id] ?? null)
+            @php
+                $data = $item->working();
+                $title = $data['title'] ?? 'Nowe ogłoszenie';
+                $metrics = $totals[$item->id] ?? null;
+            @endphp
             <article class="panel owner-listing">
                 <label class="item-select"><input type="checkbox" name="listing_ids[]" form="owner-bulk" value="{{ $item->public_id }}"><span class="sr-only">Zaznacz {{ $title }}</span></label>
                 @if($item->coverImage)<img src="{{ $item->coverImage->url($item, public:false) }}" width="120" height="90" alt="" loading="lazy">@endif
@@ -51,9 +53,35 @@
                         <p class="meta">Publikacja {{ $item->published_at?->timezone('Europe/Warsaw')->format('d.m.Y') ?? '—' }} · Wygaśnięcie {{ $item->expires_at?->timezone('Europe/Warsaw')->format('d.m.Y') ?? '—' }}</p>
                     @endif
                     @if($item->decision_reason)<p class="meta">{{ $item->decision_reason }}</p>@endif
+                    @php
+                        $eligibleCredits = static fn ($kind) => $credits->get($kind, collect())
+                            ->contains(fn ($credit) => $credit->company_id === null || (int)$credit->company_id === (int)$item->company_site_id);
+                        $canPromote = $item->status === 'published' && $item->visibility === 'public' && !$item->expires_at?->isPast();
+                    @endphp
+                    @if($canPromote || (in_array($item->status, \App\Modules\Listings\Listing::EDITABLE, true) && $eligibleCredits('photos')))
+                        <div class="finance-actions">
+                            @if($canPromote)
+                                @foreach(['listing-bump-1d'=>'Podbij','listing-highlight-7d'=>'Wyróżnij'] as $sku=>$label)
+                                    @if(in_array($sku,$promoSkus,true))
+                                        <a class="text-link" href="{{ route('monetization.prices',['sekcja'=>'promowanie','produkt'=>$sku,'cel'=>$item->public_id]) }}">{{ $label }}</a>
+                                    @endif
+                                @endforeach
+                                @if($eligibleCredits('listing_promo'))
+                                    <form method="post" action="{{ route('monetization.credit.listing',$item->public_id) }}">@csrf
+                                        <input type="hidden" name="kind" value="listing_promo"><x-ui.button type="submit" secondary>Użyj promocji z pakietu</x-ui.button>
+                                    </form>
+                                @endif
+                            @endif
+                            @if(in_array($item->status, \App\Modules\Listings\Listing::EDITABLE, true) && $eligibleCredits('photos'))
+                                <form method="post" action="{{ route('monetization.credit.listing',$item->public_id) }}">@csrf
+                                    <input type="hidden" name="kind" value="photos"><x-ui.button type="submit" secondary>Zwiększ limit zdjęć</x-ui.button>
+                                </form>
+                            @endif
+                        </div>
+                    @endif
                     @if($item->status === 'awaiting_payment')
                         <p class="meta">{{ \App\Modules\Listings\PublicationRules::label('payment') }}</p>
-                        @if(\App\Modules\Finance\Finance::mode() !== 'DISABLED')<a class="text-link" href="{{ route('finance.shop', ['ogloszenie'=>$listing->public_id]) }}">Kup uprawnienie do publikacji</a>@endif
+                        @if(\App\Modules\Finance\Finance::mode() !== 'DISABLED')<a class="text-link" href="{{ route('monetization.prices', ['sekcja'=>'publikacja','produkt'=>$item->publication_intent,'cel'=>$item->public_id]) }}">Kup uprawnienie do publikacji</a>@endif
                     @endif
                     <div class="owner-actions">
                         @if(in_array($item->status, \App\Modules\Listings\Listing::EDITABLE, true))

@@ -1,3 +1,4 @@
+import './monetization.js';
 import './jobs.js';
 import './listings.js';
 import Alpine from '@alpinejs/csp';

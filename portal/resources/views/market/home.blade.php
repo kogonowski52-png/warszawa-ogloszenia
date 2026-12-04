@@ -21,13 +21,14 @@
             </nav>
         @endif
 
+        @include('monetization.sponsored-listings',['placements'=>$sponsored])
         <section class="section" aria-labelledby="new-listings">
             <div class="section-head"><h2 id="new-listings">Najnowsze ogłoszenia</h2><a class="text-link" href="{{ route('search') }}">Wszystkie ogłoszenia <x-ui.icon name="arrow" :size="15" /></a></div>
             @if($listings->isEmpty())
                 <x-ui.empty title="Czekamy na pierwsze ogłoszenia" description="Opublikowane oferty z Warszawy i okolic pojawią się w tym miejscu." :href="route('categories')" action="Przejrzyj kategorie" />
             @else
                 <div class="listing-grid">
-                    @foreach($listings as $listing)<x-market.card :listing="$listing" />@endforeach
+                    @foreach($listings as $listing)<x-market.card :listing="$listing" :promotion="$highlighted->get($listing->id)" />@endforeach
                 </div>
             @endif
         </section>
@@ -38,9 +39,10 @@
         </section>
         @foreach($sections as $heading=>$items)
             @if($items->isNotEmpty())
-                <section class="section"><h2>{{ $heading }}</h2><div class="listings-grid">@foreach($items as $item)<x-market.card :listing="$item" />@endforeach</div></section>
+                <section class="section"><h2>{{ $heading }}</h2><div class="listings-grid">@foreach($items as $item)<x-market.card :listing="$item" :promotion="$highlighted->get($item->id)" />@endforeach</div></section>
             @endif
         @endforeach
+        @include('monetization.sponsored-companies',['placements'=>$sponsoredCompanies])
         <x-ui.ad-slot placement="home" />
 
         <section class="section location-section" id="lokalizacje" aria-labelledby="places-title">

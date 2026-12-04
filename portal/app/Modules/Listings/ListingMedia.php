@@ -180,7 +180,7 @@ final class ListingMedia
     private function checkInputSize(Listing $listing, User $owner, int $bytes): void
     {
         $data = $listing->working();
-        $policy = $this->rules->policy((int) $data['category_id'], $data['kind'], $owner->account_type);
+        $policy = $this->rules->forListing($listing, $owner);
         if ($bytes <= 0 || $bytes > min((int) config('listings.media.file_kib'), (int) ($policy['file_kib'] ?? PHP_INT_MAX)) * 1024) {
             throw ValidationException::withMessages(['image' => 'Plik przekracza limit rozmiaru dla tej oferty.']);
         }
@@ -189,7 +189,7 @@ final class ListingMedia
     private function checkLimits(Listing $listing, User $owner, int $newBytes, int $replacement = 0): void
     {
         $data = $listing->working();
-        $policy = $this->rules->policy((int) $data['category_id'], $data['kind'], $owner->account_type, true);
+        $policy = $this->rules->forListing($listing, $owner, true);
         if (($replacement === 0 && $listing->images()->count() >= $policy['photos'])
             || $listing->images()->sum('bytes') - $replacement + $newBytes > $policy['max_bytes']) {
             throw ValidationException::withMessages(['image' => 'Osiągnięto limit zdjęć lub rozmiar galerii tej oferty.']);

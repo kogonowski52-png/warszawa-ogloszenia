@@ -35,7 +35,14 @@
         <div class="company-profile-layout">
             <div class="company-profile-main">
                 @if($visible['opis'])
-                    <section class="panel company-panel" id="opis"><h2>O firmie</h2><p class="company-text">{{ $data['description'] }}</p>
+                    @if($promotedService)
+                <section class="panel finance-card mon-sponsored-card" aria-label="Promowana usługa"
+                    data-mon-view="{{ \App\Modules\Monetization\PromotionAnalytics::impression($promotedService) }}" data-mon-csrf="{{ csrf_token() }}">
+                    <span class="mon-label">Sponsorowane</span>
+                    <h2><a href="{{ \App\Modules\Monetization\PromotionAnalytics::url($promotedService) }}" rel="sponsored">{{ $promotedService->title }}</a></h2>
+                </section>
+            @endif
+            <section class="panel company-panel" id="opis"><h2>O firmie</h2><p class="company-text">{{ $data['description'] }}</p>
                         @if(!empty($data['specialties']))<p class="meta">Specjalizacje · {{ $data['specialties'] }}</p>@endif
                         @if($entries->has('certificate'))
                             <h3>Certyfikaty deklarowane przez firmę</h3>

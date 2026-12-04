@@ -4,6 +4,7 @@
         <section class="finance-hero">
             <h1>Sklep Warszawa Usługi</h1>
             <p>Opłać publikację ogłoszenia, rozszerz wizytówkę firmy lub kup kredyty na giełdzie zleceń.</p>
+            <p><a class="text-link" href="{{ route('monetization.prices') }}">Cennik pakietów, promocji i abonamentów</a></p>
             @auth
                 <div class="finance-actions">
                     <x-ui.button :href="route('finance.cart')" secondary>Koszyk</x-ui.button>

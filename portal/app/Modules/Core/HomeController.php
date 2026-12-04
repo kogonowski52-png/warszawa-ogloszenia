@@ -3,7 +3,9 @@
 namespace App\Modules\Core;
 
 use App\Modules\Catalog\CatalogTree;
+use App\Modules\Companies\CompanyData;
 use App\Modules\Listings\Listing;
+use App\Modules\Monetization\PromotionInventory;
 use App\Modules\ServiceRequests\RequestCatalog;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -44,9 +46,13 @@ final class HomeController
 
         $jobs = RequestCatalog::listing()->where('j.state', 'active')->orderByDesc('j.published_at')->orderByDesc('j.id')->limit(3)->get();
 
+        $sponsored = PromotionInventory::select(Listing::publicCatalog()->where('status', 'published'), 'listings', ['home']);
+        $sponsoredCompanies = PromotionInventory::select(CompanyData::publicQuery(), 'companies', ['company_home']);
+        $highlighted = PromotionInventory::highlights(array_map(fn (Listing $item): int => $item->id, $items));
+
         return view('market.home', [
             'categories' => $categories, 'locations' => $locations,
-            'listings' => $listings, 'sections' => $sections, 'jobs' => $jobs, 'jobTopics' => RequestCatalog::homeTopics(),
+            'listings' => $listings, 'sponsored' => $sponsored, 'sponsoredCompanies' => $sponsoredCompanies, 'highlighted' => $highlighted, 'sections' => $sections, 'jobs' => $jobs, 'jobTopics' => RequestCatalog::homeTopics(),
         ]);
     }
 }

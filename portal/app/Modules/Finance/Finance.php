@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance;
 
+use App\Modules\Monetization\FinancialRollups;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -12,7 +13,7 @@ final class Finance
     public const PERMISSIONS = ['orders', 'payments', 'documents', 'products', 'prices', 'coupons', 'refund_request',
         'refund_approve', 'reconcile', 'corrections', 'tax', 'providers', 'ksef', 'export'];
 
-    public const DELIVERY = ['publication', 'company', 'leads'];
+    public const DELIVERY = ['publication', 'company', 'leads', 'renewal', 'listing_package', 'subscription', 'listing_promo', 'company_promo', 'bundle', 'photo_package'];
 
     public const MAX_GROSS = 100_000_000;
 
@@ -109,6 +110,7 @@ final class Finance
     {
         $id = DB::table('finance_audit')->insertGetId(['order_id' => $order, 'actor_id' => $actor, 'entity_id' => $entity,
             'event' => $event, 'details' => self::json($details), 'created_at' => now()]);
+        FinancialRollups::auditEvent($event, $order);
         if ($order !== null && isset(FinanceWork::NOTICES[$event])) {
             FinanceWork::queue('notify', $id);
         }

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Listings;
 
+use App\Modules\Finance\Finance;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,7 +44,13 @@ final class OwnerListingsController
         $favorites = DB::table('listing_favorites')->whereIn('listing_id', $ids)->groupBy('listing_id')->selectRaw('listing_id, COUNT(*) AS aggregate')
             ->pluck('aggregate', 'listing_id');
 
-        return view('listing.mine', ['items' => $items, 'tab' => $tab, 'filters' => $filters, 'totals' => $this->analytics->totals($ids), 'favorites' => $favorites]);
+        $credits = DB::table('mon_credits')->where('authority_id', $owner)->whereIn('kind', ['photos', 'listing_promo'])
+            ->whereNull('revoked_at')->where('remaining', '>', 0)->where('starts_at', '<=', now())->where('expires_at', '>', now())
+            ->get(['kind', 'company_id'])->groupBy('kind');
+        $promoSkus = Finance::seller(Finance::mode()) ? DB::table('finance_products')->where('state', 'active')
+            ->whereIn('sku', ['listing-bump-1d', 'listing-highlight-7d'])->pluck('sku')->all() : [];
+
+        return view('listing.mine', ['items' => $items, 'tab' => $tab, 'filters' => $filters, 'totals' => $this->analytics->totals($ids), 'favorites' => $favorites, 'credits' => $credits, 'promoSkus' => $promoSkus]);
     }
 
     public function statistics(Listing $listing): View

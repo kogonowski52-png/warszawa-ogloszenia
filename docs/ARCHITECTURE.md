@@ -163,3 +163,7 @@ CRON obsługuje stronicowane dopasowania, wygaśnięcie zleceń, okres potwierdz
 Laravel obsługuje sklep, checkout i rejestr sprzedaży w module finansowym. Zakup tworzy pozycje z utrwalonymi cenami i szyfrowane dane stron. Interfejsy operatorów weryfikują wpłatę przed zapisem uprawnień Etapów 05, 08 i 09. Przydział, wystawienie dokumentu, KSeF i powiadomienia używają trwałych zadań i wspólnej dzierżawy CRON. Integracje HTTP wykonują się poza blokadami rekordów zamówienia.
 
 [Zamówienia](ORDERS.md) · [Płatności](PAYMENTS.md) · [Fakturowanie](BILLING.md)
+
+## Etap 11 · monetyzacja
+
+Monetyzacja dostarcza produkty przez ścieżkę Etapu 10. Ceny i zakresy utrwala zapis pozycji. Zakończenie publikacji i dostępów jest sprawdzane przy odczycie. Promocje korzystają z indeksowanej projekcji aktywnych miejsc. Harmonogram obsługuje krótkie przeliczenia agregatów i powiadomienia. [Monetyzacja](MONETIZATION.md)

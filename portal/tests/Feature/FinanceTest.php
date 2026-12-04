@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Modules\Companies\CompanyPlans;
 use App\Modules\Finance\Checkout;
 use App\Modules\Finance\Documents;
 use App\Modules\Finance\Finance;
@@ -17,6 +18,10 @@ use App\Modules\Identity\Role;
 use App\Modules\Identity\Totp;
 use App\Modules\Listings\Listing;
 use App\Modules\Listings\PublicationRules;
+use App\Modules\Monetization\Credits;
+use App\Modules\Monetization\FinancialRollups;
+use App\Modules\Monetization\PromotionInventory;
+use App\Modules\Monetization\Promotions;
 use App\Modules\Notifications\DeliverNotificationMail;
 use App\Modules\Notifications\NotificationMailWork;
 use App\Modules\Notifications\NotificationPreferences;
@@ -361,5 +366,146 @@ final class FinanceTest extends TestCase
         $this->signedIn($actor)->post(route('finance.test.confirm', (string) Str::ulid()))->assertNotFound();
         $this->expectException(ProviderFailure::class);
         app(Providers::class)->get('test', 'AUTOMATED_TEST');
+    }
+
+    private function offerSku(string $sku, int $gross): void
+    {
+        $product = DB::table('finance_products')->where('sku', $sku)->firstOrFail();
+        $tax = DB::table('finance_tax_rates')->where('code', '23')->value('id');
+        DB::table('finance_products')->where('id', $product->id)->update(['state' => 'active']);
+        DB::table('finance_prices')->insert(['product_id' => $product->id, 'tax_id' => $tax,
+            'gross' => $gross, 'starts_at' => now()->subDay()]);
+    }
+
+    private function visibleListing(User $user, string $title): Listing
+    {
+        return Listing::forceCreate([
+            'public_id' => (string) Str::ulid(), 'owner_id' => $user->id, 'category_id' => DB::table('categories')->where('slug', 'elektrycy')->value('id'),
+            'location_id' => DB::table('locations')->where('slug', 'mokotow')->value('id'),
+            'title' => $title, 'slug' => Str::slug($title), 'kind' => 'service', 'description' => 'Syntetyczny opis badanej oferty',
+            'status' => 'published', 'visibility' => 'public', 'published_at' => now()->subDay(), 'expires_at' => now()->addDays(30),
+            'moderation_status' => 'approved',
+        ]);
+    }
+
+    public function test_paid_package_is_delivered_once_and_eligible_units_are_consumed_once(): void
+    {
+        $actor = $this->account('Nabywca pakietu');
+        $this->configure($actor);
+        $this->offerSku('listings-category-5', 3999);
+        $listing = $this->listing($actor);
+        $order = $this->buy($actor, [['sku' => 'listings-category-5', 'target' => (string) $listing->category_id, 'quantity' => 1]]);
+        $this->assertDatabaseCount('mon_credits', 0);
+        $this->tick();
+        $this->signal($order);
+        $this->tick();
+        $this->tick();
+        $this->assertDatabaseCount('mon_credits', 1)->assertDatabaseHas('mon_credits', ['total' => 5, 'remaining' => 5, 'category_id' => $listing->category_id]);
+        $this->assertSame(1, DB::table('finance_documents')->where(['order_id' => $order->id, 'kind' => 'invoice'])->count());
+        $credit = DB::table('mon_credits')->firstOrFail();
+        DB::table('mon_credits')->where('id', $credit->id)->update(['remaining' => 1]);
+        DB::transaction(fn () => Credits::consume($credit, $actor->id, $listing->id, null));
+        $this->assertDatabaseHas('mon_credits', ['remaining' => 0]);
+        $this->assertDatabaseCount('mon_credit_uses', 1);
+        $this->assertEquals('payment', app(PublicationRules::class)->evaluate($listing, $actor)['result']);
+        $this->expectException(ValidationException::class);
+        DB::transaction(fn () => Credits::consume($credit, $actor->id, $listing->id, null));
+    }
+
+    public function test_manual_business_renewal_appends_one_paid_term_and_preserves_resources(): void
+    {
+        $actor = $this->account('Abonent testowy', 'firma');
+        $this->configure($actor);
+        $this->offerSku('plan-business-30d', 9900);
+        $site = $this->company($actor);
+        $lines = [['sku' => 'plan-business-30d', 'target' => $site->public_id, 'quantity' => 1]];
+        $first = $this->buy($actor, $lines, company: true);
+        $this->tick();
+        $this->signal($first);
+        $this->tick();
+        $this->assertSame('business', CompanyPlans::active($site->id)['code']);
+        $this->assertSame(5, CompanyPlans::limit($site->id, 'members'));
+        $second = $this->buy($actor, $lines, company: true);
+        $this->tick();
+        $this->signal($second);
+        $this->tick();
+        $periods = DB::table('company_grants')->where('company_id', $site->id)->orderBy('id')->get();
+        $this->assertCount(2, $periods);
+        $this->assertSame($periods[0]->ends_at, $periods[1]->starts_at);
+        $this->signedIn($actor)->post(route('monetization.cancel', $site->public_id))->assertRedirect();
+        $this->get(route('monetization.company', $site->public_id))->assertOk()->assertSee('Automatyczne obciążenia są wyłączone');
+        $this->travel(61)->days();
+        $this->assertSame('free', CompanyPlans::active($site->id)['code']);
+        $this->assertDatabaseCount('finance_orders', 2)->assertDatabaseHas('company_sites', ['id' => $site->id, 'state' => 'published']);
+        $this->travelBack();
+    }
+
+    public function test_sponsored_selection_uses_filters_and_expires_before_cron(): void
+    {
+        $actor = $this->account('Promocja testowa');
+        $this->configure($actor);
+        $this->offerSku('listing-combo-1d', 499);
+        $listing = $this->visibleListing($actor, 'Montaż i serwis oświetlenia');
+        $order = $this->buy($actor, [['sku' => 'listing-combo-1d', 'target' => $listing->public_id, 'quantity' => 1]]);
+        $this->tick();
+        $this->signal($order);
+        $this->tick();
+        $query = Listing::publicCatalog()->where('status', 'published');
+        $this->assertCount(1, PromotionInventory::select($query, 'listings', ['home']));
+        $this->assertCount(0, PromotionInventory::select((clone $query)->where('price_grosze', '>', 50000), 'listings', ['home']));
+        $this->get(route('home'))->assertOk()->assertSee('Promowane ogłoszenia');
+        $this->travel(25)->hours();
+        $this->assertCount(0, PromotionInventory::select($query, 'listings', ['home']));
+        $this->get(route('home'))->assertOk()->assertDontSee('Promowane ogłoszenia');
+        $this->assertDatabaseHas('mon_promotions', ['state' => 'running']);
+        Promotions::tick(hrtime(true) + 1_000_000_000);
+        $this->assertDatabaseHas('mon_promotions', ['state' => 'ended']);
+        $this->assertEquals($listing->published_at->toDateTimeString(), $listing->fresh()->published_at->toDateTimeString());
+        $this->travelBack();
+    }
+
+    public function test_financial_rollup_rebuild_uses_exact_warsaw_days_and_tracks_dirty_day(): void
+    {
+        $actor = $this->account('Raport testowy');
+        $this->configure($actor);
+        $this->offerSku('listings-personal-5', 3999);
+        $order = $this->buy($actor, [['sku' => 'listings-personal-5', 'target' => '', 'quantity' => 1]]);
+        $this->tick();
+        $this->signal($order);
+        $this->tick();
+        $local = now('Europe/Warsaw')->toDateString();
+        [$from, $until] = FinancialRollups::bounds($local);
+        $report = app(Reports::class);
+        $this->assertSame('source', $report->summary('AUTOMATED_TEST', $from, $until)['basis']);
+        $rollup = app(FinancialRollups::class);
+        $this->assertTrue($rollup->step('AUTOMATED_TEST'));
+        $cached = $report->summary('AUTOMATED_TEST', $from, $until);
+        $this->assertSame('daily', $cached['basis']);
+        $this->assertSame(3999, $cached['sales']->gross);
+        $this->assertTrue(FinancialRollups::verifyDay('AUTOMATED_TEST', $local));
+        FinancialRollups::mark('AUTOMATED_TEST', $local);
+        FinancialRollups::mark('AUTOMATED_TEST', $local);
+        $this->assertSame('source', $report->summary('AUTOMATED_TEST', $from, $until)['basis']);
+        FinancialRollups::rebuild('AUTOMATED_TEST');
+        $this->assertTrue($rollup->step('AUTOMATED_TEST'));
+        $this->assertSame(3999, $report->summary('AUTOMATED_TEST', $from, $until)['sales']->gross);
+        $this->assertTrue(FinancialRollups::verifyDay('AUTOMATED_TEST', $local));
+        $this->assertDatabaseCount('mon_finance_days', 1);
+    }
+
+    public function test_timed_manual_grant_requires_recent_admin_factor_and_expires(): void
+    {
+        $actor = $this->account('Administrator monetyzacji', 'administrator');
+        $owner = $this->account('Odbiorca jednostek');
+        $listing = $this->listing($owner);
+        $payload = ['user' => $owner->public_id, 'units' => 1, 'days' => 1, 'reason' => 'Weryfikacja uprawnień wdrożeniowych'];
+        $this->signedIn($actor, false)->post(route('admin.monetization.mutate', 'grant'), $payload)->assertRedirect();
+        $this->assertDatabaseCount('mon_credits', 0);
+        $this->signedIn($actor)->post(route('admin.monetization.mutate', 'grant'), $payload)->assertRedirect();
+        $this->assertSame('grant', app(PublicationRules::class)->evaluate($listing, $owner)['result']);
+        $this->travel(2)->days();
+        $this->assertSame('payment', app(PublicationRules::class)->evaluate($listing, $owner)['result']);
+        $this->assertDatabaseCount('mon_audit', 1);
+        $this->travelBack();
     }
 }

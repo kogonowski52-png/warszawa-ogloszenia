@@ -91,6 +91,7 @@
                 @if($map)
                     @include('search.map')
                 @endif
+                @include('monetization.sponsored-listings',['placements'=>$sponsored])
                 @if($listings->isEmpty())
                     <x-ui.empty title="Brak pasujących ofert" description="Zmień lokalizację, kategorię lub zakres ceny." :href="route('search')" action="Wyczyść kryteria" />
                     <div class="catalog-empty-links">
@@ -106,7 +107,7 @@
                     </div>
                 @else
                     <div @class(['listing-grid','listing-result-list'=>$view === 'lista' || $map])>
-                        @foreach($listings as $listing)<x-market.card :listing="$listing" :highlights="$criteria->definitions" />@endforeach
+                        @foreach($listings as $listing)<x-market.card :listing="$listing" :highlights="$criteria->definitions" :promotion="$highlighted->get($listing->id)" />@endforeach
                     </div>
                     {{ $listings->links('components.ui.pagination') }}
                 @endif

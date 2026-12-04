@@ -114,3 +114,9 @@ Ponowna próba otwarcia artykułu o CRON 3 grudnia 2026 zakończyła się odpowi
 Zaprojektowano płatności i KSeF na krótkich żądaniach zewnętrznych w trwałej kolejce MySQL, z lokalnym cache i prawami PHP do prywatnego katalogu dokumentów. Dompdf działa w PHP i używa lokalnych fontów. KSeF korzysta z DOM, XMLWriter, OpenSSL, lokalnego schematu oraz wychodzącego HTTPS. Do czynności wdrożeniowych wystarczają FTPS, phpMyAdmin i przeglądarka. CI testuje w osobnym Apache pod `/ogloszenia/`, bez zmiany strony głównej domeny.
 
 Ponowna próba odczytu pomocy AZ.pl 4 grudnia 2026 zwróciła `CONNECT 403`. Na koncie docelowym pozostają do sprawdzenia limity DDL i MySQL, CA zewnętrznych połączeń, mapowanie `cron-5min.php` oraz połączenia z operatorami, KSeF i SMTP. [Pomoc AZ.pl](https://pomoc.az.pl/) · [Aktywacja produkcyjna](PRODUCTION_PAYMENT_CHECKLIST.md)
+
+## Etap 11 i monetyzacja pod /ogloszenia/
+
+Paczka CI zawiera zależności Composer, skompilowane zasoby i pliki SQL dla MySQL 8.0+. Produkcja wymaga właściwego PHP 8.4 z rozszerzeniami diagnostyki. Instalacja i aktualizacja korzystają z FTPS i phpMyAdmin. Cennik działa pod `/ogloszenia/cennik/`. Harmonogram używa istniejącego chronionego wejścia PHP CLI `cron-5min.php`. Obsługuje dzienne agregaty i krótkie partie promocji bez stałego procesu. Czas przyznania jest sprawdzany także przy odczycie.
+
+Konfiguracja PHP i CRON konkretnego konta AZ.pl wymaga uruchomienia diagnostyki. Proxy zwróciło 403 przy ponownym odczycie publicznej pomocy AZ.pl. Próby w kontenerze Apache pod subkatalogiem sprawdzają układ plików i reguły dostępu przed weryfikacją hostingu. [Diagnostyka](HOSTING_DIAGNOSTICS.md) · [Aktualizacja](UPGRADE_STAGE_10_TO_11.md)
