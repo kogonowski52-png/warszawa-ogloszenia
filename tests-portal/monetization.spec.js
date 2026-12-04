@@ -56,13 +56,13 @@ async function waitFor(order, field, value) {
     }, { timeout: 24_000, intervals: [300, 500, 800] }).toBe(value);
 }
 
-async function order(page, group, sku, resource, screens = false) {
+async function order(page, group, sku, resource, screens = {}) {
     await page.goto('cennik?sekcja=' + group + '&produkt=' + sku);
     const card = page.locator('.mon-product').filter({ has: page.locator('input[name=sku][value="' + sku + '"]') });
     if (resource) await card.locator('[name=target]').selectOption(resource);
     await card.getByRole('button', { name: /Dodaj do koszyka|Wybierz okres/ }).click();
     await expect(page.getByRole('heading', { name: 'Koszyk', exact: true })).toBeVisible();
-    if (screens) await shot(page, '06-koszyk-promocji.png');
+    if (screens.cart) await shot(page, screens.cart);
     await page.getByRole('link', { name: 'Przejdź do płatności' }).click();
     await page.getByLabel('Imię i nazwisko lub nazwa').fill(resource === target.company ? 'Stolarnia nad Wisłą' : 'Alicja Zawadzka');
     await page.getByLabel('Ulica i numer').fill('Przykładowa 12');
@@ -71,7 +71,7 @@ async function order(page, group, sku, resource, screens = false) {
     await page.getByLabel('Operator testowy').check();
     await page.getByRole('checkbox', { name: /Akceptuję/ }).check();
     await page.getByRole('checkbox', { name: /Proszę/ }).check();
-    if (screens) await shot(page, '07-platnosc-promocji.png');
+    if (screens.checkout) await shot(page, screens.checkout);
     await page.getByRole('button', { name: 'Zamawiam z obowiązkiem zapłaty' }).click();
     await expect(page.getByRole('heading', { name: 'Oczekuje na płatność' })).toBeVisible();
     const id = new URL(page.url()).pathname.split('/').at(-1);
@@ -130,7 +130,8 @@ test('@monetization promocja spełnia filtry i wygasa na odczycie', async ({ pag
     await actor(page, 'buyer');
     await page.goto('cennik?sekcja=promowanie');
     await shot(page, '05-cennik-promocji.png');
-    const bought = await order(page, 'promowanie', 'listing-combo-1d', target.public, true);
+    const bought = await order(page, 'promowanie', 'listing-combo-1d', target.public,
+        { cart: '06-koszyk-promocji.png', checkout: '07-platnosc-promocji.png' });
     const before = (await fixture('listing', target.public)).published;
     await pay(page, bought);
     const impression = page.waitForResponse(response => response.url().includes('/wyswietlenie?') && response.status() === 204, { timeout: 12_000 });
@@ -154,10 +155,13 @@ test('@monetization promocja spełnia filtry i wygasa na odczycie', async ({ pag
 
 test('@monetization Premium wygasa z zachowaniem usług firmy', async ({ page }) => {
     await actor(page, 'company');
+    await page.goto('cennik?sekcja=zlecenia');
+    await shot(page, '21-pakiety-kontaktow.png');
     await page.goto('cennik?sekcja=abonamenty');
     await shot(page, '03-porownanie-planow.png');
     await shot(page, '04-porownanie-planow-tablet.png', { width: 768, height: 1024 });
-    const bought = await order(page, 'abonamenty', 'plan-premium-30d', target.company);
+    const bought = await order(page, 'abonamenty', 'plan-premium-30d', target.company,
+        { checkout: '22-zakup-abonamentu.png' });
     await pay(page, bought);
     expect(await fixture('fixture-company-tier')).toMatchObject({ tier: 'premium', entries: 1, terms: 1 });
     await page.goto('konto/biznes/' + target.company + '/abonament');
@@ -166,6 +170,13 @@ test('@monetization Premium wygasa z zachowaniem usług firmy', async ({ page })
     expect(await fixture('fixture-company-tier')).toMatchObject({ tier: 'free', entries: 1 });
     await page.reload();
     await shot(page, '11-abonament-po-wygasnieciu.png');
+
+    const campaign = await order(page, 'firmy', 'company-directory-7d', target.company);
+    await pay(page, campaign);
+    await page.goto('firmy/');
+    await expect(page.getByRole('region', { name: 'Promowane firmy' })
+        .getByRole('link', { name: 'Stolarnia nad Wisłą' })).toBeVisible();
+    await shot(page, '23-promowana-firma.png');
 });
 
 test('@monetization ręczne odnowienie Business dopisuje jeden opłacony okres', async ({ page }) => {
@@ -193,6 +204,8 @@ test('@monetization dwaj pracownicy konkurują o jedną publikację firmy', asyn
 
 test('@monetization zestaw przydziela komplet uprawnień raz przy dziesięciu webhookach', async ({ page }) => {
     await actor(page, 'buyer');
+    await page.goto('cennik?sekcja=pakiety');
+    await shot(page, '20-pakiety-publikacji.png');
     bundle = await order(page, 'pakiety', 'bundle-start');
     await pay(page, bundle, 10);
     const detail = await fixture('sale', bundle);
@@ -248,6 +261,9 @@ test('@monetization odbudowa daje zgodność ze źródłem i raport z datą', as
     await shot(page, '17-admin-agregaty.png');
     await page.goto('admin/monetyzacja/promocje');
     await shot(page, '18-admin-promocje.png');
+    await page.goto('admin/finanse/');
+    await expect(page.getByText('Agregaty dzienne', { exact: false })).toBeVisible();
+    await shot(page, '24-pulpit-finansowy.png');
 });
 
 test('@monetization niezainstalowany sprzedawca blokuje sprzedaż i tryb testowy', async ({ page }) => {

@@ -150,6 +150,8 @@ cp docs/LEAD_PRIVACY.md "$stage/PRYWATNOSC_ZLECEN.md"
 cp docs/MONETIZATION.md "$stage/MONETYZACJA.md"
 cp docs/HOSTING_AZ_PL.md "$stage/HOSTING_AZ_PL.md"
 cp docs/PAYMENTS.md "$stage/PLATNOSCI.md"
+cp docs/KSEF_20.md "$stage/KSEF.md"
+cp docs/RECURRING_PAYMENTS.md "$stage/ODNOWIENIA.md"
 cp docs/PRODUCTION_PAYMENT_CHECKLIST.md "$stage/AKTYWACJA_PLATNOSCI.md"
 
 php_in "$private" wu_reference composer install --no-dev --no-interaction --no-progress --prefer-dist --classmap-authoritative

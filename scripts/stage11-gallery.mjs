@@ -8,6 +8,7 @@ const titles = [
   'Wyniki promocji', 'Aktywny Premium', 'Wizytówka po wygaśnięciu Premium', 'Business po zakupie kolejnego okresu',
   'Pakiety i historia', 'Przydział administratora', 'Zamówienie po pełnym zwrocie',
   'Raport abonamentów', 'Weryfikacja agregatów', 'Rejestr promocji', 'Cennik w 320 px',
+  'Pakiety publikacji', 'Pakiety kontaktów i odpowiedzi', 'Zakup abonamentu', 'Promowana firma w katalogu', 'Pulpit finansowy',
 ];
 const files = (await readdir(directory)).filter(filename => /^\d{2}-[a-z0-9-]+\.png$/.test(filename)).sort();
 if (files.length !== titles.length || files.some((filename, index) => Number(filename.slice(0, 2)) !== index + 1)) {
