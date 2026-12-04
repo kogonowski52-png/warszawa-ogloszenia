@@ -71,6 +71,10 @@ final class AdMedia
             || ($mime === 'image/webp' && (str_contains($raw, 'ANIM') || str_contains($raw, 'ANMF')))) {
             Ads::fail('Wymagany jest statyczny obraz JPG, PNG lub WebP do 5 megapikseli.', 'image');
         }
+        $memory = ini_parse_quantity((string) ini_get('memory_limit'));
+        if ($memory > 0 && memory_get_usage(true) + $info[0] * $info[1] * 16 + 22000000 >= $memory) {
+            Ads::fail('Obraz przekracza dostępny budżet pamięci. Zmniejsz jego rozdzielczość.', 'image');
+        }
         $ratio = $info[0] / $info[1];
         $width = (int) $format->width;
         $height = (int) $format->height;

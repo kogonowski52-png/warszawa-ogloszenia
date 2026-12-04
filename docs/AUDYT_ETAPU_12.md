@@ -14,7 +14,38 @@
 
 ## Wyniki, artefakty i kontrola wizualna
 
-Kontrole paczki, aktualizacji MySQL 8.0 i 8.4, Playwright, testy PHP i benchmark są wykonywane w przebiegu projektu. Ostateczne wyniki należy powiązać z zatwierdzonym SHA przebiegu CI. Galeria obejmuje publiczne i prywatne widoki z kontrolowanego Apache w /ogloszenia/, z szerokościami od 320 do 1920 pikseli. [Testy](TESTING.md) [Benchmark](AD_BENCHMARK.md)
+| Weryfikacja | Wynik lokalny |
+| --- | --- |
+| PHPUnit na PHP 8.4.28 i MySQL 8.4.13 | 98 testów i 1435 asercji w pełnym przebiegu. Dwie wcześniejsze próby zdjęć osobno przy limicie produkcyjnym 128 MiB przeszły z 47 asercjami. |
+| Playwright w Apache pod /ogloszenia/ | 11 scenariuszy. Weryfikacja obejmuje zakup, moderację, spóźnioną płatność, zgodę na nowy termin, kontekst ogrodzeń i Mokotowa, widok mobilny, własność, wygaśnięcie, deduplikację i przełącznik z aktywnym cache. |
+| Dostępność i galeria | 25 pełnych zrzutów z Chromium przy szerokościach 320, 390, 768, 1440 i 1920 px. Sprawdzono szerokość dokumentu i reguły axe dla WCAG 2 A/AA oraz 2.1 A/AA. |
+| Migracja MySQL 8.4 | Lokalna próba aktualizacji od Etapu 04 do Etapu 12 zachowała wcześniejsze dane, historyczny zakup, fakturę, korektę, sesję i generację 1 raportów. |
+| Próby równoległe | Sześć par posiadaczy dwóch kampanii otrzymało po jednej rezerwacji wyłącznej na parę. Trzy równoległe zgłoszenia ostatniego wyświetlenia pozostawiły jedną jednostkę. |
+| Narzędzia | Vite zbudował zasoby, PHPStan i Pint sprawdzono w tej samej wersji PHP. Status poszczególnych przebiegów GitHub jest w szkicu PR. |
+
+Ręczny przegląd obrazów objął hierarchię i typografię oferty, odstępy w kreatorze, widoczność etykiety reklamy, rozmiar miejsca w wynikach i na telefonie oraz osobne prezentacje administratora i reklamodawcy. Poprawiono wygląd pól i przełączników podglądu po pierwszym przeglądzie. Galeria zawiera wyłącznie dane osobnej bazy testowej. [Pull Request, dokładne wyniki i artefakty](https://github.com/kogonowski52-png/warszawa-ogloszenia/pull/11)
+
+## Benchmark lokalny
+
+Pierwszy pełny przebieg na 100 tys. kampanii historycznych, trzech kampaniach aktywnych i milionie zdarzeń zapisał następujące wyniki.
+
+| Scenariusz | Mediana | p95 | Maks. zapytań |
+| --- | ---: | ---: | ---: |
+| Strona główna bez reklam | 18,733 ms | 24,925 ms | 14 |
+| Strona główna z trzema reklamami przed dopracowaniem planu SQL | 145,425 ms | 221,967 ms | 17 |
+| Dobór miejsc przy 1 tys. kampanii historycznych | 4,075 ms | 4,323 ms | 4 |
+| Dobór miejsc przy 10 tys. kampanii historycznych | 12,916 ms | 15,082 ms | 4 |
+| Dobór przy 100 tys. po aktualizacji statystyk i ustabilizowaniu planu SQL | 2,361 ms | 2,657 ms | 4 |
+| Kwalifikacja wyświetlenia i blokada limitu | 12,769 ms | 15,993 ms | 22 |
+| Rejestracja kliknięcia | 6,648 ms | 9,539 ms | 12 |
+| Agregacja 250 zdarzeń | 15,113 ms | 18,207 ms | 5 |
+| Raport reklamodawcy | 4,713 ms | 5,466 ms | 1 |
+
+Agregacja miliona historycznych zdarzeń dała 444 500 kwalifikowanych jednostek zgodnych z rejestrem. Dokończenie projekcji partiami po 1000 trwało 48,72 s w benchmarku CLI. Plik zdarzeń i indeksy zajęły około 538 MiB według statystyk MySQL. Szczyt PHP w przebiegu wynosił 34 MiB. Lokalna przestrzeń ograniczyła próbę do miliona zdarzeń. Czas wyniku zależy od statystyk i planu MySQL, obciążenia i konfiguracji bazy. [Skrypt i warunki pomiaru](AD_BENCHMARK.md)
+
+## Problemy wykryte w testach
+
+Test równoległy ujawnił, że przy transakcji czekającej na blokadę powierzchni odczyt samej tabeli rezerwacji nie wystarczał do zauważenia nowego powiązania powierzchni. Odczyt obu tabel jest teraz blokujący, a blokada powierzchni poprzedza kontrolę dostępności. Sześć powtórzeń przeszło po zmianie. Większy wspólny proces PHPUnit przekroczył budżet pamięci symulowanych uploadów. Te scenariusze przeszły także uruchomione osobno w limicie 128 MiB.
 
 ## Ustalenia do odbioru
 

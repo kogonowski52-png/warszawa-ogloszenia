@@ -127,7 +127,7 @@ final class AdReports
     }
 
     /** @param array<string,mixed> $totals
-     * @return array<string,float|null>
+     * @return array<string,int|float|null>
      */
     public static function metrics(array $totals): array
     {

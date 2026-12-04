@@ -92,17 +92,22 @@ $home = static function () use ($kernel, $request): int {
 };
 $campaignResults = [];
 $old = 0;
+$homeSlots = DB::table('ad_placements')->whereIn('code', $liveCodes)->orderBy('id')->pluck('id')->all();
 foreach ([1000, 10000, 100000] as $count) {
     $left = $count - $old;
     while ($left > 0) {
         $rows = min($left, 10000);
+        $cursor = (int) DB::table('ad_campaigns')->max('id');
         DB::insert("INSERT INTO ad_campaigns (public_id,advertiser_id,created_by,name,model,sale_mode,state,devices,targeting,schedule,starts_at,ends_at,created_at,updated_at)
             SELECT LPAD(CONV(seq+?,10,32),26,'0'), ?, ?, 'Archiwum benchmarku', 'time','rotation','ended','[\"desktop\"]',
             JSON_OBJECT('categories',JSON_ARRAY(seq MOD 120 + 1)), '{}', UTC_TIMESTAMP()-INTERVAL 90 DAY, UTC_TIMESTAMP()-INTERVAL 60 DAY, UTC_TIMESTAMP(), UTC_TIMESTAMP()
             FROM wu12_sequence WHERE seq < ?", [$old + 1, $advertiser, $actor->id, $rows]);
+        DB::insert('INSERT INTO ad_campaign_slots (campaign_id,placement_id)
+            SELECT id, ELT((id MOD 3)+1,?,?,?) FROM ad_campaigns WHERE id > ?', [...$homeSlots, $cursor]);
         $old += $rows;
         $left -= $rows;
     }
+    DB::select('ANALYZE TABLE ad_campaigns, ad_campaign_slots');
     $campaignResults[] = ['historical_campaigns' => $count, 'active_campaigns' => 3,
         'batch' => $measure(fn () => app(AdDelivery::class)->batch($browser, $liveCodes)),
         'advertiser_panel_read' => $measure(fn () => DB::table('ad_campaigns')->where('advertiser_id', $advertiser)->orderByDesc('id')->limit(15)->get())];
@@ -167,6 +172,8 @@ $real = (int) DB::table('ad_events')->sum('units');
 if ($projected['units'] !== $real) {
     throw new RuntimeException('Rozbieżność rejestru i agregatu benchmarku.');
 }
+DB::select('ANALYZE TABLE ad_campaigns, ad_events, ad_daily');
+DB::statement('SET SESSION information_schema_stats_expiry = 0');
 $tables = DB::select("SELECT table_name, data_length+index_length AS bytes FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name IN ('ad_campaigns','ad_events','ad_daily')");
 echo json_encode(['mysql' => DB::selectOne('SELECT VERSION() AS version')->version, 'php' => PHP_VERSION,
     'campaigns' => $campaignResults, 'events' => $eventCount, 'dataset_seed_seconds' => $seeding, 'event_tables_bytes' => $tables,

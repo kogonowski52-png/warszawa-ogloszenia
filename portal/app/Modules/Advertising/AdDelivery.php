@@ -78,11 +78,11 @@ final class AdDelivery
         if ($placements->isEmpty()) {
             return [];
         }
-        $eligible = self::campaigns()->join('ad_campaign_slots as slot', 'slot.campaign_id', '=', 'c.id')
+        $eligible = self::campaigns()->forceIndex('ad_campaign_delivery')->join('ad_campaign_slots as slot', 'slot.campaign_id', '=', 'c.id')
             ->whereIn('slot.placement_id', $placements->keys())->whereJsonContains('c.devices', $device)
             ->where(fn ($query) => $query->where('c.model', 'house')->orWhereExists(self::paid(...)))
             ->when(! $tracking, fn ($query) => $query->whereIn('c.model', ['time', 'house']))
-            ->select('c.*', 'slot.placement_id')->selectRaw("ROW_NUMBER() OVER (PARTITION BY slot.placement_id ORDER BY (c.model = 'house'), c.id DESC) AS priority_row");
+            ->selectRaw('/*+ JOIN_PREFIX(c, slot) */ c.*, slot.placement_id')->selectRaw("ROW_NUMBER() OVER (PARTITION BY slot.placement_id ORDER BY (c.model = 'house'), c.id DESC) AS priority_row");
         $campaigns = DB::query()->fromSub($eligible, 'eligible')->where('priority_row', '<=', 48)->get()->filter(
             fn (stdClass $row): bool => self::matches($row, $target) && self::hasBudget($row) && self::paced($row)
         );
