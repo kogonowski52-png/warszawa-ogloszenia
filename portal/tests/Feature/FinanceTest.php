@@ -28,6 +28,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use RuntimeException;
 use stdClass;
 use Symfony\Component\Mailer\Exception\TransportException;
@@ -131,6 +133,8 @@ final class FinanceTest extends TestCase
         return $payment;
     }
 
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function test_publication_checkout_capture_access_and_duplicate_callbacks(): void
     {
         $user = $this->account('Nabywca');
