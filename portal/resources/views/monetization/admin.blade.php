@@ -40,7 +40,7 @@
                 <div><dt>Potwierdzone zwroty</dt><dd>{{ \App\Modules\Finance\Finance::zl($data['finance']['refunds']) }}</dd></div>
                 <div><dt>Rozliczenia operatora netto</dt><dd>{{ \App\Modules\Finance\Finance::zl($data['finance']['settlements']->net) }}</dd></div>
             </dl>
-            @if($data['finance']['basis'] === 'daily')
+            @if(in_array($data['finance']['basis'],['daily','daily_rebuild'],true))
                 @foreach(['subscription'=>'Abonamenty','bundle'=>'Zestawy','listing_promo'=>'Promocje ogłoszeń','company_promo'=>'Promocje firm','listing_package'=>'Pakiety'] as $key=>$label)
                     @if(isset($data['products'][$key]))<p>{{ $label }} · {{ $data['products'][$key]->quantity }} szt. · {{ \App\Modules\Finance\Finance::zl($data['products'][$key]->gross) }}</p>@endif
                 @endforeach

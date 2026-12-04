@@ -42,7 +42,7 @@
                     @if($listing->product_condition)<p class="meta">Stan · {{ config('listings.conditions.'.$listing->product_condition) }}</p>@endif
                     <h2>Opis ogłoszenia</h2><p class="description">{{ $listing->description }}</p>
                 </section>
-                <x-ui.ad-slot placement="listing-detail" />
+                @if($listing->visibility === 'public')<x-ui.ad-slot placement="listing-detail" :context="['category'=>(int)$listing->category_id,'location'=>(int)$listing->location_id]" />@endif
             </div>
             <aside class="listing-details-side">
                 <section class="panel account-panel listing-contact">

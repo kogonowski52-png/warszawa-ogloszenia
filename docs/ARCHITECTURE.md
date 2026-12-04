@@ -167,3 +167,7 @@ Laravel obsługuje sklep, checkout i rejestr sprzedaży w module finansowym. Zak
 ## Etap 11 · monetyzacja
 
 Monetyzacja dostarcza produkty przez ścieżkę Etapu 10. Ceny i zakresy utrwala zapis pozycji. Zakończenie publikacji i dostępów jest sprawdzane przy odczycie. Promocje korzystają z indeksowanej projekcji aktywnych miejsc. Harmonogram obsługuje krótkie przeliczenia agregatów i powiadomienia. [Monetyzacja](MONETIZATION.md)
+
+## Etap 12 · reklamy i agregaty
+
+Moduł Advertising grupuje miejsca według publicznej trasy. Dzieli stan kampanii, kreacji, rezerwacji i rozliczenia. Serwer odczytuje aktualne limity z MySQL i renderuje tylko zakwalifikowane reklamy. Zadania CRON zapisują dzienne projekcje i wznawiają odbudowę generacji. [Architektura i ERD](ADVERTISING_ARCHITECTURE.md)

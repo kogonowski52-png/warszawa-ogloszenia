@@ -18,3 +18,7 @@ Tryb LIVE wymaga stałego adresu produkcyjnego i flagi prywatnej. KSeF produkcyj
 ## Etap 11 · monetyzacja
 
 Ustal ważność, cenę brutto i stawkę VAT nowych SKU, zasady pakietów, moderacji, niewykonanych świadczeń i zwrotów. Wymagana akceptacja regulaminu, fakturowania, KSeF, programu poleceń i prób. Pierwsze płatności realne wykonaj według osobnej procedury po potwierdzeniu operatora. [Cykliczność wyłączona](RECURRING_PAYMENTS.md)
+
+## Etap 12 · sprzedaż reklam
+
+Gotowość obejmuje testy Sandbox u obu operatorów, KSeF TEST, aktualne podatki i fiskalizację, regulamin sprzedaży i reklamy, politykę moderacji, warunki zwrotów, przejrzystość podmiotu finansującego, zgody i prywatność. Sprzedaż kampanii w Etapie 12 ma ścieżkę testową. [Warunki reklam](AD_PRIVACY.md) [Audyt](AUDYT_ETAPU_12.md)

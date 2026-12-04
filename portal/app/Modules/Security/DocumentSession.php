@@ -19,7 +19,7 @@ final class DocumentSession extends StartSession
         $destination = $request->headers->get('Sec-Fetch-Dest');
         if (($destination !== null && $destination !== 'document' && $destination !== 'iframe')
             || $request->expectsJson()
-            || $request->routeIs('*.image', '*.file', 'messages.badges', 'companies.map', 'search.map', 'jobs.map')) {
+            || $request->routeIs('*.image', '*.file', 'ads.media', 'ads.media.public', 'admin.ads.media', 'messages.badges', 'companies.map', 'search.map', 'jobs.map')) {
             return;
         }
 

@@ -68,6 +68,6 @@
             @endforelse
         </section>
         <x-ui.pagination :paginator="$rows" />
-        <x-ui.ad-slot placement="directory-inline" />
+        @unless($mode === 'map')<x-ui.ad-slot placement="directory-inline" :context="['category'=>$filters['kategoria'] ?? null,'location'=>$filters['lokalizacja'] ?? null]" />@endunless
     </div>
 </x-layouts.public>

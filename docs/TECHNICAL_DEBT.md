@@ -41,3 +41,7 @@
 ## Etap 11 · monetyzacja
 
 Odczyt raportów abonamentowych przy 100 tys. terminów osiągnął p95 ok. 1,88 s w benchmarku syntetycznym. Ustal docelową częstotliwość raportów i rozważ przyrostową projekcję okresów. Wymagane potwierdzenia operatora, produkcyjnego AZ.pl, podatków i polityki handlowej opisuje audyt. [Pomiary](MONETIZATION_BENCHMARK.md)
+
+## Etap 12 · otwarte prace
+
+W rejestrze pozostają analiza wolumenu i retencji, prawna kwalifikacja pomiaru reklam, niezależna weryfikacja jakości ruchu, dostępność okna importu na produkcyjnym MySQL oraz procedury reklamowe. Obecne ograniczenia funkcjonalne i techniczne opisuje audyt. [Audyt](AUDYT_ETAPU_12.md)

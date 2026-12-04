@@ -2,6 +2,7 @@
 
 namespace App\Modules\System;
 
+use App\Modules\Advertising\AdReports;
 use App\Modules\Companies\CompanyMaintenance;
 use App\Modules\Finance\FinanceWork;
 use App\Modules\Listings\ListingMaintenance;
@@ -61,6 +62,7 @@ final class RunPortalCron extends Command
             if (hrtime(true) < $deadline) {
                 app(FinanceWork::class)->tick($deadline, 4);
                 Promotions::tick(min($deadline, hrtime(true) + 1_800_000_000));
+                app(AdReports::class)->tick(min($deadline, hrtime(true) + 1_500_000_000));
             }
             if (hrtime(true) < $deadline) {
                 Subscriptions::remind(12);

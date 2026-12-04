@@ -13,7 +13,7 @@ final class Finance
     public const PERMISSIONS = ['orders', 'payments', 'documents', 'products', 'prices', 'coupons', 'refund_request',
         'refund_approve', 'reconcile', 'corrections', 'tax', 'providers', 'ksef', 'export'];
 
-    public const DELIVERY = ['publication', 'company', 'leads', 'renewal', 'listing_package', 'subscription', 'listing_promo', 'company_promo', 'bundle', 'photo_package'];
+    public const DELIVERY = ['publication', 'company', 'leads', 'renewal', 'listing_package', 'subscription', 'listing_promo', 'company_promo', 'bundle', 'photo_package', 'ad_campaign'];
 
     public const MAX_GROSS = 100_000_000;
 

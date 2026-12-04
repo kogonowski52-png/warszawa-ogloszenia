@@ -92,3 +92,7 @@ Callbacki mają odrębne trasy i uwierzytelnienie kryptograficzne. Przekierowani
 ## Etap 11 · monetyzacja
 
 Administrator potrzebuje odrębnych praw do raportów, promocji, ręcznych przydziałów, ustawień i odbudowy. Zmiany wymagają aktualnego potwierdzenia tożsamości. Analiza promocji używa podpisanych adresów, deduplikacji sesji i granic czasu. Odnowienia automatyczne są wyłączone. [Uprawnienia](ENTITLEMENTS.md)
+
+## Etap 12 · reklamy
+
+Prywatne obrazy są reenkodowane do WebP i podawane przez autoryzowane ścieżki. Zakup, moderacja, dostęp zespołu i raporty mają odrębne uprawnienia. Emisję i kliknięcia zabezpiecza krótki bilet, a budżety egzekwuje transakcja MySQL. [Prywatność](AD_PRIVACY.md) [Nieważny ruch](AD_INVALID_TRAFFIC.md)

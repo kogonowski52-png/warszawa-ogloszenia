@@ -2,6 +2,7 @@
     $state = \Illuminate\Support\Arr::except($filter, ['page','widok']);
     $view = $filter['widok'] ?? 'siatka';
     $edition = $searchEdit ? ['edycja'=>$searchEdit->public_id] : [];
+    $adContext = ['category'=>$criteria->category?->slug,'location'=>$criteria->location?->slug];
     $map = $view === 'mapa' && config('search.maps.enabled');
     $labels = [
         'q'=>'Fraza','kategoria'=>$criteria->category?->name ?? 'Kategoria','lokalizacja'=>$criteria->location?->name ?? 'Lokalizacja',
@@ -46,10 +47,12 @@
                 @else<a class="text-link" href="{{ route('login') }}">Zaloguj się, aby zapisać wyszukiwanie</a>@endauth
             @endif
         </div>
+        @unless($map)<x-ui.ad-slot placement="listing-search-top" :context="$adContext" />@endunless
         <div class="search-layout catalog-results">
             <aside class="panel desktop-filters" aria-labelledby="filter-title">
                 <h2 id="filter-title"><x-ui.icon name="sliders" /> Filtry</h2>
                 <x-market.filters :filter="$filter+$edition" :criteria="$criteria" :radii="$radii" :facets="$facets" />
+                @unless($map)<x-ui.ad-slot placement="listing-search-side" :context="$adContext" />@endunless
             </aside>
             <section aria-labelledby="result-title" class="results" data-result-tracking="{{ route('search.track') }}" data-token="{{ csrf_token() }}">
                 <div class="section-head catalog-result-heading">
@@ -109,12 +112,13 @@
                     <div @class(['listing-grid','listing-result-list'=>$view === 'lista' || $map])>
                         @foreach($listings as $listing)<x-market.card :listing="$listing" :highlights="$criteria->definitions" :promotion="$highlighted->get($listing->id)" />@endforeach
                     </div>
+                    @unless($map)<x-ui.ad-slot placement="listing-search-native" :context="$adContext" />@endunless
                     {{ $listings->links('components.ui.pagination') }}
                 @endif
             </section>
         </div>
-        @if(($criteria->category?->ad_policy ?? 'allowed') === 'allowed')
-            <x-ui.ad-slot placement="listing-search" :context="['category'=>$criteria->category?->slug,'location'=>$criteria->location?->slug,'view'=>$view]" />
-        @endif
+        @unless($map)
+            <x-ui.ad-slot placement="listing-search" :context="$adContext" />
+        @endunless
     </div>
 </x-layouts.public>

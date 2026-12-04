@@ -43,3 +43,7 @@ Etap obejmuje sprzedaż własnych produktów portalu, rejestr wpłat i zwrotów,
 ## Etap 11 · monetyzacja
 
 Etap 11 obejmuje monetyzację, publikacje, promocje, ręczne odnowienia i optymalizację raportów. Niezależne kampanie, AdSense, miejscówki i treści sponsorowane zachowują swój status planu. [Zakres Etapu 11](MONETIZATION.md)
+
+## Etap 12 · kampanie reklamowe
+
+Zakres obejmuje inwentarz, reklamodawców, zakup, moderację, pomiar i raporty. AdSense i komercyjna aktywacja pozostają na liście przyszłych zmian. [Zakres Etapu 12](ADVERTISING.md)

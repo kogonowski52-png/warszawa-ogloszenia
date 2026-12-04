@@ -2,6 +2,7 @@
 
 namespace App\Modules\Monetization;
 
+use App\Modules\Advertising\AdOrders;
 use App\Modules\Finance\Finance;
 use Illuminate\Validation\ValidationException;
 
@@ -21,6 +22,7 @@ final class Catalogue
     {
         return match ($kind) {
             'publication', 'renewal', 'listing_promo' => 'listing',
+            'ad_campaign' => 'campaign',
             'listing_package', 'bundle', 'photo_package' => $options['scope'] ?? 'personal',
             default => 'company',
         };
@@ -35,6 +37,7 @@ final class Catalogue
             'subscription' => ['tier', 'months', 'answers', 'contacts'],
             'listing_promo', 'company_promo' => ['variant'],
             'photo_package' => ['extra'],
+            'ad_campaign' => ['model', 'sale_mode', 'pack_units', 'cpm_grosze', 'max_budget'],
             'bundle' => ['scope', 'components'],
             default => [],
         };
@@ -49,6 +52,7 @@ final class Catalogue
         $units = $data['units'] ?? 0;
         $valid = match ($kind) {
             'publication', 'renewal' => true,
+            'ad_campaign' => AdOrders::valid($data),
             'company' => in_array($data['tier'] ?? '', ['premium', 'business', 'pro'], true),
             'leads' => in_array($data['kind'] ?? '', ['answer', 'contact'], true) && self::integer($units, 1, 500),
             'listing_package' => in_array($scope, ['personal', 'category', 'company'], true)

@@ -22,6 +22,7 @@
         @endif
 
         @include('monetization.sponsored-listings',['placements'=>$sponsored])
+        <div class="ad-home-pair">
         <section class="section" aria-labelledby="new-listings">
             <div class="section-head"><h2 id="new-listings">Najnowsze ogłoszenia</h2><a class="text-link" href="{{ route('search') }}">Wszystkie ogłoszenia <x-ui.icon name="arrow" :size="15" /></a></div>
             @if($listings->isEmpty())
@@ -33,6 +34,10 @@
             @endif
         </section>
 
+        <x-ui.ad-slot placement="home-side" />
+        </div>
+        <x-ui.ad-slot placement="home" />
+        <x-ui.ad-slot placement="home-mobile" />
         <section class="section listing-home-cta">
             <div><h2>Dodaj ogłoszenie</h2><p>Sprzedaj rzecz, wynajmij lokal albo zaoferuj usługę w Warszawie.</p></div>
             <div class="wizard-actions"><x-ui.button :href="route('listings.start')">Przejdź do kreatora</x-ui.button><x-ui.button :href="route('favorites')" secondary>Ulubione</x-ui.button></div>
@@ -43,7 +48,7 @@
             @endif
         @endforeach
         @include('monetization.sponsored-companies',['placements'=>$sponsoredCompanies])
-        <x-ui.ad-slot placement="home" />
+        <x-ui.ad-slot placement="home-between" />
 
         <section class="section location-section" id="lokalizacje" aria-labelledby="places-title">
             <div class="section-head"><h2 id="places-title">Dzielnice i okolice Warszawy</h2></div>
@@ -61,6 +66,7 @@
                 </div>
             </details>
         </section>
+        <x-ui.ad-slot placement="home-local" />
         <section class="jobs-home-section" aria-labelledby="home-jobs">
             <div class="jobs-section-head"><div><h2 id="home-jobs">Zlecenia z Warszawy i okolic</h2><p class="meta">Znajdź wykonawcę albo odpowiedz klientowi na jego zlecenie.</p></div>
                 <div class="jobs-actions"><x-ui.button :href="route('jobs.start')">Dodaj zlecenie</x-ui.button><x-ui.button secondary :href="route('jobs.index')">Znajdź zlecenia</x-ui.button></div>

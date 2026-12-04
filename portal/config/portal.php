@@ -9,6 +9,7 @@ return [
     'features' => [
         'registration' => (bool) env('PORTAL_REGISTRATION', false),
         'advertising' => (bool) env('PORTAL_ADVERTISING', false),
+        'ad_sales' => (bool) env('PORTAL_AD_SALES', false),
     ],
     'seo' => [
         'index' => (bool) env('PORTAL_INDEX', false),

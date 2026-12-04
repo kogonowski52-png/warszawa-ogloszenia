@@ -80,3 +80,7 @@ Przebieg **Fundament Laravel** przygotowuje `warszawa-uslugi-etap-09-test.zip`, 
 ## Etap 11 · monetyzacja
 
 CI przygotowuje paczkę z produkcyjnym vendor i assetami. Do aktualizacji służy `sql/upgrade-10-to-11.sql`. Harmonogram z CLI przelicza krótkie partie na MySQL. Próba paczki obejmuje układ z dotychczasową stroną główną i publicznym podkatalogiem. [Aktualizacja](UPGRADE_STAGE_10_TO_11.md)
+
+## Etap 12 · konfiguracja reklam
+
+Zachowaj oddzielenie docroot, prywatnego katalogu materialów i ścieżki CRON. Skompilowane zasoby i vendor znajdziesz w ZIP. Przełączniki PORTAL_ADVERTISING i PORTAL_AD_SALES mają wartość false w przykładowym środowisku. Przełącznik globalny w bazie oraz własne ceny testowe wymagają decyzji operatora. [Aktualizacja](UPGRADE_STAGE_11_TO_12.md)

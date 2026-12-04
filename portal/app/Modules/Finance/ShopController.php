@@ -2,6 +2,8 @@
 
 namespace App\Modules\Finance;
 
+use App\Modules\Advertising\AdBookings;
+use App\Modules\Advertising\Ads;
 use App\Modules\Companies\CompanyAccess;
 use App\Modules\Companies\CompanyPlans;
 use App\Modules\Finance\Providers\ProviderFailure;
@@ -78,7 +80,12 @@ final class ShopController
         $line = ['sku' => $input['sku'], 'target' => strtoupper($input['target'] ?? ''), 'quantity' => (int) $input['quantity'], 'start' => $input['start'] ?? null, 'service' => $input['service'] ?? null];
         $key = hash('sha256', $line['sku'].':'.$line['target']);
         $cart['lines'][$key] = $line;
-        $this->checkout->quote($this->user($request), array_values($cart['lines']), $cart['codes']);
+        $actor = $this->user($request);
+        $quote = $this->checkout->quote($actor, array_values($cart['lines']), $cart['codes'], requireAdHold: false);
+        $delivery = Finance::decode($quote['items'][0]['delivery']);
+        if ($delivery['delivery_type'] === 'ad_campaign') {
+            AdBookings::hold($delivery['campaign_id'], $actor->id);
+        }
         $request->session()->put('finance.cart', $cart);
 
         return redirect()->route('finance.cart')->with('status', 'Zapisano produkt w koszyku.');
@@ -91,6 +98,12 @@ final class ShopController
         $cart = $this->sessionCart($request);
         abort_unless(isset($cart['lines'][$input['line']]), 404);
         if ((int) $input['quantity'] === 0) {
+            $removed = $cart['lines'][$input['line']];
+            if (DB::table('finance_products')->where(['sku' => $removed['sku'], 'kind' => 'ad_campaign'])->exists()) {
+                $actor = $this->user($request);
+                $campaign = Ads::campaign($actor, $removed['target'], 'billing_purchase');
+                AdBookings::releaseCart($campaign->id, $actor->id);
+            }
             unset($cart['lines'][$input['line']]);
         } else {
             $cart['lines'][$input['line']]['quantity'] = (int) $input['quantity'];

@@ -87,4 +87,8 @@ Giełda zleceń ma ścieżkę `/ogloszenia/zlecenia/`. Pozwala przygotować zlec
 
 Cennik portalu znajduje się w `/ogloszenia/cennik/`. W zakresie wydania działają płatne publikacje i odnowienia, pule ogłoszeń, promocje, abonamenty ręcznie odnawiane, zestawy, programy opcjonalne i agregaty dzienne do raportów. Nowe produkty i programy wymagają konfiguracji. Produkcyjne płatności są domyślnie wyłączone.
 
-`bash scripts/stage11.sh` buduje testową paczkę AZ.pl, sprawdza aktualizację MySQL 8.0 i 8.4 oraz testuje portal przez HTTPS. Artifacts w GitHub Actions zawierają ZIP, `install.sql`, `upgrade-10-to-11.sql`, pomiary i galerię. Lokalnie wynik trafia do `test-results-stage11/`. [Audyt](docs/AUDYT_ETAPU_11.md) · [Instalacja](docs/INSTALLATION_AZ_PL.md) · [Monetyzacja](docs/MONETIZATION.md)
+`bash scripts/stage12.sh` buduje testową paczkę AZ.pl, sprawdza aktualizację MySQL 8.0 i 8.4 oraz testuje portal przez HTTPS. Artifacts w GitHub Actions zawierają ZIP, `install.sql`, `upgrade-10-to-11.sql`, pomiary i galerię. Lokalnie wynik trafia do `test-results-stage11/`. [Audyt](docs/AUDYT_ETAPU_11.md) · [Instalacja](docs/INSTALLATION_AZ_PL.md) · [Monetyzacja](docs/MONETIZATION.md)
+
+## Etap 12 · system reklamowy
+
+Oferta reklamowa, panel i kalendarz działają w podkatalogu /ogloszenia/. Kampanie korzystają z istniejącego checkoutu, moderacji i rezerwacji MySQL. Skrypt bash scripts/stage12.sh sprawdza poprzednie etapy i publikuje paczkę, upgrade-11-to-12.sql, galerię oraz pomiary w GitHub Actions. [Reklamy](docs/ADVERTISING.md) [Audyt](docs/AUDYT_ETAPU_12.md)

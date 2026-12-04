@@ -2,6 +2,8 @@
 
 namespace App\Modules\Finance;
 
+use App\Modules\Advertising\AdOrders;
+use App\Modules\Advertising\Ads;
 use App\Modules\Companies\CompanyAccess;
 use App\Modules\Companies\CompanyPlans;
 use App\Modules\Finance\Providers\Providers;
@@ -19,7 +21,7 @@ final class Checkout
      * @param  list<string>  $codes
      * @return array<string,mixed>
      */
-    public function quote(User $user, array $cart, array $codes, bool $lock = false): array
+    public function quote(User $user, array $cart, array $codes, bool $lock = false, bool $requireAdHold = true): array
     {
         $mode = Finance::mode();
         $seller = Finance::seller($mode);
@@ -79,6 +81,15 @@ final class Checkout
                 }
                 $category = (int) $listing->working()['category_id'];
                 $data['listing_id'] = $listing->id;
+            } elseif ($target === 'campaign') {
+                if (count($cart) !== 1 || $line['quantity'] !== 1) {
+                    Ads::fail('Kampanię reklamową opłać w osobnym zamówieniu.');
+                }
+                $data += AdOrders::target($user, $line['target'] ?? '', $data, $lock, $requireAdHold);
+                $company = $data['company_id'];
+                $authority = $data['authority_id'];
+                $category = $data['category_id'];
+                $tier = $company ? CompanyPlans::active($company)['code'] : null;
             } elseif ($target === 'category') {
                 if (! ctype_digit($line['target'] ?? '')) {
                     Finance::fail('Wybierz kategorię objętą pakietem.');
@@ -144,6 +155,7 @@ final class Checkout
                 ->where(fn ($query) => $query->whereNull('p.category_id')->orWhere('p.category_id', $category))
                 ->where(fn ($query) => $query->whereNull('p.account_type')->orWhere('p.account_type', $user->account_type))
                 ->where(fn ($query) => $query->whereNull('p.company_tier')->orWhere('p.company_tier', $tier))
+                ->when($target === 'campaign', fn ($query) => AdOrders::prices($query, $data))
                 ->orderByRaw('(p.category_id IS NOT NULL) + (p.account_type IS NOT NULL) + (p.company_tier IS NOT NULL) DESC')
                 ->orderByDesc('p.starts_at')->orderByDesc('p.id')->when($lock, fn ($query) => $query->sharedLock())
                 ->first(['p.id', 'p.tax_id', 'p.gross', 't.code', 't.basis_points', 't.exemption']);
@@ -154,12 +166,13 @@ final class Checkout
                 Finance::fail('Cena publikacji wymaga ponownego ustalenia dla tej kategorii.');
             }
             $data['category_id'] ??= $category;
-            $gross = (int) $price->gross * (int) $line['quantity'];
+            $unitGross = $target === 'campaign' ? AdOrders::gross($data, (int) $price->gross) : (int) $price->gross;
+            $gross = $unitGross * (int) $line['quantity'];
             $total += $gross;
             $positions[hash('sha256', $line['sku'].':'.$line['target'])] = count($items);
             $items[] = ['product_id' => (int) $product->id, 'price_id' => (int) $price->id, 'listing_id' => $data['listing_id'] ?? null, 'tax_id' => (int) $price->tax_id,
                 'sku' => $product->sku, 'name' => $product->name, 'product_version' => (int) $product->version,
-                'quantity' => (int) $line['quantity'], 'unit_gross' => (int) $price->gross, 'discount' => 0, 'gross' => $gross,
+                'quantity' => (int) $line['quantity'], 'unit_gross' => $unitGross, 'discount' => 0, 'gross' => $gross,
                 'tax_code' => $price->code, 'tax_basis_points' => (int) $price->basis_points, 'tax_exemption' => $price->exemption,
                 'delivery' => Finance::json($data)];
         }
@@ -311,6 +324,7 @@ final class Checkout
                     'immediate' => true, 'accepted_at' => now()->toIso8601String()]),
             ]);
             DB::table('finance_items')->insert(array_map(static fn (array $item): array => $item + ['order_id' => $sale], $quote['items']));
+            AdOrders::attach($quote['items'], $sale, $paid);
             foreach ($quote['coupons'] as $coupon) {
                 DB::table('finance_coupon_uses')->insert(['order_id' => $sale, 'coupon_id' => $coupon, 'user_id' => $actor->id,
                     'status' => $paid ? 'used' : 'reserved']);

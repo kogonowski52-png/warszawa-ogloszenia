@@ -77,6 +77,5 @@
                 </form>
             </section>
         @endif
-        <x-ui.ad-slot placement="jobs-business-overview" :context="['view'=>$tab]" />
     </div>
 </x-layouts.account>
