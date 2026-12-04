@@ -47,4 +47,3 @@ SELECT p.id,r.id FROM permissions p CROSS JOIN roles r
 WHERE p.slug LIKE 'advertising.%' AND (r.slug IN ('administrator','superadministrator')
     OR (r.slug='moderator' AND p.slug='advertising.moderate')
     OR (r.slug='ksiegowosc' AND p.slug='advertising.reports'));
-

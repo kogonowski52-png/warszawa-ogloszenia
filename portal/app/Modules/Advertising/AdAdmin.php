@@ -58,9 +58,9 @@ final class AdAdmin
             ->whereIn('cm.campaign_id', collect($rows->items())->pluck('id'))->orderByDesc('m.id')->get(['m.*', 'cm.campaign_id'])->groupBy('campaign_id') : collect();
         $taxes = $tab === 'cennik' ? DB::table('finance_tax_rates')->where('effective_at', '<=', now())->orderBy('id')->get() : collect();
         $blackouts = $tab === 'rezerwacje' ? DB::table('ad_blackouts')->where('ends_at', '>', now())->orderBy('starts_at')->limit(30)->get() : collect();
-        $events = $tab === 'ruch' ? DB::table('ad_events')->whereIn('kind', ['invalid', 'adjustment'])->orderByDesc('id')->limit(20)
+        $events = $tab === 'ruch' ? DB::table('ad_events')->whereIn('kind', ['invalid', 'click_invalid', 'adjustment'])->orderByDesc('id')->limit(20)
             ->get(['id', 'campaign_id', 'kind', 'reason', 'created_at']) : collect();
-        $reasons = $tab === 'ruch' ? DB::table('ad_events')->where('day', now('Europe/Warsaw')->toDateString())->where('kind', 'invalid')
+        $reasons = $tab === 'ruch' ? DB::table('ad_events')->where('day', now('Europe/Warsaw')->toDateString())->whereIn('kind', ['invalid', 'click_invalid'])
             ->groupBy('reason')->selectRaw('reason, COUNT(*) AS quantity')->get() : collect();
 
         return view('ads.admin', compact('tab', 'tabs', 'placements', 'formats', 'settings', 'rows', 'creatives', 'taxes', 'blackouts', 'events', 'reasons'));

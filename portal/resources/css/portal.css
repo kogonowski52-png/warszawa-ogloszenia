@@ -766,7 +766,7 @@ th { background: var(--soft); text-align: left; }
 .ad-home-pair:has(> .ad-slot) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 320px); gap: 1.2rem; align-items: start; }
 .ads-page, .ads-account { display: grid; gap: 1.35rem; min-width: 0; }
 .ads-page > section, .ads-account > section { margin: 0; }
-.ads-hero { position: relative; overflow: hidden; border-radius: 1.25rem; padding: clamp(1.2rem,4vw,4rem); color: #fff; background: linear-gradient(110deg,#102d48,#163e65 64%,#2c5681); }
+.ads-hero { position: relative; overflow: hidden; border-radius: 1.25rem; padding: clamp(1.2rem,4vw,4rem); color: #fff; background: linear-gradient(100deg,#102d48 18%,rgba(16,45,72,.97) 48%,rgba(16,45,72,.48)), url('../images/warszawa.webp') center 53% / cover; }
 .ads-hero h1 { margin: 0 0 .65rem; max-width: 22ch; font-size: clamp(2rem, 3.8vw, 4rem); line-height: 1.06; letter-spacing: -.025em; color: #fff; }
 .ads-hero-copy > p:not(.ads-kicker) { max-width: 55ch; color: #e9f1fb; }
 .ads-kicker { color: #e9f1fb; font-weight: 750; }
@@ -778,6 +778,35 @@ th { background: var(--soft); text-align: left; }
 .ads-tile ul:empty { display: none; }
 .ads-format-sample { background: linear-gradient(145deg,#f7faff,#e9f1fa); }
 .ads-privacy, .ads-section { padding: clamp(.85rem,2.4vw,1.4rem); min-width: 0; }
+
+.ads-account .account-form label:not(.ads-check) {
+    display: grid;
+    align-content: start;
+    gap: .38rem;
+    color: #233e59;
+    font-weight: 700;
+    min-width: 0;
+}
+.ads-account .account-form :is(input, select, textarea):not([type=hidden], [type=checkbox]) {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.65rem;
+    padding: .5rem .65rem;
+    border: 1px solid #90a6bb;
+    border-radius: .5rem;
+    background: #fff;
+    color: #152f48;
+    font: inherit;
+    font-weight: 550;
+}
+.ads-account .account-form textarea { resize: vertical; }
+.ads-account .account-form input[type=color] { padding: .3rem; }
+.ads-account .account-form input[type=file] { min-height: 2.75rem; }
+.ads-account .account-form :is(input, select, textarea):focus-visible {
+    outline: 2px solid #215bc2;
+    outline-offset: 2px;
+}
+[data-ad-size][aria-pressed=true] { border-color: #1d4e79; background: #1d4e79; color: #fff; }
 .ads-section h2, .ads-privacy h2 { margin-top: 0; }
 .ads-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1rem; }
 .ads-panel-head h2, .ads-panel-head p { margin: .25rem 0; }
@@ -828,6 +857,8 @@ th { background: var(--soft); text-align: left; }
     .ads-page, .ads-account { gap: .9rem; }
     .ads-steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .ad-disclosure { font-size: .7rem; }
+    .ads-hero { background-image: linear-gradient(110deg,rgba(16,45,72,.98),rgba(16,45,72,.88)), url('../images/warszawa-mobile.webp'); }
+    .ads-account .account-form :is(input, select, textarea):not([type=hidden], [type=checkbox]) { font-size: 1rem; }
 }
 @media (min-width: 621px) {
     .ad-slot[data-placement="home-mobile"] { display: none; }

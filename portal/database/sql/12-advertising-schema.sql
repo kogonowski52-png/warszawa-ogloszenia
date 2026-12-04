@@ -193,7 +193,7 @@ CREATE TABLE ad_events (
     location_id bigint unsigned NOT NULL DEFAULT 0,
     device enum('desktop','tablet','mobile') NOT NULL,
     day date NOT NULL,
-    kind enum('loaded','visible','click','invalid','adjustment') NOT NULL,
+    kind enum('loaded','visible','click','click_invalid','invalid','adjustment') NOT NULL,
     reason varchar(24) CHARACTER SET ascii NOT NULL DEFAULT '',
     identity char(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
     cost_milli_grosze int NOT NULL DEFAULT 0,
@@ -230,6 +230,7 @@ CREATE TABLE ad_daily (
     loaded bigint unsigned NOT NULL DEFAULT 0,
     visible bigint unsigned NOT NULL DEFAULT 0,
     clicks bigint unsigned NOT NULL DEFAULT 0,
+    rejected_clicks bigint unsigned NOT NULL DEFAULT 0,
     invalid bigint unsigned NOT NULL DEFAULT 0,
     units bigint NOT NULL DEFAULT 0,
     cost_milli_grosze bigint NOT NULL DEFAULT 0,
@@ -286,4 +287,3 @@ CREATE TABLE mon_finance_work_items (
     tax bigint unsigned NOT NULL,
     PRIMARY KEY (mode,sku,tax_code,tax_basis_points)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-

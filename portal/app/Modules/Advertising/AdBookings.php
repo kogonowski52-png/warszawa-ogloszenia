@@ -27,7 +27,7 @@ final class AdBookings
             ->where('s.placement_id', $placement->id)
             ->where('b.starts_at', '<', $until)->where('b.ends_at', '>', $from)
             ->when($except, fn ($query) => $query->where('b.id', '<>', $except))
-            ->when($lock, fn ($query) => $query->lock('FOR SHARE OF b'))->get(['b.starts_at', 'b.ends_at', 'b.sale_mode']);
+            ->when($lock, fn ($query) => $query->lock('FOR SHARE OF b, s'))->get(['b.starts_at', 'b.ends_at', 'b.sale_mode']);
 
         return self::fits($placement, $from, $until, $mode, $intervals);
     }
@@ -65,17 +65,17 @@ final class AdBookings
             if (! in_array($campaign->state, ['submitted', 'approved'], true) || $campaign->ends_at <= now()->toDateTimeString()) {
                 Ads::fail('Kampania musi być zgłoszona do moderacji i mieć aktualny termin.');
             }
+            $placementIds = DB::table('ad_campaign_slots')->where('campaign_id', $campaignId)->orderBy('placement_id')->pluck('placement_id');
+            $placements = DB::table('ad_placements')->whereIn('id', $placementIds)->orderBy('id')->lockForUpdate()->get();
+            if ($placements->isEmpty()) {
+                Ads::fail('Wybierz co najmniej jedną powierzchnię.');
+            }
             $existing = self::occupied()->where('b.campaign_id', $campaignId)->lockForUpdate()->first();
             if ($existing) {
                 if ($existing->state === 'held' && $existing->order_id === null) {
                     return $existing;
                 }
                 Ads::fail('Ta kampania ma już zamówienie lub potwierdzoną rezerwację.');
-            }
-            $placementIds = DB::table('ad_campaign_slots')->where('campaign_id', $campaignId)->orderBy('placement_id')->pluck('placement_id');
-            $placements = DB::table('ad_placements')->whereIn('id', $placementIds)->orderBy('id')->lockForUpdate()->get();
-            if ($placements->isEmpty()) {
-                Ads::fail('Wybierz co najmniej jedną powierzchnię.');
             }
             foreach ($placements as $placement) {
                 if (! self::capacity($placement, $campaign->starts_at, $campaign->ends_at, $campaign->sale_mode, lock: true)) {

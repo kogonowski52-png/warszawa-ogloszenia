@@ -16,6 +16,7 @@ let campaign;
 let order;
 
 test.describe.configure({ mode: 'serial', timeout: 100_000 });
+test.use({ locale: 'pl-PL' });
 test.beforeAll(async () => {
     if (!process.env.STAGE12_TARGETS) return;
     actors = JSON.parse(await readFile(process.env.STAGE12_SESSIONS ?? process.env.STAGE10_SESSIONS, 'utf8'));
@@ -179,9 +180,12 @@ test('@advertising reklamodawca tworzy, przesyła plik, kupuje, moderacja odblok
 });
 
 test('@advertising dwóch kupujących rywalizuje o wyłączność w MySQL', async () => {
-    const [a, b] = await Promise.all([fixture('candidate', 'owner', 'listing-search-top'), fixture('candidate', 'other', 'listing-search-top')]);
-    const holds = await Promise.all([fixture('hold', a), fixture('hold', b)]);
-    expect(holds.filter((entry) => entry.id)).toHaveLength(1);
+    for (let round = 0; round < 6; round++) {
+        const ids = await Promise.all([fixture('candidate', 'owner', 'listing-search-top'), fixture('candidate', 'other', 'listing-search-top')]);
+        const holds = await Promise.all(ids.map((id) => fixture('hold', id)));
+        expect(holds.filter((entry) => entry.id)).toHaveLength(1);
+        await fixture('release-cart', ids[holds.findIndex((entry) => entry.id)]);
+    }
 });
 
 test('@advertising płatność po wygaśnięciu i nowa rezerwacja', async ({ page }) => {
@@ -196,6 +200,18 @@ test('@advertising płatność po wygaśnięciu i nowa rezerwacja', async ({ pag
     expect((await fixture('hold', next)).id).not.toBeNull();
     await pay(page, late);
     await expect.poll(async () => { await cron(); return (await fixture('state', old)).booking; }, { timeout: 24_000 }).toBe('review');
+    expect((await fixture('state', next)).booking).toBe('held');
+    await actor(page, 'admin');
+    await page.goto('admin/reklamy/rezerwacje');
+    const proposal = page.locator('details').filter({ hasText: 'Zaproponuj nowy termin' }).first();
+    await proposal.locator('summary').click();
+    await proposal.getByLabel('Nowy początek w czasie warszawskim').fill(await fixture('reschedule-date', '2'));
+    await proposal.getByLabel('Powód').fill('Nowy termin po spóźnionej wpłacie.');
+    await proposal.getByRole('button', { name: 'Wyślij propozycję do panelu kampanii' }).click();
+    await actor(page, 'buyer');
+    await page.goto('konto/reklamy/' + old);
+    await page.getByRole('button', { name: 'Akceptuję nowy termin' }).click();
+    await expect.poll(async () => { await cron(); return (await fixture('state', old)).booking; }, { timeout: 24_000 }).toBe('confirmed');
     expect((await fixture('state', next)).booking).toBe('held');
 });
 

@@ -62,6 +62,16 @@ if ($command === 'enable') {
     DB::table('ad_settings')->where('id', 1)->update(['enabled' => $argv[2] === 'yes', 'sales_enabled' => true]);
     exit;
 }
+if ($command === 'release-cart') {
+    $row = DB::table('ad_campaigns')->where('public_id', $argv[2])->firstOrFail();
+    AdBookings::releaseCart($row->id, $row->created_by);
+    exit;
+}
+if ($command === 'reschedule-date') {
+    $days = max(1, min(7, (int) ($argv[2] ?? 2)));
+    echo Finance::json(now('Europe/Warsaw')->addDays($days)->format('Y-m-d\\TH:i'));
+    exit;
+}
 if ($command === 'hold') {
     $row = DB::table('ad_campaigns')->where('public_id', $argv[2])->firstOrFail();
     try {

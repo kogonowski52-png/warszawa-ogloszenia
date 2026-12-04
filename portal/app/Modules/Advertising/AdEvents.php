@@ -92,7 +92,7 @@ final class AdEvents
             $seen = DB::table('ad_events')->where(['campaign_id' => $row->id, 'day' => $event['day'], 'identity' => $event['identity'],
                 'kind' => $kind])->offset(max(0, $dailyLimit - 1))->orderBy('id')->value('id');
             if ($reason || $seen !== null) {
-                DB::table('ad_events')->insertOrIgnore($event + ['kind' => 'invalid', 'reason' => $reason ?? 'frequency']);
+                DB::table('ad_events')->insertOrIgnore($event + ['kind' => $kind === 'click' ? 'click_invalid' : 'invalid', 'reason' => $reason ?? 'frequency']);
 
                 return false;
             }

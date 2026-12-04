@@ -102,9 +102,9 @@ final class FinancialRollupBatch
         foreach ($products->chunk(250) as $chunk) {
             $schema = implode(',', self::COLUMNS);
             $slots = implode(',', array_fill(0, $chunk->count(), '(?,?,?,?,?,?,?,?)'));
-            DB::statement("INSERT INTO mon_finance_work_items ($schema) VALUES $slots AS incoming ON DUPLICATE KEY UPDATE
-                quantity=mon_finance_work_items.quantity+incoming.quantity, gross=mon_finance_work_items.gross+incoming.gross,
-                net=mon_finance_work_items.net+incoming.net, tax=mon_finance_work_items.tax+incoming.tax",
+            DB::statement("INSERT INTO mon_finance_work_items ($schema) VALUES $slots ON DUPLICATE KEY UPDATE
+                quantity=mon_finance_work_items.quantity+VALUES(quantity), gross=mon_finance_work_items.gross+VALUES(gross),
+                net=mon_finance_work_items.net+VALUES(net), tax=mon_finance_work_items.tax+VALUES(tax)",
                 array_merge(...array_map(fn (stdClass $row): array => array_values((array) $row), $chunk->values()->all())));
         }
     }

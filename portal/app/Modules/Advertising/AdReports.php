@@ -14,7 +14,7 @@ final class AdReports
 {
     private const DIMENSIONS = ['campaign_id', 'day', 'placement_id', 'creative_id', 'category_id', 'location_id', 'device'];
 
-    private const SUMS = ['loaded', 'visible', 'clicks', 'invalid', 'units', 'cost_milli_grosze'];
+    private const SUMS = ['loaded', 'visible', 'clicks', 'rejected_clicks', 'invalid', 'units', 'cost_milli_grosze'];
 
     public static function startRebuild(): void
     {
@@ -68,7 +68,8 @@ final class AdReports
             $rows[$index]['loaded'] += (int) ($event->kind === 'loaded');
             $rows[$index]['visible'] += (int) ($event->kind === 'visible');
             $rows[$index]['clicks'] += (int) ($event->kind === 'click');
-            $rows[$index]['invalid'] += (int) in_array($event->kind, ['invalid', 'adjustment'], true);
+            $rows[$index]['rejected_clicks'] += (int) ($event->kind === 'click_invalid');
+            $rows[$index]['invalid'] += (int) in_array($event->kind, ['invalid', 'click_invalid', 'adjustment'], true);
             $rows[$index]['units'] += $event->units;
             $rows[$index]['cost_milli_grosze'] += $event->cost_milli_grosze;
         }
@@ -77,8 +78,8 @@ final class AdReports
         }
         $columns = array_keys(reset($rows));
         $batch = implode(',', array_fill(0, count($rows), '('.implode(',', array_fill(0, count($columns), '?')).')'));
-        DB::statement('INSERT INTO ad_daily ('.implode(',', $columns).') VALUES '.$batch.' AS incoming ON DUPLICATE KEY UPDATE '.
-            implode(',', array_map(fn (string $key): string => $key.'=ad_daily.'.$key.'+incoming.'.$key, self::SUMS)),
+        DB::statement('INSERT INTO ad_daily ('.implode(',', $columns).') VALUES '.$batch.' ON DUPLICATE KEY UPDATE '.
+            implode(',', array_map(fn (string $key): string => $key.'=ad_daily.'.$key.'+VALUES('.$key.')', self::SUMS)),
             array_merge(...array_map('array_values', array_values($rows))));
     }
 
@@ -130,7 +131,7 @@ final class AdReports
      */
     public static function metrics(array $totals): array
     {
-        return ['ctr' => $totals['units'] > 0 ? round($totals['clicks'] / $totals['units'] * 100, 4) : null,
+        return ['raw_clicks' => (int) $totals['clicks'] + (int) $totals['rejected_clicks'], 'ctr' => $totals['units'] > 0 ? round($totals['clicks'] / $totals['units'] * 100, 4) : null,
             'ecpm' => $totals['units'] > 0 && $totals['cost_milli_grosze'] > 0 ? round($totals['cost_milli_grosze'] / $totals['units'] / 100, 4) : null,
             'ecpc' => $totals['clicks'] > 0 && $totals['cost_milli_grosze'] > 0 ? round($totals['cost_milli_grosze'] / $totals['clicks'] / 100000, 4) : null];
     }
@@ -142,7 +143,7 @@ final class AdReports
             if ($file === false) {
                 return;
             }
-            fputcsv($file, [...self::DIMENSIONS, ...self::SUMS, 'ctr_percent', 'ecpm_pln', 'ecpc_pln'], escape: '');
+            fputcsv($file, [...self::DIMENSIONS, ...self::SUMS, 'raw_clicks', 'ctr_percent', 'ecpm_pln', 'ecpc_pln'], escape: '');
             foreach ($query->orderBy('day')->orderBy('campaign_id')->limit(25000)->cursor() as $row) {
                 $data = (array) $row;
                 $fields = array_map(fn (string $field) => $data[$field], [...self::DIMENSIONS, ...self::SUMS]);

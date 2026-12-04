@@ -112,7 +112,9 @@ php_in "$repo/portal" wu_reference sh -ec 'php artisan view:cache
   find storage/framework/views -type f -name "*.php" -print0 | xargs -0 -n 1 php -l >/dev/null
   php artisan view:clear'
 php_in "$repo/portal" wu_reference php vendor/bin/phpstan analyse --no-progress --memory-limit=512M
-php_in "$repo/portal" wu_foundation_test composer test
+php_in "$repo/portal" wu_foundation_test php -d memory_limit=256M vendor/bin/phpunit
+php_in "$repo/portal" wu_foundation_test php -d memory_limit=128M vendor/bin/phpunit \
+  --filter 'test_photo_limit_and_category_upload_quota_are_enforced|test_guest_draft_form_images_moderation_and_public_projection'
 php_in "$repo/portal" wu_reference php artisan portal:cron --probe
 php_in "$repo/portal" wu_reference php artisan portal:cron --probe
 [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_reference.audit_events WHERE kind='queue_probe'")" -ge 1 ]]

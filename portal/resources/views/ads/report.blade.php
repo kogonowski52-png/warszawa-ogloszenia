@@ -8,7 +8,7 @@
             <label>Do dnia<input type="date" name="until" value="{{ $range['until'] }}" required></label></div>
             <x-ui.button type="submit">Zastosuj zakres</x-ui.button></form>
         <div class="ads-metrics">
-            @foreach(['loaded'=>'Załadowania','visible'=>'Widoczne przed korektami','units'=>'Kwalifikowane po korektach','clicks'=>'Zaakceptowane kliknięcia','invalid'=>'Odrzucenia i korekty','ctr'=>'CTR (%)','ecpm'=>'eCPM (zł)','ecpc'=>'eCPC (zł)'] as $key=>$label)
+            @foreach(['loaded'=>'Załadowania','visible'=>'Widoczne przed korektami','units'=>'Kwalifikowane po korektach','raw_clicks'=>'Zaobserwowane kliknięcia', 'clicks'=>'Zaakceptowane kliknięcia', 'rejected_clicks'=>'Odrzucone kliknięcia','invalid'=>'Odrzucenia i korekty','ctr'=>'CTR (%)','ecpm'=>'eCPM (zł)','ecpc'=>'eCPC (zł)'] as $key=>$label)
                 <div class="panel"><span>{{ $label }}</span><strong>{{ $totals[$key] === null ? '—' : number_format($totals[$key], in_array($key,['ctr','ecpm','ecpc'],true) ? 2 : 0, ',', ' ') }}</strong></div>
             @endforeach
         </div>

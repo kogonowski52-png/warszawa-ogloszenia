@@ -209,6 +209,9 @@ final class AdvertisingTest extends TestCase
         self::assertFalse($events->record($request, $second, 'visible'));
         self::assertTrue($events->record($request, $first, 'click'));
         self::assertFalse($events->record($request, $first, 'click'));
+        $request->headers->set('Sec-Purpose', 'prefetch');
+        self::assertFalse($events->record($request, $second, 'click'));
+        $request->headers->remove('Sec-Purpose');
         $request->headers->set('DNT', '1');
         self::assertFalse($events->record($request, $second, 'click'));
         $this->assertDatabaseHas('ad_campaigns', ['id' => $row->id, 'used_units' => 1]);
@@ -224,7 +227,7 @@ final class AdvertisingTest extends TestCase
         while (AdReports::step(2)) {
         }
         $this->assertDatabaseHas('ad_rollup_state', ['id' => 1, 'generation' => 2, 'rebuild_generation' => null]);
-        $this->assertDatabaseHas('ad_daily', ['generation' => 2, 'campaign_id' => $row->id, 'loaded' => 2, 'visible' => 1, 'units' => 0, 'clicks' => 1, 'invalid' => 3]);
+        $this->assertDatabaseHas('ad_daily', ['generation' => 2, 'campaign_id' => $row->id, 'loaded' => 2, 'visible' => 1, 'units' => 0, 'clicks' => 1, 'rejected_clicks' => 1, 'invalid' => 4]);
     }
 
     public function test_wizard_upload_guards_and_finance_work_reuses_document_ledger(): void
