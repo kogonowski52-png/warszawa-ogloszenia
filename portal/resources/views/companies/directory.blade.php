@@ -43,6 +43,7 @@
             </div>
             <input type="hidden" name="widok" value="{{ $mode }}">
         </form>
+        @include('monetization.sponsored-companies',['placements'=>$sponsored])
         @if($mode === 'map' && config('search.maps.enabled'))
             @include('companies.map',['mapUrl'=>route('companies.map',$filters),'mapName'=>'Firmy na mapie'])
         @endif
