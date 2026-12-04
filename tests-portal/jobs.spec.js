@@ -24,6 +24,21 @@ async function php(source, args = []) {
     return result.stdout.trim();
 }
 
+async function fixtureSession(account) {
+    return php(String.raw`
+        $user=$users::query()->where('email',$argv[1])->firstOrFail();
+        $session=$app->make('session')->driver();
+        $session->setId($str::random(40));
+        $session->start();
+        Illuminate\Support\Facades\Auth::login($user);
+        $session->put('identity.version',$user->auth_version);
+        $session->save();
+        $key=$app->make('encrypter');
+        $prefix=Illuminate\Cookie\CookieValuePrefix::create($session->getName(),$key->getKey());
+        echo $key->encrypt($prefix.$session->getId(),false);
+    `, [account]);
+}
+
 async function open(browser, baseURL, account, width = 1440) {
     const buffer = await browser.newContext({ baseURL, viewport: { width, height: 920 }, ignoreHTTPSErrors: true, storageState: sessions.get(account) });
     const page = await buffer.newPage();
@@ -32,8 +47,10 @@ async function open(browser, baseURL, account, width = 1440) {
         const value = (await readFile(process.env.STAGE05_FIXTURE_SESSION_FILE, 'utf8')).trim();
         await buffer.addCookies([{ name: 'warszawa_uslugi_session', url: baseURL, value }]);
     } else if (account && !sessions.has(account)) {
-        await page.goto('logowanie');
-        await signIn(page, account, password);
+        // Existing fixture accounts enter with separate cookies. The new customer's actual login is exercised in the registration scenario.
+        const value = await fixtureSession(account);
+        await buffer.addCookies([{ name: 'warszawa_uslugi_session', url: baseURL, value }]);
+        await page.goto('konto');
         await expect(page).toHaveURL(/\/konto$/);
         sessions.set(account, await buffer.storageState());
     }
