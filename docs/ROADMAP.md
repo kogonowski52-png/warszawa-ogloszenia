@@ -33,3 +33,9 @@ Etap 08 wprowadza katalog i prywatną obsługę firm, ścieżki weryfikacji, opi
 ## Etap 09 · giełda zleceń
 
 Zakres obejmuje wymianę ofert na usługi, dopasowanie firm, kosztorysy, negocjacje i udostępnianie kontaktu według konfiguracji. Pełne rozliczenia i kolejne decyzje produktowe wymagają osobnego etapu. [Raport Etapu 09](AUDYT_ETAPU_09.md)
+
+## Etap 10 · płatności i rozliczenia
+
+Etap obejmuje sprzedaż własnych produktów portalu, rejestr wpłat i zwrotów, realizację uprawnień, faktury, korekty, krajowy profil KSeF, panel finansów i testową paczkę AZ.pl. Aktywacja produkcyjna ma osobną bramkę. Rozliczenia wykonawców, abonamenty cykliczne i nowe mechanizmy promocji nie należą do odbioru tego etapu.
+
+[Finanse](PAYMENTS.md) · [Weryfikacja](AUDYT_ETAPU_10.md)

@@ -78,3 +78,9 @@ Prace oparto na PR #6 i commicie `2f3c61e1a82f73b756c310425649f696f8c8cede`. Zak
 ## Etap 09 · weryfikacja
 
 Gałąź `etap-09-gielda-zlecen` rozwija stan PR #7. Pakiet obejmuje giełdę, kreator, oferty, wybór, obsługę kontaktów, próby aktualizacji i galerię. Stan kontroli do odbioru zapisany jest w raporcie i przebiegu GitHub Actions. [Audyt](AUDYT_ETAPU_09.md)
+
+## Etap 10 · płatności i rozliczenia
+
+Gałąź `etap-10-platnosci-fakturowanie` powstała z `cf454dfc519d68115a719c629a0ad743f863f996`, sprawdzonego stanu PR #8. Moduł obejmuje sprzedaż usług portalu, płatności, dokumenty i rozliczenia. Płatności w paczce pozostają wyłączone. Aktualny status odbioru technicznego i gotowości integracji zawiera audyt.
+
+[Audyt Etapu 10](AUDYT_ETAPU_10.md) · [Warunki aktywacji](PRODUCTION_PAYMENT_CHECKLIST.md)

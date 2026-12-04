@@ -28,6 +28,8 @@ enum NotificationType: string
     case RequestCompany = 'request.company';
     case RequestMatch = 'request.match';
 
+    case FinanceUpdate = 'finance.update';
+
     public function topic(): string
     {
         return match ($this) {
@@ -38,6 +40,7 @@ enum NotificationType: string
             self::RequestMatch, self::RequestCustomer, self::RequestCompany => 'jobs',
             self::Announcement => 'portal',
             self::Security, self::SecurityAnnouncement => 'security',
+            self::FinanceUpdate => 'finance',
             default => 'listings',
         };
     }
@@ -65,6 +68,7 @@ enum NotificationType: string
             self::RequestCustomer => 'Nowa aktywność w Twoim zleceniu',
             self::RequestCompany => 'Zmiana dotycząca oferty wykonawcy',
             self::RequestMatch => 'Nowe dopasowane zlecenie',
+            self::FinanceUpdate => 'Rozliczenia Warszawa Usługi',
         };
     }
 
@@ -93,6 +97,7 @@ enum NotificationType: string
             'security' => $this === self::Security ? route('security.index') : route('notifications.index'),
             'portal' => route('notifications.index'),
             'business' => route('business.index'),
+            'finance' => $reference ? route('finance.order', $reference) : route('finance.orders'),
             default => route('listings.mine'),
         };
     }

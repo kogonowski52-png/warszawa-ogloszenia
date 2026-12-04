@@ -70,3 +70,9 @@ Workflow buduje testowy ZIP dla PHP 8.4 i MySQL z pełnym plikiem instalacji, os
 ## Paczka Etapu 09
 
 Przebieg **Fundament Laravel** przygotowuje `warszawa-uslugi-etap-09-test.zip`, `install.sql` i `upgrade-08-to-09.sql`. Paczka oddziela `public_html/ogloszenia` od `warszawa-private`. Umieść pliki przez FTPS i wykonaj import przez phpMyAdmin. Zachowaj `APP_KEY`, zdjęcia i dotychczasową stronę główną. [Instalacja AZ.pl](INSTALLATION_AZ_PL.md) · [Przejście z Etapu 08](UPGRADE_STAGE_08_TO_09.md)
+
+## Etap 10 · sprzedaż i dokumenty
+
+`scripts/stage10.sh` buduje produkcyjny vendor oraz Vite w CI, generuje testowy ZIP, `install.sql` i `upgrade-09-to-10.sql`, następnie weryfikuje instalację na Apache i MySQL. Zmiany publiczne są w `ogloszenia/`. Sekrety, zadania, faktury i zależności pozostają prywatne. Instalacja testowa ma `FINANCE_MODE=DISABLED`. Harmonogram PHP CLI korzysta z istniejącego chronionego wejścia i przetwarza także finansowe zadania MySQL.
+
+[Instrukcja AZ.pl](INSTALLATION_AZ_PL.md) · [Aktualizacja](UPGRADE_STAGE_09_TO_10.md) · [Odtwarzanie finansów](FINANCIAL_DISASTER_RECOVERY.md)

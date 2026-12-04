@@ -35,6 +35,8 @@ final class NotificationPreferences
         }
         $settings['security'] = ['in_app' => true, 'email' => 'instant'];
 
+        $settings['finance'] = ['in_app' => true, 'email' => 'instant'];
+
         return $settings;
     }
 

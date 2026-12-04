@@ -33,7 +33,7 @@ final class PublicationRules
         }
         $grant = DB::table('listing_publication_grants')->where([
             'user_id' => $owner->id, 'listing_id' => $listing->id, 'category_id' => $category, 'kind' => $kind,
-        ])->whereNull('consumed_at')->where('expires_at', '>', now())
+        ])->whereNull('consumed_at')->whereNull('revoked_at')->where('expires_at', '>', now())
             ->where('amount_grosze', '>=', max(1, (int) $policy['fee_grosze']))
             ->orderBy('expires_at')->orderBy('id')->when($locked, fn ($query) => $query->lockForUpdate())->value('id');
 
@@ -45,7 +45,7 @@ final class PublicationRules
         return match ($result) {
             'free' => 'Bezpłatna publikacja',
             'grant' => 'Dostępne uprawnienie do publikacji',
-            'payment' => 'Wymagane uprawnienie do publikacji. Płatności będą dostępne w późniejszym etapie.',
+            'payment' => 'Do publikacji potrzebujesz uprawnienia dla tego ogłoszenia.',
             'limit' => 'Osiągnięto limit aktywnych ogłoszeń.',
             default => 'Wybrany wariant jest chwilowo niedostępny.',
         };

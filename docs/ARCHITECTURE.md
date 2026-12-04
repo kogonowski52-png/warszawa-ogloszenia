@@ -157,3 +157,9 @@ Pakiety definiują możliwości czasowe, a sprawy weryfikacyjne, własność i d
 `ServiceRequests` współdzieli konta, hierarchię, mapy, RBAC firm, wizytówki, opinie, komunikator i powiadomienia. Zapis szkicu, zatwierdzona projekcja i rewizja oferty mają inne modele odczytu. Kontekst oferty w istniejącej rozmowie wskazuje konkretną firmę i zlecenie, a wybór zachowuje dokładny numer rewizji i kopię zaakceptowanych warunków.
 
 CRON obsługuje stronicowane dopasowania, wygaśnięcie zleceń, okres potwierdzenia, rezerwacje uprawnień i usuwanie zdjęć. `Notify` i baza zadań obsługują alerty z harmonogramem. Polityki odpowiedzi i kontaktu mają wewnętrzny rejestr przydziałów. [Giełda](SERVICE_REQUESTS.md) · [Dopasowania](CONTRACTOR_MATCHING.md)
+
+## Etap 10 · finanse
+
+Laravel obsługuje sklep, checkout i rejestr sprzedaży w module finansowym. Zakup tworzy pozycje z utrwalonymi cenami i szyfrowane dane stron. Interfejsy operatorów weryfikują wpłatę przed zapisem uprawnień Etapów 05, 08 i 09. Przydział, wystawienie dokumentu, KSeF i powiadomienia używają trwałych zadań i wspólnej dzierżawy CRON. Integracje HTTP wykonują się poza blokadami rekordów zamówienia.
+
+[Zamówienia](ORDERS.md) · [Płatności](PAYMENTS.md) · [Fakturowanie](BILLING.md)

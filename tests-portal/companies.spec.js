@@ -22,6 +22,7 @@ const project = 'Drugie życie lamp z warszawskiej kamienicy';
 const service = 'Renowacja lamp mosiężnych';
 const reviewText = 'Odnowiona lampa działa cicho. Pracownia uzgodniła zakres i oddała ją w umówionym terminie.';
 let id, location, category, profileUrl, projectUrl, serviceUrl, thread;
+const signIns = new Map();
 
 async function php(source, args = []) {
   const bootstrap = String.raw`
@@ -35,16 +36,17 @@ async function php(source, args = []) {
 }
 
 async function newPage(browser, baseURL, kind = null, width = 1440, height = 1000) {
-  const context = await browser.newContext({ baseURL, viewport: { width, height }, ignoreHTTPSErrors: true });
+  const context = await browser.newContext({ baseURL, viewport: { width, height }, ignoreHTTPSErrors: true, storageState: signIns.get(kind) });
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   if (kind === 'admin') {
     const value = (await readFile(process.env.STAGE05_FIXTURE_SESSION_FILE, 'utf8')).trim();
     await context.addCookies([{ name: 'warszawa_uslugi_session', url: baseURL, value }]);
-  } else if (kind) {
+  } else if (kind && !signIns.has(kind)) {
     await page.goto('logowanie');
     await signIn(page, email[kind], password);
     await expect(page.getByRole('heading', { name: 'Moje konto', level: 1 })).toBeVisible();
+    signIns.set(kind, await context.storageState());
   }
   return page;
 }

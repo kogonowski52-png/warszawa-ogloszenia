@@ -53,6 +53,7 @@
                     @if($item->decision_reason)<p class="meta">{{ $item->decision_reason }}</p>@endif
                     @if($item->status === 'awaiting_payment')
                         <p class="meta">{{ \App\Modules\Listings\PublicationRules::label('payment') }}</p>
+                        @if(\App\Modules\Finance\Finance::mode() !== 'DISABLED')<a class="text-link" href="{{ route('finance.shop', ['ogloszenie'=>$listing->public_id]) }}">Kup uprawnienie do publikacji</a>@endif
                     @endif
                     <div class="owner-actions">
                         @if(in_array($item->status, \App\Modules\Listings\Listing::EDITABLE, true))

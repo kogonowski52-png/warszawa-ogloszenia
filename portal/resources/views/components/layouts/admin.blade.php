@@ -32,6 +32,7 @@
                 @can('communications.configure')<a href="{{ route('admin.communications.settings') }}" @if(request()->routeIs('admin.communications.settings')) aria-current="page" @endif><x-ui.icon name="sliders" /> Ustawienia komunikacji</a>@endcan
                 @can('communications.announce')<a href="{{ route('admin.communications.announcements') }}" @if(request()->routeIs('admin.communications.announcements')) aria-current="page" @endif><x-ui.icon name="bell" /> Komunikaty portalu</a>@endcan
                 @if(auth()->user()->can('admin.queue') || auth()->user()->can('admin.audit'))<p>Operacje</p>@endif
+                @can('finance.orders')<a href="{{ route('admin.finance.dashboard') }}" @if(request()->routeIs('admin.finance.*')) aria-current="page" @endif><x-ui.icon name="list" /> Finanse</a>@endcan
                 @can('admin.queue')<a href="{{ route('admin.queues') }}" @if(request()->routeIs('admin.queues')) aria-current="page" @endif><x-ui.icon name="list" /> Kolejka zadań</a>@endcan
                 @can('admin.audit')<a href="{{ route('admin.audit') }}" @if(request()->routeIs('admin.audit')) aria-current="page" @endif><x-ui.icon name="clock" /> Dziennik audytu</a>@endcan
                 @can('admin.settings')<p>Konfiguracja</p>

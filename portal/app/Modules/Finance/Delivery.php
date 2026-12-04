@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Modules\Finance;
+
+use App\Modules\Finance\Providers\ProviderFailure;
+use App\Modules\Listings\Listing;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use stdClass;
+
+final class Delivery
+{
+    public function fulfil(int $orderId): void
+    {
+        DB::transaction(function () use ($orderId): void {
+            $query = DB::table('finance_orders')->where('id', $orderId);
+            $order = (clone $query)->lockForUpdate()->firstOrFail();
+            if ($order->delivery_status === 'done') {
+                return;
+            }
+            if (! $order->paid_at || $order->status !== 'paid' || ($order->gross > 0 && ! $order->captured_payment_id)) {
+                throw new ProviderFailure('delivery_without_capture', false);
+            }
+            $site = $order->company_id ? DB::table('company_sites')->where('id', $order->company_id)->lockForUpdate()->firstOrFail() : null;
+            if ($site && ((int) $site->owner_id !== (int) $order->authority_id || $site->state === 'suspended')) {
+                throw new ProviderFailure('company_unavailable');
+            }
+            foreach (DB::table('finance_items')->where('order_id', $orderId)->orderBy('id')->get() as $item) {
+                $delivery = Finance::decode($item->delivery);
+                $grant = match ($delivery['delivery_type']) {
+                    'publication' => $this->publication($order, $item, $delivery),
+                    'company' => $this->company($order, $item, $site, $delivery),
+                    'leads' => $this->leads($order, $item, $site, $delivery),
+                    default => throw new ProviderFailure('delivery_undefined', false),
+                };
+                Finance::audit('order.entitlement_granted', $order->id, entity: $item->id, details: [
+                    'grant' => $grant, 'module' => $delivery['delivery_type']]);
+            }
+            $query->update(['status' => 'fulfilled', 'delivery_status' => 'done', 'fulfilled_at' => now()]);
+            Finance::audit('order.fulfilled', $orderId);
+        }, 3);
+    }
+
+    private function publication(stdClass $order, stdClass $item, array $data): int
+    {
+        $listing = Listing::query()->whereKey($data['listing_id'])->lockForUpdate()->first();
+        if (! $listing || $listing->owner_id !== $order->user_id || (int) $listing->working()['category_id'] !== (int) $data['category_id']
+            || $listing->working()['kind'] !== $data['listing_kind'] || in_array($listing->status, ['deleted', 'archived'], true)) {
+            throw new ProviderFailure('listing_changed');
+        }
+
+        return DB::table('listing_publication_grants')->insertGetId(['listing_id' => $listing->id, 'user_id' => $order->user_id,
+            'category_id' => $data['category_id'], 'kind' => $data['listing_kind'], 'source_reference' => 'finance:'.$item->id,
+            'amount_grosze' => $data['policy_fee'], 'finance_item_id' => $item->id, 'expires_at' => now()->addDays($data['days'])]);
+    }
+
+    private function company(stdClass $order, stdClass $item, ?stdClass $site, array $data): int
+    {
+        if (! $site || ! in_array($data['tier'], ['premium', 'business', 'pro'], true)) {
+            throw new ProviderFailure('company_plan_invalid', false);
+        }
+        $plans = DB::table('company_grants')->where('company_id', $site->id)
+            ->whereNull('revoked_at')->where('ends_at', '>', now())->lockForUpdate()->get(['tier', 'ends_at']);
+        $start = now();
+        foreach ($plans as $plan) {
+            if (Checkout::tierRank($plan->tier) >= Checkout::tierRank($data['tier']) && $plan->ends_at > $start->toDateTimeString()) {
+                $start = Carbon::parse($plan->ends_at);
+            }
+        }
+
+        return DB::table('company_grants')->insertGetId(['company_id' => $site->id, 'tier' => $data['tier'], 'actor_id' => $order->user_id,
+            'reason' => 'Zamówienie '.$order->number, 'starts_at' => $start, 'ends_at' => $start->copy()->addDays($data['days'] * $item->quantity),
+            'finance_item_id' => $item->id]);
+    }
+
+    private function leads(stdClass $order, stdClass $item, ?stdClass $site, array $data): int
+    {
+        if (! $site || ! in_array($data['kind'], ['answer', 'contact'], true) || $data['units'] < 1 || $data['units'] > 500) {
+            throw new ProviderFailure('lead_package_invalid', false);
+        }
+        $count = $data['units'] * $item->quantity;
+        $grant = DB::table('lead_grants')->insertGetId(['grant_key' => (string) Str::uuid(), 'company_id' => $site->id,
+            'authority_id' => $order->authority_id, 'actor_id' => $order->user_id, 'source' => 'purchase', 'kind' => $data['kind'],
+            'total' => $count, 'available' => $count, 'finance_item_id' => $item->id,
+            'starts_at' => now(), 'expires_at' => now()->addDays($data['days'])]);
+        DB::table('lead_ledger')->insert(['company_id' => $site->id, 'grant_id' => $grant, 'actor_id' => $order->user_id,
+            'entry_key' => 'finance:'.$item->id, 'kind' => 'grant', 'units' => $count, 'created_at' => now()]);
+
+        return $grant;
+    }
+}

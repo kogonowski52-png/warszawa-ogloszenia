@@ -118,6 +118,7 @@ final class DeliverNotificationMail implements ShouldBeEncrypted, ShouldQueue
             NotificationType::ListingRejected, NotificationType::ListingChanges => 'Zobacz decyzję i jej uzasadnienie w sekcji Moje ogłoszenia.',
             NotificationType::ListingExpired, NotificationType::ListingExpiring => 'Sprawdź termin i dostępne działania w sekcji Moje ogłoszenia.',
             NotificationType::SavedSearch => 'Otwórz zapisane kryteria, aby przejrzeć aktualne dopasowania.',
+            NotificationType::FinanceUpdate => $events->pluck('label')->filter()->unique()->take(8)->implode("\n"),
             default => 'Sprawdź szczegóły w Warszawa Usługi.',
         });
         if ($events->count() > 1) {

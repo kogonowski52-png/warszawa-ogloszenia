@@ -1,5 +1,8 @@
 <x-layouts.account :title="$site->name.' · Panel biznesowy'" focus-mode>
     @include('business.nav')
+    @if(\App\Modules\Companies\CompanyAccess::permitted($site, auth()->user(), 'billing_read'))
+        <p><a class="text-link" href="{{ route('finance.company', $site->public_id) }}">Rozliczenia i zakupy firmy</a></p>
+    @endif
     <section class="panel account-panel company-dashboard"><div class="section-head">
         <div><h2>Stan wizytówki</h2><p>{{ ['draft'=>'Szkic','published'=>'Opublikowana','suspended'=>'Zawieszona'][$site->state] }} · {{ ['editing'=>'Edycja','pending'=>'Przekazana do moderacji','changes'=>'Wymaga zmian'][$site->submission] }}</p></div>
         <span class="company-package">Pakiet {{ $plan['label'] }}</span>

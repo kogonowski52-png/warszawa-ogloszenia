@@ -32,7 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(static fn () => route('account'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['token', 'secret', 'code', 'phone', 'contact', 'body', 'note', 'resolution']);
+        $exceptions->dontFlash(['token', 'secret', 'code', 'phone', 'contact', 'body', 'note', 'resolution', 'buyer', 'seller', 'reason', 'decision', 'statement']);
         $exceptions->report(static function (QueryException $error): bool {
             Log::error('Błąd operacji bazy danych.', ['code' => $error->getCode()]);
 
