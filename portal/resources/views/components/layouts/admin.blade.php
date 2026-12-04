@@ -37,6 +37,9 @@
                     @php($monTab = collect(\App\Modules\Monetization\MonetizationAdmin::TABS)->search(fn ($ability) => auth()->user()->can('monetization.'.$ability)))
                     <a href="{{ route('admin.monetization.index',$monTab) }}" @if(request()->routeIs('admin.monetization.*')) aria-current="page" @endif><x-ui.icon name="list" /> Monetyzacja</a>
                 @endcanany
+                @canany(['advertising.inventory','advertising.moderate','advertising.prices','advertising.reports'])
+                    <a href="{{ route('admin.ads.index') }}" @if(request()->routeIs('admin.ads.*')) aria-current="page" @endif><x-ui.icon name="list" /> Reklamy</a>
+                @endcanany
                 @can('admin.queue')<a href="{{ route('admin.queues') }}" @if(request()->routeIs('admin.queues')) aria-current="page" @endif><x-ui.icon name="list" /> Kolejka zadań</a>@endcan
                 @can('admin.audit')<a href="{{ route('admin.audit') }}" @if(request()->routeIs('admin.audit')) aria-current="page" @endif><x-ui.icon name="clock" /> Dziennik audytu</a>@endcan
                 @can('admin.settings')<p>Konfiguracja</p>

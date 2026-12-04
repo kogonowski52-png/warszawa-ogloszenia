@@ -1,3 +1,6 @@
+@php
+    $adContext = ['category' => (int)$listing->category_id, 'location' => (int)$listing->location_id];
+@endphp
 <x-layouts.public :title="$listing->title" :canonical="$listing->url()" :description="$meta" :image="$listing->coverUrl()" :noindex="$listing->visibility === 'unlisted'">
     <div class="wrap page listing-detail-page">
         <nav class="crumbs" aria-label="Ścieżka nawigacji">
@@ -13,7 +16,9 @@
         </div>
         <div class="listing-detail-layout">
             <div class="listing-main">
-                @php($ordered = $listing->images->sortBy(fn($image) => $image->id === $listing->cover_image_id ? -1 : $image->position))
+                @php
+                    $ordered = $listing->images->sortBy(fn($image) => $image->id === $listing->cover_image_id ? -1 : $image->position);
+                @endphp
                 @if($ordered->isNotEmpty())
                     <section class="panel listing-visuals" aria-label="Zdjęcia ogłoszenia" data-listing-gallery>
                         <div class="listing-photos">
@@ -42,7 +47,7 @@
                     @if($listing->product_condition)<p class="meta">Stan · {{ config('listings.conditions.'.$listing->product_condition) }}</p>@endif
                     <h2>Opis ogłoszenia</h2><p class="description">{{ $listing->description }}</p>
                 </section>
-                <x-ui.ad-slot placement="listing-detail" />
+                @if($listing->visibility === 'public')<x-ui.ad-slot placement="listing-detail" :context="$adContext" />@endif
             </div>
             <aside class="listing-details-side">
                 <section class="panel account-panel listing-contact">
@@ -83,8 +88,10 @@
                     <p class="meta">Sprawdź przedmiot i dane sprzedającego przed zapłatą. Ustal sposób odbioru i korzystaj ze sprawdzonych metod płatności.</p>
                     <a class="text-link" href="{{ route('reports.form',$listing->public_id) }}">Zgłoś nadużycie</a>
                 </section>
+                @if($listing->visibility === 'public')<x-ui.ad-slot placement="listing-detail-side" :context="$adContext" />@endif
             </aside>
         </div>
+        @if($listing->visibility === 'public')<x-ui.ad-slot placement="listing-detail-bottom" :context="$adContext" />@endif
         @foreach(['Podobne ogłoszenia' => $related, 'Inne ogłoszenia sprzedającego' => $more] as $title => $items)
             @if($items->isNotEmpty())
                 <section class="section"><h2>{{ $title }}</h2><div class="listing-grid">@foreach($items as $item)<x-market.card :listing="$item" />@endforeach</div></section>

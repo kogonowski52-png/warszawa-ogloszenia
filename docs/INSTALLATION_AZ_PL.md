@@ -44,3 +44,7 @@ Po instalacji sprawdź `/ogloszenia/firmy`, publikację pierwszej rzeczywistej w
 Po imporcie Etapu 09 zweryfikuj `/ogloszenia/zlecenia/`, szkic, moderację i odczyt chronionego zdjęcia we właściwych rolach. Uruchom harmonogram i sprawdź, czy kolejka dopasowań jest opróżniana. Dopiero po potwierdzeniu na kopii konfiguracji używanej w AZ.pl oceń dostępne limity. [Giełda](SERVICE_REQUESTS.md)
 
 W paczce Etapu 10 zachowaj `FINANCE_MODE=DISABLED`. Do osobnego testu operatora użyj środowiska SANDBOX zgodnie z rozdziałem o płatnościach. Dompdf potrzebuje dostępu do prywatnego katalogu cache oraz rozszerzeń XML i DOM. [Płatności](PAYMENTS.md) · [KSeF](KSEF_20.md)
+
+## Etap 12 · reklamy i obecna baza
+
+Z GitHub Actions pobierz ZIP, SHA-256 i plik SQL odpowiadający poprzedniemu wydaniu. Nową bazę inicjuje install.sql, a istniejącą instalację Etapu 11 aktualizuje upgrade-11-to-12.sql. Przykładowe ustawienia reklam są wyłączone. Sprawdź GD z JPEG, PNG i WebP w diagnostyce, a po instalacji /ogloszenia/reklama/ oraz prywatny CRON. [Aktualizacja](UPGRADE_STAGE_11_TO_12.md) [Host](HOSTING_AZ_PL.md)

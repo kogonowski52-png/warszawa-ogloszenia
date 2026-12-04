@@ -120,3 +120,7 @@ Ponowna próba odczytu pomocy AZ.pl 4 grudnia 2026 zwróciła `CONNECT 403`. Na 
 Paczka CI zawiera zależności Composer, skompilowane zasoby i pliki SQL dla MySQL 8.0+. Produkcja wymaga właściwego PHP 8.4 z rozszerzeniami diagnostyki. Instalacja i aktualizacja korzystają z FTPS i phpMyAdmin. Cennik działa pod `/ogloszenia/cennik/`. Harmonogram używa istniejącego chronionego wejścia PHP CLI `cron-5min.php`. Obsługuje dzienne agregaty i krótkie partie promocji bez stałego procesu. Czas przyznania jest sprawdzany także przy odczycie.
 
 Konfiguracja PHP i CRON konkretnego konta AZ.pl wymaga uruchomienia diagnostyki. Proxy zwróciło 403 przy ponownym odczycie publicznej pomocy AZ.pl. Próby w kontenerze Apache pod subkatalogiem sprawdzają układ plików i reguły dostępu przed weryfikacją hostingu. [Diagnostyka](HOSTING_DIAGNOSTICS.md) · [Aktualizacja](UPGRADE_STAGE_10_TO_11.md)
+
+## Etap 12 · reklamy i krótkie przetwarzanie
+
+Emisja używa istniejącej ścieżki PHP 8.4 /ogloszenia/. Obrazy wymagają GD z WebP, JPEG i PNG. CRON odświeża agregaty i usuwa dzienne skróty w małych partiach. Dla aktualizacji sprawdź czas DDL i phpMyAdmin na kopii bazy. Ponowna próba dostępu do oficjalnej pomocy AZ.pl w Etapie 12 zwróciła status proxy 403. [Pomoc AZ.pl](https://pomoc.az.pl/) [Aktualizacja](UPGRADE_STAGE_11_TO_12.md)

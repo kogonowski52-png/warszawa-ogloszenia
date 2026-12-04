@@ -1,3 +1,6 @@
+@php
+    $adContext = ['category' => $category?->slug, 'location' => $location?->slug];
+@endphp
 <x-layouts.public :title="$title" :canonical="$canonical" :description="$description" :noindex="!$indexable">
     <div class="wrap page">
         <nav class="crumbs" aria-label="Ścieżka nawigacji">
@@ -16,6 +19,7 @@
             </div>
             @if($category?->image_key)<img alt="" width="144" height="144" src="{{ route('catalog.image',$category->slug) }}">@endif
         </section>
+        @if($category)<x-ui.ad-slot placement="catalog-category-top" :context="$adContext" />@endif
         @if($children->isNotEmpty())
             <section class="section"><h2>{{ $category ? 'Podkategorie' : 'Powiązane obszary' }}</h2>
                 <div class="catalog-pills">
@@ -31,6 +35,7 @@
             </details>
         @endif
         @include('monetization.sponsored-listings',['placements'=>$sponsored])
+        <div class="ad-home-pair">
         <section class="section"><h2>Najnowsze oferty</h2>
             @if($latest->isEmpty())
                 <x-ui.empty title="Tutaj pojawią się ogłoszenia" description="Przejrzyj powiązane obszary lub opublikuj pierwszą ofertę." :href="route('listings.start')" action="Dodaj ogłoszenie" />
@@ -38,6 +43,8 @@
                 <div class="listing-grid">@foreach($latest as $listing)<x-market.card :listing="$listing" :highlights="$criteria->definitions" :promotion="$highlighted->get($listing->id)" />@endforeach</div>
             @endif
         </section>
+        @if($category)<x-ui.ad-slot placement="catalog-category-side" :context="$adContext" />@endif
+        </div>
         @if($popular->isNotEmpty())
             <section class="section"><h2>Popularne oferty</h2><div class="listing-grid">@foreach($popular as $listing)<x-market.card :listing="$listing" :highlights="$criteria->definitions" :promotion="$highlighted->get($listing->id)" />@endforeach</div></section>
         @endif
@@ -52,7 +59,7 @@
             </section>
         @endif
         @if(($category?->ad_policy ?? 'allowed') === 'allowed')
-            <x-ui.ad-slot :placement="$category ? 'catalog-category' : 'catalog-location'" :context="['category'=>$category?->slug,'location'=>$location?->slug,'view'=>'landing']" />
+            <x-ui.ad-slot :placement="$category ? 'catalog-category' : 'catalog-location'" :context="$adContext" />
         @endif
     </div>
     @php

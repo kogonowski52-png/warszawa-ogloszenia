@@ -4,6 +4,7 @@ namespace App\Modules\Monetization;
 
 use App\Modules\Finance\Finance;
 use App\Modules\Finance\Reports;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -48,21 +49,26 @@ final class FinancialRollups
             || self::bounds($after)[0] !== Carbon::parse($until)->toDateTimeString() || $first >= $after) {
             return null;
         }
-        $state = DB::table('mon_finance_state')->where('mode', $mode)->first();
-        $cap = min($after, self::tomorrow());
-        if (! $state || $state->next_day < $cap || DB::table('mon_finance_dirty')->where('mode', $mode)
-            ->where('day', '>=', $first)->where('day', '<', $after)->exists()) {
-            return null;
-        }
-        $where = static fn (string $table) => DB::table($table)->where('mode', $mode)->where('day', '>=', $first)->where('day', '<', $after);
-        $totals = (array) $where('mon_finance_days')->selectRaw(implode(', ', array_map(
-            static fn (string $key): string => 'COALESCE(SUM('.$key.'),0) AS '.$key, self::TOTALS,
-        )))->firstOrFail();
-        $items = $where('mon_finance_products')->groupBy('sku', 'tax_code', 'tax_basis_points')
-            ->selectRaw('sku, tax_code, tax_basis_points, SUM(quantity) AS quantity, SUM(gross) AS gross, SUM(net) AS net, SUM(tax) AS tax')
-            ->get();
 
-        return Reports::present(array_map(intval(...), $totals), $items, $state->updated_at, 'daily');
+        return DB::transaction(function () use ($mode, $first, $after): ?array {
+            $state = DB::table('mon_finance_state')->where('mode', $mode)->first();
+            $cap = min($after, self::tomorrow());
+            if (! $state || (! $state->rebuild_generation && ($state->next_day < $cap || DB::table('mon_finance_dirty')->where('mode', $mode)
+                ->where('day', '>=', $first)->where('day', '<', $after)->exists()))) {
+                return null;
+            }
+            $where = static fn (string $table) => DB::table($table)->where('mode', $mode)->where('generation', $state->generation)
+                ->where('day', '>=', $first)->where('day', '<', min($state->next_day, $after));
+            $totals = (array) $where('mon_finance_days')->selectRaw(implode(', ', array_map(
+                static fn (string $key): string => 'COALESCE(SUM('.$key.'),0) AS '.$key, self::TOTALS,
+            )))->firstOrFail();
+            $items = $where('mon_finance_products')->groupBy('sku', 'tax_code', 'tax_basis_points')
+                ->selectRaw('sku, tax_code, tax_basis_points, SUM(quantity) AS quantity, SUM(gross) AS gross, SUM(net) AS net, SUM(tax) AS tax')
+                ->get();
+
+            return Reports::present(array_map(intval(...), $totals), $items, $state->updated_at, $state->rebuild_generation ? 'daily_rebuild' : 'daily')
+                + ['published_until' => $state->next_day];
+        }, 3);
     }
 
     public static function bounds(string $day): array
@@ -93,51 +99,72 @@ final class FinancialRollups
 
     public static function rebuild(string $mode): void
     {
+        self::initialize($mode);
         DB::transaction(function () use ($mode): void {
-            self::initialize($mode);
-            $state = DB::table('mon_finance_state')->where('mode', $mode)->lockForUpdate()->firstOrFail();
-            DB::table('mon_finance_state')->where('mode', $mode)->update(['next_day' => $state->first_day, 'updated_at' => null]);
+            $query = DB::table('mon_finance_state')->where('mode', $mode);
+            $state = (clone $query)->lockForUpdate()->firstOrFail();
+            if (! $state->rebuild_generation) {
+                $query->update(['rebuild_generation' => $state->generation + 1, 'rebuild_next' => $state->first_day]);
+            }
         }, 3);
     }
 
     public function step(string $mode): bool
     {
-        $state = self::initialize($mode);
-        $dirty = DB::table('mon_finance_dirty')->where('mode', $mode)->where('day', '<', $state->next_day)
-            ->orderBy('day')->first();
-        $day = $dirty->day ?? $state->next_day;
-        if ($day >= self::tomorrow()) {
-            return false;
-        }
-        $revision = $dirty->revision ?? DB::table('mon_finance_dirty')->where(['mode' => $mode, 'day' => $day])->value('revision');
-        $metrics = app(Reports::class)->source($mode, ...self::bounds($day));
+        self::initialize($mode);
 
-        return DB::transaction(function () use ($mode, $day, $revision, $state, $metrics): bool {
-            $locked = DB::table('mon_finance_state')->where('mode', $mode)->lockForUpdate()->firstOrFail();
-            $dirty = DB::table('mon_finance_dirty')->where(['mode' => $mode, 'day' => $day]);
-            if ($locked->next_day !== $state->next_day || (clone $dirty)->lockForUpdate()->value('revision') !== $revision) {
-                return false;
+        return DB::transaction(function () use ($mode): bool {
+            $stateQuery = DB::table('mon_finance_state')->where('mode', $mode);
+            $state = (clone $stateQuery)->lockForUpdate()->firstOrFail();
+            $cursor = $state->rebuild_next ?? $state->next_day;
+            $generation = $state->rebuild_generation ?? $state->generation;
+            $dirty = DB::table('mon_finance_dirty')->where('mode', $mode)->where('day', '<', $cursor)->orderBy('day')->first();
+            $day = $dirty->day ?? $cursor;
+            if ($day >= self::tomorrow()) {
+                return $this->publishGeneration($stateQuery, $state, $cursor);
             }
-            $where = ['mode' => $mode, 'day' => $day];
-            DB::table('mon_finance_days')->updateOrInsert($where, $metrics['totals'] + ['updated_at' => now()]);
-            DB::table('mon_finance_products')->where($where)->delete();
-            foreach ($metrics['items']->chunk(250) as $rows) {
-                DB::table('mon_finance_products')->insert($rows->map(fn (stdClass $row): array => $where + (array) $row)->all());
+            $key = ['mode' => $mode, 'generation' => $generation, 'day' => $day];
+            $changed = DB::table('mon_finance_dirty')->where(['mode' => $mode, 'day' => $day]);
+            $revision = (clone $changed)->lockForUpdate()->value('revision');
+            $workQuery = DB::table('mon_finance_work')->where('mode', $mode);
+            $work = (clone $workQuery)->first();
+            if (! $work || $work->day !== $day || $work->generation !== $generation || $work->revision !== $revision) {
+                DB::table('mon_finance_work_items')->where('mode', $mode)->delete();
+                $new = $key + ['revision' => $revision, 'phase' => 0, 'cursor_at' => null, 'cursor_id' => 0,
+                    'totals' => Finance::json(array_fill_keys(self::TOTALS, 0))];
+                $workQuery->updateOrInsert(['mode' => $mode], $new);
+                $work = (object) $new;
             }
-            $dirty->delete();
-            DB::table('mon_finance_state')->where('mode', $mode)->update([
-                'first_day' => min($locked->first_day, $day),
-                'next_day' => $day === $locked->next_day ? Carbon::parse($day)->addDay()->toDateString() : $locked->next_day,
-                'updated_at' => now(),
-            ]);
+            if (! FinancialRollupBatch::advance($work)) {
+                return true;
+            }
+            FinancialRollupBatch::publish($key, $work);
+            $changed->delete();
+            $next = $day === $cursor ? Carbon::parse($day)->addDay()->toDateString() : $cursor;
+            $stateQuery->update(['first_day' => min($state->first_day, $day)] + ($state->rebuild_generation
+                ? ['rebuild_next' => $next] : ['next_day' => $next, 'updated_at' => now()]));
+            $this->publishGeneration($stateQuery, $state, $next);
 
             return true;
         }, 3);
     }
 
+    private function publishGeneration(Builder $query, stdClass $state, string $next): bool
+    {
+        if (! $state->rebuild_generation || $next < self::tomorrow() || DB::table('mon_finance_dirty')->where('mode', $state->mode)->where('day', '<', $next)->exists()) {
+            return false;
+        }
+        $query->update(['generation' => $state->rebuild_generation, 'next_day' => $next, 'rebuild_generation' => null, 'rebuild_next' => null, 'updated_at' => now()]);
+        foreach (['mon_finance_days', 'mon_finance_products'] as $table) {
+            DB::table($table)->where('mode', $state->mode)->where('generation', '<', $state->rebuild_generation)->limit(100)->delete();
+        }
+
+        return true;
+    }
+
     public static function verifyDay(string $mode, string $day): bool
     {
-        $key = ['mode' => $mode, 'day' => $day];
+        $key = ['mode' => $mode, 'day' => $day, 'generation' => self::initialize($mode)->generation];
         $totals = (array) DB::table('mon_finance_days')->where($key)->first(self::TOTALS);
         $metrics = app(Reports::class)->source($mode, ...self::bounds($day));
         $rows = DB::table('mon_finance_products')->where($key)->get(['sku', 'tax_code', 'tax_basis_points', 'quantity', 'gross', 'net', 'tax']);
@@ -156,7 +183,11 @@ final class FinancialRollups
             $runtime = Finance::mode();
             $modes = array_intersect(array_unique([$runtime, 'LIVE', 'SANDBOX', 'AUTOMATED_TEST']), self::MODES);
             foreach ($modes as $mode) {
-                for ($batch = 0; $batch < 2 && hrtime(true) + 2_000_000_000 < $deadline; $batch++) {
+                $generation = self::initialize($mode)->generation;
+                foreach (['mon_finance_days', 'mon_finance_products'] as $table) {
+                    DB::table($table)->where('mode', $mode)->where('generation', '<', $generation)->limit(100)->delete();
+                }
+                for ($batch = 0; $batch < 3 && hrtime(true) + 350_000_000 < $deadline; $batch++) {
                     if (! $this->step($mode)) {
                         break;
                     }

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance;
 
+use App\Modules\Advertising\AdBookings;
 use App\Modules\Finance\Providers\ProviderFailure;
 use App\Modules\Finance\Providers\Providers;
 use Illuminate\Support\Facades\Crypt;
@@ -136,6 +137,7 @@ final class PaymentFlow
                 if (! $order->paid_at && in_array($order->status, ['pending', 'verifying'], true)) {
                     $orderQuery->update(['status' => 'cancelled']);
                     $this->releaseCoupons($order->id);
+                    AdBookings::releaseOrder($order->id, 'cancelled');
                     Finance::audit('payment.cancelled', $order->id, entity: $payment->id);
                 }
 
@@ -143,6 +145,7 @@ final class PaymentFlow
             }
             $query->update(['state' => 'captured', 'remote_id' => $result['remote_id'], 'captured_at' => now(), 'redirect_cipher' => null]);
             $late = ! in_array($order->status, ['pending', 'verifying'], true) || $order->expires_at <= now()->toDateTimeString();
+            $late = AdBookings::capture($order->id, $late);
             $orderQuery->update(['paid_at' => now(), 'captured_payment_id' => $payment->id, 'status' => $late ? 'review' : 'paid',
                 'delivery_status' => $late ? 'review' : 'queued']);
             DB::table('finance_coupon_uses')->where(['order_id' => $order->id, 'status' => 'reserved'])->update(['status' => 'used']);
@@ -166,6 +169,7 @@ final class PaymentFlow
                 if (in_array($order->status, ['pending', 'verifying'], true) && $order->expires_at <= now()->toDateTimeString()) {
                     DB::table('finance_orders')->where('id', $id)->update(['status' => 'expired']);
                     $this->releaseCoupons($id);
+                    AdBookings::releaseOrder($id, 'expired');
                     Finance::audit('order.expired', $id);
                     $payment = DB::table('finance_payments')->where('order_id', $id)->first();
                     if ($payment && $payment->provider !== 'test' && $payment->state !== 'registering') {

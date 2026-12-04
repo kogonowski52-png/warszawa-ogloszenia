@@ -88,3 +88,7 @@ Gałąź `etap-10-platnosci-fakturowanie` powstała z `cf454dfc519d68115a719c629
 ## Etap 11 · monetyzacja
 
 Katalog Etapu 11, uprawnienia, emisja i raporty podlegają odbiorowi w osobnym PR. Produkcyjne opłaty, automatyczna cykliczność, AdSense i próbne warunki wymagają odpowiednich decyzji i prób. [Audyt](AUDYT_ETAPU_11.md)
+
+## Etap 12 · system reklamowy
+
+Zakres techniczny i stan weryfikacji odnotowano w audycie Etapu 12. Aktywacja produkcyjna ma otwarte bramki hostingu, operatorów płatności, regulaminów i ochrony prywatności. [Audyt](AUDYT_ETAPU_12.md) [Bramki produkcji](PRODUCTION_PAYMENT_CHECKLIST.md)

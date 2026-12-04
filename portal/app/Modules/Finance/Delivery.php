@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance;
 
+use App\Modules\Advertising\AdOrders;
 use App\Modules\Finance\Providers\ProviderFailure;
 use App\Modules\Listings\Listing;
 use App\Modules\Monetization\BenefitDelivery;
@@ -33,6 +34,7 @@ final class Delivery
                 $grant = match ($delivery['delivery_type']) {
                     'publication', 'renewal' => $this->publication($order, $item, $delivery),
                     'company' => $this->company($order, $item, $site, $delivery),
+                    'ad_campaign' => AdOrders::fulfil($order, $delivery),
                     'leads' => self::leads($order, $item, $site, $delivery),
                     default => app(BenefitDelivery::class)->grant($order, $item, $site, $delivery),
                 };

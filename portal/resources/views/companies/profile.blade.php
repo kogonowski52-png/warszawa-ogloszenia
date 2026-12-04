@@ -202,7 +202,7 @@
         @if($site->lat !== null && $site->lng !== null && config('search.maps.enabled'))
             @include('companies.map',['mapUrl'=>route('companies.map',['firma'=>$site->public_id]),'mapName'=>'Firma na mapie','origin'=>[(float)$site->lat,(float)$site->lng]])
         @endif
-        @unless($plan['rules']['hide_ads'])<x-ui.ad-slot placement="company-profile-inline" />@endunless
+        @unless($plan['rules']['hide_ads'])<x-ui.ad-slot placement="company-profile-inline" :context="['category'=>(int)$site->category_id,'location'=>(int)$site->location_id]" />@endunless
         @if(config('portal.seo.index'))<script type="application/ld+json">{!! \Illuminate\Support\Js::encode($structure) !!}</script>@endif
     </div>
 </x-layouts.public>

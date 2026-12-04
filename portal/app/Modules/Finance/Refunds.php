@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance;
 
+use App\Modules\Advertising\AdBookings;
 use App\Modules\Finance\Providers\ProviderFailure;
 use App\Modules\Finance\Providers\Providers;
 use App\Modules\Monetization\Credits;
@@ -137,6 +138,7 @@ final class Refunds
                 $refunded = $order->refunded + $refund->gross;
                 $query->update(['refunded' => $refunded, 'status' => $refunded === (int) $order->gross ? 'refunded' : 'partially_refunded']);
                 FinanceWork::queue('documents', $order->id, true);
+                AdBookings::releaseOrder($order->id, 'refunded', $refunded !== (int) $order->gross);
                 if ($refunded === (int) $order->gross) {
                     Credits::revokeOrder($order);
                 }

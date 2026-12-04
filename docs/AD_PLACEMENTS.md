@@ -1,18 +1,12 @@
-# Powierzchnie reklamowe koncepcji D
+# Powierzchnie reklamowe Warszawa Usługi
 
-Wariant z kampaniami jest domyślny. Przełącznik na stronie głównej przekazuje `reklamy=0` do wszystkich kolejnych widoków. W tym wariancie pomijane są elementy slotów, prawa kolumna wyników i oznaczenia treści sponsorowanych. Promowanie pojedynczych ogłoszeń pozostaje odrębnym produktem.
+| Widok | Klucze |
+| --- | --- |
+| Strona główna | home, home-side, home-mobile, home-between, home-local |
+| Ogłoszenia i wyszukiwanie | listing-search-top, listing-search, listing-search-side, listing-search-native, listing-search-row, listing-detail, listing-detail-side, listing-detail-bottom, listing-categories |
+| Lądowania | catalog-category, catalog-category-top, catalog-category-side, catalog-location |
+| Firmy | directory-inline, company-profile-inline |
+| Zlecenia | jobs-home-inline, jobs-results-inline, jobs-category-inline, jobs-location-inline, jobs-detail-inline |
+| Zarezerwowany CMS | cms-article-inline, cms-article-side, cms-guide-inline, cms-topic-inline |
 
-| Format | Umieszczenie w D | Warunki |
-|---|---|---|
-| 970 × 250 | Główna po najnowszych ofertach | Desktop i szeroki kontener. Lokalna kreacja stolarska. |
-| 728 × 90 | Lista pod wynikami i paginacją | Ekran mieszczący pełny format. |
-| 300 × 250 | Lista, osobna prawa kolumna wyników | Desktop. |
-| 336 × 280 | Biblioteka komponentów i opcja kreatora | Wypróbowanie pełnej kreacji na desktopie. Produkcyjne umieszczenie zgodnie z kontraktem reklam. |
-| 300 × 600 | Strona lokalizacji, po ofertach i lokalizacjach | Desktop, kreacja kwiaciarni. |
-| 320 × 100 | Mobilna główna po ofertach | Przy kontenerze co najmniej 320 px. Ma własny tekst i akcję. |
-| Natywna | Po szóstej karcie listy | Osobne pole, stały rozmiar i widoczna etykieta. |
-| Firma, kategoria, artykuł sponsorowany | Blok firm, megamenu, poradniki | Semantyczna etykieta i wskazanie demonstracji. |
-
-Reklamy własne używają lokalnych obrazów i fikcyjnych kreacji przypisanych do demonstracyjnych ofert. Żądania reklamy mają w produkcji uwzględnić status kampanii, treści, zgodę i wyłączenie. Wymiary ustala się przed osadzeniem kreacji. Brak kampanii przy pierwszej odpowiedzi daje wariant bez slotu, a opóźniona odpowiedź dostawcy korzysta z zarezerwowanego wymiaru i zastępstwa. Za mała powierzchnia oznacza dopasowany wariant albo pominięcie slotu. [Kwalifikacja i CMP](ADVERTISING.md)
-
-AdSense jest planowanym źródłem. Produkcja wymaga właściwej CMP dla docelowych użytkowników i kwalifikacji kontekstu. Zmiana zgody, polityki treści lub awaria dostawcy ma test z właściwym stanem układu. [Plan Etapów 12 i 13](ROADMAP.md)
+Dwadzieścia pięć miejsc ma wejścia w widokach publicznych. CMS pozostaje wyłączony. Anonimowy komponent ma listę tras, na których dany klucz może emitować. Katalog i wyszukiwarka pomijają mapę. Szczegóły ogłoszenia wymagają publicznej widoczności. Profil firmy przestrzega reguły ukrywania reklam. Brak kwalifikowanej reklamy daje pusty wynik serwera bez elementu HTML. Materiał posiada wymiary, wyłączamy reklamowe nakładki i przesunięcia wynikające z późniejszego wstawiania miejsca. [Emisja](AD_DELIVERY.md)

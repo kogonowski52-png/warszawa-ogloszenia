@@ -303,3 +303,7 @@ Dodatkowe tabele przechowują konfigurację i wersje sprzedawcy, sekwencje numer
 ## Etap 11 · monetyzacja
 
 Tabele z prefiksem mon_ zapisują salda i użycia publikacji, promocje, metryki dzienne, preferencje, próby, polecenia i stany agregacji. Istniejące granty firmowe zapisują źródło, termin i migawkę warunków. Rejestry finansów wciąż przechowują dokumenty i wyniki rozliczeń. [Agregaty](FINANCIAL_AGGREGATES.md)
+
+## Etap 12 · inwentarz i agregaty
+
+Tabele ad_ obejmują konfigurację, formaty, powierzchnie, reklamodawców, kampanie, wersje kreacji, rezerwacje, rejestr zdarzeń i raporty. finance_prices otrzymało wymiary wyceny kampanii. Klucze raportów mon_finance_days i mon_finance_products obejmują generację, a mon_finance_work zapisuje ograniczone partie. Stare agregaty zachowują generację 1. [Schemat i ERD](ADVERTISING_ARCHITECTURE.md) [Migracja](UPGRADE_STAGE_11_TO_12.md)

@@ -13,14 +13,15 @@ final class CompanyAccess
         'portfolio' => 'Portfolio i zdjęcia', 'inquiries' => 'Zapytania klientów', 'messages' => 'Wiadomości firmowe',
         'reviews' => 'Odpowiedzi na opinie', 'statistics' => 'Statystyki', 'team' => 'Zarządzanie zespołem', 'ownership' => 'Własność i weryfikacja',
         'job_offers' => 'Zlecenia i oferty wykonawcy', 'lead_access' => 'Uprawnienia do kontaktów',
+        'ads_read' => 'Odczyt kampanii reklamowych', 'ads_manage' => 'Zarządzanie kampaniami reklamowymi',
         'billing_read' => 'Odczyt rozliczeń', 'billing_purchase' => 'Składanie płatnych zamówień'];
 
     public const ROLES = [
-        'manager' => ['Menedżer', ['profile', 'listings', 'services', 'portfolio', 'inquiries', 'messages', 'reviews', 'statistics', 'job_offers', 'lead_access']],
+        'manager' => ['Menedżer', ['profile', 'listings', 'services', 'portfolio', 'inquiries', 'messages', 'reviews', 'statistics', 'job_offers', 'lead_access', 'ads_read', 'ads_manage']],
         'employee' => ['Pracownik', ['listings', 'services', 'job_offers', 'messages']],
         'support' => ['Obsługa klienta', ['inquiries', 'messages', 'reviews']],
         'editor' => ['Redaktor profilu', ['profile', 'services', 'portfolio']],
-        'billing' => ['Rozliczenia', ['statistics', 'billing_read', 'billing_purchase']],
+        'billing' => ['Rozliczenia', ['statistics', 'billing_read', 'billing_purchase', 'ads_read']],
     ];
 
     /** @return list<string> */
@@ -41,7 +42,7 @@ final class CompanyAccess
         }
 
         return array_values(array_intersect(self::ROLES[$member->role][1], $member->capabilities === null
-            ? array_diff(self::ROLES[$member->role][1], ['job_offers', 'lead_access', 'billing_read', 'billing_purchase', ...($member->role === 'employee' ? ['messages'] : [])])
+            ? array_diff(self::ROLES[$member->role][1], ['job_offers', 'lead_access', 'billing_read', 'billing_purchase', 'ads_read', 'ads_manage', ...($member->role === 'employee' ? ['messages'] : [])])
             : CompanyData::decode($member->capabilities)));
     }
 

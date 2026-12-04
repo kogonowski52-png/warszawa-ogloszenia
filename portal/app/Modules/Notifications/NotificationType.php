@@ -32,6 +32,7 @@ enum NotificationType: string
     case MonetizationPlan = 'mon.plan';
     case MonetizationPromotion = 'mon.promotion';
     case MonetizationCredits = 'mon.credits';
+    case AdvertisingCampaign = 'ad.campaign';
 
     public function topic(): string
     {
@@ -42,6 +43,7 @@ enum NotificationType: string
             self::SavedSearch => 'searches',
             self::RequestMatch, self::RequestCustomer, self::RequestCompany => 'jobs',
             self::Announcement => 'portal',
+            self::AdvertisingCampaign => 'advertising',
             self::Security, self::SecurityAnnouncement => 'security',
             self::FinanceUpdate, self::MonetizationPlan, self::MonetizationPromotion, self::MonetizationCredits => 'finance',
             default => 'listings',
@@ -75,6 +77,7 @@ enum NotificationType: string
             self::MonetizationPlan => 'Okres dostępu firmy',
             self::MonetizationPromotion => 'Promocja Warszawa Usługi',
             self::MonetizationCredits => 'Pakiety Warszawa Usługi',
+            self::AdvertisingCampaign => 'Kampania reklamowa',
         };
     }
 
@@ -110,6 +113,7 @@ enum NotificationType: string
             'portal' => route('notifications.index'),
             'business' => route('business.index'),
             'finance' => $reference ? route('finance.order', $reference) : route('finance.orders'),
+            'advertising' => $reference ? route('ads.details', $reference) : route('ads.index'),
             default => route('listings.mine'),
         };
     }
