@@ -33,6 +33,10 @@
                 @can('communications.announce')<a href="{{ route('admin.communications.announcements') }}" @if(request()->routeIs('admin.communications.announcements')) aria-current="page" @endif><x-ui.icon name="bell" /> Komunikaty portalu</a>@endcan
                 @if(auth()->user()->can('admin.queue') || auth()->user()->can('admin.audit'))<p>Operacje</p>@endif
                 @can('finance.orders')<a href="{{ route('admin.finance.dashboard') }}" @if(request()->routeIs('admin.finance.*')) aria-current="page" @endif><x-ui.icon name="list" /> Finanse</a>@endcan
+                @canany(['monetization.reports','monetization.promotions','monetization.entitlements','monetization.settings','monetization.rebuild'])
+                    @php($monTab = collect(\App\Modules\Monetization\MonetizationAdmin::TABS)->search(fn ($ability) => auth()->user()->can('monetization.'.$ability)))
+                    <a href="{{ route('admin.monetization.index',$monTab) }}" @if(request()->routeIs('admin.monetization.*')) aria-current="page" @endif><x-ui.icon name="list" /> Monetyzacja</a>
+                @endcanany
                 @can('admin.queue')<a href="{{ route('admin.queues') }}" @if(request()->routeIs('admin.queues')) aria-current="page" @endif><x-ui.icon name="list" /> Kolejka zadań</a>@endcan
                 @can('admin.audit')<a href="{{ route('admin.audit') }}" @if(request()->routeIs('admin.audit')) aria-current="page" @endif><x-ui.icon name="clock" /> Dziennik audytu</a>@endcan
                 @can('admin.settings')<p>Konfiguracja</p>

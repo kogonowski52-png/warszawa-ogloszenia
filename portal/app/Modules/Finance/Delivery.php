@@ -4,6 +4,8 @@ namespace App\Modules\Finance;
 
 use App\Modules\Finance\Providers\ProviderFailure;
 use App\Modules\Listings\Listing;
+use App\Modules\Monetization\BenefitDelivery;
+use App\Modules\Monetization\Referrals;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -29,15 +31,16 @@ final class Delivery
             foreach (DB::table('finance_items')->where('order_id', $orderId)->orderBy('id')->get() as $item) {
                 $delivery = Finance::decode($item->delivery);
                 $grant = match ($delivery['delivery_type']) {
-                    'publication' => $this->publication($order, $item, $delivery),
+                    'publication', 'renewal' => $this->publication($order, $item, $delivery),
                     'company' => $this->company($order, $item, $site, $delivery),
-                    'leads' => $this->leads($order, $item, $site, $delivery),
-                    default => throw new ProviderFailure('delivery_undefined', false),
+                    'leads' => self::leads($order, $item, $site, $delivery),
+                    default => app(BenefitDelivery::class)->grant($order, $item, $site, $delivery),
                 };
                 Finance::audit('order.entitlement_granted', $order->id, entity: $item->id, details: [
                     'grant' => $grant, 'module' => $delivery['delivery_type']]);
             }
             $query->update(['status' => 'fulfilled', 'delivery_status' => 'done', 'fulfilled_at' => now()]);
+            Referrals::qualify($order);
             Finance::audit('order.fulfilled', $orderId);
         }, 3);
     }
@@ -52,7 +55,7 @@ final class Delivery
 
         return DB::table('listing_publication_grants')->insertGetId(['listing_id' => $listing->id, 'user_id' => $order->user_id,
             'category_id' => $data['category_id'], 'kind' => $data['listing_kind'], 'source_reference' => 'finance:'.$item->id,
-            'amount_grosze' => $data['policy_fee'], 'finance_item_id' => $item->id, 'expires_at' => now()->addDays($data['days'])]);
+            'amount_grosze' => $data['policy_fee'], 'purpose' => $data['delivery_type'], 'finance_item_id' => $item->id, 'expires_at' => now()->addDays($data['days'])]);
     }
 
     private function company(stdClass $order, stdClass $item, ?stdClass $site, array $data): int
@@ -71,10 +74,10 @@ final class Delivery
 
         return DB::table('company_grants')->insertGetId(['company_id' => $site->id, 'tier' => $data['tier'], 'actor_id' => $order->user_id,
             'reason' => 'Zamówienie '.$order->number, 'starts_at' => $start, 'ends_at' => $start->copy()->addDays($data['days'] * $item->quantity),
-            'finance_item_id' => $item->id]);
+            'finance_item_id' => $item->id, 'origin' => 'purchase']);
     }
 
-    private function leads(stdClass $order, stdClass $item, ?stdClass $site, array $data): int
+    public static function leads(stdClass $order, stdClass $item, ?stdClass $site, array $data, int $slot = 0, ?Carbon $start = null, ?Carbon $end = null): int
     {
         if (! $site || ! in_array($data['kind'], ['answer', 'contact'], true) || $data['units'] < 1 || $data['units'] > 500) {
             throw new ProviderFailure('lead_package_invalid', false);
@@ -83,9 +86,9 @@ final class Delivery
         $grant = DB::table('lead_grants')->insertGetId(['grant_key' => (string) Str::uuid(), 'company_id' => $site->id,
             'authority_id' => $order->authority_id, 'actor_id' => $order->user_id, 'source' => 'purchase', 'kind' => $data['kind'],
             'total' => $count, 'available' => $count, 'finance_item_id' => $item->id,
-            'starts_at' => now(), 'expires_at' => now()->addDays($data['days'])]);
+            'component_slot' => $slot, 'starts_at' => $start ?? now(), 'expires_at' => $end ?? now()->addDays($data['days'])]);
         DB::table('lead_ledger')->insert(['company_id' => $site->id, 'grant_id' => $grant, 'actor_id' => $order->user_id,
-            'entry_key' => 'finance:'.$item->id, 'kind' => 'grant', 'units' => $count, 'created_at' => now()]);
+            'entry_key' => 'finance:'.$item->id.($slot ? ':'.$slot : ''), 'kind' => 'grant', 'units' => $count, 'created_at' => now()]);
 
         return $grant;
     }

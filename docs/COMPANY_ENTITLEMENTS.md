@@ -14,3 +14,7 @@ Operator może konfigurować ceny, limity, wariant wizytówki, statystyki i rekl
 Przyszła integracja promocji może korzystać z ładunku zawierającego identyfikator kampanii, potwierdzony przydział dla firmy, umiejscowienie, kategorię lub lokalizację, zakres ważności oraz etykietę „Sponsorowane”. Przewidziane umiejscowienia obejmują katalog, kategorię, lokalizację, stronę główną, rozszerzony profil, portfolio sponsorowane i banery. Wyświetlenie zależy od działającej kampanii, uprawnień oraz polityki kategorii. Reputacja, wyniki organiczne i status weryfikacji są liczone z ich własnych danych. Integracja rzeczywistych kampanii, płatności i abonamentów przypada na późniejsze etapy.
 
 [Reklamy](ADVERTISING.md) · [Płatności](PAYMENTS.md)
+
+## Opłacone okresy Etapu 11
+
+Cennik dostarcza plan jako okno uprawnień z pozycją zakupu i utrwalonymi regułami. Płatny następny okres można zakupić ręcznie. Administrator może nadać terminowy dostęp w ramach oddzielnego rejestru. Koniec okresu przywraca odczyt właściwego planu i sprawdza aktualny limit dostępu zespołu. Zapisane wizytówki i zasoby firmy pozostają dostępne według zasad katalogu. [Abonamenty](SUBSCRIPTIONS.md) · [Kolejność uprawnień](ENTITLEMENTS.md)

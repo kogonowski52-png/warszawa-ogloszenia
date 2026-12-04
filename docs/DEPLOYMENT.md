@@ -76,3 +76,7 @@ Przebieg **Fundament Laravel** przygotowuje `warszawa-uslugi-etap-09-test.zip`, 
 `scripts/stage10.sh` buduje produkcyjny vendor oraz Vite w CI, generuje testowy ZIP, `install.sql` i `upgrade-09-to-10.sql`, następnie weryfikuje instalację na Apache i MySQL. Zmiany publiczne są w `ogloszenia/`. Sekrety, zadania, faktury i zależności pozostają prywatne. Instalacja testowa ma `FINANCE_MODE=DISABLED`. Harmonogram PHP CLI korzysta z istniejącego chronionego wejścia i przetwarza także finansowe zadania MySQL.
 
 [Instrukcja AZ.pl](INSTALLATION_AZ_PL.md) · [Aktualizacja](UPGRADE_STAGE_09_TO_10.md) · [Odtwarzanie finansów](FINANCIAL_DISASTER_RECOVERY.md)
+
+## Etap 11 · monetyzacja
+
+CI przygotowuje paczkę z produkcyjnym vendor i assetami. Do aktualizacji służy `sql/upgrade-10-to-11.sql`. Harmonogram z CLI przelicza krótkie partie na MySQL. Próba paczki obejmuje układ z dotychczasową stroną główną i publicznym podkatalogiem. [Aktualizacja](UPGRADE_STAGE_10_TO_11.md)

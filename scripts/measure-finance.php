@@ -3,6 +3,7 @@
 use App\Modules\Finance\Finance;
 use App\Modules\Finance\Refunds;
 use App\Modules\Finance\Reports;
+use App\Modules\Monetization\FinancialRollups;
 use App\Modules\Users\User;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
@@ -103,9 +104,26 @@ foreach ($scales as $scale) {
     }
     $loadMs = round((hrtime(true) - $load) / 1e6, 2);
     $previous = $scale;
-    $scenes = ['dashboard' => [], 'list' => [], 'exports' => [], 'webhook' => []];
+    $roller = app(FinancialRollups::class);
+    FinancialRollups::rebuild('AUTOMATED_TEST');
+    $build = hrtime(true);
+    while ($roller->step('AUTOMATED_TEST')) {
+    }
+    $buildMs = round((hrtime(true) - $build) / 1e6, 2);
+    [$from] = FinancialRollups::bounds('2026-11-25');
+    [$until] = FinancialRollups::bounds('2026-12-02');
+    $reports = app(Reports::class);
+    $reference = $reports->sourceSummary('AUTOMATED_TEST', $from, $until);
+    $daily = $reports->summary('AUTOMATED_TEST', $from, $until);
+    if ($daily['basis'] !== 'daily' || $daily['orders'] !== $reference['orders']
+        || serialize($daily['sales']) !== serialize($reference['sales']) || $daily['refunds'] !== $reference['refunds']
+        || ! FinancialRollups::verifyDay('AUTOMATED_TEST', '2026-11-28')) {
+        throw new RuntimeException('Rozbieżność agregatu finansowego z rejestrem.');
+    }
+    $scenes = ['dashboard' => [], 'dashboard_source' => [], 'list' => [], 'exports' => [], 'webhook' => []];
     for ($index = 1; $index <= 20; $index++) {
-        $scenes['dashboard'][] = $sample(fn () => app(Reports::class)->summary('AUTOMATED_TEST', '2026-11-25 00:00:00', '2026-12-02 00:00:00'));
+        $scenes['dashboard'][] = $sample(fn () => $reports->summary('AUTOMATED_TEST', $from, $until));
+        $scenes['dashboard_source'][] = $sample(fn () => $reports->sourceSummary('AUTOMATED_TEST', $from, $until));
         $scenes['list'][] = $sample(fn () => DB::table('finance_orders')->where('user_id', $actor->id)->where('mode', 'AUTOMATED_TEST')
             ->where('id', '<', $scale - 25 * $index)->latest('id')->limit(25)->get(['public_id', 'status', 'gross', 'created_at']));
         if ($index <= 8) {
@@ -159,6 +177,6 @@ foreach ($scales as $scale) {
             throw new RuntimeException('Niespójna równoczesna rezerwacja zwrotu.');
         }
     }
-    $out[] = ['orders' => $scale, 'load_ms' => $loadMs, 'concurrency' => $codes, 'scenarios' => array_map($summary, $scenes)];
+    $out[] = ['orders' => $scale, 'load_ms' => $loadMs, 'rollup_rebuild_ms' => $buildMs, 'verified_against_source' => true, 'concurrency' => $codes, 'scenarios' => array_map($summary, $scenes)];
 }
-echo json_encode(['currency' => 'PLN', 'external_network' => false, 'results' => $out], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR)."\n";
+echo json_encode(['currency' => 'PLN', 'external_network' => false, 'date_range' => '2026-11-25–2026-12-02 Europe/Warsaw', 'results' => $out], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR)."\n";

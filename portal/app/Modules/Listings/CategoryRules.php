@@ -4,6 +4,9 @@ namespace App\Modules\Listings;
 
 use App\Modules\Catalog\CatalogAttributes;
 use App\Modules\Categories\Category;
+use App\Modules\Companies\CompanyPlans;
+use App\Modules\Monetization\Credits;
+use App\Modules\Users\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -18,13 +21,31 @@ final class CategoryRules
             if ($entry['policy'] !== []) {
                 $source = $entry['id'];
                 foreach ($entry['policy'] as $name => $value) {
-                    $policy[$name] = in_array($name, ['accounts', 'types'], true)
+                    $policy[$name] = in_array($name, ['accounts', 'types', 'plans'], true)
                         ? array_replace_recursive($policy[$name] ?? [], $value) : $value;
                 }
             }
         }
 
         return array_replace($policy, $policy['types'][$kind] ?? [], $policy['accounts'][$account] ?? [], ['scope' => $source]);
+    }
+
+    public function forListing(Listing $listing, User $owner, bool $fresh = false): array
+    {
+        $data = $listing->working();
+        $policy = $this->policy((int) $data['category_id'], $data['kind'], $owner->account_type, $fresh);
+        $company = Credits::company($listing, $owner->id);
+        if ($company) {
+            $tier = CompanyPlans::active($company);
+            $policy = array_replace($policy, $policy['plans'][$tier['code']] ?? []);
+        }
+        if ($listing->publication_intent === 'renewal') {
+            $policy['fee_grosze'] = $policy['renewal_fee_grosze'] ?? $policy['fee_grosze'];
+            $policy['duration'] = $policy['renewal_duration'] ?? $policy['duration'];
+        }
+        $policy['photos'] = min(40, $policy['photos'] + Credits::extraPhotos($listing));
+
+        return $policy;
     }
 
     /** @return array<string, array<string, mixed>> */

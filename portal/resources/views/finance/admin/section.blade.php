@@ -10,6 +10,7 @@
         </section>
     @endif
     @if($section === 'raporty')
+        @include('monetization.freshness', ['summary'=>$data])
         @include('finance.admin.summary', ['summary' => $data])
         <p><a class="text-link" href="{{ route('admin.finance.csv', ['section'=>'settlements','mode'=>$mode,'month'=>$month]) }}">Zestawienie operatora CSV</a></p>
     @elseif($section === 'operatorzy')

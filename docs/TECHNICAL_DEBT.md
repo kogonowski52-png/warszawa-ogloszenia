@@ -37,3 +37,7 @@
 - Ręczne procesy rozbieżności, szczególnych korekt i sporów z raportów operatora wymagają potwierdzenia po pierwszym rzeczywistym obiegu sandbox.
 
 [Zestaw działań odbiorowych](PRODUCTION_PAYMENT_CHECKLIST.md) · [Poprzednie pomiary](SEARCH_BENCHMARK.md)
+
+## Etap 11 · monetyzacja
+
+Odczyt raportów abonamentowych przy 100 tys. terminów osiągnął p95 ok. 1,88 s w benchmarku syntetycznym. Ustal docelową częstotliwość raportów i rozważ przyrostową projekcję okresów. Wymagane potwierdzenia operatora, produkcyjnego AZ.pl, podatków i polityki handlowej opisuje audyt. [Pomiary](MONETIZATION_BENCHMARK.md)

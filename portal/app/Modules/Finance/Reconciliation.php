@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance;
 
+use App\Modules\Monetization\FinancialRollups;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\DB;
 
@@ -55,6 +56,7 @@ final class Reconciliation
             $payments = DB::table('finance_payments')->where($scope)->whereIn('remote_id', $remoteIds)
                 ->get(['id', 'order_id', 'gross', 'state', 'remote_id'])->keyBy('remote_id');
             $added = 0;
+            $days = [];
             foreach ($rows as $row) {
                 $payment = $payments->get($row['remote_id']);
                 $inserted = DB::table('finance_settlements')->insertOrIgnore($row + $scope + ['payment_id' => $payment?->id, 'imported_by' => $actor->id]);
@@ -67,6 +69,7 @@ final class Reconciliation
                     continue;
                 }
                 $added++;
+                $days[$row['settled_on']] = true;
                 $reason = match (true) {
                     $row['kind'] === 'chargeback' => 'operator_chargeback',
                     ! $payment => 'statement_unknown_payment',
@@ -88,6 +91,10 @@ final class Reconciliation
                     Finance::issue('statement:'.hash('sha256', Finance::json($scope + ['entry' => $row['entry_ref']])),
                         $reason, $payment?->order_id);
                 }
+            }
+            ksort($days);
+            foreach (array_keys($days) as $day) {
+                FinancialRollups::mark($mode, $day);
             }
             Finance::audit('reconcile.import', actor: $actor->id, details: $scope + ['added' => $added]);
 

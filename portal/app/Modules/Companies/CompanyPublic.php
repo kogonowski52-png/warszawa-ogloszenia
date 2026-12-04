@@ -4,6 +4,8 @@ namespace App\Modules\Companies;
 
 use App\Modules\Catalog\CatalogTree;
 use App\Modules\Listings\Listing;
+use App\Modules\Monetization\PromotionAnalytics;
+use App\Modules\Monetization\PromotionInventory;
 use App\Modules\Search\MapSettings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -62,8 +64,16 @@ final class CompanyPublic
             || ($criteria['category'] !== null && ! $criteria['category']->seo_indexable)
             || ($criteria['location'] !== null && ! $criteria['location']->seo_indexable);
 
+        $surfaces = match (true) {
+            $criteria['category'] !== null => ['specialty', 'directory'],
+            $criteria['location'] !== null => ['company_location', 'directory'],
+            default => ['directory'],
+        };
+        $sponsored = $mode === 'map' || $request->has('page') || $rows->isEmpty() ? collect()
+            : PromotionInventory::select($this->catalog->matching($criteria, sorted: false), 'companies', $surfaces);
+
         return view('companies.directory', compact('rows', 'logos', 'title', 'canonical', 'filters', 'locationNames', 'categories',
-            'places', 'mode', 'origin', 'mapOptions', 'noindex'));
+            'places', 'mode', 'origin', 'mapOptions', 'noindex', 'sponsored'));
     }
 
     public function map(Request $request): JsonResponse
@@ -95,6 +105,10 @@ final class CompanyPublic
         CompanyMetrics::view($request, $site, 'visitor');
         $plan = CompanyPlans::active($site->id);
         $profile = $this->content($site);
+        $promotedService = DB::table('mon_promotions as p')->join('company_entries as e', 'e.id', '=', 'p.entry_id')
+            ->where('p.company_id', $site->id)->where('p.authority_id', $site->owner_id)->where('p.state', 'running')
+            ->where('p.starts_at', '<=', now())->where('p.ends_at', '>', now())->whereNotNull('e.public_data')->whereNull('e.removed_at')
+            ->orderBy('p.id')->first(['p.id', 'p.public_id', 'e.title', DB::raw("'service' AS surface")]);
         $reviewCursor = $request->validate(['opinie' => ['nullable', 'string', 'max:220', 'regex:/\A[A-Za-z0-9_-]+\z/']])['opinie'] ?? null;
         $cursor = Cursor::fromEncoded($reviewCursor);
         if ($reviewCursor !== null) {
@@ -125,7 +139,7 @@ final class CompanyPublic
         $structure = CompanySeo::profile($site, $profile['data'], $profile['cover'], $profile['entries']->get('service', collect()), $locations);
 
         return view('companies.profile', compact('site', 'plan', 'reviews', 'reviewAssets', 'reputation', 'locations', 'categoryNames', 'available', 'listings', 'related',
-            'verified', 'checks', 'days', 'mapOptions', 'structure') + $profile);
+            'verified', 'checks', 'days', 'mapOptions', 'structure', 'promotedService') + $profile);
     }
 
     public function detail(Request $request, string $company, string $entry): View|RedirectResponse
@@ -169,7 +183,9 @@ final class CompanyPublic
         $data = $request->validate(['action' => ['required', 'in:add,remove']]);
         $keys = ['company_id' => $site->id, 'user_id' => $request->user()->id];
         if ($data['action'] === 'add') {
-            DB::table('company_favorites')->insertOrIgnore($keys + ['created_at' => now()]);
+            if (DB::table('company_favorites')->insertOrIgnore($keys + ['created_at' => now()])) {
+                PromotionAnalytics::attribute($request, 'favorites', company: $site->id);
+            }
         } else {
             DB::table('company_favorites')->where($keys)->delete();
         }

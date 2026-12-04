@@ -77,7 +77,7 @@ final class FinanceAdminController
             'raporty' => app(Reports::class)->summary($mode, $from, $until),
             default => app(Providers::class)->available($runtime),
         };
-        $products = in_array($section, ['ceny', 'kupony'], true) ? DB::table('finance_products')->orderBy('sku')->limit(100)->get(['id', 'name', 'sku']) : collect();
+        $products = in_array($section, ['ceny', 'kupony'], true) ? DB::table('finance_products')->orderBy('sku')->limit(300)->get(['id', 'name', 'sku']) : collect();
         $taxes = in_array($section, ['ceny', 'podatki'], true) ? DB::table('finance_tax_rates')->latest('effective_at')->limit(50)->get() : collect();
         $messages = $section === 'reklamacje' && $data instanceof Paginator ? DB::table('finance_claim_messages')->whereIn('claim_id', $data->pluck('id'))->latest('id')
             ->limit(100)->get()->groupBy('claim_id') : collect();

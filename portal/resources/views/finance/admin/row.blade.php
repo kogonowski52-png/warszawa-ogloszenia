@@ -65,6 +65,9 @@
                     </select></label>
                     <x-ui.field name="period_days" type="number" label="Ważność w dniach" :value="$row->period_days" min="1" max="730" />
                 </div>
+                @if(in_array($row->kind, \App\Modules\Finance\Finance::DELIVERY, true))
+                    <label>Definicja uprawnień JSON<textarea name="definition" maxlength="4000" rows="3">{{ $row->delivery }}</textarea></label>
+                @endif
                 <x-ui.button type="submit">Zapisz nową wersję produktu</x-ui.button>
             </form>
         </details>
@@ -88,6 +91,9 @@
         @if(!$row->approved_at && $row->created_by !== auth()->id())
             <form class="finance-actions" method="post" action="{{ route('admin.finance.mutate','seller-approve') }}">@csrf
                 <input type="hidden" name="id" value="{{ $row->id }}"><label><input type="checkbox" name="confirm" value="1" required> Zweryfikowałem dane i podstawy rozliczeń</label>
+                @if(in_array($row->kind, \App\Modules\Finance\Finance::DELIVERY, true))
+                    <label>Definicja uprawnień JSON<textarea name="definition" maxlength="4000" rows="3">{{ $row->delivery }}</textarea></label>
+                @endif
                 <x-ui.button type="submit">Zatwierdź wersję</x-ui.button>
             </form>
         @endif

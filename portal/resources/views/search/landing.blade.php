@@ -30,15 +30,16 @@
                 <x-market.filters :filter="$filter" :criteria="$criteria" :radii="$radii" />
             </details>
         @endif
+        @include('monetization.sponsored-listings',['placements'=>$sponsored])
         <section class="section"><h2>Najnowsze oferty</h2>
             @if($latest->isEmpty())
                 <x-ui.empty title="Tutaj pojawią się ogłoszenia" description="Przejrzyj powiązane obszary lub opublikuj pierwszą ofertę." :href="route('listings.start')" action="Dodaj ogłoszenie" />
             @else
-                <div class="listing-grid">@foreach($latest as $listing)<x-market.card :listing="$listing" :highlights="$criteria->definitions" />@endforeach</div>
+                <div class="listing-grid">@foreach($latest as $listing)<x-market.card :listing="$listing" :highlights="$criteria->definitions" :promotion="$highlighted->get($listing->id)" />@endforeach</div>
             @endif
         </section>
         @if($popular->isNotEmpty())
-            <section class="section"><h2>Popularne oferty</h2><div class="listing-grid">@foreach($popular as $listing)<x-market.card :listing="$listing" :highlights="$criteria->definitions" />@endforeach</div></section>
+            <section class="section"><h2>Popularne oferty</h2><div class="listing-grid">@foreach($popular as $listing)<x-market.card :listing="$listing" :highlights="$criteria->definitions" :promotion="$highlighted->get($listing->id)" />@endforeach</div></section>
         @endif
         @if($relatedCategories->isNotEmpty())
             <section class="section"><h2>{{ $category ? 'Powiązane kategorie' : 'Kategorie w tej lokalizacji' }}</h2>

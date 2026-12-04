@@ -37,15 +37,15 @@ jobs:
       - name: Sprawdź Laravel, migracje, paczkę i instalację Apache
         run: |
           set -o pipefail
-          if bash scripts/stage10.sh 2>&1 | tee "$RUNNER_TEMP/etap-10.log"; then
+          if bash scripts/stage11.sh 2>&1 | tee "$RUNNER_TEMP/etap-11.log"; then
             exit 0
           fi
           node --input-type=module <<'JS'
           import { existsSync, readdirSync, readFileSync } from 'node:fs';
-          const log = readFileSync(process.env.RUNNER_TEMP + '/etap-10.log', 'utf8');
+          const log = readFileSync(process.env.RUNNER_TEMP + '/etap-11.log', 'utf8');
           const phase = log.split('\n').filter(line => /^=== [\w ,/()-]+ ===$/.test(line)).at(-1) ?? 'Uruchomienie skryptu';
-          console.log('::error title=Przebieg Etapu 10::' + phase);
-          const root = 'test-results-stage10';
+          console.log('::error title=Przebieg Etapu 11::' + phase);
+          const root = 'test-results-stage11';
           if (existsSync(root)) {
             for (const file of readdirSync(root).filter(name => /^playwright.*\.json$/.test(name))) {
               const { suites, stats } = JSON.parse(readFileSync(root + '/' + file, 'utf8'));
@@ -68,21 +68,21 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: warszawa-uslugi-etap-10
-          path: test-results-stage10/
+          name: warszawa-uslugi-etap-11
+          path: test-results-stage11/
           if-no-files-found: warn
           retention-days: 30
       - name: Zachowaj osobny plik SQL aktualizacji
         uses: actions/upload-artifact@v6
         with:
-          name: aktualizacja-etap-09-do-10
-          path: test-results-stage10/upgrade-09-to-10.sql
+          name: aktualizacja-etap-10-do-11
+          path: test-results-stage11/upgrade-10-to-11.sql
           if-no-files-found: error
           retention-days: 30
       - name: Zachowaj galerię z przeglądarki
         uses: actions/upload-artifact@v6
         with:
-          name: galeria-etap-10
-          path: test-results-stage10/finance-gallery/
+          name: galeria-etap-11
+          path: test-results-stage11/monetization-gallery/
           if-no-files-found: error
           retention-days: 30

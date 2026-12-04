@@ -29,6 +29,9 @@ enum NotificationType: string
     case RequestMatch = 'request.match';
 
     case FinanceUpdate = 'finance.update';
+    case MonetizationPlan = 'mon.plan';
+    case MonetizationPromotion = 'mon.promotion';
+    case MonetizationCredits = 'mon.credits';
 
     public function topic(): string
     {
@@ -40,7 +43,7 @@ enum NotificationType: string
             self::RequestMatch, self::RequestCustomer, self::RequestCompany => 'jobs',
             self::Announcement => 'portal',
             self::Security, self::SecurityAnnouncement => 'security',
-            self::FinanceUpdate => 'finance',
+            self::FinanceUpdate, self::MonetizationPlan, self::MonetizationPromotion, self::MonetizationCredits => 'finance',
             default => 'listings',
         };
     }
@@ -69,11 +72,20 @@ enum NotificationType: string
             self::RequestCompany => 'Zmiana dotycząca oferty wykonawcy',
             self::RequestMatch => 'Nowe dopasowane zlecenie',
             self::FinanceUpdate => 'Rozliczenia Warszawa Usługi',
+            self::MonetizationPlan => 'Okres dostępu firmy',
+            self::MonetizationPromotion => 'Promocja Warszawa Usługi',
+            self::MonetizationCredits => 'Pakiety Warszawa Usługi',
         };
     }
 
     public function url(?string $reference): string
     {
+        if ($this === self::MonetizationPlan && $reference !== null) {
+            return route('monetization.company', $reference);
+        }
+        if (in_array($this, [self::MonetizationPromotion, self::MonetizationCredits], true)) {
+            return route('monetization.wallet');
+        }
         if ($this === self::CompanyUpdate && $reference !== null) {
             $site = CompanyData::publicQuery()->where('c.public_id', $reference)->first();
 

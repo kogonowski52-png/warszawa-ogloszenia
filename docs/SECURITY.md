@@ -88,3 +88,7 @@ Idempotentne zapisy i blokady wierszy obejmują m.in. operacje szkicu, wyboru i 
 Callbacki mają odrębne trasy i uwierzytelnienie kryptograficzne. Przekierowanie strony klienta wyświetla zapisany stan. System weryfikuje tożsamość transakcji, kwotę, walutę i właściwe środowisko. Sekrety i dane rozliczeniowe są przechowywane poza katalogiem publicznym. Panel stosuje granularne uprawnienia, potwierdzenie tożsamości i 2FA w operacjach o podwyższonym ryzyku. Do produkcji potrzebne są odrębne kontrole środowiska i akceptacja właściciela.
 
 [Zabezpieczenia](PAYMENT_SECURITY.md) · [Warunki aktywacji](PRODUCTION_PAYMENT_CHECKLIST.md)
+
+## Etap 11 · monetyzacja
+
+Administrator potrzebuje odrębnych praw do raportów, promocji, ręcznych przydziałów, ustawień i odbudowy. Zmiany wymagają aktualnego potwierdzenia tożsamości. Analiza promocji używa podpisanych adresów, deduplikacji sesji i granic czasu. Odnowienia automatyczne są wyłączone. [Uprawnienia](ENTITLEMENTS.md)

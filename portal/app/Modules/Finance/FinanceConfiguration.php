@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance;
 
+use App\Modules\Monetization\Catalogue;
 use App\Modules\Users\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -31,7 +32,8 @@ final class FinanceConfiguration
     {
         $data = $request->validate(['id' => ['required', 'integer', 'exists:finance_products,id'], 'version' => ['required', 'integer'],
             'name' => ['required', 'string', 'max:120'], 'description' => ['required', 'string', 'max:500'],
-            'state' => ['required', Rule::in(['draft', 'active', 'inactive'])], 'period_days' => ['nullable', 'integer', 'between:1,730']]);
+            'state' => ['required', Rule::in(['draft', 'active', 'inactive'])],
+            'definition' => ['nullable', 'string', 'json', 'max:4000'], 'period_days' => ['nullable', 'integer', 'between:1,730']]);
         $query = DB::table('finance_products')->where('id', $data['id']);
         $product = (clone $query)->lockForUpdate()->firstOrFail();
         abort_unless($product->version === (int) $data['version'], 409);
@@ -39,7 +41,14 @@ final class FinanceConfiguration
             || ! DB::table('finance_prices')->where('product_id', $product->id)->exists())) {
             Finance::fail('Aktywacja wymaga działającej realizacji, okresu i przynajmniej jednej wersji ceny.', 'state');
         }
-        unset($data['id'], $data['version']);
+        $definition = isset($data['definition']) ? Finance::decode($data['definition']) : Finance::decode($product->delivery);
+        if ($data['state'] === 'active' || isset($data['definition'])) {
+            Catalogue::validate($product->kind, $definition, (int) $data['period_days']);
+        }
+        if (isset($data['definition'])) {
+            $data['delivery'] = Finance::json(Catalogue::options($product->kind, $definition));
+        }
+        unset($data['id'], $data['version'], $data['definition']);
         $query->update($data + ['version' => $product->version + 1]);
 
         return $product->id;
@@ -72,7 +81,7 @@ final class FinanceConfiguration
             'starts_at' => ['required', 'date_format:Y-m-d\TH:i'], 'ends_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:starts_at'],
             'max_uses' => ['required', 'integer', 'between:1,1000000'], 'per_user' => ['required', 'integer', 'between:1,1000'],
             'min_gross' => ['required', 'integer', 'between:0,10000000'], 'max_discount' => ['nullable', 'integer', 'between:1,10000000'],
-            'stackable' => ['nullable', 'boolean'], 'scope' => ['nullable', 'array:skus,categories,users,accounts,exclude'],
+            'stackable' => ['nullable', 'boolean'], 'first_purchase_only' => ['nullable', 'boolean'], 'scope' => ['nullable', 'array:skus,categories,users,accounts,exclude'],
             'scope.skus' => ['nullable', 'array', 'max:20'], 'scope.skus.*' => ['required', 'exists:finance_products,sku'],
             'scope.exclude' => ['nullable', 'array', 'max:20'], 'scope.exclude.*' => ['required', 'exists:finance_products,sku'],
             'scope.categories' => ['nullable', 'array', 'max:20'], 'scope.categories.*' => ['required', 'integer', 'exists:categories,id'],

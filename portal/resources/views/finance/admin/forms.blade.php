@@ -33,6 +33,7 @@
             <label>Kategoria <input type="number" min="1" name="category_scope"></label>
             <label>Identyfikator konta <input type="number" min="1" name="user_scope"></label>
         </div>
+        <label class="finance-choice"><input type="checkbox" name="first_purchase_only" value="1"> Tylko pierwsze zamówienie</label>
         <label class="finance-choice"><input type="checkbox" name="stackable" value="1"> Zezwalaj na łączenie kuponów</label>
         <x-ui.button type="submit">Utwórz kupon</x-ui.button>
     </form>

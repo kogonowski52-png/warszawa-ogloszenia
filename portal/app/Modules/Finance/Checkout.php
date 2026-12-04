@@ -7,6 +7,7 @@ use App\Modules\Companies\CompanyPlans;
 use App\Modules\Finance\Providers\Providers;
 use App\Modules\Listings\Listing;
 use App\Modules\Listings\PublicationRules;
+use App\Modules\Monetization\Catalogue;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -14,7 +15,7 @@ use stdClass;
 
 final class Checkout
 {
-    /** @param list<array{sku:string, target:?string, quantity:int}> $cart
+    /** @param list<array{sku:string, target:?string, quantity:int, start?:?string, service?:?string}> $cart
      * @param  list<string>  $codes
      * @return array<string,mixed>
      */
@@ -40,18 +41,21 @@ final class Checkout
                 || ($line['quantity'] < 1 || $line['quantity'] > 10)) {
                 Finance::fail('Produkt jest niedostępny lub ilość jest nieprawidłowa.');
             }
-            $data = Finance::decode($product->delivery) + ['days' => (int) $product->period_days, 'kind' => $product->kind];
+            $data = Catalogue::options($product->kind, Finance::decode($product->delivery)) + ['days' => (int) $product->period_days, 'kind' => $product->kind];
             $data['delivery_type'] = $product->kind;
+            Catalogue::validate($product->kind, $data, (int) $product->period_days);
+            $target = Catalogue::target($product->kind, $data);
+            $publication = in_array($product->kind, ['publication', 'renewal'], true);
             $category = $tier = null;
-            if ($product->kind === 'publication') {
+            if ($publication) {
                 $listing = Listing::query()->where('public_id', $line['target'])->where('owner_id', $user->id)
                     ->when($lock, fn ($query) => $query->lockForUpdate())->first();
                 if (! $listing || ! in_array($listing->status, ['draft', 'awaiting_payment', 'needs_changes', 'expired'], true)
-                    || $line['quantity'] !== 1) {
+                    || $line['quantity'] !== 1 || $listing->publication_intent !== $product->kind) {
                     Finance::fail('Wybierz własne ogłoszenie oczekujące na płatną publikację.');
                 }
                 $pending = DB::table('finance_items as i')->join('finance_orders as o', 'i.order_id', '=', 'o.id')
-                    ->where('i.listing_id', $listing->id)->where(function ($query): void {
+                    ->where('i.listing_id', $listing->id)->whereIn('i.delivery->delivery_type', ['publication', 'renewal'])->where(function ($query): void {
                         $query->where(fn ($part) => $part->whereIn('o.status', ['pending', 'verifying'])->where('o.expires_at', '>', now()))
                             ->orWhere(fn ($part) => $part->whereIn('o.status', ['paid', 'fulfilling', 'review'])->whereNotNull('o.paid_at'));
                     })->when($lock, fn ($query) => $query->sharedLock())->first(['o.id']);
@@ -65,6 +69,28 @@ final class Checkout
                 $category = (int) $listing->working()['category_id'];
                 $data += ['listing_id' => $listing->id, 'category_id' => $category, 'listing_kind' => $listing->working()['kind'],
                     'policy_fee' => max(1, (int) $rule['policy']['fee_grosze'])];
+            } elseif ($target === 'listing') {
+                $listing = Listing::query()->where('public_id', $line['target'])->where('owner_id', $user->id)
+                    ->when($lock, fn ($query) => $query->lockForUpdate())->first();
+                if (! $listing || $line['quantity'] !== 1 || ! in_array($listing->status, ['published', 'awaiting_moderation', 'approved'], true)
+                    || $listing->working()['visibility'] !== 'public'
+                    || ($listing->status === 'published' && $listing->expires_at?->isPast())) {
+                    Finance::fail('Wybierz publiczne ogłoszenie aktywne lub będące w moderacji.');
+                }
+                $category = (int) $listing->working()['category_id'];
+                $data['listing_id'] = $listing->id;
+            } elseif ($target === 'category') {
+                if (! ctype_digit($line['target'] ?? '')) {
+                    Finance::fail('Wybierz kategorię objętą pakietem.');
+                }
+                $category = DB::table('categories')->where('id', (int) $line['target'])->where('is_active', true)->value('id');
+                if (! $category) {
+                    Finance::fail('Wybierz kategorię objętą pakietem.');
+                }
+            } elseif ($target === 'personal') {
+                if ($line['target'] !== '' || ($product->kind === 'bundle' && $line['quantity'] !== 1)) {
+                    Finance::fail('Ten produkt jest przypisany do Twojego konta.');
+                }
             } else {
                 $site = DB::table('company_sites')->where('public_id', $line['target'])
                     ->when($lock, fn ($query) => $query->lockForUpdate())->first();
@@ -77,8 +103,38 @@ final class Checkout
                 $category = $site->category_id;
                 $tier = CompanyPlans::active($company)['code'];
                 $data['company_id'] = $company;
+                if ((in_array($product->kind, ['subscription', 'company_promo', 'bundle'], true) && $line['quantity'] !== 1)
+                    || ($product->kind === 'company_promo' && $site->state !== 'published')) {
+                    Finance::fail('Wybierz pojedynczy okres lub promocję opublikowanej wizytówki.');
+                }
                 if ($product->kind === 'company' && self::tierRank($tier) > self::tierRank($data['tier'] ?? '')) {
                     Finance::fail('Twoja firma ma już wyższy pakiet.');
+                }
+            }
+
+            if ($product->kind === 'listing_package' && ! in_array($user->account_type, $data['accounts'] ?? ['private', 'company'], true)) {
+                Finance::fail('Pakiet jest niedostępny dla tego rodzaju konta.');
+            }
+            if ($target === 'category' && ! in_array((int) $category, $data['categories'] ?? [(int) $category], true)) {
+                Finance::fail('Wybrana kategoria nie jest objęta pakietem.');
+            }
+            if (in_array($product->kind, ['listing_promo', 'company_promo'], true)) {
+                $data['requested_at'] = Catalogue::schedule($line['start'] ?? null);
+                if (($data['variant'] ?? null) === 'service') {
+                    $data['entry_id'] = DB::table('company_entries')->where(['company_id' => $company, 'kind' => 'service',
+                        'public_id' => $line['service'] ?? ''])->whereNotNull('public_data')->whereNull('removed_at')->value('id');
+                    if (! $data['entry_id']) {
+                        Finance::fail('Wybierz opublikowaną usługę wskazanej firmy.');
+                    }
+                }
+                $duplicate = DB::table('finance_items as i')->join('finance_orders as o', 'o.id', '=', 'i.order_id')
+                    ->where('i.sku', $product->sku)->where('o.mode', $mode)
+                    ->when($target === 'listing', fn ($q) => $q->where('i.listing_id', $data['listing_id']),
+                        fn ($q) => $q->where('o.company_id', $company))
+                    ->whereIn('o.status', ['pending', 'verifying', 'paid', 'fulfilling'])->where('o.expires_at', '>', now())
+                    ->when($lock, fn ($q) => $q->sharedLock())->exists();
+                if ($duplicate) {
+                    Finance::fail('Sprawdź otwarte zamówienie tej promocji w historii zakupów.');
                 }
             }
 
@@ -94,7 +150,7 @@ final class Checkout
             if (! $price || ($seller->profile['vat'] === 'exempt' && $price->code !== 'zw')) {
                 Finance::fail('Brak obowiązującej ceny lub stawki podatkowej dla produktu.');
             }
-            if ($product->kind === 'publication' && $price->gross < $data['policy_fee']) {
+            if ($publication && $price->gross < $data['policy_fee']) {
                 Finance::fail('Cena publikacji wymaga ponownego ustalenia dla tej kategorii.');
             }
             $data['category_id'] ??= $category;
@@ -110,7 +166,7 @@ final class Checkout
         if ($total > Finance::MAX_GROSS) {
             Finance::fail('Wartość koszyka przekracza limit pojedynczego zamówienia.');
         }
-        if ($company !== null && collect($items)->contains(fn (array $item): bool => Finance::decode($item['delivery'])['delivery_type'] === 'publication')) {
+        if ($company !== null && collect($items)->contains(fn (array $item): bool => ! isset(Finance::decode($item['delivery'])['company_id']))) {
             Finance::fail('Opłać publikację ogłoszenia i zakupy firmowe w osobnych zamówieniach.');
         }
         $coupons = $this->discount($items, $codes, $user, $total, $lock);
@@ -150,7 +206,11 @@ final class Checkout
             $count = (clone $uses)->when($lock, fn ($query) => $query->lockForUpdate())->count();
             $mine = $uses->where('user_id', $user->id)->when($lock, fn ($query) => $query->lockForUpdate())->count();
             $scope = Finance::decode($coupon->scope);
-            if ($total < $coupon->min_gross || $count >= $coupon->max_uses || $mine >= $coupon->per_user
+            $prior = $coupon->first_purchase_only && DB::table('finance_orders')->where('user_id', $user->id)
+                ->where('mode', Finance::mode())->where(fn ($query) => $query->whereNotNull('paid_at')
+                ->orWhere(fn ($pending) => $pending->whereIn('status', ['pending', 'verifying'])->where('expires_at', '>', now())))
+                ->when($lock, fn ($query) => $query->sharedLock())->exists();
+            if ($prior || $total < $coupon->min_gross || $count >= $coupon->max_uses || $mine >= $coupon->per_user
                 || (isset($scope['accounts']) && ! in_array($user->account_type, $scope['accounts'], true))
                 || (isset($scope['users']) && ! in_array($user->id, $scope['users'], true))) {
                 Finance::fail('Kod nie ma zastosowania do tego koszyka lub wyczerpano limit.', 'coupon');
@@ -188,7 +248,7 @@ final class Checkout
         return $coupons->pluck('id')->map(fn ($id): int => (int) $id)->all();
     }
 
-    /** @param list<array{sku:string, target:?string, quantity:int}> $cart
+    /** @param list<array{sku:string, target:?string, quantity:int, start?:?string, service?:?string}> $cart
      * @param  list<string>  $codes
      * @param  array<string,mixed>  $input
      */

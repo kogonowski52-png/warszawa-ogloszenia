@@ -84,3 +84,7 @@ Gałąź `etap-09-gielda-zlecen` rozwija stan PR #7. Pakiet obejmuje giełdę, k
 Gałąź `etap-10-platnosci-fakturowanie` powstała z `cf454dfc519d68115a719c629a0ad743f863f996`, sprawdzonego stanu PR #8. Moduł obejmuje sprzedaż usług portalu, płatności, dokumenty i rozliczenia. Płatności w paczce pozostają wyłączone. Aktualny status odbioru technicznego i gotowości integracji zawiera audyt.
 
 [Audyt Etapu 10](AUDYT_ETAPU_10.md) · [Warunki aktywacji](PRODUCTION_PAYMENT_CHECKLIST.md)
+
+## Etap 11 · monetyzacja
+
+Katalog Etapu 11, uprawnienia, emisja i raporty podlegają odbiorowi w osobnym PR. Produkcyjne opłaty, automatyczna cykliczność, AdSense i próbne warunki wymagają odpowiednich decyzji i prób. [Audyt](AUDYT_ETAPU_11.md)

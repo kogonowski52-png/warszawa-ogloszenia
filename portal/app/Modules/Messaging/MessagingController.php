@@ -4,6 +4,7 @@ namespace App\Modules\Messaging;
 
 use App\Modules\Companies\CompanyData;
 use App\Modules\Listings\Listing;
+use App\Modules\Monetization\PromotionAnalytics;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -43,7 +44,13 @@ final class MessagingController
         $actor = $request->user();
         $listing = $this->conversations->offer($offer, $actor);
 
-        return to_route('messages.show', $this->conversations->start($listing, $actor));
+        $existing = $this->conversations->existing($listing, $actor);
+        $thread = $this->conversations->start($listing, $actor);
+        if (! $existing) {
+            PromotionAnalytics::attribute($request, 'threads', listing: $listing->id);
+        }
+
+        return to_route('messages.show', $thread);
     }
 
     public function show(Request $request, string $threadId): View
@@ -102,6 +109,7 @@ final class MessagingController
             'attachments.*' => ['ulid', 'distinct']]);
         $position = $this->conversations->send($thread, $actor, strtolower($data['key']), $data['body'] ?? '',
             isset($data['reply']) ? (int) $data['reply'] : null, $data['attachments'] ?? []);
+        PromotionAnalytics::attribute($request, 'contacts', $thread->listing_id, $thread->company_site_id);
         if ($request->expectsJson()) {
             return response()->json(['position' => $position]);
         }

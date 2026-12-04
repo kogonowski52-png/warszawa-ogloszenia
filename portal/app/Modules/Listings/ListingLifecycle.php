@@ -2,6 +2,9 @@
 
 namespace App\Modules\Listings;
 
+use App\Modules\Companies\CompanyAccess;
+use App\Modules\Monetization\Credits;
+use App\Modules\Monetization\Promotions;
 use App\Modules\Notifications\ListingNotices;
 use App\Modules\Search\SearchIndex;
 use App\Modules\Users\User;
@@ -63,6 +66,7 @@ final class ListingLifecycle
                 return $current;
             }
             if ($action === 'renew') {
+                $current->publication_intent = 'renewal';
                 $policy = $this->rules->evaluate($current, $owner, true)['policy'];
                 $cycles = DB::table('listing_events')->where('listing_id', $current->id)->where('action', 'renew')->count();
                 if ($cycles >= $policy['renewals']) {
@@ -99,6 +103,20 @@ final class ListingLifecycle
 
             return $current;
         });
+    }
+
+    public function publishForCompany(string $company, string $offer, User $actor): void
+    {
+        DB::transaction(function () use ($company, $offer, $actor): void {
+            $site = CompanyAccess::site($company, $actor, 'listings', lock: true);
+            abort_unless($site->state === 'published' && $actor->isAvailable() && $actor->email_verified_at, 403);
+            $listing = Listing::query()->where('public_id', $offer)->where(['owner_id' => $site->owner_id, 'company_site_id' => $site->id])
+                ->firstOrFail();
+            ListingLocks::change($listing, null, function (Listing $current, User $owner) use ($actor, $site): void {
+                abort_unless($current->status === 'approved' && $current->company_site_id === (int) $site->id, 409);
+                $this->publish($current, $owner, $actor->id);
+            });
+        }, 3);
     }
 
     public function review(Listing $listing, User $actor, string $decision, string $reason, ?string $note): Listing
@@ -184,10 +202,12 @@ final class ListingLifecycle
         if ($quote['grant'] !== null) {
             DB::table('listing_publication_grants')->where('id', $quote['grant'])->whereNull('consumed_at')->update(['consumed_at' => now()]);
         }
+        $use = $quote['credit'] ? Credits::consume($quote['credit'], $actor, $listing->id, Credits::company($listing, $owner->id)) : null;
         DB::table('listing_publications')->insert([
             'listing_id' => $listing->id, 'user_id' => $owner->id, 'policy_category_id' => $quote['policy']['scope'],
             'revision_id' => DB::table('listing_revisions')->where('listing_id', $listing->id)->max('id'),
-            'grant_id' => $quote['grant'], 'kind' => $data['kind'], 'created_at' => now(), 'expires_at' => $until,
+            'grant_id' => $quote['grant'], 'credit_use_id' => $use, 'purpose' => $listing->publication_intent ?? 'publication',
+            'kind' => $data['kind'], 'created_at' => now(), 'expires_at' => $until,
         ]);
         self::event($listing, 'published', 'publish', $actor);
         app(SearchIndex::class)->refresh([$listing]);
@@ -218,5 +238,8 @@ final class ListingLifecycle
             'new_status' => $status, 'reason' => $reason, 'internal_note' => $note, 'event_key' => $key, 'created_at' => now(),
         ]);
         app(ListingNotices::class)->changed($listing, $event, $previous, $action);
+        if ($listing->published_at || in_array($status, ['published', 'rejected', 'needs_changes'], true)) {
+            Promotions::listingChanged($listing);
+        }
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance;
 
+use App\Modules\Monetization\Credits;
 use App\Modules\Users\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -107,6 +108,7 @@ final class FinanceOperations
                     'entry_key' => 'finance:revoked:'.$grant->id, 'kind' => 'correction', 'units' => -$grant->available,
                     'created_at' => now()]);
             }
+            Credits::revokeOrder($sale);
             Finance::audit('order.entitlements_adjusted', $id, $actor->id, details: ['publications' => $published, 'plans' => $plans, 'credit_groups' => $leads->count()]);
         }, 3);
     }

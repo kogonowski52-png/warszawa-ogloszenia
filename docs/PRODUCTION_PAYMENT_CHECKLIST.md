@@ -14,3 +14,7 @@ Przed zmianą `FINANCE_MODE=DISABLED` wymagane są:
 Tryb LIVE wymaga stałego adresu produkcyjnego i flagi prywatnej. KSeF produkcyjny dodatkowo wymaga własnej flagi oraz danych dostępnych w prywatnej konfiguracji. W Etapie 10 aplikacja i działania CI działają bez wysyłania prawdziwych płatności lub faktur do środowisk produkcyjnych.
 
 [Wymagania AZ.pl](HOSTING_AZ_PL.md) · [KSeF](KSEF_20.md)
+
+## Etap 11 · monetyzacja
+
+Ustal ważność, cenę brutto i stawkę VAT nowych SKU, zasady pakietów, moderacji, niewykonanych świadczeń i zwrotów. Wymagana akceptacja regulaminu, fakturowania, KSeF, programu poleceń i prób. Pierwsze płatności realne wykonaj według osobnej procedury po potwierdzeniu operatora. [Cykliczność wyłączona](RECURRING_PAYMENTS.md)

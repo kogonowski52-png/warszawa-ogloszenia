@@ -2,6 +2,7 @@
 
 namespace App\Modules\Listings;
 
+use App\Modules\Monetization\PromotionAnalytics;
 use App\Modules\ServiceRequests\RequestData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -33,6 +34,7 @@ final class ListingController
             $recent = array_slice(array_values(array_unique([$listing->id, ...$recent])), 0, 12);
             $request->session()->put('listings.recent', $recent);
             $analytics->record($request, $listing, 'views');
+            PromotionAnalytics::attribute($request, 'views', listing: $listing->id);
         }
         $user = $request->user();
         $favorite = $user ? DB::table('listing_favorites')->where(['user_id' => $user->id, 'listing_id' => $listing->id])->exists()

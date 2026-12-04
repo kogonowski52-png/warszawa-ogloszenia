@@ -4,6 +4,7 @@ namespace App\Modules\Search;
 
 use App\Modules\Catalog\CatalogTree;
 use App\Modules\Listings\Listing;
+use App\Modules\Monetization\PromotionInventory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -44,6 +45,18 @@ final class SearchController
         $data = $this->viewData($criteria);
         $data['searchEdit'] = $edit;
         $data['listings'] = $results->simplePaginate(12)->appends($criteria->values);
+        $surfaces = match (true) {
+            $criteria->category !== null => ['category', 'search', 'bump'],
+            $criteria->location !== null => ['location', 'search', 'bump'],
+            default => ['search', 'bump'],
+        };
+        $categoryIds = $criteria->category ? $this->tree->descendants('category', (int) $criteria->category->id) : [];
+        $locationIds = $criteria->location && ! isset($criteria->values['promien'])
+            ? $this->tree->descendants('location', (int) $criteria->location->id) : [];
+        $data['sponsored'] = $count && ! $request->has('page')
+            ? PromotionInventory::select((clone $matching)->where('listings.status', 'published'), 'listings', $surfaces, $categoryIds, $locationIds)
+            : collect();
+        $data['highlighted'] = PromotionInventory::highlights($data['listings']->pluck('id'));
         $data['count'] = $count;
         $data['facets'] = $facets;
         $data['facetApproximate'] = $count > SearchQuery::FACET_LIMIT;

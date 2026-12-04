@@ -1,13 +1,15 @@
-@props(['listing', 'highlights' => []])
-<article class="listing-card">
+@props(['listing', 'highlights' => [], 'promotion' => null])
+<article @class(['listing-card','mon-card--promoted'=>$promotion])
+    @if($promotion) data-mon-view="{{ \App\Modules\Monetization\PromotionAnalytics::impression($promotion) }}" data-mon-csrf="{{ csrf_token() }}" @endif>
     @if($listing->coverUrl())
         <img src="{{ $listing->coverUrl() }}" @if($listing->coverImage) srcset="{{ $listing->coverImage->srcset($listing) }}" sizes="(max-width: 700px) 46vw, 290px" @endif alt="" class="listing-cover" width="480" height="292" loading="lazy" decoding="async">
     @endif
     <div class="listing-body">
+        @if($promotion)<span class="mon-label">{{ $promotion->variant === 'bump' ? 'Podbite' : 'Promowane' }}</span>@endif
         <div class="meta"><span>{{ $listing->category->name }}</span>
             <time datetime="{{ $listing->published_at->toAtomString() }}">{{ $listing->published_at->setTimezone(config('portal.display_timezone'))->locale('pl')->isoFormat('D MMM YYYY') }}</time>
         </div>
-        <h3><a href="{{ $listing->url() }}">{{ $listing->title }}</a></h3>
+        <h3><a href="{{ $promotion ? \App\Modules\Monetization\PromotionAnalytics::url($promotion) : $listing->url() }}" @if($promotion)rel="sponsored"@endif>{{ $listing->title }}</a></h3>
         <p class="price">{{ $listing->priceLabel() }}</p>
         <p class="meta"><x-ui.icon name="pin" :size="15" /> {{ $listing->location->name }}@if($listing->getAttribute('catalog_distance') !== null) · {{ number_format((float) $listing->getAttribute('catalog_distance')/1000,1,',',' ') }} km @endif</p>
         @php

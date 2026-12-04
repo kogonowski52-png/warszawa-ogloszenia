@@ -7,6 +7,7 @@ use App\Modules\Messaging\CommunicationSettings;
 use App\Modules\Messaging\Conversations;
 use App\Modules\Messaging\MessageFiles;
 use App\Modules\Messaging\MessageViews;
+use App\Modules\Monetization\PromotionAnalytics;
 use App\Modules\Users\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Query\Builder;
@@ -107,6 +108,8 @@ final class CompanyInbox
 
             return $id;
         }, 3);
+
+        PromotionAnalytics::attribute($request, 'contacts', company: $site->id);
 
         return to_route('messages.show', $id);
     }

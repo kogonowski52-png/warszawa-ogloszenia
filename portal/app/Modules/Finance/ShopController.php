@@ -33,7 +33,7 @@ final class ShopController
     {
         $mode = Finance::mode();
         $available = Finance::seller($mode) !== null;
-        $products = DB::table('finance_products')->whereIn('kind', Finance::DELIVERY)->orderBy('id')->get();
+        $products = DB::table('finance_products')->whereIn('kind', ['publication', 'company', 'leads'])->orderBy('id')->get();
         $prices = DB::table('finance_prices')->whereIn('product_id', $products->pluck('id'))->where('starts_at', '<=', now())
             ->whereNull('category_id')->whereNull('account_type')->whereNull('company_tier')
             ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', now()))
@@ -72,10 +72,10 @@ final class ShopController
 
     public function add(Request $request): RedirectResponse
     {
-        $input = $request->validate(['sku' => ['required', 'string', 'max:40'], 'target' => ['required', 'ulid'],
-            'quantity' => ['required', 'integer', 'between:1,10']]);
+        $input = $request->validate(['sku' => ['required', 'string', 'max:40'], 'target' => ['nullable', 'regex:/\A(?:[0-9A-HJKMNP-TV-Z]{26}|[1-9][0-9]{0,17})\z/iD'], 'start' => ['nullable', 'date_format:Y-m-d\TH:i'],
+            'quantity' => ['required', 'integer', 'between:1,10'], 'service' => ['nullable', 'ulid']]);
         $cart = $this->sessionCart($request);
-        $line = ['sku' => $input['sku'], 'target' => strtoupper($input['target']), 'quantity' => (int) $input['quantity']];
+        $line = ['sku' => $input['sku'], 'target' => strtoupper($input['target'] ?? ''), 'quantity' => (int) $input['quantity'], 'start' => $input['start'] ?? null, 'service' => $input['service'] ?? null];
         $key = hash('sha256', $line['sku'].':'.$line['target']);
         $cart['lines'][$key] = $line;
         $this->checkout->quote($this->user($request), array_values($cart['lines']), $cart['codes']);

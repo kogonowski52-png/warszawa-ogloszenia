@@ -9,6 +9,7 @@ use App\Modules\Identity\PrivateDatabaseSessionHandler;
 use App\Modules\Identity\Registration;
 use App\Modules\Listings\Listing;
 use App\Modules\Listings\ListingPolicy;
+use App\Modules\Monetization\Monetization;
 use App\Modules\Users\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Container\Container;
@@ -30,6 +31,9 @@ final class PortalServiceProvider extends ServiceProvider
         }
         foreach (Finance::PERMISSIONS as $finance) {
             Gate::define('finance.'.$finance, static fn (User $user): bool => $user->hasPermission('finance.'.$finance));
+        }
+        foreach (Monetization::PERMISSIONS as $permission) {
+            Gate::define('monetization.'.$permission, static fn (User $user): bool => $user->hasPermission('monetization.'.$permission));
         }
         Gate::define('company.resource', static fn (User $user, \stdClass $site, string $ability): bool => CompanyAccess::permitted($site, $user, $ability));
         Session::extend('portal-database', fn (Container $app) => new PrivateDatabaseSessionHandler(DB::connection('mysql'), 'sessions', (int) config('session.lifetime'), $app));
