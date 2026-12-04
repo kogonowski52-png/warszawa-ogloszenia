@@ -10,18 +10,27 @@ use App\Modules\Finance\InvoiceXml;
 use App\Modules\Finance\PaymentFlow;
 use App\Modules\Finance\Providers\ProviderFailure;
 use App\Modules\Finance\Providers\Providers;
+use App\Modules\Finance\Reconciliation;
 use App\Modules\Finance\Refunds;
 use App\Modules\Finance\Reports;
 use App\Modules\Identity\Role;
 use App\Modules\Identity\Totp;
 use App\Modules\Listings\Listing;
 use App\Modules\Listings\PublicationRules;
+use App\Modules\Notifications\DeliverNotificationMail;
+use App\Modules\Notifications\NotificationMailWork;
+use App\Modules\Notifications\NotificationPreferences;
 use App\Modules\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 use stdClass;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 final class FinanceTest extends TestCase
@@ -54,11 +63,11 @@ final class FinanceTest extends TestCase
             'identity.confirmed' => $recent ? now()->timestamp : 0, 'identity.admin_last' => now()->timestamp]);
     }
 
-    private function configure(User $actor, string $ksef = 'none'): void
+    private function configure(User $actor, string $ksef = 'none', string $mode = 'AUTOMATED_TEST'): void
     {
         DB::table('finance_sellers')->insert(['effective_at' => now()->subDay(), 'created_by' => $actor->id, 'approved_by' => $actor->id,
             'approved_at' => now(), 'profile_cipher' => Finance::seal([
-                'environment' => 'AUTOMATED_TEST', 'name' => 'Laboratorium Rozliczeń', 'nip' => '9918002307',
+                'environment' => $mode, 'name' => 'Laboratorium Rozliczeń', 'nip' => '9918002307',
                 'line' => 'Przykładowa 10', 'postal' => '00-010', 'city' => 'Warszawa',
                 'vat' => 'active', 'invoice' => 'both', 'ksef' => $ksef, 'bank' => str_repeat('0', 26),
                 'contact' => 'billing@example.test', 'terms_version' => 'test-1', 'terms_url' => 'https://example.test/warunki',
@@ -90,12 +99,12 @@ final class FinanceTest extends TestCase
     }
 
     /** @param list<array{sku:string,target:?string,quantity:int}> $lines */
-    private function buy(User $buyer, array $lines, array $codes = [], bool $company = false): stdClass
+    private function buy(User $buyer, array $lines, array $codes = [], bool $company = false, string $operator = 'test'): stdClass
     {
         $checkout = app(Checkout::class);
         $quote = $checkout->quote($buyer, $lines, $codes);
         $input = ['buyer' => ['kind' => $company ? 'company' : 'private', 'name' => 'Pierwotne dane nabywcy',
-            'nip' => '9918002307', 'line' => 'Ulica 1', 'postal' => '00-001', 'city' => 'Warszawa'], 'operator' => 'test',
+            'nip' => '9918002307', 'line' => 'Ulica 1', 'postal' => '00-001', 'city' => 'Warszawa'], 'operator' => $operator,
             'key' => (string) Str::uuid(), 'quote' => $quote['hash'], 'purchase_ip' => '127.0.0.1'];
         $order = $checkout->place($buyer, $lines, $codes, $input);
         $this->assertSame($order->id, $checkout->place($buyer, [], [], $input)->id);
@@ -251,6 +260,90 @@ final class FinanceTest extends TestCase
         $stats = app(Reports::class)->summary('AUTOMATED_TEST', now()->subDay()->toDateTimeString(), now()->addDay()->toDateTimeString());
         $this->assertSame(1230, (int) $stats['sales']->gross);
         $this->assertSame(0, (int) $stats['settlements']->entries);
+    }
+
+    public function test_lost_registration_response_is_not_posted_again_and_notice_recovers_payment(): void
+    {
+        $buyer = $this->account('Utracona odpowiedź');
+        $this->configure($buyer, mode: 'SANDBOX');
+        $this->app->instance('env', 'staging');
+        config(['app.url' => 'https://localhost/ogloszenia', 'finance.mode' => 'SANDBOX',
+            'finance.providers.p24.SANDBOX' => ['merchant' => '101', 'pos' => '102', 'crc' => 'crc-proby', 'key' => 'klucz-proby']]);
+        $listing = $this->listing($buyer);
+        $order = $this->buy($buyer, [['sku' => 'publication', 'target' => $listing->public_id, 'quantity' => 1]], operator: 'p24');
+        $payment = DB::table('finance_payments')->where('order_id', $order->id)->firstOrFail();
+        $attempts = 0;
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://sandbox.przelewy24.pl/api/v1/transaction/register' => static function () use (&$attempts) {
+                $attempts++;
+                throw new ConnectionException('Synthetic lost response');
+            },
+            'https://sandbox.przelewy24.pl/api/v1/transaction/by/sessionId/*' => Http::response(['data' => [
+                'status' => 2, 'amount' => 1230, 'currency' => 'PLN', 'sessionId' => $payment->reference, 'orderId' => 445501,
+            ]]),
+        ]);
+        $flow = app(PaymentFlow::class);
+        $this->tick();
+        $this->assertSame(1, $attempts);
+        $this->assertDatabaseHas('finance_payments', ['id' => $payment->id, 'state' => 'unknown']);
+        FinanceWork::queue('register', $payment->id, true);
+        $this->tick();
+        $this->assertSame(1, $attempts);
+
+        $data = ['reference' => $payment->reference, 'remote_id' => '445501', 'merchant' => '101', 'gross' => 1230,
+            'currency' => 'PLN', 'state' => 'reported'];
+        $this->assertTrue($flow->accept('p24', 'payment', $data));
+        $this->tick();
+        $this->assertDatabaseHas('finance_orders', ['id' => $order->id, 'status' => 'fulfilled']);
+        $this->assertTrue($flow->accept('p24', 'payment', array_replace($data, ['state' => 'canceled'])));
+        $this->assertDatabaseHas('finance_payments', ['id' => $payment->id, 'state' => 'captured']);
+        $this->assertDatabaseCount('listing_publication_grants', 1);
+    }
+
+    public function test_expired_cron_lease_and_failed_smtp_keep_purchase_and_notifications_intact(): void
+    {
+        $buyer = $this->account('Przerwane zadanie');
+        $this->configure($buyer);
+        $listing = $this->listing($buyer);
+        $order = $this->buy($buyer, [['sku' => 'publication', 'target' => $listing->public_id, 'quantity' => 1]]);
+        DB::table('finance_work')->where('kind', 'register')->update(['status' => 'running', 'lease_until' => now()->subMinute(),
+            'lease_key' => str_repeat('f', 32)]);
+        $this->tick();
+        $this->signal($order);
+        $this->tick();
+        $this->assertDatabaseHas('finance_orders', ['id' => $order->id, 'status' => 'fulfilled']);
+        app(NotificationMailWork::class)->tick(hrtime(true) + 2_000_000_000);
+        $delivery = DB::table('notification_deliveries')->where('user_id', $buyer->id)->firstOrFail();
+        Mail::shouldReceive('to')->once()->with($buyer->email)->andThrow(new TransportException('Connection could not be established with host SMTP test'));
+        try {
+            (new DeliverNotificationMail($delivery->id))->handle(app(NotificationPreferences::class));
+            $this->fail('Oczekiwano awarii połączenia SMTP.');
+        } catch (RuntimeException) {
+            $this->assertDatabaseHas('notification_deliveries', ['id' => $delivery->id, 'state' => 'queued', 'attempts' => 1]);
+        }
+        $this->assertDatabaseHas('finance_orders', ['id' => $order->id, 'status' => 'fulfilled']);
+        $this->assertDatabaseCount('listing_publication_grants', 1);
+    }
+
+    public function test_statement_import_preserves_signed_net_and_detects_conflicting_reimports(): void
+    {
+        $actor = $this->account('Rozliczenia operatora', 'administrator');
+        $file = tempnam(sys_get_temp_dir(), 'finanse-');
+        $this->assertIsString($file);
+        try {
+            $header = implode(';', Reconciliation::COLUMNS);
+            file_put_contents($file, $header."\nSETTLE-1;PAY-1;refund;1000;100;-1100;2026-12-04\n");
+            $import = app(Reconciliation::class);
+            $this->assertSame(1, $import->import($actor, 'p24', 'SANDBOX', '123', $file));
+            $this->assertDatabaseHas('finance_settlements', ['entry_ref' => 'SETTLE-1', 'gross' => 1000, 'fee' => 100, 'net' => -1100]);
+            $this->assertSame(0, $import->import($actor, 'p24', 'SANDBOX', '123', $file));
+            file_put_contents($file, $header."\nSETTLE-1;PAY-1;refund;1000;150;-1150;2026-12-04\n");
+            $this->assertSame(0, $import->import($actor, 'p24', 'SANDBOX', '123', $file));
+            $this->assertDatabaseHas('finance_issues', ['kind' => 'statement_conflict']);
+        } finally {
+            unlink($file);
+        }
     }
 
     public function test_production_and_disabled_modes_cannot_use_test_confirmation(): void

@@ -362,7 +362,7 @@ CREATE TABLE finance_settlements (
     INDEX finance_statement_report (mode,settled_on,id),
     FOREIGN KEY (payment_id) REFERENCES finance_payments(id) ON DELETE RESTRICT,
     FOREIGN KEY (imported_by) REFERENCES users(id) ON DELETE RESTRICT,
-    CHECK (net = CASE WHEN kind = 'payment' THEN CAST(gross AS SIGNED) - fee ELSE -CAST(gross AS SIGNED) - fee END)
+    CHECK (net = CASE WHEN kind = 'payment' THEN CAST(gross AS SIGNED) - CAST(fee AS SIGNED) ELSE -CAST(gross AS SIGNED) - CAST(fee AS SIGNED) END)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 ALTER TABLE listing_publication_grants ADD finance_item_id bigint unsigned NULL UNIQUE,

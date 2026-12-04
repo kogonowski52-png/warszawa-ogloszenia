@@ -53,3 +53,13 @@
 .finance-code { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 @media (max-width: 880px) { .finance-layout { grid-template-columns: 1fr; } }
 @media (max-width: 530px) { .finance-fields { grid-template-columns: 1fr; } .finance-hero { margin-top: 5px; } .finance-card .account-form button { width: 100%; } .finance-filter label { flex: 1 1 120px; } }
+.finance-form label:not(.finance-choice), .finance-card .account-form label { display: grid; align-content: start; gap: 5px; font-size: .88rem; font-weight: 750; }
+.finance-form :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea),
+.finance-card select, .finance-filter :is(input, select) {
+    display: block; width: 100%; min-width: 0; min-height: 42px; padding: 8px 11px; border: 1px solid var(--field);
+    border-radius: 8px; background: var(--paper); color: var(--ink); font-size: .92rem; font-weight: 550;
+}
+.finance-form textarea { min-height: 94px; resize: vertical; }
+.finance-card .account-form select { margin-bottom: 4px; }
+.finance-form .finance-actions { margin-top: 5px; }
+.finance-summary + .finance-section { margin-top: 16px; }

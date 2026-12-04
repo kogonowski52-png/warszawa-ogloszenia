@@ -158,7 +158,7 @@ test('@finance kredyty są przyznane na koncie właściwej firmy tylko raz', asy
     const state = await fixtureCommand('state', companyOrder);
     expect((await signedPost(page, state)).status()).toBe(200);
     await awaitState(companyOrder, 'status', 'fulfilled');
-    expect((await fixtureCommand('state', companyOrder)).credits).toBe('10');
+    expect(Number((await fixtureCommand('state', companyOrder)).credits)).toBe(10);
     await page.goto('konto/biznes/' + fixture.site + '/rozliczenia');
     await expect(page.getByText('Dostępne odpowiedzi')).toBeVisible();
     await shot(page, '09-finanse-firmy.png');

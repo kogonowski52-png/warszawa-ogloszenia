@@ -464,7 +464,7 @@ import re
 for line in (stage / 'warszawa-private/.env.example').read_text().splitlines():
     if re.match(r'^FINANCE_.*_(CRC|KEY|SECRET|TOKEN)=', line):
         assert line.endswith('=')
-assert not any(p.name in ('finance-fixture.php', 'finance-sessions', 'phpunit.xml') for p in files)
+assert not any(p.name in ('finance-fixture.php', 'finance-sessions') for p in files)
 (stage / 'SHA256SUMS').write_text(''.join(f'{sha256(f.read_bytes()).hexdigest()}  {f.relative_to(stage)}\n' for f in files))
 with ZipFile(destination, 'w', compression=ZIP_DEFLATED, compresslevel=6) as archive:
     for folder in sorted(p for p in stage.rglob('*') if p.is_dir()):
@@ -743,16 +743,17 @@ finance_key=$(openssl rand -hex 32)
 db_admin wu_finance_ui < "$release/sql/install.sql"
 docker run -d --name "$finance_web" --network "$network" -p "127.0.0.1:$finance_port:443" \
   -e APP_ENV=testing -e APP_URL="${finance_url%/}" -e DB_DATABASE=wu_finance_ui \
-  -e FINANCE_MODE=AUTOMATED_TEST -e FINANCE_TEST_KEY="$finance_key" \
+  -e SESSION_DRIVER=portal-database -e FINANCE_MODE=AUTOMATED_TEST -e FINANCE_TEST_KEY="$finance_key" \
   -v "$release:/release:ro" -v "$work/tls:/tls:ro" "$image" >/dev/null
 for attempt in {1..30}; do
   if curl -fsS --cacert "$work/tls/localhost.crt" "${finance_url}sklep" -o /dev/null; then break; fi
   sleep 1
 done
 docker cp tests-portal/fixtures/finance.php "$finance_web:/tmp/finance-fixture.php"
+docker exec "$finance_web" chmod 644 /tmp/finance-fixture.php
 docker exec -u www-data "$finance_web" php /tmp/finance-fixture.php seed > "$work/finance-sessions"
 STAGE05_PHASE=finance STAGE05_URL="$finance_url" STAGE10_DISABLED_URL="$https/ogloszenia/" \
-  STAGE10_WEB_CONTAINER="$finance_web" STAGE10_TEST_KEY="$finance_key" STAGE10_SESSIONS="$work/finance-sessions" \
+  NODE_EXTRA_CA_CERTS="$work/tls/localhost.crt" STAGE10_WEB_CONTAINER="$finance_web" STAGE10_TEST_KEY="$finance_key" STAGE10_SESSIONS="$work/finance-sessions" \
   npx playwright test --config playwright.portal.config.js --grep '@finance'
 node scripts/stage10-gallery.mjs "$output"
 docker rm -fv "$finance_web" >/dev/null

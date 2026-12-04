@@ -29,7 +29,7 @@
                                 <label class="finance-choice"><input type="radio" name="operator" value="{{ $code }}" required @checked($preferredOperator === $code || count($operators) === 1)> {{ $label }}</label>
                             @empty<p role="status">Brak dostępnego operatora płatności.</p>@endforelse
                         </div>
-                        @if($operators)<p class="meta">Dostępne metody, takie jak BLIK, karta lub przelew, wybierzesz na stronie operatora.</p>@endif
+                        @if($operators && $quote['mode'] !== 'AUTOMATED_TEST')<p class="meta">Dostępne metody, takie jak BLIK, karta lub przelew, wybierzesz na stronie operatora.</p>@endif
                     </fieldset>
                 @endif
                 <label class="finance-choice"><input type="checkbox" name="terms" value="1" required>

@@ -27,17 +27,26 @@
                     @endif
                     @if($purchasable)
                         @auth
+                            @php($targets = $product->kind === 'publication' ? $listings : $sites)
+                            @if($targets->isEmpty())
+                                @if($product->kind === 'publication')
+                                    <a class="text-link" href="{{ route('listings.mine') }}">Przejdź do moich ogłoszeń</a>
+                                @else
+                                    <a class="text-link" href="{{ route('business.index') }}">Sprawdź dostęp w panelu firmy</a>
+                                @endif
+                            @else
                             <form method="post" class="account-form" action="{{ route('finance.cart.add') }}">
                                 @csrf <input type="hidden" name="sku" value="{{ $product->sku }}"><input type="hidden" name="quantity" value="1">
                                 <label for="target-{{ $product->id }}">{{ $product->kind === 'publication' ? 'Wybierz ogłoszenie' : 'Wybierz firmę' }}</label>
                                 <select id="target-{{ $product->id }}" name="target" required>
                                     <option value="">Wybierz z listy</option>
-                                    @foreach($product->kind === 'publication' ? $listings : $sites as $resource)
+                                    @foreach($targets as $resource)
                                         <option value="{{ $resource->public_id }}" @selected($target === $resource->public_id)>{{ ($resource->title ?? $resource->name) ?: 'Nowe ogłoszenie' }}</option>
                                     @endforeach
                                 </select>
                                 <x-ui.button type="submit">Dodaj do koszyka</x-ui.button>
                             </form>
+                            @endif
                         @else
                             <x-ui.button :href="route('login')" secondary>Zaloguj się, aby kupić</x-ui.button>
                         @endauth
