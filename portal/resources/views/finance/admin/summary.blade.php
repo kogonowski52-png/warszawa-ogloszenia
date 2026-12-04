@@ -4,7 +4,7 @@
     <div><strong>{{ $money::zl((int) $summary['sales']->net) }}</strong>Sprzedaż netto</div>
     <div><strong>{{ $money::zl((int) $summary['sales']->tax) }}</strong>VAT na sprzedaży</div>
     <div><strong>{{ $summary['orders'] }}</strong>Nowe zamówienia</div>
-    <div><strong>{{ $summary['sales']->paid }}</strong>Opłacone zamówienia</div>
+    <div><strong>{{ $summary['sales']->paid }}</strong>Rozliczone zamówienia</div>
     <div><strong>{{ $summary['failed'] }}</strong>Zamknięte bez wpłaty</div>
     <div><strong>{{ $money::zl((int) $summary['refunds']) }}</strong>Potwierdzone zwroty</div>
     <div><strong>{{ $money::zl($summary['average']) }}</strong>Średnie zamówienie</div>
