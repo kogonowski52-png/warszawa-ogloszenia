@@ -32,10 +32,11 @@ final class AdCampaigns
     public static function create(User $actor, int $advertiser, string $name, bool $house = false): string
     {
         $id = (string) Str::ulid();
-        DB::table('ad_campaigns')->insert(['public_id' => $id, 'advertiser_id' => $advertiser, 'created_by' => $actor->id,
+        $campaign = DB::table('ad_campaigns')->insertGetId(['public_id' => $id, 'advertiser_id' => $advertiser, 'created_by' => $actor->id,
             'name' => $name, 'model' => $house ? 'house' : 'time', 'sale_mode' => 'rotation', 'starts_at' => now(),
             'ends_at' => now()->addDay(), 'devices' => Finance::json(Ads::DEVICES), 'targeting' => '{}', 'schedule' => '{}',
             'created_at' => now(), 'updated_at' => now()]);
+        Ads::audit('campaign.created', $campaign, $actor->id);
 
         return $id;
     }

@@ -12,3 +12,5 @@
 | Responsive | do 970 px szerokości, proporcje 2:1–5:1 | 180 kB |
 
 Administrator może edytować etykietę, limit bajtów i dostępność. Sztywne formaty wymagają proporcji i odpowiednich wymiarów ze źródła. Widoki skalują materiał z zachowaniem proporcji. CSS ukrywa niedopasowane duże miejsca przy wąskim oknie. [Przetwarzanie materiałów](AD_CREATIVES.md)
+
+Admin może dodać statyczny format z własnym kodem custom-, wymiarami i limitem pliku oraz podłączyć go do istniejącej powierzchni.

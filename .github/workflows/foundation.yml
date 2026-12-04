@@ -79,6 +79,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Zachowaj osobny plik SQL aktualizacji
+        if: always() && hashFiles('test-results-stage12/upgrade-11-to-12.sql') != ''
         uses: actions/upload-artifact@v6
         with:
           name: aktualizacja-etap-11-do-12
@@ -86,6 +87,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Zachowaj galerię z przeglądarki
+        if: always() && hashFiles('test-results-stage12/advertising-gallery/index.html') != ''
         uses: actions/upload-artifact@v6
         with:
           name: galeria-etap-12

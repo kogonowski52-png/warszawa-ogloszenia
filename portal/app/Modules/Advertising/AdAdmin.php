@@ -22,12 +22,13 @@ final class AdAdmin
         'cennik' => ['Produkty i ceny', 'prices'],
         'rezerwacje' => ['Kalendarz i rezerwacje', 'inventory'],
         'ruch' => ['Nieważny ruch i audyt', 'reports'],
+        'artykuly' => ['Artykuły sponsorowane', 'moderate'],
     ];
 
     public const ACTIONS = [
         'settings' => 'inventory', 'sales' => 'prices', 'placement' => 'inventory', 'format' => 'inventory',
         'blackout' => 'inventory', 'reschedule' => 'inventory', 'price' => 'prices', 'creative' => 'moderate', 'campaign' => 'moderate',
-        'house' => 'moderate', 'rebuild' => 'reports', 'correct' => 'reports',
+        'house' => 'moderate', 'sponsored' => 'moderate', 'rebuild' => 'reports', 'correct' => 'reports',
     ];
 
     public function index(?string $tab = null): View|RedirectResponse
@@ -51,6 +52,8 @@ final class AdAdmin
             'rezerwacje' => DB::table('ad_bookings as b')->join('ad_campaigns as c', 'c.id', '=', 'b.campaign_id')
                 ->leftJoin('finance_orders as o', 'b.order_id', '=', 'o.id')->orderByDesc('b.id')
                 ->simplePaginate(20, ['b.*', 'c.name', 'c.public_id', 'o.public_id as order_public_id', 'o.status as order_status']),
+            'artykuly' => DB::table('ad_sponsored_briefs as b')->join('ad_advertisers as a', 'a.id', '=', 'b.advertiser_id')
+                ->orderByDesc('b.id')->simplePaginate(15, ['b.*', 'a.public_name']),
             'ruch' => DB::table('ad_audit')->orderByDesc('id')->simplePaginate(25),
             default => null,
         };
@@ -60,10 +63,11 @@ final class AdAdmin
         $blackouts = $tab === 'rezerwacje' ? DB::table('ad_blackouts')->where('ends_at', '>', now())->orderBy('starts_at')->limit(30)->get() : collect();
         $events = $tab === 'ruch' ? DB::table('ad_events')->whereIn('kind', ['invalid', 'click_invalid', 'adjustment'])->orderByDesc('id')->limit(20)
             ->get(['id', 'campaign_id', 'kind', 'reason', 'created_at']) : collect();
+        $advertisers = $tab === 'artykuly' ? DB::table('ad_advertisers')->orderByDesc('id')->limit(50)->get(['id', 'public_name']) : collect();
         $reasons = $tab === 'ruch' ? DB::table('ad_events')->where('day', now('Europe/Warsaw')->toDateString())->whereIn('kind', ['invalid', 'click_invalid'])
             ->groupBy('reason')->selectRaw('reason, COUNT(*) AS quantity')->get() : collect();
 
-        return view('ads.admin', compact('tab', 'tabs', 'placements', 'formats', 'settings', 'rows', 'creatives', 'taxes', 'blackouts', 'events', 'reasons'));
+        return view('ads.admin', compact('tab', 'tabs', 'placements', 'formats', 'settings', 'rows', 'creatives', 'taxes', 'blackouts', 'events', 'reasons', 'advertisers'));
     }
 
     public function mutate(Request $request, string $action): RedirectResponse
@@ -92,6 +96,7 @@ final class AdAdmin
                 'campaign' => $this->campaign($request),
                 'correct' => AdEvents::correct((int) $request->validate(['event' => 'required|integer|min:1'])['event'], $actor->id, $reason),
                 'rebuild' => AdReports::startRebuild(),
+                'sponsored' => SponsoredBriefs::change($request, $actor, $reason),
                 default => abort(404),
             };
             Ads::audit('admin.'.$action, is_int($campaign) ? $campaign : null, $actor->id,
@@ -101,9 +106,9 @@ final class AdAdmin
         return back()->with('status', 'Zapisano zmianę i wpis w audycie.');
     }
 
-    public function media(string $creative): BinaryFileResponse
+    public function media(Request $request, string $creative): BinaryFileResponse
     {
-        return AdMedia::response(DB::table('ad_creatives')->where('public_id', $creative)->firstOrFail(), false);
+        return AdMedia::response(DB::table('ad_creatives')->where('public_id', $creative)->firstOrFail(), false, $request->query('variant'));
     }
 
     public function report(Request $request): View|StreamedResponse
@@ -113,7 +118,8 @@ final class AdAdmin
 
     private function settings(Request $request, string $action): void
     {
-        $rules = $action === 'settings' ? ['enabled' => 'required|boolean', 'hold_minutes' => 'required|integer|between:5,45']
+        $rules = $action === 'settings' ? ['enabled' => 'required|boolean', 'hold_minutes' => 'required|integer|between:5,45',
+            'content_policy' => 'sometimes|required|string|max:1600', 'terms_version' => 'sometimes|required|string|max:24']
             : ['sales_enabled' => 'required|boolean'];
         DB::table('ad_settings')->where('id', 1)->update($request->validate($rules));
     }
@@ -122,7 +128,7 @@ final class AdAdmin
     {
         $fields = $request->validate(['id' => 'required|integer|exists:ad_placements,id', 'label' => 'required|string|max:100',
             'enabled' => 'required|boolean', 'bookable' => 'required|boolean', 'fallback_enabled' => 'required|boolean',
-            'capacity' => 'required|integer|between:1,12', 'formats' => 'required|array|min:1|max:8', 'formats.*' => 'distinct|exists:ad_formats,code',
+            'capacity' => 'required|integer|between:1,12', 'formats' => 'required|array|min:1|max:24', 'formats.*' => 'distinct|exists:ad_formats,code',
             'devices' => 'required|array|min:1|max:3', 'devices.*' => ['distinct', Rule::in(Ads::DEVICES)]]);
         $query = DB::table('ad_placements')->where('id', $fields['id']);
         $placement = (clone $query)->lockForUpdate()->firstOrFail();
@@ -141,9 +147,17 @@ final class AdAdmin
 
     private function format(Request $request): void
     {
-        $fields = $request->validate(['id' => 'required|string|exists:ad_formats,code', 'label' => 'required|string|max:60',
-            'enabled' => 'required|boolean', 'max_bytes' => 'required|integer|between:30000,250000']);
-        DB::table('ad_formats')->where('code', $fields['id'])->update(array_diff_key($fields, ['id' => true]));
+        $fields = $request->validate(['id' => 'nullable|string|exists:ad_formats,code',
+            'code' => ['required_without:id', 'nullable', 'regex:/\Acustom-[a-z0-9-]{2,17}\z/D', 'unique:ad_formats,code'],
+            'width' => 'required_without:id|integer|between:100,1200', 'height' => 'required_without:id|integer|between:50,900',
+            'label' => 'required|string|max:60', 'enabled' => 'required|boolean', 'max_bytes' => 'required|integer|between:30000,250000']);
+        $metadata = array_intersect_key($fields, array_flip(['label', 'enabled', 'max_bytes']));
+        if (isset($fields['id'])) {
+            DB::table('ad_formats')->where('code', $fields['id'])->update($metadata);
+
+            return;
+        }
+        DB::table('ad_formats')->insert($metadata + ['code' => $fields['code'], 'width' => $fields['width'], 'height' => $fields['height']]);
     }
 
     private function blackout(Request $request, string $reason): void

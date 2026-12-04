@@ -9,4 +9,6 @@ Etap 12 dodaje bezpośrednią sprzedaż banerów, kampanie rotacyjne i wyłączn
 - [Wyświetlenia](AD_IMPRESSIONS.md) · [kliknięcia](AD_CLICKS.md) · [nieważny ruch](AD_INVALID_TRAFFIC.md) · [raporty](AD_REPORTING.md)
 - [Prywatność](AD_PRIVACY.md) · [finanse](AD_BILLING.md) · [aktualizacja](UPGRADE_STAGE_11_TO_12.md) · [audyt](AUDYT_ETAPU_12.md)
 
-Domyślna konfiguracja zawiera osiem formatów i 22 wpisy inwentarza, w tym 20 miejsc w publicznych widokach i dwa wyłączone wpisy CMS. Emisję otwiera jednocześnie flaga środowiskowa PORTAL_ADVERTISING i przełącznik bazy ad_settings.enabled. Sprzedaż wymaga odpowiedniej flagi i trybu SANDBOX lub AUTOMATED_TEST. Stan początkowy sprzedaży, emisji, płatności i integracji reklam zewnętrznych jest wyłączony. [AZ.pl](HOSTING_AZ_PL.md) [Warunki produkcji](PRODUCTION_PAYMENT_CHECKLIST.md)
+Domyślna konfiguracja zawiera osiem formatów i 29 wpisów inwentarza, w tym 25 miejsc w publicznych widokach i cztery wyłączone wpisy CMS. Emisję otwiera jednocześnie flaga środowiskowa PORTAL_ADVERTISING i przełącznik bazy ad_settings.enabled. Sprzedaż wymaga odpowiedniej flagi i trybu SANDBOX lub AUTOMATED_TEST. Stan początkowy sprzedaży, emisji, płatności i integracji reklam zewnętrznych jest wyłączony. [AZ.pl](HOSTING_AZ_PL.md) [Warunki produkcji](PRODUCTION_PAYMENT_CHECKLIST.md)
+
+Panel moderacji zawiera briefy artykułów sponsorowanych, decyzje redakcji, przypisanie materiału i planowany termin. Produkt pozostaje w szkicu do integracji CMS.

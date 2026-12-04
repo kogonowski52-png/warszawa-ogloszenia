@@ -4,6 +4,7 @@ CREATE TABLE ad_settings (
     sales_enabled boolean NOT NULL DEFAULT false,
     hold_minutes tinyint unsigned NOT NULL DEFAULT 15,
     terms_version varchar(24) NOT NULL,
+    content_policy varchar(1600) NOT NULL DEFAULT 'Odrzucaj oszustwa, phishing, podszywanie się, nielegalne produkty oraz wprowadzające w błąd deklaracje. W razie wątpliwości poproś o dokumenty lub poprawkę.',
     CHECK (id = 1 AND hold_minutes BETWEEN 5 AND 45)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -81,10 +82,15 @@ CREATE TABLE ad_campaigns (
     weight tinyint unsigned NOT NULL DEFAULT 1,
     revision int unsigned NOT NULL DEFAULT 1,
     wizard_step tinyint unsigned NOT NULL DEFAULT 1,
+    started_notice_at datetime NULL,
+    ending_notice_at datetime NULL,
+    finished_notice_at datetime NULL,
     updated_at datetime NOT NULL,
     created_at datetime NOT NULL,
     INDEX ad_campaign_owner (advertiser_id, id),
     INDEX ad_campaign_delivery (state, ends_at, starts_at),
+    INDEX ad_campaign_start_notice (state,started_notice_at,starts_at,id),
+    INDEX ad_campaign_end_notice (state,finished_notice_at,ends_at,id),
     FOREIGN KEY (advertiser_id) REFERENCES ad_advertisers(id),
     FOREIGN KEY (created_by) REFERENCES users(id),
     CHECK (starts_at < ends_at AND weight BETWEEN 1 AND 20)
@@ -117,6 +123,8 @@ CREATE TABLE ad_creatives (
     height smallint unsigned NULL,
     bytes int unsigned NULL,
     sha256 char(64) CHARACTER SET ascii NULL,
+    logo_key varchar(64) CHARACTER SET ascii COLLATE ascii_bin NULL UNIQUE,
+    logo_sha256 char(64) CHARACTER SET ascii NULL,
     created_at datetime NOT NULL,
     INDEX ad_creative_owner (advertiser_id,id),
     FOREIGN KEY (advertiser_id) REFERENCES ad_advertisers(id),
@@ -286,4 +294,27 @@ CREATE TABLE mon_finance_work_items (
     net bigint unsigned NOT NULL,
     tax bigint unsigned NOT NULL,
     PRIMARY KEY (mode,sku,tax_code,tax_basis_points)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE ad_sponsored_briefs (
+    id bigint unsigned AUTO_INCREMENT PRIMARY KEY,
+    public_id char(26) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+    advertiser_id bigint unsigned NOT NULL,
+    product_id bigint unsigned NOT NULL,
+    order_id bigint unsigned NULL UNIQUE,
+    creative_id bigint unsigned NULL,
+    editor_id bigint unsigned NULL,
+    subject varchar(140) NOT NULL,
+    instructions varchar(1800) NOT NULL,
+    state enum('draft','commissioned','review','approved','rejected') NOT NULL,
+    planned_at datetime NULL,
+    decided_at datetime NULL,
+    created_at datetime NOT NULL,
+    updated_at datetime NOT NULL,
+    INDEX ad_brief_queue (state,id),
+    FOREIGN KEY (advertiser_id) REFERENCES ad_advertisers(id),
+    FOREIGN KEY (product_id) REFERENCES finance_products(id),
+    FOREIGN KEY (order_id) REFERENCES finance_orders(id),
+    FOREIGN KEY (creative_id) REFERENCES ad_creatives(id),
+    FOREIGN KEY (editor_id) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

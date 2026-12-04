@@ -14,7 +14,7 @@ use Throwable;
 final class AdMedia
 {
     /** @param array<string,mixed> $input */
-    public static function upload(stdClass $campaign, User $actor, array $input, ?UploadedFile $file): string
+    public static function upload(stdClass $campaign, User $actor, array $input, ?UploadedFile $file, ?UploadedFile $logo = null): string
     {
         $format = DB::table('ad_formats')->where(['code' => $input['format'], 'enabled' => true])->first();
         if (! $format) {
@@ -25,13 +25,21 @@ final class AdMedia
         if (! self::safeUrl($input['destination'])) {
             Ads::fail('Podaj pełny adres HTTPS publicznej witryny.', 'destination');
         }
+        if ($logo !== null && $format->code !== 'native') {
+            Ads::fail('Osobne logo jest dostępne w reklamie natywnej.', 'logo');
+        }
         if ($file === null && $format->code !== 'native') {
             Ads::fail('Dodaj statyczny plik JPG, PNG lub WebP.', 'image');
         }
         abort_if(in_array($campaign->state, ['ended', 'blocked'], true), 409);
-        $storage = $file ? self::render($file, $format) : [];
+        $storage = [];
         $publicId = (string) Str::ulid();
         try {
+            $storage = $file ? self::render($file, $format) : [];
+            if ($logo !== null) {
+                $icon = self::render($logo, (object) ['code' => 'native', 'width' => 160, 'height' => 160, 'max_bytes' => 36000]);
+                $storage += ['logo_key' => $icon['storage_key'], 'logo_sha256' => $icon['sha256']];
+            }
             DB::transaction(function () use ($campaign, $actor, $input, $format, $previous, $publicId, $storage): void {
                 $current = DB::table('ad_campaigns')->where('id', $campaign->id)->lockForUpdate()->firstOrFail();
                 abort_if(in_array($current->state, ['ended', 'blocked'], true), 409);
@@ -46,8 +54,8 @@ final class AdMedia
                 Ads::audit('creative.submitted', $campaign->id, $actor->id, ['creative' => $id, 'previous' => $previous?->id]);
             }, 3);
         } catch (Throwable $error) {
-            if (isset($storage['storage_key'])) {
-                @unlink(self::path($storage['storage_key']));
+            foreach (array_intersect_key($storage, ['storage_key' => true, 'logo_key' => true]) as $key) {
+                @unlink(self::path($key));
             }
             throw $error;
         }
@@ -158,10 +166,15 @@ final class AdMedia
         return $media;
     }
 
-    public static function response(stdClass $creative, bool $public): BinaryFileResponse
+    public static function response(stdClass $creative, bool $public, mixed $variant = null): BinaryFileResponse
     {
-        abort_unless(is_string($creative->storage_key) && preg_match('/\A[0-9a-f]{48}\.webp\z/D', $creative->storage_key), 404);
-        $path = self::path($creative->storage_key);
+        $key = match ($variant) {
+            null, 'image' => $creative->storage_key,
+            'logo' => $creative->logo_key,
+            default => null,
+        };
+        abort_unless(is_string($key) && preg_match('/\A[0-9a-f]{48}\.webp\z/D', $key), 404);
+        $path = self::path($key);
         abort_unless(is_file($path), 404);
 
         return response()->file($path, ['Content-Type' => 'image/webp', 'X-Content-Type-Options' => 'nosniff',

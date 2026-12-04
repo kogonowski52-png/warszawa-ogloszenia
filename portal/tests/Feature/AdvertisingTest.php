@@ -98,7 +98,7 @@ final class AdvertisingTest extends TestCase
 
     public function test_inventory_offer_defaults_and_private_paths(): void
     {
-        $this->assertDatabaseCount('ad_formats', 8)->assertDatabaseCount('ad_placements', 22)->assertDatabaseCount('ad_events', 0);
+        $this->assertDatabaseCount('ad_formats', 8)->assertDatabaseCount('ad_placements', 29)->assertDatabaseCount('ad_events', 0);
         $this->assertDatabaseHas('ad_placements', ['code' => 'cms-article-inline', 'enabled' => 0, 'bookable' => 0]);
         $this->get(route('ads.offer'))->assertOk()->assertSee('Reklama w Warszawa Usługi')->assertDontSee('adsbygoogle');
         $this->get(route('home'))->assertOk()->assertDontSee('data-placement=', false);
@@ -263,6 +263,54 @@ final class AdvertisingTest extends TestCase
         self::assertArrayHasKey('home-local', app(AdDelivery::class)->batch($this->browser(), ['home-local']));
         DB::transaction(fn () => AdBookings::releaseOrder($order->id, 'refunded'));
         self::assertSame([], app(AdDelivery::class)->batch($this->browser(), ['home-local']));
+    }
+
+    public function test_campaign_notices_use_independent_user_preferences(): void
+    {
+        $owner = $this->account();
+        $row = $this->campaign($owner);
+        $this->assertDatabaseHas('notifications', ['user_id' => $owner->id, 'type' => 'ad.campaign',
+            'reference' => $row->public_id, 'mail_due_at' => null]);
+        DB::table('notification_preferences')->insert(['user_id' => $owner->id, 'topic' => 'advertising', 'in_app' => false, 'email' => 'off']);
+        $second = AdCampaigns::create($owner, $row->advertiser_id, 'Szkic przy wstrzymanych powiadomieniach');
+        $this->assertDatabaseMissing('notifications', ['user_id' => $owner->id, 'type' => 'ad.campaign', 'reference' => $second]);
+    }
+
+    public function test_sponsored_brief_is_reviewed_with_its_product_still_inactive(): void
+    {
+        $admin = $this->account('administrator');
+        $row = $this->campaign($this->account());
+        $this->sign($admin)->post(route('admin.ads.mutate', 'sponsored'), [
+            'advertiser' => $row->advertiser_id, 'subject' => 'Budowa ogrodzenia', 'instructions' => 'Przygotuj rozmowę z wykonawcą.',
+            'reason' => 'Pierwszy brief do przygotowania',
+        ])->assertRedirect();
+        $brief = DB::table('ad_sponsored_briefs')->firstOrFail();
+        $this->post(route('admin.ads.mutate', 'sponsored'), [
+            'id' => $brief->public_id, 'state' => 'commissioned', 'editor' => $admin->public_id, 'reason' => 'Przydzielono redaktora',
+        ])->assertRedirect();
+        $this->post(route('admin.ads.mutate', 'sponsored'), [
+            'id' => $brief->public_id, 'state' => 'review', 'reason' => 'Brief gotowy do oceny',
+        ])->assertRedirect();
+        $this->post(route('admin.ads.mutate', 'sponsored'), [
+            'id' => $brief->public_id, 'state' => 'approved', 'reason' => 'Zatwierdzono brief',
+            'planned_at' => now('Europe/Warsaw')->addDays(3)->format('Y-m-d\\TH:i'),
+        ])->assertRedirect();
+        $this->assertDatabaseHas('ad_sponsored_briefs', ['id' => $brief->id, 'state' => 'approved', 'order_id' => null]);
+        $this->assertDatabaseHas('finance_products', ['id' => $brief->product_id, 'state' => 'draft']);
+    }
+
+    public function test_native_logo_is_a_private_versioned_raster_until_approval(): void
+    {
+        $owner = $this->account();
+        $row = $this->campaign($owner, [], 'home-local', false);
+        $id = AdMedia::upload($row, $owner, ['title' => 'Próba logo', 'format' => 'native', 'device' => 'all',
+            'cta' => 'Sprawdź', 'destination' => 'https://example.com/logo'], null, UploadedFile::fake()->image('logo.png', 160, 160));
+        $this->sign($owner)->get(route('ads.media', [$id, 'variant' => 'logo']))->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->sign($this->account())->get(route('ads.media', [$id, 'variant' => 'logo']))->assertNotFound();
+        self::assertSame([], app(AdDelivery::class)->batch($this->browser(), ['home-local']));
+        DB::table('ad_creatives')->where('public_id', $id)->update(['state' => 'approved']);
+        $delivery = app(AdDelivery::class)->batch($this->browser('Mozilla/5.0 Chrome/141.0'), ['home-local'])['home-local'];
+        $this->get($delivery['logo'])->assertOk()->assertHeader('Content-Type', 'image/webp');
     }
 
     public function test_warsaw_day_on_dst_and_destination_rules(): void

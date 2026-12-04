@@ -86,6 +86,7 @@ final class AdReports
     public function tick(int $deadline): void
     {
         AdBookings::expire();
+        AdNotices::tick(min($deadline, hrtime(true) + 350_000_000));
         $state = DB::table('ad_rollup_state')->where('id', 1)->firstOrFail();
         DB::table('ad_daily')->where('generation', '<', $state->generation)->limit(400)->delete();
         DB::table('ad_events')->where('retained', true)->where('day', '<', now('Europe/Warsaw')->subDays(7)->toDateString())
@@ -118,27 +119,27 @@ final class AdReports
     }
 
     /** @return array<string,int|float|null> */
-    public static function totals(Builder $query): array
+    public static function totals(Builder $query, bool $metrics = true): array
     {
         $totals = (array) $query->selectRaw(implode(',', array_map(fn (string $key): string => "COALESCE(SUM($key),0) AS $key", self::SUMS)))->firstOrFail();
         $totals = array_map('intval', $totals);
 
-        return $totals + self::metrics($totals);
+        return $totals + self::metrics($totals, $metrics);
     }
 
     /** @param array<string,mixed> $totals
      * @return array<string,int|float|null>
      */
-    public static function metrics(array $totals): array
+    public static function metrics(array $totals, bool $cost = true): array
     {
         return ['raw_clicks' => (int) $totals['clicks'] + (int) $totals['rejected_clicks'], 'ctr' => $totals['units'] > 0 ? round($totals['clicks'] / $totals['units'] * 100, 4) : null,
-            'ecpm' => $totals['units'] > 0 && $totals['cost_milli_grosze'] > 0 ? round($totals['cost_milli_grosze'] / $totals['units'] / 100, 4) : null,
-            'ecpc' => $totals['clicks'] > 0 && $totals['cost_milli_grosze'] > 0 ? round($totals['cost_milli_grosze'] / $totals['clicks'] / 100000, 4) : null];
+            'ecpm' => $cost && $totals['units'] > 0 && $totals['cost_milli_grosze'] > 0 ? round($totals['cost_milli_grosze'] / $totals['units'] / 100, 4) : null,
+            'ecpc' => $cost && $totals['clicks'] > 0 && $totals['cost_milli_grosze'] > 0 ? round($totals['cost_milli_grosze'] / $totals['clicks'] / 100000, 4) : null];
     }
 
-    public static function csv(Builder $query): StreamedResponse
+    public static function csv(Builder $query, bool $metrics = true): StreamedResponse
     {
-        return response()->streamDownload(function () use ($query): void {
+        return response()->streamDownload(function () use ($query, $metrics): void {
             $file = fopen('php://output', 'wb');
             if ($file === false) {
                 return;
@@ -147,7 +148,7 @@ final class AdReports
             foreach ($query->orderBy('day')->orderBy('campaign_id')->limit(25000)->cursor() as $row) {
                 $data = (array) $row;
                 $fields = array_map(fn (string $field) => $data[$field], [...self::DIMENSIONS, ...self::SUMS]);
-                fputcsv($file, [...$fields, ...self::metrics($data)], escape: '');
+                fputcsv($file, [...$fields, ...self::metrics($data, $metrics)], escape: '');
             }
             fclose($file);
         }, 'statystyki-reklam.csv', ['Cache-Control' => 'private, no-store', 'Content-Type' => 'text/csv; charset=UTF-8']);

@@ -16,7 +16,7 @@ let campaign;
 let order;
 
 test.describe.configure({ mode: 'serial', timeout: 100_000 });
-test.use({ locale: 'pl-PL' });
+test.use({ locale: 'pl-PL', actionTimeout: 15000 });
 test.beforeAll(async () => {
     if (!process.env.STAGE12_TARGETS) return;
     actors = JSON.parse(await readFile(process.env.STAGE12_SESSIONS ?? process.env.STAGE10_SESSIONS, 'utf8'));
@@ -51,7 +51,7 @@ async function shot(page, name, size = desktop, axe = true) {
         const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
     }
-    await page.screenshot({ path: join(folder, name), fullPage: true, animations: 'disabled', timeout: 15_000 });
+    await page.screenshot({ path: join(folder, name), fullPage: true, animations: 'disabled', scale: 'css', timeout: 15_000 });
 }
 async function pay(page, id) {
     const { stdout } = await docker('php', '/tmp/finance-fixture.php', 'state', id);
@@ -295,9 +295,11 @@ test('@advertising wygaśnięcie przed CRON i prywatne zasoby kampanii', async (
     await fixture('expire', targets.local);
     await page.reload();
     await expect(await inSlot(page, 'home-local')).toHaveCount(0);
+    const mediaId = (await fixture('state', campaign)).media;
+    expect(mediaId).toMatch(/^[0-9A-Z]{26}$/);
+    const media = 'konto/reklamy/material/' + mediaId;
     await actor(page, 'buyer');
-    await page.goto('konto/reklamy/' + campaign + '/krok/8');
-    const media = await page.locator('.ads-preview-card img').first().getAttribute('src');
+    expect((await page.request.get(media, { maxRedirects: 0 })).status()).toBe(200);
     await actor(page, 'other');
     for (const path of ['konto/reklamy/' + campaign, 'konto/reklamy/' + campaign + '/raport', media, 'konto/zakupy/' + order]) {
         expect((await page.request.get(path, { maxRedirects: 0 })).status()).toBe(404);
@@ -326,6 +328,13 @@ test('@advertising wyłącznik globalny, raporty i panel finansowy', async ({ pa
     await shot(page, '20-raport-administratora-1440.png');
     await page.goto('admin/finanse');
     await shot(page, '21-panel-finansowy-1440.png');
+    await page.goto('admin/reklamy/sprzedaz?mode=AUTOMATED_TEST');
+    await expect(page.getByRole('heading', { name: 'Sprzedaż reklam' })).toBeVisible();
+    await expect(page.getByText('Przyjęte brutto')).toBeVisible();
+    await shot(page, '26-sprzedaz-reklam-1440.png');
+    await page.goto('admin/reklamy/artykuly');
+    await expect(page.getByRole('heading', { name: 'Briefy artykułów sponsorowanych' })).toBeVisible();
+    await shot(page, '27-briefy-sponsorowane-1440.png');
     await actor(page, 'buyer');
     await page.goto('konto/reklamy');
     await shot(page, '22-panel-reklamodawcy-1440.png');

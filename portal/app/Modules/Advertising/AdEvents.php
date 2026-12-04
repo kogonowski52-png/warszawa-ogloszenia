@@ -44,7 +44,7 @@ final class AdEvents
         $media = $ticket ? AdDelivery::creative($ticket) : null;
         abort_unless($media !== null, 404);
 
-        return AdMedia::response($media, true);
+        return AdMedia::response($media, true, $request->query('variant'));
     }
 
     /** @param array<string,mixed> $ticket */
@@ -102,6 +102,10 @@ final class AdEvents
             if ($unit) {
                 $campaign->update(['used_units' => $row->used_units + 1, 'spent_milli_grosze' => $row->spent_milli_grosze + $cost,
                     'daily_key' => $event['day'], 'daily_used' => ($row->daily_key === $event['day'] ? $row->daily_used : 0) + 1]);
+                if (($row->units && $row->used_units + 1 >= $row->units)
+                    || ($cost && $row->spent_milli_grosze + 2 * $cost > $row->budget_grosze * 1000)) {
+                    AdNotices::record($row->id, 'depleted', 'Wykorzystano limit emisji kampanii');
+                }
             }
 
             return true;

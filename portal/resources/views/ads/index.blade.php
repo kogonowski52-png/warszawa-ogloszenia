@@ -6,7 +6,10 @@
         <div class="ads-metrics">
             <div class="panel"><span>Zatwierdzone z rezerwacją lub własne</span><strong>{{ $active }}</strong></div>
             <div class="panel"><span>W moderacji lub do poprawy</span><strong>{{ $pending }}</strong></div>
-            <div class="panel"><span>Profile reklamodawcy</span><strong>{{ $advertisers->count() }}</strong></div>
+            <div class="panel"><span>Kwalifikowane wyświetlenia</span><strong>{{ number_format($budget->units, 0, ',', ' ') }}</strong></div>
+            <div class="panel"><span>Budżet CPM w kampaniach</span><strong>{{ \App\Modules\Finance\Finance::zl((int) $budget->planned) }}</strong></div>
+            <div class="panel"><span>Wykorzystany budżet CPM</span><strong>{{ number_format($budget->spent / 100000, 2, ',', ' ') }} zł</strong></div>
+            <div class="panel"><span>Pozostałe jednostki pakietów</span><strong>{{ number_format($budget->remaining_packs, 0, ',', ' ') }}</strong></div>
         </div>
         <nav class="mon-tabs" aria-label="Kampanie reklamowe">
             @foreach([''=>'Wszystkie','active'=>'Aktualne','scheduled'=>'Zaplanowane','pending'=>'Oczekujące','ended'=>'Zakończone'] as $value=>$label)

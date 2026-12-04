@@ -4,8 +4,8 @@
 
 | Obszar | Implementacja |
 | --- | --- |
-| Inwentarz | 20 miejsc w widokach publicznych, dwa wyłączone kontrakty CMS, osiem formatów i przełączniki administracyjne |
-| Kampanie | Szkice, autosave z rewizją, podgląd, prywatne WebP, odrębne akceptacje kampanii i wersji |
+| Inwentarz | 25 miejsc w widokach publicznych, cztery wyłączone kontrakty CMS, osiem formatów i przełączniki administracyjne |
+| Kampanie | Szkice, autosave z rewizją, podgląd, prywatne WebP i logo, odrębne akceptacje kampanii i wersji, operacyjne powiadomienia |
 | Sprzedaż | Czas, pakiet, CPM, wyłączność i rotacja z istniejącym systemem zamówień |
 | Pojemność | Transakcje MySQL, blokady powierzchni w stałej kolejności, ograniczony TTL, obsługa późnej płatności |
 | Emisja | Kontekst i wykluczenia, urządzenie, czas warszawski, limity dzienne i łączne, waga, uzupełnienie kampanią własną |
@@ -16,9 +16,9 @@
 
 | Weryfikacja | Wynik lokalny |
 | --- | --- |
-| PHPUnit na PHP 8.4.28 i MySQL 8.4.13 | 98 testów i 1435 asercji w pełnym przebiegu. Dwie wcześniejsze próby zdjęć osobno przy limicie produkcyjnym 128 MiB przeszły z 47 asercjami. |
+| PHPUnit na PHP 8.4.28 i MySQL 8.4.13 | 101 testów i 1452 asercji w pełnym przebiegu. Dwie wcześniejsze próby zdjęć osobno przy limicie produkcyjnym 128 MiB przeszły z 47 asercjami. |
 | Playwright w Apache pod /ogloszenia/ | 11 scenariuszy. Weryfikacja obejmuje zakup, moderację, spóźnioną płatność, zgodę na nowy termin, kontekst ogrodzeń i Mokotowa, widok mobilny, własność, wygaśnięcie, deduplikację i przełącznik z aktywnym cache. |
-| Dostępność i galeria | 25 pełnych zrzutów z Chromium przy szerokościach 320, 390, 768, 1440 i 1920 px. Sprawdzono szerokość dokumentu i reguły axe dla WCAG 2 A/AA oraz 2.1 A/AA. |
+| Dostępność i galeria | 27 pełnych zrzutów z Chromium przy szerokościach 320, 390, 768, 1440 i 1920 px. Sprawdzono szerokość dokumentu i reguły axe dla WCAG 2 A/AA oraz 2.1 A/AA. |
 | Migracja MySQL 8.4 | Lokalna próba aktualizacji od Etapu 04 do Etapu 12 zachowała wcześniejsze dane, historyczny zakup, fakturę, korektę, sesję i generację 1 raportów. |
 | Próby równoległe | Sześć par posiadaczy dwóch kampanii otrzymało po jednej rezerwacji wyłącznej na parę. Trzy równoległe zgłoszenia ostatniego wyświetlenia pozostawiły jedną jednostkę. |
 | Narzędzia | Vite zbudował zasoby, PHPStan i Pint sprawdzono w tej samej wersji PHP. Status poszczególnych przebiegów GitHub jest w szkicu PR. |

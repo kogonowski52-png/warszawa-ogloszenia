@@ -96,6 +96,7 @@
                         <label>Tekst przycisku<input name="cta" maxlength="36" value="{{ old('cta','Sprawdź ofertę') }}" required></label>
                         <label>Adres docelowy HTTPS<input type="url" name="destination" maxlength="2048" placeholder="https://" value="{{ old('destination') }}" required></label>
                     </div>
+                    <label>Osobne logo reklamy natywnej<input type="file" name="logo" accept="image/jpeg,image/png,image/webp"></label>
                     <label>Opis reklamy natywnej<textarea name="description" rows="2" maxlength="180">{{ old('description') }}</textarea></label>
                     <details class="ads-details ads-generator" data-ad-generator hidden>
                         <summary>Przygotuj baner w przeglądarce</summary>
@@ -135,7 +136,9 @@
                         @forelse($assets as $media)
                             <article class="ads-preview-card" data-ad-preview-device="{{ $media->device }}"><div class="ad-disclosure"><span class="ad-label">Podgląd reklamy</span><strong>{{ $advertiser->public_name }}</strong></div>
                                 @if($media->storage_key)<img src="{{ route('ads.media',$media->public_id) }}" width="{{ $media->width }}" height="{{ $media->height }}" alt="{{ $media->alt }}">@endif
-                                @if($media->format === 'native')<div class="ad-native-copy"><strong>{{ $media->title }}</strong><span>{{ $media->description }}</span><span class="ad-cta">{{ $media->cta }}</span></div>@endif
+                                @if($media->format === 'native')<div class="ad-native-copy">
+                                    @if($media->logo_key)<img class="ad-native-logo" src="{{ route('ads.media',[$media->public_id,'variant'=>'logo']) }}" width="48" height="48" alt="">@endif
+                                    <strong>{{ $media->title }}</strong><span>{{ $media->description }}</span><span class="ad-cta">{{ $media->cta }}</span></div>@endif
                             </article>
                         @empty<p>Dodaj materiały w kroku szóstym.</p>@endforelse
                     </div>

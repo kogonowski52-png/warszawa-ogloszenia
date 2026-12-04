@@ -759,7 +759,7 @@ th { background: var(--soft); text-align: left; }
 .ad-format-mobile { max-width: 344px; }
 .ad-format-leaderboard { max-width: 752px; }
 .ad-format-native .ad-material { display: flex; align-items: center; background: #fff; }
-.ad-format-native img { width: min(32%, 160px); object-fit: cover; margin: 0; }
+.ad-format-native .ad-material > img { width: min(32%, 160px); object-fit: cover; margin: 0; }
 .ad-native-copy { display: grid; padding: .85rem; gap: .3rem; min-width: 0; overflow-wrap: anywhere; }
 .ad-native-copy strong { font-size: 1.04rem; }
 .ad-cta { color: #164b78; font-weight: 750; }
@@ -850,7 +850,8 @@ th { background: var(--soft); text-align: left; }
 
 @media (max-width: 991px) {
     .ad-home-pair:has(> .ad-slot) { display: block; }
-    .ad-slot[data-placement="home-side"], .ad-slot[data-placement="listing-search-side"], .ad-format-billboard { display: none; }
+    .ad-slot[data-placement="home-side"], .ad-slot[data-placement="listing-search-side"], .ad-slot[data-placement="catalog-category-side"],
+    .ad-slot[data-placement="listing-detail-side"], .ad-format-billboard { display: none; }
 }
 @media (max-width: 620px) {
     .ad-format-leaderboard, .ad-format-half-page, .ad-format-large-rectangle { display: none; }
@@ -867,3 +868,19 @@ th { background: var(--soft); text-align: left; }
 .ads-generator button { margin-top: .75rem; }
 .ads-generator canvas { display: block; max-width: 100%; height: auto; margin: .55rem auto 0; border-radius: .4rem; }
 .ads-generator[hidden], .ads-generator canvas[hidden] { display: none; }
+
+.ads-series { display: grid; gap: .45rem; }
+.ads-series > div { display: grid; grid-template-columns: minmax(5.5rem,auto) minmax(2rem,1fr) minmax(6rem,auto); gap: .5rem; align-items: center; font-size: .79rem; }
+.ads-series meter { width: 100%; }
+.ads-series time { color: #233e59; font-weight: 700; }
+
+.ad-material img.ad-native-logo, .ads-preview-card img.ad-native-logo, .ad-native-logo {
+    display: block;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    margin: 0;
+    border-radius: .35rem;
+}
+
+.listing-grid > .ad-slot { grid-column: 1 / -1; }

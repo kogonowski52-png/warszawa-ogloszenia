@@ -15,7 +15,9 @@
                 <img src="{{ $ad['image'] }}" width="{{ $ad['creative']->width }}" height="{{ $ad['creative']->height }}" alt="{{ $ad['creative']->alt }}" loading="lazy" decoding="async">
             @endif
             @if($ad['creative']->format === 'native')
-                <span class="ad-native-copy"><strong>{{ $ad['creative']->title }}</strong>
+                <span class="ad-native-copy">
+                    @if($ad['logo'])<img class="ad-native-logo" src="{{ $ad['logo'] }}" width="48" height="48" alt="" loading="lazy" decoding="async">@endif
+                    <strong>{{ $ad['creative']->title }}</strong>
                     @if($ad['creative']->description)<span>{{ $ad['creative']->description }}</span>@endif
                     <span class="ad-cta">{{ $ad['creative']->cta }} <span aria-hidden="true">→</span></span>
                 </span>

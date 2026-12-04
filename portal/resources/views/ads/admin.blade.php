@@ -7,7 +7,10 @@
         <nav class="mon-tabs" aria-label="Administracja reklam">
             @foreach($tabs as $name=>[$label,$ability])<a href="{{ route('admin.ads.index',$name) }}" @if($name===$tab) aria-current="page" @endif>{{ $label }}</a>@endforeach
             @can('advertising.reports')<a href="{{ route('admin.ads.report') }}">Raporty</a>@endcan
-            @can('finance.orders')<a href="{{ route('admin.finance.dashboard') }}">Finanse</a>@endcan
+            @can('finance.orders')
+                <a href="{{ route('admin.finance.dashboard') }}">Finanse</a>
+                @can('advertising.reports')<a href="{{ route('admin.ads.sales') }}">Sprzedaż reklam</a>@endcan
+            @endcan
         </nav>
         @if($tab === 'powierzchnie')
             <section class="panel ads-section">
@@ -18,6 +21,8 @@
                         <label>Blokada koszyka w minutach<input name="hold_minutes" type="number" min="5" max="45" value="{{ $settings->hold_minutes }}" required></label>
                         <label>Powód zmiany<input name="reason" minlength="4" maxlength="500" required></label>
                     </div>
+                    <label>Wersja warunków reklamowych<input name="terms_version" maxlength="24" value="{{ $settings->terms_version }}" required></label>
+                    <label>Polityka moderacji<textarea name="content_policy" maxlength="1600" rows="3" required>{{ $settings->content_policy }}</textarea></label>
                     <x-ui.button type="submit">Zapisz ustawienia</x-ui.button>
                 </form>
             </section>
@@ -49,6 +54,20 @@
             </section>
             <section class="panel ads-section">
                 <h2>Formaty</h2>
+                <details class="ads-details"><summary>Dodaj statyczny format</summary>
+                    <form method="post" action="{{ route('admin.ads.mutate','format') }}" class="account-form">@csrf
+                        <div class="ads-grid">
+                            <label>Kod z przedrostkiem custom-<input name="code" maxlength="24" placeholder="custom-panoramiczny" required></label>
+                            <label>Nazwa<input name="label" maxlength="60" required></label>
+                            <label>Szerokość w pikselach<input type="number" name="width" min="100" max="1200" required></label>
+                            <label>Wysokość w pikselach<input type="number" name="height" min="50" max="900" required></label>
+                            <label>Limit w bajtach<input type="number" name="max_bytes" min="30000" max="250000" required></label>
+                            <label>Powód zmiany<input name="reason" minlength="4" maxlength="500" required></label>
+                        </div>
+                        <input type="hidden" name="enabled" value="1">
+                        <x-ui.button type="submit" secondary>Dodaj format</x-ui.button>
+                    </form>
+                </details>
                 @foreach($formats as $format)<details class="ads-details"><summary>{{ $format->label }} · {{ $format->enabled ? 'aktywny' : 'wyłączony' }}</summary>
                     <form method="post" action="{{ route('admin.ads.mutate','format') }}" class="account-form">@csrf
                         <input type="hidden" name="id" value="{{ $format->code }}">
@@ -100,7 +119,7 @@
                 @empty<p>Brak wersji cen reklamowych.</p>@endforelse {{ $rows->links('components.ui.pagination') }}
             </section>
         @elseif($tab === 'moderacja')
-            <section class="panel ads-section"><h2>Kampanie i materiały</h2>
+            <section class="panel ads-section"><h2>Kampanie i materiały</h2><p>{{ $settings->content_policy }}</p>
                 @forelse($rows as $row)
                     <article class="ads-review" data-ad-campaign="{{ $row->public_id }}">
                         <header><span class="ad-label">{{ Ads::STATES[$row->state] }}</span><h3>{{ $row->name }}</h3>
@@ -109,6 +128,7 @@
                             <details class="ads-details" @if($media->state==='submitted') open @endif>
                                 <summary>{{ $media->title }} · {{ $media->format }} · {{ $media->state }}</summary>
                                 <p class="ads-url">{{ $media->destination }}</p>
+                                @if($media->logo_key)<img class="ad-native-logo" src="{{ route('admin.ads.media',[$media->public_id,'variant'=>'logo']) }}" width="48" height="48" alt="">@endif
                                 @if($media->storage_key)<img class="ads-admin-media" src="{{ route('admin.ads.media',$media->public_id) }}" width="{{ $media->width }}" height="{{ $media->height }}" alt="{{ $media->alt }}" loading="lazy">@endif
                                 <form method="post" action="{{ route('admin.ads.mutate','creative') }}" class="account-form">@csrf
                                     <input type="hidden" name="id" value="{{ $media->id }}">
@@ -168,6 +188,8 @@
                     <x-ui.button type="submit" secondary>Zablokuj termin</x-ui.button>
                 </form>
             </section>
+        @elseif($tab === 'artykuly')
+            @include('ads.sponsored')
         @else
             <section class="panel ads-section"><h2>Nieważny ruch</h2>
                 @forelse($reasons as $reason)<span class="ad-label">{{ $reason->reason }} · {{ $reason->quantity }}</span>

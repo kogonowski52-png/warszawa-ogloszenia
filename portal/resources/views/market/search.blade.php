@@ -110,9 +110,14 @@
                     </div>
                 @else
                     <div @class(['listing-grid','listing-result-list'=>$view === 'lista' || $map])>
-                        @foreach($listings as $listing)<x-market.card :listing="$listing" :highlights="$criteria->definitions" :promotion="$highlighted->get($listing->id)" />@endforeach
+                        @foreach($listings as $listing)
+                            <x-market.card :listing="$listing" :highlights="$criteria->definitions" :promotion="$highlighted->get($listing->id)" />
+                            @unless($map)
+                                @if($loop->iteration === min(3,$listings->count()))<x-ui.ad-slot placement="listing-search-native" :context="$adContext" />@endif
+                                @if($loop->iteration === 6 && ! $loop->last)<x-ui.ad-slot placement="listing-search-row" :context="$adContext" />@endif
+                            @endunless
+                        @endforeach
                     </div>
-                    @unless($map)<x-ui.ad-slot placement="listing-search-native" :context="$adContext" />@endunless
                     {{ $listings->links('components.ui.pagination') }}
                 @endif
             </section>

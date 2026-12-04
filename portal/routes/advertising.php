@@ -2,6 +2,7 @@
 
 use App\Modules\Advertising\AdAdmin;
 use App\Modules\Advertising\AdEvents;
+use App\Modules\Advertising\AdSalesReport;
 use App\Modules\Advertising\AdvertiserController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,7 @@ Route::prefix('admin/reklamy')->name('admin.ads.')->controller(AdAdmin::class)
     ->middleware(['auth', 'identity:verified', 'can:portal-admin', 'identity:admin'])->group(function (): void {
         Route::get('/material/{creative}', 'media')->whereUlid('creative')->middleware('can:advertising.moderate')->name('media');
         Route::get('/raport', 'report')->middleware('can:advertising.reports')->name('report');
+        Route::get('/sprzedaz', AdSalesReport::class)->middleware(['can:advertising.reports', 'can:finance.orders'])->name('sales');
         Route::get('/{tab?}', 'index')->whereIn('tab', array_keys(AdAdmin::TABS))->name('index');
         Route::post('/{action}', 'mutate')->whereIn('action', array_keys(AdAdmin::ACTIONS))
             ->middleware(['identity:confirmed', 'throttle:account-write'])->name('mutate');

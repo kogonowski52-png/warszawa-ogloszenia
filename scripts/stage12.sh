@@ -467,7 +467,7 @@ verify_advertising_upgrade() {
   local client=$1
   [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.migrations')" == 12 ]]
   [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.permission_role')" == 122 ]]
-  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.ad_placements WHERE enabled=1 AND bookable=1')" == 20 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.ad_placements WHERE enabled=1 AND bookable=1')" == 25 ]]
   [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.ad_formats')" == 8 ]]
   [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.ad_campaigns')" == 0 ]]
   [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.ad_events')" == 0 ]]
@@ -530,7 +530,7 @@ db_80 wu_upgrade11 < "$work/pre-upgrade-11.sql"
 db_80 wu_upgrade11 < "$stage/sql/upgrade-11-to-12.sql"
 verify_mysql80_stage11() { db_80 "$1" "${2//wu_upgrade./wu_upgrade11.}"; }
 verify_advertising_upgrade verify_mysql80_stage11
-[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.ad_placements')" == 22 ]]
+[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.ad_placements')" == 29 ]]
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.ad_events')" == 0 ]]
 
 db_80 -Nse 'SELECT VERSION()'
@@ -576,10 +576,10 @@ db_admin wu_install < "$release/sql/install.sql"
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 12 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.users')" == 0 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.listings')" == 0 ]]
-for table in company_sites company_entries company_reviews company_assets company_daily_metrics company_metric_events company_reply_templates service_requests request_offers request_awards request_images request_matches lead_access lead_ledger finance_orders finance_payments finance_documents finance_sellers finance_buyers finance_refunds finance_ksef_jobs ad_advertisers ad_campaigns ad_creatives ad_bookings ad_events ad_daily; do
+for table in company_sites company_entries company_reviews company_assets company_daily_metrics company_metric_events company_reply_templates service_requests request_offers request_awards request_images request_matches lead_access lead_ledger finance_orders finance_payments finance_documents finance_sellers finance_buyers finance_refunds finance_ksef_jobs ad_advertisers ad_campaigns ad_creatives ad_bookings ad_events ad_daily ad_sponsored_briefs; do
   [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.$table")" == 0 ]]
 done
-[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.ad_placements')" == 22 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.ad_placements')" == 29 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.ad_settings WHERE enabled=0 AND sales_enabled=0')" == 1 ]]
 [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.locations WHERE kind='district'")" == 18 ]]
 printf '<!doctype html><html lang="pl"><main>Istniejąca strona testowa</main></html>\n' > "$release/public_html/index.html"
@@ -867,6 +867,7 @@ docker exec -u www-data "$finance_web" php /tmp/advertising-fixture.php sessions
 STAGE05_PHASE=advertising STAGE05_URL="$finance_url" STAGE10_DISABLED_URL="$https/ogloszenia/" \
   NODE_EXTRA_CA_CERTS="$work/tls/localhost.crt" STAGE10_WEB_CONTAINER="$finance_web" STAGE10_TEST_KEY="$finance_key" STAGE10_SESSIONS="$work/finance-sessions" \
   STAGE12_TARGETS="$work/advertising-targets" STAGE12_SESSIONS="$work/advertising-sessions" npx playwright test --config playwright.portal.config.js --grep '@advertising'
+node scripts/stage12-gallery.mjs "$output"
 docker rm -fv "$finance_web" >/dev/null
 
 echo '=== Catalog performance with 10,000 and 100,000 synthetic offers ==='

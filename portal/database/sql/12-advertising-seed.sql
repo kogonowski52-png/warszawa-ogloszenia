@@ -33,6 +33,13 @@ INSERT INTO ad_placements (code,label,surface,formats,devices,capacity,enabled,b
 ('jobs-category-inline','Kategoria zleceń','jobs','["leaderboard","responsive","mobile","native"]','["desktop","tablet","mobile"]',3,1,1),
 ('jobs-location-inline','Lokalizacja zleceń','jobs','["leaderboard","responsive","mobile","native"]','["desktop","tablet","mobile"]',3,1,1),
 ('jobs-detail-inline','Szczegóły publicznego zlecenia','job','["responsive","mobile","native"]','["desktop","tablet","mobile"]',3,1,1),
+('listing-search-row','Wyniki ogłoszeń · między wierszami','search','["leaderboard","mobile","responsive"]','["desktop","tablet","mobile"]',3,1,1),
+('catalog-category-top','Kategoria · miejsce pod nagłówkiem','landing','["billboard","leaderboard","responsive","mobile"]','["desktop","tablet","mobile"]',3,1,1),
+('catalog-category-side','Kategoria · kolumna boczna','landing','["rectangle","large-rectangle","half-page"]','["desktop"]',3,1,1),
+('listing-detail-side','Szczegóły ogłoszenia · kolumna boczna','listing','["rectangle","half-page"]','["desktop"]',3,1,1),
+('listing-detail-bottom','Szczegóły ogłoszenia · pod treścią','listing','["leaderboard","responsive","mobile","native"]','["desktop","tablet","mobile"]',3,1,1),
+('cms-guide-inline','CMS · poradnik','cms','["responsive","mobile","native"]','["desktop","tablet","mobile"]',3,0,0),
+('cms-topic-inline','CMS · strona tematyczna','cms','["responsive","mobile","native"]','["desktop","tablet","mobile"]',3,0,0),
 ('cms-article-inline','CMS · treść artykułu','cms','["responsive","mobile","native"]','["desktop","tablet","mobile"]',3,0,0),
 ('cms-article-side','CMS · kolumna boczna','cms','["rectangle","half-page"]','["desktop"]',3,0,0);
 
@@ -47,3 +54,6 @@ SELECT p.id,r.id FROM permissions p CROSS JOIN roles r
 WHERE p.slug LIKE 'advertising.%' AND (r.slug IN ('administrator','superadministrator')
     OR (r.slug='moderator' AND p.slug='advertising.moderate')
     OR (r.slug='ksiegowosc' AND p.slug='advertising.reports'));
+
+INSERT INTO finance_products (public_id,sku,name,description,kind,state,delivery,period_days) VALUES
+('01KBDV6ADART1C1ETEST000012','ad-sponsored-article','Artykuł sponsorowany','Przygotowanie publikacji redakcyjnej po uruchomieniu integracji CMS.','ad_campaign','draft','{"model":"sponsored_article"}',30);

@@ -94,7 +94,10 @@ if (in_array($command, ['state', 'expire', 'arm'], true)) {
         exit;
     }
     $booking = DB::table('ad_bookings')->where('campaign_id', $row->id)->latest('id')->first();
-    $state = ['id' => $row->id, 'state' => $row->state, 'units' => $row->used_units, 'booking' => $booking?->state, 'order' => $booking?->order_id,
+    $media = DB::table('ad_creatives as m')->join('ad_campaign_creatives as c', 'c.creative_id', '=', 'm.id')
+        ->where('c.campaign_id', $row->id)->whereNotNull('m.storage_key')->orderBy('m.id')->value('m.public_id');
+    $state = ['id' => $row->id, 'state' => $row->state, 'units' => $row->used_units, 'booking' => $booking?->state,
+        'order' => $booking?->order_id, 'media' => $media,
         'events' => DB::table('ad_events')->where('campaign_id', $row->id)->selectRaw('kind, COUNT(*) AS quantity')->groupBy('kind')->pluck('quantity', 'kind')];
     echo Finance::json($state);
     exit;

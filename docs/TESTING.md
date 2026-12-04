@@ -91,7 +91,7 @@ Aktualny przebieg uruchamia `bash scripts/stage10.sh`. Zachowuje wcześniejsze t
 
 ## Etap 11 · monetyzacja
 
-Aktualny zestaw uruchamia `bash scripts/stage11.sh`. Weryfikuje zachowanie danych Etapu 10, instalację z paczki, moduł monetyzacji, testy dostępności i osobny pomiar 500 tys. zamówień. Wcześniejsze etapy pozostają w regresji. [Audyt](AUDYT_ETAPU_11.md)
+Etap 11 miał odrębny skrypt, a bieżące polecenie uruchomienia znajduje się w sekcji Etapu 12. Weryfikuje zachowanie danych Etapu 10, instalację z paczki, moduł monetyzacji, testy dostępności i osobny pomiar 500 tys. zamówień. Wcześniejsze etapy pozostają w regresji. [Audyt](AUDYT_ETAPU_11.md)
 
 ## Etap 12 · instalacja i regresja
 

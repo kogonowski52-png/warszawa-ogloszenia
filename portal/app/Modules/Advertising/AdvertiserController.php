@@ -63,6 +63,8 @@ final class AdvertiserController
             ->where(fn ($q) => $q->where('model', 'house')->orWhereExists(fn ($q) => $q->selectRaw('1')->from('ad_bookings')
                 ->whereColumn('campaign_id', 'ad_campaigns.id')->where('state', 'confirmed')))->count();
         $pending = (clone $query)->whereIn('state', ['submitted', 'changes'])->count();
+        $budget = (clone $query)->selectRaw('COALESCE(SUM(budget_grosze),0) AS planned, COALESCE(SUM(spent_milli_grosze),0) AS spent,
+            COALESCE(SUM(used_units),0) AS units, COALESCE(SUM(IF(model=\'pack\', GREATEST(CAST(units AS SIGNED)-used_units,0),0)),0) AS remaining_packs')->firstOrFail();
         $tab = $request->query('status');
         match ($tab) {
             'active' => $query->where('state', 'approved')->where('starts_at', '<=', $now)->where('ends_at', '>', $now),
@@ -75,7 +77,7 @@ final class AdvertiserController
         $library = DB::table('ad_creatives')->whereIn('advertiser_id', $advertisers->pluck('id'))->orderByDesc('id')->limit(20)->get();
         $settings = Ads::settings();
 
-        return view('ads.index', compact('advertisers', 'campaigns', 'settings', 'active', 'pending', 'sites', 'library', 'tab'));
+        return view('ads.index', compact('advertisers', 'campaigns', 'settings', 'active', 'pending', 'budget', 'sites', 'library', 'tab'));
     }
 
     public function enroll(Request $request): RedirectResponse
@@ -153,8 +155,8 @@ final class AdvertiserController
         $input = $request->validate(['format' => 'required|string|max:24', 'device' => ['required', Rule::in(['all', ...Ads::DEVICES])],
             'title' => 'required|string|max:100', 'description' => 'nullable|string|max:180', 'cta' => 'required|string|max:36',
             'alt' => 'nullable|string|max:180', 'destination' => 'required|string|max:2048', 'previous' => 'nullable|ulid',
-            'image' => 'nullable|file|max:3072']);
-        AdMedia::upload($campaign, $actor, $input, $request->file('image'));
+            'image' => 'nullable|file|max:3072', 'logo' => 'nullable|file|max:1024']);
+        AdMedia::upload($campaign, $actor, $input, $request->file('image'), $request->file('logo'));
 
         return redirect()->route('ads.wizard', [$id, 8])->with('status', 'Materiał zapisano do moderacji.');
     }
@@ -232,7 +234,7 @@ final class AdvertiserController
 
     public function media(Request $request, string $creative): BinaryFileResponse
     {
-        return AdMedia::response(AdMedia::owned(self::actor($request), $creative), false);
+        return AdMedia::response(AdMedia::owned(self::actor($request), $creative), false, $request->query('variant'));
     }
 
     public function calendar(Request $request): View
@@ -261,7 +263,14 @@ final class AdvertiserController
             }
         }
 
-        return view('ads.calendar', compact('placements', 'placement', 'month', 'period', 'days'));
+        $offers = $placement && Ads::sales() ? DB::table('finance_prices as v')->join('finance_products as p', 'p.id', '=', 'v.product_id')
+            ->where(['p.kind' => 'ad_campaign', 'p.state' => 'active', 'p.period_days' => $period])->where('v.starts_at', '<=', now())
+            ->where(fn ($query) => $query->whereNull('v.ends_at')->orWhere('v.ends_at', '>', now()))
+            ->where(fn ($query) => $query->whereNull('v.ad_placement_id')->orWhere('v.ad_placement_id', $placement->id))
+            ->whereNull('v.category_id')->whereNull('v.ad_location_id')->whereNull('v.ad_device')
+            ->orderByDesc('v.starts_at')->orderByDesc('v.id')->limit(12)->get(['p.sku', 'p.name', 'p.delivery', 'v.gross'])->unique('sku') : collect();
+
+        return view('ads.calendar', compact('placements', 'placement', 'month', 'period', 'days', 'offers'));
     }
 
     public function report(Request $request, string $id): View|StreamedResponse
@@ -275,16 +284,27 @@ final class AdvertiserController
     {
         $range = AdReports::range($request);
         $state = DB::table('ad_rollup_state')->where('id', 1)->firstOrFail();
-        $query = AdReports::query($state, $range, $campaign?->id);
+        $filters = $request->validate(['placement' => 'nullable|integer|exists:ad_placements,id', 'device' => ['nullable', Rule::in(Ads::DEVICES)],
+            'creative' => 'nullable|integer', 'model' => ['nullable', Rule::in(array_keys(Ads::MODELS))]]);
+        $query = AdReports::query($state, $range, $campaign?->id)
+            ->when(isset($filters['placement']), fn ($q) => $q->where('placement_id', $filters['placement']))
+            ->when(isset($filters['device']), fn ($q) => $q->where('device', $filters['device']))
+            ->when(isset($filters['creative']), fn ($q) => $q->where('creative_id', $filters['creative']))
+            ->when(! $campaign && isset($filters['model']), fn ($q) => $q->whereIn('campaign_id',
+                DB::table('ad_campaigns')->where('model', $filters['model'])->select('id')));
+        $metrics = ($campaign->model ?? $filters['model'] ?? null) === 'cpm';
+
         if ($request->query('format') === 'csv') {
-            return AdReports::csv($query);
+            return AdReports::csv($query, $metrics);
         }
-        $totals = AdReports::totals(clone $query);
+        $totals = AdReports::totals(clone $query, $metrics);
+        $series = (clone $query)->selectRaw('day, SUM(units) AS views, SUM(clicks) AS clicks')->groupBy('day')
+            ->orderByDesc('day')->limit(31)->get()->reverse();
         $rows = $query->orderByDesc('day')->orderBy('campaign_id')->orderBy('placement_id')->orderBy('creative_id')
             ->orderBy('category_id')->orderBy('location_id')->orderBy('device')->simplePaginate(25)->withQueryString();
         $placements = DB::table('ad_placements')->pluck('label', 'id');
 
-        return view('ads.report', compact('range', 'state', 'campaign', 'totals', 'rows', 'placements'));
+        return view('ads.report', compact('range', 'state', 'campaign', 'totals', 'rows', 'placements', 'series', 'filters'));
     }
 
     private function quotes(User $actor, stdClass $campaign, Collection $products): array

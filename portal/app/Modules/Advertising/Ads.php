@@ -49,8 +49,11 @@ final class Ads
     /** @param array<string,mixed> $context */
     public static function audit(string $action, ?int $campaign, ?int $actor, array $context = []): void
     {
-        DB::table('ad_audit')->insert(['action' => $action, 'campaign_id' => $campaign, 'actor_id' => $actor,
+        $audit = DB::table('ad_audit')->insertGetId(['action' => $action, 'campaign_id' => $campaign, 'actor_id' => $actor,
             'context' => Finance::json($context), 'created_at' => now()]);
+        if ($campaign !== null) {
+            AdNotices::audit($action, $campaign, $audit, $context);
+        }
     }
 
     public static function advertiserQuery(User $actor): Builder

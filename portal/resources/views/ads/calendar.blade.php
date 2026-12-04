@@ -13,6 +13,12 @@
                 <h2>{{ $placement->label }}</h2>
                 <p>Zielone terminy mają wolną pojemność na {{ $period }} dni. Zakup weryfikuje aktualną dostępność przed blokadą miejsca.</p>
                 <p class="meta">Formaty {{ implode(', ',\App\Modules\Finance\Finance::decode($placement->formats)) }} · {{ implode(', ',\App\Modules\Finance\Finance::decode($placement->devices)) }}</p>
+                @if($offers->isNotEmpty())
+                    <details class="ads-details"><summary>Ceny podstawowe dla tego okresu</summary>
+                        @foreach($offers as $offer)<p>{{ $offer->name }} · {{ \App\Modules\Finance\Finance::zl($offer->gross) }}
+                            @if(\App\Modules\Finance\Finance::decode($offer->delivery)['model'] === 'cpm') budżetu minimalnego @endif</p>@endforeach
+                    </details>
+                @endif
                 <div class="ads-calendar">@foreach($days as $day)
                     <article @class(['ads-day','ads-day-open'=>$day['rotation']])><strong>{{ $day['day'] }}</strong>
                         <span>Rotacja {{ $day['rotation'] ? 'dostępna' : 'zajęta' }}</span><span>Wyłączność {{ $day['exclusive'] ? 'dostępna' : 'zajęta' }}</span>

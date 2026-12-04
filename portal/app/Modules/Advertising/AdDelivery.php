@@ -19,11 +19,11 @@ final class AdDelivery
     /** @var array<string,list<string>> */
     private const SURFACES = [
         'home' => ['home', 'home-between', 'home-local', 'home-side', 'home-mobile'],
-        'search' => ['listing-search-top', 'listing-search', 'listing-search-side', 'listing-search-native'],
-        'listing' => ['listing-detail'],
+        'search' => ['listing-search-top', 'listing-search', 'listing-search-side', 'listing-search-native', 'listing-search-row'],
+        'listing' => ['listing-detail', 'listing-detail-side', 'listing-detail-bottom'],
         'categories' => ['listing-categories'],
-        'catalog.category' => ['catalog-category'],
-        'catalog.combination' => ['catalog-category'],
+        'catalog.category' => ['catalog-category', 'catalog-category-top', 'catalog-category-side'],
+        'catalog.combination' => ['catalog-category', 'catalog-category-top', 'catalog-category-side'],
         'catalog.location' => ['catalog-location'],
         'companies.index' => ['directory-inline'],
         'companies.category' => ['directory-inline'],
@@ -116,6 +116,7 @@ final class AdDelivery
                 'device' => $device, 'identity' => Finance::decode($campaign->approved_identity),
                 'image' => $creative->storage_key ? route('ads.media.public', ['key' => $token]) : null,
                 'click' => route('ads.click', ['key' => $token]),
+                'logo' => $creative->logo_key ? route('ads.media.public', ['key' => $token, 'variant' => 'logo']) : null,
                 'event' => $tracking ? route('ads.event') : null, 'token' => $tracking ? $token : null];
         }
 

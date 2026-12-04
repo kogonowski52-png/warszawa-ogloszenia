@@ -29,8 +29,9 @@ return new class extends Migration
         DB::table('permission_role')->whereIn('permission_id', (clone $permissions)->select('id'))->delete();
         $permissions->delete();
         DB::statement('ALTER TABLE finance_prices DROP COLUMN ad_placement_id, DROP COLUMN ad_location_id, DROP COLUMN ad_device, DROP COLUMN ad_days');
-        foreach (['ad_daily', 'ad_rollup_state', 'ad_events', 'ad_audit', 'ad_reschedules', 'ad_booking_slots', 'ad_bookings', 'ad_campaign_creatives', 'ad_creatives', 'ad_campaign_slots', 'ad_campaigns', 'ad_advertisers', 'ad_blackouts', 'ad_placements', 'ad_formats', 'ad_settings'] as $table) {
+        foreach (['ad_sponsored_briefs', 'ad_daily', 'ad_rollup_state', 'ad_events', 'ad_audit', 'ad_reschedules', 'ad_booking_slots', 'ad_bookings', 'ad_campaign_creatives', 'ad_creatives', 'ad_campaign_slots', 'ad_campaigns', 'ad_advertisers', 'ad_blackouts', 'ad_placements', 'ad_formats', 'ad_settings'] as $table) {
             Schema::dropIfExists($table);
         }
+        DB::table('finance_products')->where('sku', 'ad-sponsored-article')->delete();
     }
 };
