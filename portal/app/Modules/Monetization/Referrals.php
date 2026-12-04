@@ -43,6 +43,7 @@ final class Referrals
             return;
         }
         DB::table('mon_referrals')->where('invitee_id', $order->user_id)->whereNull('order_id')->whereNull('revoked_at')
+            ->when($order->authority_id, fn ($q) => $q->where('authority_id', '<>', $order->authority_id))
             ->update(['order_id' => $order->id, 'eligible_at' => Carbon::parse($order->paid_at)->addDays($settings['referral_wait_days'])]);
     }
 

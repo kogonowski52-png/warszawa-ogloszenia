@@ -4,6 +4,8 @@ namespace App\Modules\ServiceRequests;
 
 use App\Modules\Companies\CompanyData;
 use App\Modules\Companies\CompanyPlans;
+use App\Modules\Notifications\NotificationType;
+use App\Modules\Notifications\Notify;
 use App\Modules\Users\User;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -63,6 +65,11 @@ final class LeadAccess
         }
         self::ledger($site->id, $grant?->id, $access, $actor->id, "$entry:reserve", 'reserve', -1);
         $this->commitUse($access, $site->id, $grant?->id, $actor->id, $entry);
+        if ($grant && $grant->source === 'purchase' && $grant->available <= 3) {
+            $label = $kind === 'answer' ? 'odpowiedzi' : 'kontaktów';
+            app(Notify::class)->record($site->owner_id, NotificationType::MonetizationCredits, 'mon-low-leads:'.$grant->id,
+                $site->public_id, 'W zakupionym pakiecie '.$label.' pozostało niewiele jednostek.');
+        }
     }
 
     private function commitUse(int $access, int $company, ?int $grant, int $actor, string $entry): void

@@ -80,7 +80,7 @@ enum NotificationType: string
 
     public function url(?string $reference): string
     {
-        if ($this === self::MonetizationPlan && $reference !== null) {
+        if (in_array($this, [self::MonetizationPlan, self::MonetizationCredits], true) && $reference !== null) {
             return route('monetization.company', $reference);
         }
         if (in_array($this, [self::MonetizationPromotion, self::MonetizationCredits], true)) {

@@ -101,8 +101,9 @@ final class Promotions
         }
         $slots = self::surfaces($row->variant);
         $overlap = array_keys(array_filter(self::variants(), static fn (array $candidate): bool => array_intersect($candidate, $slots) !== []));
-        $prior = DB::table('mon_promotions')->where($row->listing_id ? ['listing_id' => $row->listing_id] : ['company_id' => $row->company_id])
-            ->where('id', '<', $row->id)->whereIn('variant', $overlap)->whereIn('state', self::MUTABLE);
+        $overlapping = DB::table('mon_promotions')->where($row->listing_id ? ['listing_id' => $row->listing_id] : ['company_id' => $row->company_id])
+            ->whereIn('variant', $overlap);
+        $prior = (clone $overlapping)->where('id', '<', $row->id)->whereIn('state', self::MUTABLE);
         $previous = (clone $prior)->orderByDesc('ends_at')->orderByDesc('id')->limit(20)->get(['ends_at']);
         if ($previous->contains(fn (stdClass $other): bool => $other->ends_at === null) || (clone $prior)->whereNull('ends_at')->exists()) {
             DB::table('mon_promotions')->where('id', $row->id)->update(['next_check_at' => $now->copy()->addMinutes(5)]);
@@ -110,7 +111,8 @@ final class Promotions
             return;
         }
         $start = $now->copy();
-        foreach (array_filter([$row->requested_at, $previous->first()?->ends_at]) as $at) {
+        $runningUntil = (clone $overlapping)->where('state', 'running')->where('id', '<>', $row->id)->max('ends_at');
+        foreach (array_filter([$row->requested_at, $previous->first()?->ends_at, $runningUntil]) as $at) {
             $start = max($start, Carbon::parse($at));
         }
         $end = $start->copy()->addSeconds($row->remaining_seconds ?? ($row->duration_hours * 3600));
