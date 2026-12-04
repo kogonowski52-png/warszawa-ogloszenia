@@ -493,7 +493,7 @@ db_80 -e 'CREATE DATABASE wu_clean CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai
 db_80 wu_clean < "$stage/sql/install.sql"
 db_80 wu_upgrade < "$work/pre-upgrade.sql"
 db_80 wu_upgrade < "$stage/sql/upgrade-04-to-05.sql"
-[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 11 ]]
+[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 12 ]]
 verify_upgrade db_80
 db_80 -e 'CREATE DATABASE wu_upgrade05 CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
 db_80 wu_upgrade05 < "$work/pre-upgrade-05.sql"
@@ -554,7 +554,7 @@ import re
 for line in (stage / 'warszawa-private/.env.example').read_text().splitlines():
     if re.match(r'^FINANCE_.*_(CRC|KEY|SECRET|TOKEN)=', line):
         assert line.endswith('=')
-assert not any(p.name in ('finance-fixture.php', 'finance-sessions', 'monetization-fixture.php', 'monetization-targets', 'advertising-fixture.php', 'advertising-targets') for p in files)
+assert not any(p.name in ('finance-fixture.php', 'finance-sessions', 'monetization-fixture.php', 'monetization-targets', 'advertising-fixture.php', 'advertising-targets', 'advertising-sessions') for p in files)
 (stage / 'SHA256SUMS').write_text(''.join(f'{sha256(f.read_bytes()).hexdigest()}  {f.relative_to(stage)}\n' for f in files))
 with ZipFile(destination, 'w', compression=ZIP_DEFLATED, compresslevel=6) as archive:
     for folder in sorted(p for p in stage.rglob('*') if p.is_dir()):
@@ -573,12 +573,14 @@ archive=$(basename "$package")
 (cd "$work" && sha256sum "$archive" > "$archive.sha256")
 cp "$package" "$package.sha256" "$stage/sql/upgrade-08-to-09.sql" "$stage/sql/upgrade-09-to-10.sql" "$stage/sql/upgrade-10-to-11.sql" "$stage/sql/upgrade-11-to-12.sql" "$stage/sql/install.sql" "$output/"
 db_admin wu_install < "$release/sql/install.sql"
-[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 11 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 12 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.users')" == 0 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.listings')" == 0 ]]
-for table in company_sites company_entries company_reviews company_assets company_daily_metrics company_metric_events company_reply_templates service_requests request_offers request_awards request_images request_matches lead_access lead_ledger finance_orders finance_payments finance_documents finance_sellers finance_buyers finance_refunds finance_ksef_jobs; do
+for table in company_sites company_entries company_reviews company_assets company_daily_metrics company_metric_events company_reply_templates service_requests request_offers request_awards request_images request_matches lead_access lead_ledger finance_orders finance_payments finance_documents finance_sellers finance_buyers finance_refunds finance_ksef_jobs ad_advertisers ad_campaigns ad_creatives ad_bookings ad_events ad_daily; do
   [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.$table")" == 0 ]]
 done
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.ad_placements')" == 22 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.ad_settings WHERE enabled=0 AND sales_enabled=0')" == 1 ]]
 [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.locations WHERE kind='district'")" == 18 ]]
 printf '<!doctype html><html lang="pl"><main>Istniejąca strona testowa</main></html>\n' > "$release/public_html/index.html"
 
