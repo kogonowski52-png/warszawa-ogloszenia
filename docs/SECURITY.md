@@ -82,3 +82,9 @@ Zaproszenia używają jednorazowego tokenu w fragmencie adresu i wymagają przyp
 Zlecenia używają ULID i sprawdzają właściciela na trasach prywatnych. Własność oferty zależy również od aktualnego właściciela firmy. Uprawnienia pracownika do oferty, skrzynki i kontaktów są weryfikowane w bieżącym kontekście. Dostęp do kontaktu i plików zależy od ważnej zgody danej firmie oraz poprawnego rozliczenia w rejestrze. HTML, XML i mapa używają zatwierdzonej projekcji.
 
 Idempotentne zapisy i blokady wierszy obejmują m.in. operacje szkicu, wyboru i kredytu. Zdjęcia przechodzą kontrolę pliku i ponowne kodowanie po stronie serwera. Operator umieszcza uzasadnienie przy dowodach sprawy i zwrocie uprawnień. [Prywatność i retencja](LEAD_PRIVACY.md) · [Moderacja](REQUEST_MODERATION.md)
+
+## Etap 10 · bezpieczeństwo finansów
+
+Callbacki mają odrębne trasy i uwierzytelnienie kryptograficzne. Przekierowanie strony klienta wyświetla zapisany stan. System weryfikuje tożsamość transakcji, kwotę, walutę i właściwe środowisko. Sekrety i dane rozliczeniowe są przechowywane poza katalogiem publicznym. Panel stosuje granularne uprawnienia, potwierdzenie tożsamości i 2FA w operacjach o podwyższonym ryzyku. Do produkcji potrzebne są odrębne kontrole środowiska i akceptacja właściciela.
+
+[Zabezpieczenia](PAYMENT_SECURITY.md) · [Warunki aktywacji](PRODUCTION_PAYMENT_CHECKLIST.md)

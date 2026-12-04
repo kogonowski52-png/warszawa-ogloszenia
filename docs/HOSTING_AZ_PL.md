@@ -108,3 +108,9 @@ Wymagany MySQL 8.0.16 lub nowszy, PHP 8.4, GD z WebP i zapis w prywatnym storage
 Giełda korzysta ze wspólnego `cron-5min.php`. Dopasowania mają partie i limit czasu, a wiadomości zachowują odpytywanie skonfigurowane w Etapie 07. Konfiguracja map i SMTP pozostaje prywatna. Kontrolę Apache i MySQL traktuj jako próbę techniczną. Limity zasobów i konfigurację mechanizmu AZ.pl potwierdza się oddzielnie na docelowym pakiecie. [Aktualizacja](UPGRADE_STAGE_08_TO_09.md)
 
 Ponowna próba otwarcia artykułu o CRON 3 grudnia 2026 zakończyła się odpowiedzią proxy `CONNECT 403`. Zachowano osobną diagnostykę i listę parametrów do potwierdzenia na rzeczywistym pakiecie. [Instrukcja CRON AZ.pl](https://pomoc.az.pl/kategorie/jak-korzystac-z-mechanizmu-cron-w-nowym-az-pl/)
+
+## Etap 10 · płatności i dokumenty
+
+Zaprojektowano płatności i KSeF na krótkich żądaniach zewnętrznych w trwałej kolejce MySQL, z lokalnym cache i prawami PHP do prywatnego katalogu dokumentów. Dompdf działa w PHP i używa lokalnych fontów. KSeF korzysta z DOM, XMLWriter, OpenSSL, lokalnego schematu oraz wychodzącego HTTPS. Do czynności wdrożeniowych wystarczają FTPS, phpMyAdmin i przeglądarka. CI testuje w osobnym Apache pod `/ogloszenia/`, bez zmiany strony głównej domeny.
+
+Ponowna próba odczytu pomocy AZ.pl 4 grudnia 2026 zwróciła `CONNECT 403`. Na koncie docelowym pozostają do sprawdzenia limity DDL i MySQL, CA zewnętrznych połączeń, mapowanie `cron-5min.php` oraz połączenia z operatorami, KSeF i SMTP. [Pomoc AZ.pl](https://pomoc.az.pl/) · [Aktywacja produkcyjna](PRODUCTION_PAYMENT_CHECKLIST.md)

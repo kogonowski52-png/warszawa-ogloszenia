@@ -24,7 +24,7 @@ final class PortalHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation='.($request->routeIs('search', 'home') ? '(self)' : '()'));
         if ($request->routeIs('search.history', 'catalog.menu', 'messages.*', 'notifications.*', 'companies.inquiry', 'companies.contact', 'companies.review*', 'companies.report*', 'companies.invite*', 'companies.favorite', 'companies.map', 'jobs.map', 'jobs.start', 'jobs.begin', 'jobs.editor', 'jobs.save',
-            'jobs.image', 'jobs.draft.*', 'jobs.upload', 'jobs.photo.*', 'jobs.submit', 'jobs.bookmark', 'jobs.report') || ($request->routeIs('search') && $request->has('edycja')) || $request->is('konto', 'konto/*', 'admin', 'admin/*', 'logowanie', 'logowanie/*', 'rejestracja', 'odzyskaj-haslo', 'potwierdz-email', 'potwierdzenie/*', 'instalacja/*', 'wylogowanie', 'dodaj', 'ulubione', 'ulubione/*', 'kontakt/*', 'zgloszenie/*')) {
+            'finance.webhook.*', 'jobs.image', 'jobs.draft.*', 'jobs.upload', 'jobs.photo.*', 'jobs.submit', 'jobs.bookmark', 'jobs.report') || ($request->routeIs('search') && $request->has('edycja')) || $request->is('konto', 'konto/*', 'admin', 'admin/*', 'logowanie', 'logowanie/*', 'rejestracja', 'odzyskaj-haslo', 'potwierdz-email', 'potwierdzenie/*', 'instalacja/*', 'wylogowanie', 'dodaj', 'ulubione', 'ulubione/*', 'kontakt/*', 'zgloszenie/*')) {
             $response->headers->set('Cache-Control', 'private, no-store');
             $response->headers->set('Referrer-Policy', 'no-referrer');
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow');

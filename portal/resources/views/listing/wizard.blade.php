@@ -142,6 +142,7 @@
                 <h3>{{ $data['title'] }}</h3>
                 <p>{{ $categoryLabel }} · {{ $locationLabel }}</p>
                 <p>{{ \App\Modules\Listings\PublicationRules::label($quote['result']) }}</p>
+                @if($quote['result'] === 'payment' && \App\Modules\Finance\Finance::mode() !== 'DISABLED')<a class="text-link" href="{{ route('finance.shop', ['ogloszenie'=>$listing->public_id]) }}">Kup uprawnienie do publikacji</a>@endif
                 @if($quote['policy']['moderated'] || $listing->published_at)
                     <p class="meta">Ogłoszenie pojawi się w katalogu po decyzji moderacji i publikacji z panelu konta.</p>
                 @else

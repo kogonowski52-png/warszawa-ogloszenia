@@ -64,16 +64,20 @@ Linux może wymagać też zależności systemowych z `npx playwright install --w
 - Operacje portalu [MONETIZATION](docs/MONETIZATION.md) · [PAYMENTS](docs/PAYMENTS.md) · [ADVERTISING](docs/ADVERTISING.md) · [ADMIN_PANEL](docs/ADMIN_PANEL.md)
 - Jakość i zasady pracy [SECURITY](docs/SECURITY.md) · [TESTING](docs/TESTING.md) · [AGENTS](AGENTS.md)
 
-## Etap 09
+## Etap 10 · płatności, zamówienia i rozliczenia
 
 ```bash
 npm ci
 npm --prefix portal ci
 npx playwright install chromium
-bash scripts/stage09.sh
+bash scripts/stage10.sh
 ```
 
-Skrypt uruchamia PHP 8.4, Apache i MySQL w odizolowanych kontenerach. Instaluje portal z testowego ZIP pod `/ogloszenia/`. Workflow **Fundament Laravel** zapisuje paczkę z SHA-256, SQL, raporty i zrzuty w artefakcie `warszawa-uslugi-etap-09` oraz galerię `galeria-etap-09` i oddzielny SQL `aktualizacja-etap-08-do-09`. Lokalnie pliki trafiają do `test-results-stage09/`.
+Skrypt uruchamia PHP 8.4, Apache i MySQL w odizolowanych kontenerach. Instaluje portal z testowego ZIP pod `/ogloszenia/`. Workflow **Fundament Laravel** zapisuje paczkę z SHA-256, SQL, raporty i zrzuty w artefakcie `warszawa-uslugi-etap-10` oraz galerię `galeria-etap-10` i oddzielny SQL `aktualizacja-etap-09-do-10`. Lokalnie pliki trafiają do `test-results-stage10/`.
+
+Sklep pod `/ogloszenia/sklep` obsługuje własne produkty portalu. Panel klienta łączy historię zamówień z dokumentami, zwrotami i rozliczeniami firmowymi. Domyślna instalacja ma wyłączone płatności. [Płatności](docs/PAYMENTS.md) · [Aktualizacja](docs/UPGRADE_STAGE_09_TO_10.md) · [Audyt](docs/AUDYT_ETAPU_10.md)
+
+## Etap 09 · giełda zleceń
 
 Giełda zleceń ma ścieżkę `/ogloszenia/zlecenia/`. Pozwala przygotować zlecenie, zebrać kosztorysy firm, negocjować i potwierdzić wykonanie. Paczkę testową, `install.sql`, osobny upgrade i galerię Chromium publikuje przebieg **Fundament Laravel**. Instalacja używa FTPS i phpMyAdmin.
 

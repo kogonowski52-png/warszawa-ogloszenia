@@ -3,14 +3,15 @@ set -Eeuo pipefail
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$repo"
-output="${STAGE09_OUTPUT_DIR:-$repo/test-results-stage09}"
+output="${STAGE10_OUTPUT_DIR:-$repo/test-results-stage10}"
 mkdir -p "$repo/.stage03" "$output"
-export STAGE09_OUTPUT_DIR="$output" STAGE05_SCREENSHOTS_DIR="$output/screenshots"
+export STAGE10_OUTPUT_DIR="$output" STAGE09_OUTPUT_DIR="$output" STAGE05_SCREENSHOTS_DIR="$output/screenshots"
 work=$(mktemp -d "$repo/.stage03/run.XXXXXXXX")
-network="wu09-$(basename "$work" | cut -d. -f2 | tr '[:upper:]' '[:lower:]')"
+network="wu10-$(basename "$work" | cut -d. -f2 | tr '[:upper:]' '[:lower:]')"
 db="${network}-mysql"
 web="${network}-apache"
 mail="${network}-smtp"
+finance_web="${network}-finance"
 mysql80="${network}-mysql80"
 image=wu-stage03-php:verify
 http_port=${STAGE05_HTTP_PORT:-4180}
@@ -22,7 +23,7 @@ root_password=$(openssl rand -hex 18)
 app_password=$(openssl rand -hex 18)
 diagnostics_token=$(openssl rand -hex 24)
 app_key="base64:$(openssl rand -base64 32)"
-package="$work/warszawa-uslugi-etap-09-test.zip"
+package="$work/warszawa-uslugi-etap-10-test.zip"
 
 cleanup() {
   local result=$?
@@ -30,7 +31,7 @@ cleanup() {
     docker logs --tail 60 "$web" >&2 || true
     docker logs --tail 20 "$db" >&2 || true
   fi
-  docker rm -fv "$web" "$db" "$mail" "$mysql80" >/dev/null 2>&1 || true
+  docker rm -fv "$web" "$db" "$mail" "$mysql80" "$finance_web" >/dev/null 2>&1 || true
   docker network rm "$network" >/dev/null 2>&1 || true
   rm -rf -- "$work"
 }
@@ -59,11 +60,15 @@ CREATE DATABASE wu_install CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu06_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu07_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu09_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE wu10_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE wu_finance_ui CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu08_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 GRANT ALL ON wu_upgrade.* TO 'portal'@'%';
 GRANT ALL ON wu_foundation_test.* TO 'portal'@'%';
 GRANT ALL ON wu06_benchmark.* TO 'portal'@'%';
 GRANT ALL ON wu07_benchmark.* TO 'portal'@'%';
+GRANT ALL ON wu10_benchmark.* TO 'portal'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON wu_finance_ui.* TO 'portal'@'%';
 GRANT ALL ON wu09_benchmark.* TO 'portal'@'%';
 GRANT ALL ON wu08_benchmark.* TO 'portal'@'%';
 GRANT SELECT, INSERT, UPDATE, DELETE ON wu_install.* TO 'portal'@'%';
@@ -72,7 +77,7 @@ SQL
 php_in() {
   local folder=$1 database=$2
   local runtime=local base_url="$http/ogloszenia"
-  if [[ "$database" == wu_foundation_test || "$database" == wu06_benchmark || "$database" == wu07_benchmark || "$database" == wu08_benchmark || "$database" == wu09_benchmark ]]; then
+  if [[ "$database" == wu_foundation_test || "$database" == wu06_benchmark || "$database" == wu07_benchmark || "$database" == wu08_benchmark || "$database" == wu09_benchmark || "$database" == wu10_benchmark ]]; then
     runtime=testing
     base_url=http://localhost
   fi
@@ -124,7 +129,7 @@ cp portal/public/media/.htaccess "$public/media/"
 cp -R deployment/diagnostics/hosting-check.php deployment/diagnostics/hosting-check.local.example.php "$stage/diagnostics/"
 cp docs/INSTALLATION_AZ_PL.md "$stage/INSTALACJA.md"
 cp docs/HOSTING_DIAGNOSTICS.md "$stage/DIAGNOSTYKA.md"
-cp docs/UPGRADE_STAGE_08_TO_09.md "$stage/AKTUALIZACJA.md"
+cp docs/UPGRADE_STAGE_09_TO_10.md "$stage/AKTUALIZACJA.md"
 cp docs/GOOGLE_OAUTH.md "$stage/GOOGLE_OAUTH.md"
 cp docs/SMTP_CONFIGURATION.md "$stage/SMTP.md"
 cp docs/ACCOUNT_SECURITY.md "$stage/BEZPIECZENSTWO_KONT.md"
@@ -139,6 +144,8 @@ cp docs/NOTIFICATION_QUEUE.md "$stage/POWIADOMIENIA_I_CRON.md"
 cp docs/COMPANY_DIRECTORY.md "$stage/KATALOG_FIRM.md"
 cp docs/SERVICE_REQUESTS.md "$stage/GIELDA_ZLECEN.md"
 cp docs/LEAD_PRIVACY.md "$stage/PRYWATNOSC_ZLECEN.md"
+cp docs/PAYMENTS.md "$stage/PLATNOSCI.md"
+cp docs/PRODUCTION_PAYMENT_CHECKLIST.md "$stage/AKTYWACJA_PLATNOSCI.md"
 
 php_in "$private" wu_reference composer install --no-dev --no-interaction --no-progress --prefer-dist --classmap-authoritative
 php_in "$private" wu_reference composer check-platform-reqs --no-dev
@@ -152,7 +159,7 @@ dump() {
 {
   dump --no-data wu_reference
   dump --no-create-info wu_reference migrations categories locations roles permissions permission_role identity_installations category_listing_rules \
-    catalog_settings catalog_dictionaries catalog_dictionary_entries catalog_attributes catalog_category_attributes catalog_vocabulary search_synonyms communication_settings company_settings company_tiers request_market_settings request_form_sets request_category_forms lead_products
+    catalog_settings catalog_dictionaries catalog_dictionary_entries catalog_attributes catalog_category_attributes catalog_vocabulary search_synonyms communication_settings company_settings company_tiers request_market_settings request_form_sets request_category_forms lead_products finance_settings finance_products
 } > "$stage/sql/install.sql"
 {
   cat portal/database/sql/05-listings-schema.sql
@@ -206,6 +213,17 @@ SELECT '2026_12_02_000009_create_service_requests', COALESCE(MAX(batch),0)+1 FRO
 COMMIT;
 SQL
 } > "$stage/sql/upgrade-08-to-09.sql"
+{
+  cat portal/database/sql/10-finance-schema.sql
+  printf '\nSTART TRANSACTION;\n'
+  cat portal/database/sql/10-finance-seed.sql
+  cat <<'SQL'
+INSERT INTO migrations (migration,batch)
+SELECT '2026_12_02_000010_create_finance', COALESCE(MAX(batch),0)+1 FROM migrations;
+COMMIT;
+SQL
+} > "$stage/sql/upgrade-09-to-10.sql"
+
 
 echo '=== Update from the Stage 04 schema on a separate MySQL database ==='
 php_in "$repo/portal" wu_upgrade php artisan migrate --force --seed \
@@ -367,6 +385,24 @@ verify_request_upgrade() {
 }
 verify_request_upgrade db_admin
 
+echo '=== Upgrade from the Stage 09 schema on MySQL 8.4 ==='
+db_admin wu_upgrade < tests-portal/fixtures/upgrade-stage09.sql
+dump wu_upgrade > "$work/pre-upgrade-09.sql"
+db_admin wu_upgrade < "$stage/sql/upgrade-09-to-10.sql"
+verify_finance_upgrade() {
+  local client=$1
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.migrations')" == 10 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.permission_role')" == 102 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.finance_products WHERE state='active'")" == 0 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.finance_orders')" == 0 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.lead_grants g JOIN wu_upgrade.lead_ledger l ON l.grant_id=g.id WHERE l.entry_key='upgrade-stage09-credit' AND g.finance_item_id IS NULL AND g.available=19 AND g.total=21")" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.service_requests r JOIN wu_upgrade.request_offers o ON o.request_id=r.id WHERE r.title='Zachowane zlecenie Etapu 09' AND o.amount_grosze=790000")" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.company_grants WHERE tier='pro' AND finance_item_id IS NULL")" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.company_reviews WHERE body='Zachowana opinia Etapu 08'")" == 1 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.sessions')" == 1 ]]
+}
+verify_finance_upgrade db_admin
+
 echo '=== Clean import and upgrade on MySQL 8.0 ==='
 docker run -d --name "$mysql80" --network "$network" -e MYSQL_ROOT_PASSWORD="$root_password" mysql:8.0 >/dev/null
 db_80() { docker exec -i -e MYSQL_PWD="$root_password" "$mysql80" mysql --default-character-set=utf8mb4 -h127.0.0.1 -uroot "$@"; }
@@ -380,7 +416,7 @@ db_80 -e 'CREATE DATABASE wu_clean CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai
 db_80 wu_clean < "$stage/sql/install.sql"
 db_80 wu_upgrade < "$work/pre-upgrade.sql"
 db_80 wu_upgrade < "$stage/sql/upgrade-04-to-05.sql"
-[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 9 ]]
+[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 10 ]]
 verify_upgrade db_80
 db_80 -e 'CREATE DATABASE wu_upgrade05 CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
 db_80 wu_upgrade05 < "$work/pre-upgrade-05.sql"
@@ -402,6 +438,11 @@ db_80 wu_upgrade08 < "$work/pre-upgrade-08.sql"
 db_80 wu_upgrade08 < "$stage/sql/upgrade-08-to-09.sql"
 verify_mysql80_stage08() { db_80 "$1" "${2//wu_upgrade./wu_upgrade08.}"; }
 verify_request_upgrade verify_mysql80_stage08
+db_80 -e 'CREATE DATABASE wu_upgrade09 CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
+db_80 wu_upgrade09 < "$work/pre-upgrade-09.sql"
+db_80 wu_upgrade09 < "$stage/sql/upgrade-09-to-10.sql"
+verify_mysql80_stage09() { db_80 "$1" "${2//wu_upgrade./wu_upgrade09.}"; }
+verify_finance_upgrade verify_mysql80_stage09
 db_80 -Nse 'SELECT VERSION()'
 docker rm -fv "$mysql80" >/dev/null
 
@@ -418,6 +459,12 @@ files = sorted(p for p in stage.rglob('*') if p.is_file())
 assert not any(p.name in ('.env', 'hosting-check.local.php') for p in files)
 assert not (stage / 'public_html/index.php').exists()
 assert not (stage / 'public_html/ogloszenia/vendor').exists()
+assert not (stage / 'public_html/ogloszenia/resources').exists()
+import re
+for line in (stage / 'warszawa-private/.env.example').read_text().splitlines():
+    if re.match(r'^FINANCE_.*_(CRC|KEY|SECRET|TOKEN)=', line):
+        assert line.endswith('=')
+assert not any(p.name in ('finance-fixture.php', 'finance-sessions', 'phpunit.xml') for p in files)
 (stage / 'SHA256SUMS').write_text(''.join(f'{sha256(f.read_bytes()).hexdigest()}  {f.relative_to(stage)}\n' for f in files))
 with ZipFile(destination, 'w', compression=ZIP_DEFLATED, compresslevel=6) as archive:
     for folder in sorted(p for p in stage.rglob('*') if p.is_dir()):
@@ -434,12 +481,12 @@ unzip -q "$package" -d "$release"
 (cd "$release" && sha256sum --check --quiet SHA256SUMS)
 archive=$(basename "$package")
 (cd "$work" && sha256sum "$archive" > "$archive.sha256")
-cp "$package" "$package.sha256" "$stage/sql/upgrade-08-to-09.sql" "$stage/sql/install.sql" "$output/"
+cp "$package" "$package.sha256" "$stage/sql/upgrade-08-to-09.sql" "$stage/sql/upgrade-09-to-10.sql" "$stage/sql/install.sql" "$output/"
 db_admin wu_install < "$release/sql/install.sql"
-[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 9 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 10 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.users')" == 0 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.listings')" == 0 ]]
-for table in company_sites company_entries company_reviews company_assets company_daily_metrics company_metric_events company_reply_templates service_requests request_offers request_awards request_images request_matches lead_access lead_ledger; do
+for table in company_sites company_entries company_reviews company_assets company_daily_metrics company_metric_events company_reply_templates service_requests request_offers request_awards request_images request_matches lead_access lead_ledger finance_orders finance_payments finance_documents finance_sellers finance_buyers finance_refunds finance_ksef_jobs; do
   [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.$table")" == 0 ]]
 done
 [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.locations WHERE kind='district'")" == 18 ]]
@@ -510,7 +557,7 @@ if grep -Eq 'Jasne mieszkanie na Powiślu|dane demonstracyjne|/ogloszenia/oglosz
   echo 'Unexpected sample data or invalid asset prefix in the installed portal.' >&2
   exit 1
 fi
-for path in .env vendor/autoload.php database/migrations config/app.php storage/logs/portal.log cron-5min.php hosting-check.php media/blocked.php.webp media/metadata.txt; do
+for path in .env vendor/autoload.php database/migrations config/app.php storage/logs/portal.log resources/ksef/fa3.xsd cron-5min.php hosting-check.php media/blocked.php.webp media/metadata.txt; do
   status=$(curl -sS -o /dev/null -w '%{http_code}' "$http/ogloszenia/$path")
   [[ "$status" == 403 || "$status" == 404 ]]
 done
@@ -545,7 +592,7 @@ docker exec -u www-data "$web" php /var/www/html/ogloszenia/cron-5min.php
 
 echo '=== Playwright on the installed archive ==='
 export STAGE05_URL="$https/ogloszenia/" STAGE05_TLS_SPKI="$spki"
-npx playwright test --config playwright.portal.config.js --grep-invert '@fixture|@accounts|@listings|@catalog|@communications|@companies|@jobs'
+npx playwright test --config playwright.portal.config.js --grep-invert '@fixture|@accounts|@listings|@catalog|@communications|@companies|@jobs|@finance'
 
 echo '=== Committed FULLTEXT projection in the isolated MySQL fixture ==='
 db_admin wu_install <<'SQL'
@@ -689,6 +736,27 @@ STAGE05_PHASE=jobs STAGE09_MAIL_CONTAINER="$mail" STAGE05_WEB_CONTAINER="$web" S
   STAGE05_FIXTURE_SESSION_FILE="$work/admin-session" npx playwright test --config playwright.portal.config.js --grep '@jobs'
 node scripts/stage09-gallery.mjs "$output"
 
+echo '=== Finance trial under Apache in an isolated test environment ==='
+finance_port=${STAGE10_HTTPS_PORT:-4448}
+finance_url="https://127.0.0.1:$finance_port/ogloszenia/"
+finance_key=$(openssl rand -hex 32)
+db_admin wu_finance_ui < "$release/sql/install.sql"
+docker run -d --name "$finance_web" --network "$network" -p "127.0.0.1:$finance_port:443" \
+  -e APP_ENV=testing -e APP_URL="${finance_url%/}" -e DB_DATABASE=wu_finance_ui \
+  -e FINANCE_MODE=AUTOMATED_TEST -e FINANCE_TEST_KEY="$finance_key" \
+  -v "$release:/release:ro" -v "$work/tls:/tls:ro" "$image" >/dev/null
+for attempt in {1..30}; do
+  if curl -fsS --cacert "$work/tls/localhost.crt" "${finance_url}sklep" -o /dev/null; then break; fi
+  sleep 1
+done
+docker cp tests-portal/fixtures/finance.php "$finance_web:/tmp/finance-fixture.php"
+docker exec -u www-data "$finance_web" php /tmp/finance-fixture.php seed > "$work/finance-sessions"
+STAGE05_PHASE=finance STAGE05_URL="$finance_url" STAGE10_DISABLED_URL="$https/ogloszenia/" \
+  STAGE10_WEB_CONTAINER="$finance_web" STAGE10_TEST_KEY="$finance_key" STAGE10_SESSIONS="$work/finance-sessions" \
+  npx playwright test --config playwright.portal.config.js --grep '@finance'
+node scripts/stage10-gallery.mjs "$output"
+docker rm -fv "$finance_web" >/dev/null
+
 echo '=== Catalog performance with 10,000 and 100,000 synthetic offers ==='
 php_in "$repo/portal" wu06_benchmark php artisan migrate --seed --force
 php_in "$repo" wu06_benchmark php scripts/measure-search.php > "$output/benchmark.json"
@@ -714,3 +782,8 @@ JS
 echo '=== Service request performance up to 500,000 records ==='
 php_in "$repo/portal" wu09_benchmark php artisan migrate --seed --force
 php_in "$repo" wu09_benchmark php scripts/measure-service-requests.php > "$output/service-request-benchmark.json"
+
+
+echo '=== Financial performance and concurrency up to 500,000 orders ==='
+php_in "$repo/portal" wu10_benchmark php artisan migrate --seed --force
+php_in "$repo" wu10_benchmark php scripts/measure-finance.php > "$output/finance-benchmark.json"

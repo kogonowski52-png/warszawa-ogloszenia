@@ -273,3 +273,29 @@ erDiagram
 ```
 
 Dane kontrolne wydania obejmują 39 definicji formularzy, 6 produktów, cztery uprawnienia i ich przypisanie do istniejących ról. [Import i aktualizacja](UPGRADE_STAGE_08_TO_09.md)
+
+## Etap 10 · relacje finansowe
+
+```mermaid
+erDiagram
+    USERS ||--o{ FINANCE_ORDERS : kupuje
+    COMPANY_SITES o|--o{ FINANCE_ORDERS : dotyczy
+    FINANCE_PRODUCTS ||--o{ FINANCE_PRICES : wersjonuje
+    FINANCE_TAX_RATES ||--o{ FINANCE_PRICES : określa
+    FINANCE_PRICES ||--o{ FINANCE_ITEMS : utrwala
+    FINANCE_ORDERS ||--|{ FINANCE_ITEMS : zawiera
+    FINANCE_ORDERS ||--o| FINANCE_PAYMENTS : rozlicza
+    FINANCE_PAYMENTS ||--o{ FINANCE_PAYMENT_EVENTS : otrzymuje
+    FINANCE_PAYMENTS ||--o{ FINANCE_REFUNDS : zwraca
+    FINANCE_ORDERS ||--o{ FINANCE_DOCUMENTS : dokumentuje
+    FINANCE_DOCUMENTS ||--o| FINANCE_KSEF_JOBS : wysyła
+    FINANCE_ITEMS ||--o| LISTING_PUBLICATION_GRANTS : przyznaje
+    FINANCE_ITEMS ||--o| COMPANY_GRANTS : przyznaje
+    FINANCE_ITEMS ||--o| LEAD_GRANTS : przyznaje
+    FINANCE_ORDERS ||--o{ FINANCE_COUPON_USES : rezerwuje
+    FINANCE_COUPONS ||--o{ FINANCE_COUPON_USES : ogranicza
+```
+
+Dodatkowe tabele przechowują konfigurację i wersje sprzedawcy, sekwencje numerów, szyfrowany profil zakupowy, reklamacje, uzgodnienia, zdarzenia i trwałą kolejkę. FK i unikalne klucze zabezpieczają dostawę, identyfikatory transakcji, limit kupującego oraz kojarzenie wpisów z dokumentami. Przejście z Etapu 09 dodaje opcjonalne powiązania w tabelach grantów, pozostawiając obowiązujące rekordy.
+
+[Migracja](UPGRADE_STAGE_09_TO_10.md) · [Audyt](FINANCIAL_AUDIT.md)

@@ -79,6 +79,12 @@ Nowe testy PHPUnit wykonują ścieżki publikacji, weryfikacji i transferu, mode
 
 ## Etap 09
 
-Aktualny przebieg uruchamia `bash scripts/stage09.sh`. Zachowuje wcześniejsze testy i dodaje migrację Etapu 08 do 09 na MySQL 8.0 i 8.4, próby dostępu do cudzych ofert i zdjęć, transakcje o ostatni kredyt oraz badanie dostępności i responsywności interfejsu.
+Aktualny przebieg uruchamia `bash scripts/stage10.sh`. Zachowuje wcześniejsze testy i dodaje migrację Etapu 08 do 09 na MySQL 8.0 i 8.4, próby dostępu do cudzych ofert i zdjęć, transakcje o ostatni kredyt oraz badanie dostępności i responsywności interfejsu.
 
 `ServiceRequestsTest` obejmuje szkic i współbieżność wersji, zatwierdzenie, zakres publiczny, dopasowania, wersje ofert, wybór, opinię po potwierdzeniu, dostęp do kontaktu, delegację i reklamację. Wykonanie w przeglądarce zapisuje PNG do artefaktu **galeria-etap-09**. [Protokół pomiaru](REQUEST_BENCHMARK.md) · [Raport](AUDYT_ETAPU_09.md)
+
+## Etap 10
+
+`bash scripts/stage10.sh` uruchamia poprzedni zestaw oraz testy modułu finansowego. Próby obejmują kontrakty HTTP P24, PayU i KSeF, testową wpłatę, autoryzację PDF, podpisy, przekroczenie salda zwrotu, wznowienie nadawania uprawnień, korekty, import SQL Etapu 09 i kontrolę ZIP. Playwright sprawdza realnie wykonaną instalację w HTTPS z odseparowanym testowym operatorem i osobną bazą. Rzeczywiste próby operatorów mają odrębną procedurę.
+
+[Wyniki](AUDYT_ETAPU_10.md) · [Benchmark](PAYMENT_BENCHMARK.md) · [KSeF TEST](KSEF_TESTING.md)

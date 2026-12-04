@@ -3,6 +3,7 @@
 namespace App\Modules\System;
 
 use App\Modules\Companies\CompanyMaintenance;
+use App\Modules\Finance\FinanceWork;
 use App\Modules\Listings\ListingMaintenance;
 use App\Modules\Messaging\CommunicationRetention;
 use App\Modules\Notifications\ListingNotices;
@@ -52,6 +53,9 @@ final class RunPortalCron extends Command
         try {
             DB::statement('SET SESSION innodb_lock_wait_timeout = 3');
             $listings->tick($deadline);
+            if (hrtime(true) < $deadline) {
+                app(FinanceWork::class)->tick($deadline, 4);
+            }
             if (hrtime(true) < $deadline) {
                 app(ListingNotices::class)->tick($deadline);
                 app(PortalAnnouncements::class)->tick($deadline);

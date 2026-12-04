@@ -27,3 +27,13 @@
 - Weryfikacja prawna opinii, umów, okresów retencji i zasad udostępniania lub sprzedaży kontaktów.
 - Określenie obsługi istotnej zmiany warunków po wyborze, jeśli strony mają przyjąć ją bez rezygnacji i ponownego procesu ofertowego.
 - Weryfikacja infrastruktury i zabezpieczeń płatności przed włączeniem sprzedaży.
+
+## Etap 10 · kwestie przed uruchomieniem finansów
+
+- Próby P24, PayU i KSeF na prawdziwych środowiskach testowych, mapowanie eksportów konkretnych stanowisk oraz odpowiedzi przy niejednoznacznych zwrotach.
+- Potwierdzenie wymogów VAT, ewidencji B2C, trybu KSeF i obowiązków szczególnych z księgowością. Obsługa XAdES, offline i awarii wymaga oddzielnej walidacji.
+- Przegląd prawny regulaminu sprzedaży własnych usług, odstąpienia, prezentacji obniżek, opinii i dostępu do kontaktów.
+- Weryfikacja limitów AZ.pl, wydajności z rzeczywistym połączeniem MySQL, SMTP/DNS, publicznego HTTPS i produkcyjnego Google OAuth.
+- Ręczne procesy rozbieżności, szczególnych korekt i sporów z raportów operatora wymagają potwierdzenia po pierwszym rzeczywistym obiegu sandbox.
+
+[Zestaw działań odbiorowych](PRODUCTION_PAYMENT_CHECKLIST.md) · [Poprzednie pomiary](SEARCH_BENCHMARK.md)
