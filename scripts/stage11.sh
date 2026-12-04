@@ -106,6 +106,9 @@ docker run --rm -v "$repo/deployment:/files:ro" -w /files "$image" \
   sh -ec 'find public diagnostics -type f -name "*.php" -print0 | xargs -0 -n 1 php -l'
 php_in "$repo/portal" wu_reference composer lint
 php_in "$repo/portal" wu_reference php artisan migrate --seed --force
+php_in "$repo/portal" wu_reference sh -ec 'php artisan view:cache
+  find storage/framework/views -type f -name "*.php" -print0 | xargs -0 -n 1 php -l >/dev/null
+  php artisan view:clear'
 php_in "$repo/portal" wu_reference php vendor/bin/phpstan analyse --no-progress --memory-limit=512M
 php_in "$repo/portal" wu_foundation_test composer test
 php_in "$repo/portal" wu_reference php artisan portal:cron --probe
@@ -501,7 +504,7 @@ import re
 for line in (stage / 'warszawa-private/.env.example').read_text().splitlines():
     if re.match(r'^FINANCE_.*_(CRC|KEY|SECRET|TOKEN)=', line):
         assert line.endswith('=')
-assert not any(p.name in ('finance-fixture.php', 'finance-sessions') for p in files)
+assert not any(p.name in ('finance-fixture.php', 'finance-sessions', 'monetization-fixture.php', 'monetization-targets') for p in files)
 (stage / 'SHA256SUMS').write_text(''.join(f'{sha256(f.read_bytes()).hexdigest()}  {f.relative_to(stage)}\n' for f in files))
 with ZipFile(destination, 'w', compression=ZIP_DEFLATED, compresslevel=6) as archive:
     for folder in sorted(p for p in stage.rglob('*') if p.is_dir()):

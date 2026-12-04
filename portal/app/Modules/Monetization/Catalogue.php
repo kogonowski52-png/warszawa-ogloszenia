@@ -45,6 +45,7 @@ final class Catalogue
     public static function validate(string $kind, array $data, int $days): void
     {
         $scope = $data['scope'] ?? '';
+        $variant = is_string($data['variant'] ?? null) ? $data['variant'] : '';
         $units = $data['units'] ?? 0;
         $valid = match ($kind) {
             'publication', 'renewal' => true,
@@ -53,8 +54,8 @@ final class Catalogue
             'listing_package' => in_array($scope, ['personal', 'category', 'company'], true)
                 && in_array($units, [5, 10, 25, 50, 100, 250], true) && self::packageLimits($data),
             'subscription' => self::term($data, $days),
-            'listing_promo' => isset(self::LISTING_PROMOTIONS[$data['variant'] ?? '']) && self::promoDays($data, $days),
-            'company_promo' => isset(self::COMPANY_PROMOTIONS[$data['variant'] ?? '']) && self::promoDays($data, $days),
+            'listing_promo' => isset(self::LISTING_PROMOTIONS[$variant]) && self::promoDays($data, $days),
+            'company_promo' => isset(self::COMPANY_PROMOTIONS[$variant]) && self::promoDays($data, $days),
             'photo_package' => self::integer($data['extra'] ?? null, 1, 10),
             'bundle' => in_array($scope, ['personal', 'company'], true) && self::bundle($data),
             default => false,
@@ -105,7 +106,7 @@ final class Catalogue
             }
             $kind = $component['kind'] ?? '';
             $hours = $component['hours'] ?? 0;
-            $variant = $component['variant'] ?? '';
+            $variant = is_string($component['variant'] ?? null) ? $component['variant'] : '';
             $company = $data['scope'] === 'company';
             $units = self::integer($component['units'] ?? null, 1, 250);
             $valid = match ($kind) {

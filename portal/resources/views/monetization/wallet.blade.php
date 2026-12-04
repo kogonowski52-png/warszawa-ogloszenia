@@ -1,14 +1,17 @@
 <x-layouts.account title="Moje pakiety i promocje">
-    <div class="section-head"><div><h1>Moje pakiety i promocje</h1><p class="meta">Sprawdzaj saldo jednostek, okresy emisji i historię.</p></div>
+    <div class="section-head"><p class="meta">Saldo jednostek, okresy emisji i historia zakupów.</p>
         <x-ui.button :href="route('monetization.prices')">Otwórz cennik</x-ui.button>
     </div>
-    <x-ui.form-feedback />
-    @php($kinds = ['publication'=>'Publikacje','photos'=>'Dodatkowe zdjęcia','listing_promo'=>'Promocje ogłoszeń','company_promo'=>'Promocje firmy'])
+    @php
+        $kinds = ['publication'=>'Publikacje','photos'=>'Dodatkowe zdjęcia','listing_promo'=>'Promocje ogłoszeń','company_promo'=>'Promocje firmy'];
+    @endphp
     <section class="section" aria-labelledby="mon-balance">
         <h2 id="mon-balance">Saldo pakietów</h2>
         <div class="finance-grid">
             @forelse($wallet as $row)
-                @php($valid = !$row->revoked_at && $row->starts_at <= now()->toDateTimeString() && $row->expires_at > now()->toDateTimeString())
+                @php
+                    $valid = !$row->revoked_at && $row->starts_at <= now()->toDateTimeString() && $row->expires_at > now()->toDateTimeString();
+                @endphp
                 <article class="panel finance-card">
                     <h3>{{ $kinds[$row->kind] }}</h3><p class="finance-price">{{ $valid ? $row->remaining : 0 }} / {{ $row->total }}</p>
                     <p class="meta">{{ $row->category ?? $row->company ?? 'Konto' }} · {{ $row->revoked_at ? 'Cofnięto' : 'Ważność do '.\Illuminate\Support\Carbon::parse($row->expires_at)->setTimezone('Europe/Warsaw')->format('d.m.Y H:i') }}</p>

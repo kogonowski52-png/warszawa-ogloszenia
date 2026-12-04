@@ -1,5 +1,7 @@
 <x-layouts.admin title="Monetyzacja">
-    @php($tabs = ['raporty'=>'Raporty','promocje'=>'Promocje','uprawnienia'=>'Uprawnienia','ustawienia'=>'Ustawienia','agregaty'=>'Agregaty'])
+    @php
+        $tabs = ['raporty'=>'Raporty','promocje'=>'Promocje','uprawnienia'=>'Uprawnienia','ustawienia'=>'Ustawienia','agregaty'=>'Agregaty'];
+    @endphp
     <nav class="mon-tabs" aria-label="Administracja monetyzacją">
         @foreach($tabs as $name=>$label)
             @can('monetization.'.\App\Modules\Monetization\MonetizationAdmin::TABS[$name])
@@ -9,7 +11,6 @@
         @can('finance.products')<a href="{{ route('admin.finance.section','produkty') }}">Katalog produktów</a>@endcan
         @can('listings.rules')<a href="{{ route('admin.listings.policy') }}">Polityka publikacji</a>@endcan
     </nav>
-    <x-ui.form-feedback />
     @if($tab === 'raporty')
         <form class="panel finance-form mon-controls" method="get" action="{{ route('admin.monetization.index','raporty') }}">
             <label>Tryb<select name="mode">@foreach(\App\Modules\Monetization\FinancialRollups::MODES as $value)<option value="{{ $value }}" @selected($mode === $value)>{{ $value }}</option>@endforeach</select></label>
@@ -130,7 +131,9 @@
             </form>
         </section>
         @foreach($data as $tier)
-            @php($features = \App\Modules\Finance\Finance::decode($tier->rules))
+            @php
+                $features = \App\Modules\Finance\Finance::decode($tier->rules);
+            @endphp
             <section class="panel finance-form section"><h2>{{ $tier->label }}</h2>
                 <form class="account-form" method="post" action="{{ route('admin.monetization.mutate','tier') }}">@csrf
                     <input type="hidden" name="code" value="{{ $tier->code }}">

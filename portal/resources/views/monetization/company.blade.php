@@ -1,8 +1,11 @@
-<x-layouts.account title="Abonament i widoczność firmy">
-    <div class="section-head"><div><p class="meta">{{ $site->name }}</p><h1>Abonament i widoczność firmy</h1></div>
-        <x-ui.button :href="route('finance.company',$site->public_id)" secondary>Rozliczenia</x-ui.button>
+<x-layouts.account title="Abonament i widoczność firmy" focus-mode>
+    <div class="section-head">
+        <h2>{{ $site->name }}</h2>
+        <div class="finance-actions">
+            <x-ui.button :href="route('business.dashboard',$site->public_id)" secondary>Panel firmy</x-ui.button>
+            <x-ui.button :href="route('finance.company',$site->public_id)" secondary>Rozliczenia</x-ui.button>
+        </div>
     </div>
-    <x-ui.form-feedback />
     <div class="mon-columns">
         <section class="panel finance-card"><h2>{{ $plan['label'] }}</h2>
             <p class="meta">Odnowienie ręczne. Automatyczne obciążenia są wyłączone.</p>

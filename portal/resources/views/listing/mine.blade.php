@@ -34,9 +34,11 @@
         </form>
         <div class="owner-list">
         @foreach($items as $item)
-            @php($data = $item->working())
-            @php($title = $data['title'] ?? 'Nowe ogłoszenie')
-            @php($metrics = $totals[$item->id] ?? null)
+            @php
+                $data = $item->working();
+                $title = $data['title'] ?? 'Nowe ogłoszenie';
+                $metrics = $totals[$item->id] ?? null;
+            @endphp
             <article class="panel owner-listing">
                 <label class="item-select"><input type="checkbox" name="listing_ids[]" form="owner-bulk" value="{{ $item->public_id }}"><span class="sr-only">Zaznacz {{ $title }}</span></label>
                 @if($item->coverImage)<img src="{{ $item->coverImage->url($item, public:false) }}" width="120" height="90" alt="" loading="lazy">@endif

@@ -733,3 +733,13 @@ th { background: var(--soft); text-align: left; }
     font-weight: 700;
 }
 .mon-card--promoted { box-shadow: inset 0 0 0 1px #6689aa; }
+
+.mon-paid-categories { margin-top: .9rem; }
+@media (max-width: 620px) {
+    .mon-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mon-tabs a { display: flex; align-items: center; padding: .5rem .65rem; }
+}
+
+@media (min-width: 621px) and (max-width: 960px) {
+    .mon-plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

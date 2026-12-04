@@ -33,13 +33,15 @@
                 </article>
             </div>
             @if($paidCategories->isNotEmpty())
-                <p class="panel finance-form"><strong>Kategorie z opłatą</strong> · {{ $paidCategories->implode(', ') }}</p>
+                <p class="panel finance-form mon-paid-categories"><strong>Kategorie z opłatą</strong> · {{ $paidCategories->implode(', ') }}</p>
             @endif
             @break
         @case('abonamenty')
             <section class="mon-plan-grid" aria-label="Porównanie abonamentów">
                 @foreach($tiers as $tier)
-                    @php($rules = \App\Modules\Finance\Finance::decode($tier->rules))
+                    @php
+                        $rules = \App\Modules\Finance\Finance::decode($tier->rules);
+                    @endphp
                     <article @class(['panel','finance-card','mon-plan','mon-plan-featured'=>$tier->code === 'business'])>
                         <h2>{{ $tier->label }}</h2>
                         @if($tier->code === 'free')<p class="finance-price">0 zł</p>@else<p class="meta">Okresy i ceny poniżej</p>@endif

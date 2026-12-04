@@ -21,7 +21,7 @@ final class MonetizationController
         'publikacja' => ['Publikacja i odnowienie', ['publication', 'renewal']],
         'promowanie' => ['Promowanie ogłoszeń', ['listing_promo']],
         'pakiety' => ['Pakiety ogłoszeń i zestawy', ['listing_package', 'bundle', 'photo_package']],
-        'abonamenty' => ['Abonamenty i wizytówki firm', ['subscription', 'company']],
+        'abonamenty' => ['Abonamenty i wizytówki firm', ['subscription']],
         'firmy' => ['Promowanie firm', ['company_promo']],
         'zlecenia' => ['Giełda zleceń i pakiety kontaktów', ['leads']],
     ];

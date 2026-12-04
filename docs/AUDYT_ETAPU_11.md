@@ -31,3 +31,9 @@ Podstawa to Etap 10 na commicie `c93988d` z PR #9. Etap 11 wykorzystuje istniej�
 | Hosting | Próba na koncie AZ.pl, rzeczywiste parametry PHP, CRON i MySQL, SMTP, DNS oraz Google OAuth. |
 | Dane Warszawy i wyszukiwanie | Aktualizacja TERYT, kontrola współrzędnych oraz dalszy pomiar i optymalizacja pełnotekstowego wyszukiwania ofert oraz zleceń. |
 | Prawo i sprzedaż | Przegląd opinii, zasad udostępniania kontaktów, regulaminu sprzedaży, subskrypcji, odstąpień, obniżek cen i zwrotów świadczeń. |
+
+## Próby przeglądarkowe
+
+W odizolowanym portalu Apache w podkatalogu `/ogloszenia/` przeszło 11 scenariuszy Playwright. Sprawdzono rzeczywisty koszyk z operatorem testowym, moderację płatnej publikacji, prawidłowe wygasanie emisji, zachowanie danych po Premium, odnowienie Business, wyścig dwóch pracowników o ostatnią jednostkę, dziesięć powtórzonych webhooków, wyłączenie przypomnienia, ważność przydziału administratora, pełny zwrot z korektą, zgodność agregatów i blokadę niezatwierdzonej sprzedaży produkcyjnej.
+
+Galeria zawiera 19 pełnych zrzutów Chromium, od 320 do 1920 px, w tym widoki tabletu i telefonu. Obejmuje cennik, porównanie planów, koszyk i płatność, promocję i statystyki, pakiety, panel firmy oraz administrację i raporty. Każdy zapis wymaga braku poziomego przepełnienia i braku naruszeń testowanych reguł WCAG w axe. Dane sprzedawcy, klientów i zakupów w galerii są syntetyczne. Workflow publikuje galerię oddzielnie od paczki instalacyjnej.

@@ -41,7 +41,13 @@ final class FinanceConfiguration
             || ! DB::table('finance_prices')->where('product_id', $product->id)->exists())) {
             Finance::fail('Aktywacja wymaga działającej realizacji, okresu i przynajmniej jednej wersji ceny.', 'state');
         }
-        $definition = isset($data['definition']) ? Finance::decode($data['definition']) : Finance::decode($product->delivery);
+        $definition = Finance::decode($product->delivery);
+        if (isset($data['definition'])) {
+            $definition = json_decode($data['definition'], true, 24);
+            if (! is_array($definition)) {
+                Finance::fail('Wprowadź obiekt JSON z definicją uprawnień.', 'definition');
+            }
+        }
         if ($data['state'] === 'active' || isset($data['definition'])) {
             Catalogue::validate($product->kind, $definition, (int) $data['period_days']);
         }

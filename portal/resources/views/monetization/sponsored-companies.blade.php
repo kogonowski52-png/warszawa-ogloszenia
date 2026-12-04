@@ -3,7 +3,9 @@
         <h2>Promowane firmy</h2>
         <div class="finance-grid">
             @foreach($placements as $placement)
-                @php([$companyItem, $promo] = [$placement['item'],$placement['promo']])
+                @php
+                    [$companyItem, $promo] = [$placement['item'],$placement['promo']];
+                @endphp
                 <article class="panel finance-card mon-sponsored-card"
                     data-mon-view="{{ \App\Modules\Monetization\PromotionAnalytics::impression($promo) }}" data-mon-csrf="{{ csrf_token() }}">
                     <span class="mon-label">Sponsorowane</span>
