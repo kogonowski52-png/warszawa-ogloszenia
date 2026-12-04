@@ -16,4 +16,6 @@
 
 Publiczne zapytania czytają tylko zatwierdzoną projekcję. Przed zmianą odczytu oferty, zdjęcia lub kontaktu sprawdź zakres konkretnego zlecenia, firmy, bieżącego właściciela i delegacji. W transakcjach zachowaj kolejność blokad zlecenie, firma, przydział. Dane przykładowe umieszczaj wyłącznie w odizolowanych testach i pomiarach.
 
-- Moduł finansowy opiera się na odseparowanych trybach, wersjach cen i sprawdzonych podpisach. CI korzysta z izolowanej bazy i syntetycznych odpowiedzi. Paczka wyłącza rzeczywiste płatności. Dla wdrożenia stosuj kryteria z `docs/PRODUCTION_PAYMENT_CHECKLIST.md`.
+## Finanse
+
+Moduł finansowy opiera się na odseparowanych trybach, wersjach cen i sprawdzonych podpisach. CI korzysta z izolowanej bazy i syntetycznych odpowiedzi. Paczka wyłącza rzeczywiste płatności. Dla wdrożenia stosuj kryteria z `docs/PRODUCTION_PAYMENT_CHECKLIST.md`.

@@ -35,7 +35,7 @@ final class FinanceWork
         if (! $inserted && $repeat) {
             DB::table('finance_work')->where($key)->update([
                 'generation' => DB::raw('generation + 1'),
-                'run_at' => DB::raw("IF(status = 'running', run_at, UTC_TIMESTAMP(6))"),
+                'run_at' => DB::raw("IF(status = 'running', run_at, UTC_TIMESTAMP())"),
                 'attempts' => DB::raw("IF(status = 'running', attempts, 0)"),
                 'last_code' => DB::raw("IF(status = 'running', last_code, NULL)"),
                 'status' => DB::raw("IF(status = 'running', 'running', 'queued')"),

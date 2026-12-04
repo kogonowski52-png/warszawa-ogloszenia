@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '@playwright/test';
 import { execFile } from 'node:child_process';
 import { createHmac } from 'node:crypto';
@@ -23,6 +24,11 @@ test.beforeEach(() => test.skip(!fixture, 'Wymaga wydzielonej bazy i testowego A
 async function actor(page, role) {
     await page.context().clearCookies();
     await page.context().addCookies([{ ...fixture[role], url: process.env.STAGE05_URL, httpOnly: true, secure: true }]);
+}
+
+async function audit(page) {
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) }))).toEqual([]);
 }
 
 async function shot(page, file) {
@@ -62,6 +68,7 @@ async function createOrder(page, sku, target, save = false) {
     await page.getByRole('checkbox', { name: /Akceptuję/ }).check();
     await page.getByRole('checkbox', { name: /Proszę/ }).check();
     if (save) {
+        await audit(page);
         await shot(page, '03-checkout.png');
         await page.locator('fieldset').filter({ has: page.getByText('Operator płatności', { exact: true }) })
             .screenshot({ path: join(folder, '04-wybor-platnosci.png') });
@@ -84,9 +91,10 @@ async function signedPost(page, state, override = {}) {
 
 test('@finance zakup publikacji przez sklep, koszyk i operatora testowego', async ({ page }) => {
     await actor(page, 'buyer');
-    await page.setViewportSize({ width: 1440, height: 980 });
+    await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto('sklep');
     await expect(page.getByRole('heading', { name: 'Sklep Warszawa Usługi' })).toBeVisible();
+    await audit(page);
     await shot(page, '01-katalog.png');
     firstOrder = await createOrder(page, 'publication', fixture.listings[0], true);
     await page.reload();
@@ -182,6 +190,7 @@ test('@finance faktura PDF, XML FA(3) i widoki administracyjne', async ({ page }
         ['uzgadnianie','15-uzgadnianie'], ['raporty','16-raporty']]) {
         const response = await page.goto('admin/finanse' + (view ? '/' + view : ''));
         expect(response.status()).toBe(200);
+        if (view === '') await audit(page);
         await shot(page, name + '.png');
     }
 });
@@ -193,6 +202,9 @@ test('@finance domyślna paczka blokuje produkcyjne płatności i widoki mieszcz
     const disabled = await page.request.post(process.env.STAGE10_DISABLED_URL + 'platnosci/powiadomienia/test', { data: {} });
     expect(disabled.status()).toBe(404);
     await actor(page, 'buyer');
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto('sklep');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     for (const [width, height, file] of [[390,844,'17-katalog-mobile'], [768,1024,'18-zamowienie-tablet'], [390,844,'19-zamowienie-mobile']]) {
         await page.setViewportSize({ width, height });
         await page.goto(file.includes('katalog') ? 'sklep' : 'konto/zakupy/' + firstOrder);
