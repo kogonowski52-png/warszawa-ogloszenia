@@ -14,5 +14,6 @@
     ] as $cap=>[$route,$args,$name])
         @if(in_array($cap,$capabilities,true) || ($cap==='messages' && in_array('inquiries',$capabilities,true)))<a href="{{ route($route,$args) }}" @if(request()->routeIs($route) && $route!=='business.entries')aria-current="page"@endif>{{ $name }}</a>@endif
     @endforeach
+    @if(array_intersect($capabilities,['job_offers','lead_access','statistics']) !== [])<a href="{{ route('jobs.business.index',$site->public_id) }}" @if(request()->routeIs('jobs.business.*')) aria-current="page" @endif>Zlecenia dla firmy</a>@endif
     @if($site->state === 'published')<a href="{{ \App\Modules\Companies\CompanyData::url($site) }}">Zobacz publiczną wizytówkę</a>@endif
 </nav>

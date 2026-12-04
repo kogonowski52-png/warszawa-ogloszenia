@@ -74,3 +74,7 @@ Etap bazuje na commicie `30f89346c4b70255e0306de5610a218631c48b49` z PR #5. Obej
 ## Etap 08 · Katalog firm i opinie
 
 Prace oparto na PR #6 i commicie `2f3c61e1a82f73b756c310425649f696f8c8cede`. Zakres obejmuje katalog, wizytówki, zespół, weryfikację, opinie, zapytania i pakiety nadawane ręcznie. Wyniki, zakres potwierdzony w testach i otwarte ograniczenia znajdują się w audycie Etapu 08. [Audyt](AUDYT_ETAPU_08.md)
+
+## Etap 09 · weryfikacja
+
+Gałąź `etap-09-gielda-zlecen` rozwija stan PR #7. Pakiet obejmuje giełdę, kreator, oferty, wybór, obsługę kontaktów, próby aktualizacji i galerię. Stan kontroli do odbioru zapisany jest w raporcie i przebiegu GitHub Actions. [Audyt](AUDYT_ETAPU_09.md)

@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
 const phase = process.env.STAGE05_PHASE;
 const suffix = phase ? `-${phase}` : '';
-const output = process.env.STAGE08_OUTPUT_DIR ?? process.env.STAGE07_OUTPUT_DIR ?? process.env.STAGE06_OUTPUT_DIR ?? 'test-results-stage05';
+const output = process.env.STAGE09_OUTPUT_DIR ?? process.env.STAGE08_OUTPUT_DIR ?? process.env.STAGE07_OUTPUT_DIR ?? process.env.STAGE06_OUTPUT_DIR ?? 'test-results-stage05';
 const certificate = process.env.STAGE05_TLS_SPKI;
 
 export default defineConfig({

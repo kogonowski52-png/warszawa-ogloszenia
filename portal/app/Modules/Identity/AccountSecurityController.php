@@ -2,12 +2,14 @@
 
 namespace App\Modules\Identity;
 
+use App\Modules\ServiceRequests\RequestData;
 use App\Modules\Users\ProfileImages;
 use App\Modules\Users\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\LazyCollection;
@@ -120,6 +122,17 @@ final class AccountSecurityController
                 ->where('r.user_id', $user->id)->select('r.public_id', 'c.public_id as firma', 'r.rating', 'r.body', 'r.scores', 'r.basis', 'r.state', 'r.created_at'), 'r.id'),
             'zapytania_firm' => $this->exportPage(DB::table('company_inquiries as i')->join('company_sites as c', 'c.id', '=', 'i.company_id')
                 ->where('i.customer_id', $user->id)->select('c.public_id as firma', 'i.location_id', 'i.budget_grosze', 'i.requested_on', 'i.created_at'), 'i.id'),
+            'zlecenia_uslug' => $this->exportPage(DB::table('service_requests as j')->leftJoin('request_private_details as p', 'p.request_id', '=', 'j.id')
+                ->where('j.owner_id', $user->id)->select('j.public_id', 'j.state', 'j.draft_data', 'j.created_at', 'p.cipher'), 'j.id')
+                ->map(static function (stdClass $row): stdClass {
+                    $row->kontakt_prywatny = $row->cipher === null ? [] : RequestData::decode(
+                        Crypt::decryptString($row->cipher));
+                    unset($row->cipher);
+
+                    return $row;
+                }),
+            'oferty_wykonawcy' => $this->exportPage(DB::table('request_offers as o')->join('service_requests as j', 'j.id', '=', 'o.request_id')
+                ->where('o.authority_id', $user->id)->select('o.public_id', 'j.public_id as zlecenie', 'o.state', 'o.draft_data', 'o.version'), 'o.id'),
             'preferencje_powiadomien' => DB::table('notification_preferences')->where('user_id', $user->id)->orderBy('topic')->select('topic', 'in_app', 'email'),
         ];
 
@@ -186,6 +199,15 @@ final class AccountSecurityController
             );
             $toArchive->update(['status' => 'archived', 'archive_reason' => 'Zamknięcie konta właściciela', 'updated_at' => now()]);
             $listings->update(['phone_cipher' => null, 'draft_data' => null]);
+            $requests = DB::table('service_requests')->where('owner_id', $user->id);
+            $ids = (clone $requests)->select('id');
+            DB::table('request_contact_permissions')->whereIn('request_id', clone $ids)->whereNull('revoked_at')->update(['revoked_at' => now()]);
+            DB::table('request_private_details')->whereIn('request_id', clone $ids)->delete();
+            DB::table('request_match_work')->whereIn('request_id', clone $ids)->delete();
+            DB::table('request_images')->whereIn('request_id', clone $ids)->update(['removed_at' => now(), 'public_position' => null]);
+            DB::table('message_threads')->whereIn('service_request_id', clone $ids)->update(['company_state' => 'closed']);
+            DB::table('request_bookmarks')->where('user_id', $user->id)->delete();
+            $requests->update(['state' => 'archived', 'draft_data' => '{}', 'public_listing' => false, 'public_cover' => null, 'updated_at' => now()]);
             $user->forceFill([
                 'name' => 'Konto zamknięte', 'email' => strtolower($user->public_id).'@closed.invalid',
                 'email_verified_at' => null, 'password' => null, 'two_factor_secret' => null,

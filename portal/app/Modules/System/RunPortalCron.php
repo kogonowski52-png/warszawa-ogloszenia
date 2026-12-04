@@ -11,6 +11,7 @@ use App\Modules\Notifications\PortalAnnouncements;
 use App\Modules\Search\SavedSearchAlerts;
 use App\Modules\Search\SearchIndex;
 use App\Modules\Search\SearchMetrics;
+use App\Modules\ServiceRequests\RequestMaintenance;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Support\Facades\Cache;
@@ -66,6 +67,9 @@ final class RunPortalCron extends Command
             }
             if (hrtime(true) < $deadline) {
                 app(CompanyMaintenance::class)->tick($deadline);
+            }
+            if (hrtime(true) < $deadline) {
+                app(RequestMaintenance::class)->tick($deadline);
             }
             DB::table('sessions')->where('last_activity', '<', now()->subMinutes((int) config('session.lifetime'))->timestamp)->limit(200)->delete();
             DB::table('account_tokens')->where('expires_at', '<', now())->limit(200)->delete();

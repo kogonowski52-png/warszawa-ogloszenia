@@ -11,11 +11,12 @@ final class CompanyAccess
 {
     public const CAPABILITIES = ['profile' => 'Edycja wizytówki', 'listings' => 'Dodawanie ogłoszeń', 'services' => 'Usługi i cenniki',
         'portfolio' => 'Portfolio i zdjęcia', 'inquiries' => 'Zapytania klientów', 'messages' => 'Wiadomości firmowe',
-        'reviews' => 'Odpowiedzi na opinie', 'statistics' => 'Statystyki', 'team' => 'Zarządzanie zespołem', 'ownership' => 'Własność i weryfikacja'];
+        'reviews' => 'Odpowiedzi na opinie', 'statistics' => 'Statystyki', 'team' => 'Zarządzanie zespołem', 'ownership' => 'Własność i weryfikacja',
+        'job_offers' => 'Zlecenia i oferty wykonawcy', 'lead_access' => 'Uprawnienia do kontaktów'];
 
     public const ROLES = [
-        'manager' => ['Menedżer', ['profile', 'listings', 'services', 'portfolio', 'inquiries', 'messages', 'reviews', 'statistics']],
-        'employee' => ['Pracownik', ['listings', 'services']],
+        'manager' => ['Menedżer', ['profile', 'listings', 'services', 'portfolio', 'inquiries', 'messages', 'reviews', 'statistics', 'job_offers', 'lead_access']],
+        'employee' => ['Pracownik', ['listings', 'services', 'job_offers', 'messages']],
         'support' => ['Obsługa klienta', ['inquiries', 'messages', 'reviews']],
         'editor' => ['Redaktor profilu', ['profile', 'services', 'portfolio']],
         'billing' => ['Rozliczenia', ['statistics']],
@@ -39,7 +40,8 @@ final class CompanyAccess
         }
 
         return array_values(array_intersect(self::ROLES[$member->role][1], $member->capabilities === null
-            ? self::ROLES[$member->role][1] : CompanyData::decode($member->capabilities)));
+            ? array_diff(self::ROLES[$member->role][1], ['job_offers', 'lead_access', ...($member->role === 'employee' ? ['messages'] : [])])
+            : CompanyData::decode($member->capabilities)));
     }
 
     public static function permitted(stdClass $site, User $user, string $ability): bool

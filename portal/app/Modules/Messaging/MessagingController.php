@@ -63,12 +63,16 @@ final class MessagingController
         }
         $offer = $thread->listing_id === null ? null : Listing::publicCatalog()->whereKey($thread->listing_id)->first();
         $status = $offer->status ?? DB::table('listings')->where('id', $thread->listing_id)->value('status');
+        $jobOffer = $thread->request_offer_id === null ? null : DB::table('request_offers as o')
+            ->join('service_requests as j', 'j.id', '=', 'o.request_id')
+            ->where(['o.id' => $thread->request_offer_id, 'j.id' => $thread->service_request_id, 'j.owner_id' => $actor->id])
+            ->first(['o.public_id as offer_id', 'j.public_id as job_id']);
         $blocks = $this->conversations->blocks($actor->id, $peerId)->pluck('user_id');
         $templates = $actor->account_type === 'company' ? DB::table('message_templates')->where('user_id', $actor->id)->orderBy('name')->limit(25)->get() : collect();
         $history = $this->views->history($thread, $actor, $before);
         $filters = $this->filters($request);
 
-        return view('messages.inbox', $this->views->inbox($actor, $filters) + compact('thread', 'peer', 'offer', 'status', 'companySite', 'templates', 'history', 'filters', 'before') + [
+        return view('messages.inbox', $this->views->inbox($actor, $filters) + compact('thread', 'peer', 'offer', 'status', 'companySite', 'jobOffer', 'templates', 'history', 'filters', 'before') + [
             'blockedByMe' => $blocks->contains($actor->id), 'canSend' => $peer?->status === 'active' && $peer->email_verified_at && $blocks->isEmpty() && $thread->company_state !== 'closed',
             'sendKey' => (string) Str::uuid(), 'settings' => CommunicationSettings::all(),
             'pending' => DB::table('message_attachments')->where(['thread_id' => $thread->id, 'user_id' => $actor->id])->whereNull('message_id')

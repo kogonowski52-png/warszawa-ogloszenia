@@ -71,8 +71,14 @@ Najnowsze kontrole obejmują instalację i aktualizację SQL na MySQL 8.0 i 8.4.
 
 ## Etap 08 · Katalog firm
 
-Uruchom `bash scripts/stage08.sh` po instalacji zależności npm i Chromium. Poprzedni skrypt Etapu 07 znajduje się w zweryfikowanym commicie `2f3c61e1a82f73b756c310425649f696f8c8cede`. Bieżący przebieg zachowuje kontrole z poprzednich etapów i dodaje import aktualizacji SQL na kopii Etapu 07. Sprawdza zachowanie konta, danych firmowych, oferty, rozmowy i załącznika. Sprawdza pustą instalację w MySQL 8.0 i 8.4.
+Historyczny przebieg `scripts/stage08.sh` jest dostępny w zweryfikowanym commicie `74ecacc671cbc8037e543e795e4ad5eb23be141c`. Zawiera kontrole poprzednich etapów i import aktualizacji SQL na kopii Etapu 07. Sprawdza zachowanie konta, danych firmowych, oferty, rozmowy i załącznika. Sprawdza pustą instalację w MySQL 8.0 i 8.4.
 
 Nowe testy PHPUnit wykonują ścieżki publikacji, weryfikacji i transferu, moderacji opinii, odczytu zasobów, uprawnień i statystyk. Pięć przepływów Playwright używa aplikacji uruchomionej z ZIP pod Apache i `/ogloszenia/`. Sprawdza rejestrację, wyszukiwanie na zatwierdzonych transakcjach, pocztę z Mailpit, pracowników, opinie i pakiety. Zrzuty są generowane przez przeglądarkę po testach axe i kontroli przewijania poziomego.
 
 [Raport](AUDYT_ETAPU_08.md) · [Benchmark](COMPANY_BENCHMARK.md) · [Galeria](../artifacts/companies/README.md)
+
+## Etap 09
+
+Aktualny przebieg uruchamia `bash scripts/stage09.sh`. Zachowuje wcześniejsze testy i dodaje migrację Etapu 08 do 09 na MySQL 8.0 i 8.4, próby dostępu do cudzych ofert i zdjęć, transakcje o ostatni kredyt oraz badanie dostępności i responsywności interfejsu.
+
+`ServiceRequestsTest` obejmuje szkic i współbieżność wersji, zatwierdzenie, zakres publiczny, dopasowania, wersje ofert, wybór, opinię po potwierdzeniu, dostęp do kontaktu, delegację i reklamację. Wykonanie w przeglądarce zapisuje PNG do artefaktu **galeria-etap-09**. [Protokół pomiaru](REQUEST_BENCHMARK.md) · [Raport](AUDYT_ETAPU_09.md)

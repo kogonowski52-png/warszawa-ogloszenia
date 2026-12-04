@@ -34,6 +34,7 @@
                     data-manual-unread="{{ (int)$history['forced'] }}" data-csrf="{{ csrf_token() }}">
                     <a class="text-link company-inbox-back" href="{{ route('business.inbox',$site->public_id) }}">Wróć do skrzynki firmowej</a>
                     <h2>{{ $record->listing_title }}</h2><p class="meta">{{ $states[$record->company_state] }}</p>
+                    @if($jobId && in_array('job_offers',$capabilities,true))<a class="text-link" href="{{ route('jobs.business.offer',[$site->public_id,$jobId]) }}">Oferta do zlecenia</a>@endif
                     <div class="message-timeline company-timeline" tabindex="0" aria-label="Historia rozmowy firmowej" data-timeline>
                         @if($history['older'])<a class="text-link" href="{{ route('business.inbox.show',[$site->public_id,$record->public_id,'before'=>$history['messages'][0]['position']]) }}">Starsze wiadomości</a>@endif
                         @if(isset($filters['before']))<a class="text-link" href="{{ route('business.inbox.show',[$site->public_id,$record->public_id]) }}">Wróć do najnowszych</a>@endif
@@ -52,12 +53,13 @@
                     </div>
                     <p role="status" class="message-feedback meta" data-chat-feedback></p>
                     @if($record->company_state!=='closed' && !isset($filters['before']))
-                        <form class="account-form" method="post" action="{{ route('business.inbox.reply',[$site->public_id,$record->public_id]) }}" data-company-reply>@csrf
+                        <form class="account-form" method="post" action="{{ route('business.inbox.reply',[$site->public_id,$record->public_id]) }}" enctype="multipart/form-data" data-company-reply>@csrf
                             <input name="key" type="hidden" value="{{ old('key',(string)\Illuminate\Support\Str::uuid()) }}">
                             @if($templates->isNotEmpty())<label>Szablon odpowiedzi<select data-company-template><option value="">Wybierz szablon</option>
                                 @foreach($templates as $template)<option value="{{ $template->body }}">{{ $template->name }}</option>@endforeach
                             </select></label>@endif
                             <x-ui.field name="body" type="textarea" label="Treść odpowiedzi" maxlength="3000" required />
+                            @if($jobId)<label>Zdjęcia do wiadomości<input name="images[]" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>@endif
                             <x-ui.button type="submit">Odpowiedz jako firma</x-ui.button>
                         </form>
                     @endif

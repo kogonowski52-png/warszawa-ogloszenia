@@ -29,3 +29,7 @@ Kolejność poniżej jest planem produktu. Zależności oznaczają wcześniejsze
 | 23. Audyt przedprodukcyjny i wydanie produkcyjne | Wersja tagowana, finalne instrukcje, audyt techniczny i prawny, smoke na staging, monitoring, wsparcie i przygotowanie go-live. | 20–22. Próba instalacji/wznowienia, prawa, płatność w sandbox, raport wydajności i status wszystkich decyzji. | Właściciel zatwierdza wydanie i termin. Uruchomienie produkcji tylko jako kontrolowany proces. |
 
 Etap 08 wprowadza katalog i prywatną obsługę firm, ścieżki weryfikacji, opinie, statystyki i czasowe uprawnienia. Komercyjna emisja, zakup uprawnień, fakturowanie i dowód wykonania usługi pozostają w zaplanowanych etapach. Odbiór katalogu obejmuje galerię, wyniki CI oraz próbę instalacji i zachowania danych.
+
+## Etap 09 · giełda zleceń
+
+Zakres obejmuje wymianę ofert na usługi, dopasowanie firm, kosztorysy, negocjacje i udostępnianie kontaktu według konfiguracji. Pełne rozliczenia i kolejne decyzje produktowe wymagają osobnego etapu. [Raport Etapu 09](AUDYT_ETAPU_09.md)

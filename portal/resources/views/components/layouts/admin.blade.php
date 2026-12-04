@@ -23,6 +23,9 @@
                 @can('catalog.attributes')<a href="{{ route('admin.catalog.attributes') }}" @if(request()->routeIs('admin.catalog.attributes','admin.catalog.dictionaries')) aria-current="page" @endif><x-ui.icon name="sliders" /> Atrybuty i filtry</a>@endcan
                 @can('catalog.locations')<a href="{{ route('admin.catalog.tree',['surface'=>'location']) }}" @if(request()->routeIs('admin.catalog.tree') && request()->route('surface')==='location') aria-current="page" @endif><x-ui.icon name="pin" /> Lokalizacje</a>@endcan
                 @can('search.reports')<a href="{{ route('admin.search') }}" @if(request()->routeIs('admin.search')) aria-current="page" @endif><x-ui.icon name="search" /> Raporty wyszukiwania</a>@endcan
+                @canany(['requests.moderate','requests.configure','requests.credits'])
+                <a href="{{ route(auth()->user()->can('requests.moderate') ? 'jobs.admin.index' : (auth()->user()->can('requests.configure') ? 'jobs.admin.settings' : 'jobs.admin.credits')) }}" @if(request()->routeIs('jobs.admin.*')) aria-current="page" @endif><x-ui.icon name="briefcase" /> Giełda zleceń</a>
+                @endcanany
                 @can('companies.moderate')<a href="{{ route('admin.companies.index') }}" @if(request()->routeIs('admin.companies.*')) aria-current="page" @endif><x-ui.icon name="grid" /> Katalog firm</a>@endcan
                 @can('communications.monitor')<a href="{{ route('admin.communications.index') }}" @if(request()->routeIs('admin.communications.index')) aria-current="page" @endif><x-ui.icon name="chat" /> Centrum komunikacji</a>@endcan
                 @can('messages.moderate')<a href="{{ route('admin.communications.reports') }}" @if(request()->routeIs('admin.communications.reports','admin.communications.evidence')) aria-current="page" @endif><x-ui.icon name="shield" /> Moderacja komunikacji</a>@endcan

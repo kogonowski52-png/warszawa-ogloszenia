@@ -66,3 +66,7 @@ Workflow **Fundament Laravel** przygotowuje ZIP z pełnym `install.sql`, przyros
 ## Etap 08 · Instalacja i aktualizacja katalogu firm
 
 Workflow buduje testowy ZIP dla PHP 8.4 i MySQL z pełnym plikiem instalacji, osobnym `upgrade-07-to-08.sql`, sumą kontrolną i instrukcjami. Zmiany dotyczą wyłącznie portalu pod `/ogloszenia/`. Wspólna dzierżawa CRON obejmuje również retencję spraw, agregację ruchu i fan-out zmian obserwowanych firm. Kopie obejmują prywatne warianty zdjęć, dane i konfigurację. [Instrukcja aktualizacji i odtworzenia](UPGRADE_STAGE_07_TO_08.md)
+
+## Paczka Etapu 09
+
+Przebieg **Fundament Laravel** przygotowuje `warszawa-uslugi-etap-09-test.zip`, `install.sql` i `upgrade-08-to-09.sql`. Paczka oddziela `public_html/ogloszenia` od `warszawa-private`. Umieść pliki przez FTPS i wykonaj import przez phpMyAdmin. Zachowaj `APP_KEY`, zdjęcia i dotychczasową stronę główną. [Instalacja AZ.pl](INSTALLATION_AZ_PL.md) · [Przejście z Etapu 08](UPGRADE_STAGE_08_TO_09.md)

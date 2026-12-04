@@ -4,6 +4,7 @@ namespace App\Modules\Core;
 
 use App\Modules\Catalog\CatalogTree;
 use App\Modules\Listings\Listing;
+use App\Modules\ServiceRequests\RequestCatalog;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -41,9 +42,11 @@ final class HomeController
         }
         (new Collection($items))->load(['category:id,name,slug', 'location:id,name,slug', 'coverImage']);
 
+        $jobs = RequestCatalog::listing()->where('j.state', 'active')->orderByDesc('j.published_at')->orderByDesc('j.id')->limit(3)->get();
+
         return view('market.home', [
             'categories' => $categories, 'locations' => $locations,
-            'listings' => $listings, 'sections' => $sections,
+            'listings' => $listings, 'sections' => $sections, 'jobs' => $jobs, 'jobTopics' => RequestCatalog::homeTopics(),
         ]);
     }
 }

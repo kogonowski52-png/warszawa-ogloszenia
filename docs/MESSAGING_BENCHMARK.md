@@ -40,4 +40,4 @@ Pierwsze zapytanie wyszukiwania sprawdzało FULLTEXT wielokrotnie. Po materializ
 
 ## Odtworzenie
 
-Uruchom `bash scripts/stage08.sh` w środowisku testowym dla 10 i 100 tys. Do pomiaru miliona ustaw `WU07_BENCH_LARGE=1` i `WU07_BENCH_SAMPLES=20` dla `scripts/measure-messaging.php`, używając osobnej pustej bazy `wu07_benchmark` po migracjach i seedzie. Skrypt wymaga `APP_ENV=testing`. PCNTL służy wyłącznie równoległej próbie benchmarku. [Testowanie](TESTING.md)
+Uruchom `bash scripts/stage09.sh` w środowisku testowym dla 10 i 100 tys. Do pomiaru miliona ustaw `WU07_BENCH_LARGE=1` i `WU07_BENCH_SAMPLES=20` dla `scripts/measure-messaging.php`, używając osobnej pustej bazy `wu07_benchmark` po migracjach i seedzie. Skrypt wymaga `APP_ENV=testing`. PCNTL służy wyłącznie równoległej próbie benchmarku. [Testowanie](TESTING.md)

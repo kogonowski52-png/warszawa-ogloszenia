@@ -14,7 +14,8 @@ final class CompanyReviews
 {
     public const SCORES = ['quality' => 'Jakość', 'communication' => 'Komunikacja', 'timing' => 'Terminowość', 'value' => 'Jakość do ceny'];
 
-    public const BASIS = ['account' => 'Użytkownik portalu', 'portal_contact' => 'Kontakt przez portal', 'confirmed_service' => 'Potwierdzone wykonanie usługi'];
+    public const BASIS = ['account' => 'Użytkownik portalu', 'portal_contact' => 'Kontakt przez portal', 'offer_received' => 'Oferta złożona w portalu', 'contractor_chosen' => 'Wykonawca wybrany w portalu',
+        'service_reported' => 'Wykonawca zgłosił realizację', 'confirmed_service' => 'Realizacja potwierdzona przez klienta'];
 
     public const STATES = ['pending' => 'W moderacji', 'published' => 'Opublikowana', 'rejected' => 'Odrzucona', 'hidden' => 'Ukryta'];
 
@@ -23,18 +24,30 @@ final class CompanyReviews
     {
         return DB::transaction(function () use ($site, $actor, $input): string {
             DB::table('company_sites')->where('id', $site->id)->lockForUpdate()->first();
-            CompanyData::published($site->public_id);
+            $site = CompanyData::published($site->public_id);
             abort_if(CompanyAccess::conflict($site->id, $actor->id), 403, 'Zespół i właściciel nie oceniają własnej firmy.');
             $existing = DB::table('company_reviews')->where(['company_id' => $site->id, 'user_id' => $actor->id])->first();
             $contacts = DB::table('message_threads')->where(['company_site_id' => $site->id, 'initiator_id' => $actor->id])
                 ->where('last_position', '>', 0)->exists();
+            $awards = DB::table('request_awards')->where(['company_id' => $site->id, 'customer_id' => $actor->id,
+                'authority_id' => $site->owner_id])->whereNull('cancelled_at');
+            $basis = match (true) {
+                ($existing->basis ?? null) === 'confirmed_service', (clone $awards)->whereNotNull('completed_at')->exists() => 'confirmed_service',
+                (clone $awards)->whereNotNull('reported_at')->exists() => 'service_reported',
+                $awards->exists() => 'contractor_chosen',
+                DB::table('request_offers as o')->join('service_requests as j', 'j.id', '=', 'o.request_id')
+                    ->where(['o.company_id' => $site->id, 'j.owner_id' => $actor->id, 'o.authority_id' => $site->owner_id])
+                    ->where('o.version', '>', 0)->exists() => 'offer_received',
+                $contacts => 'portal_contact',
+                default => 'account',
+            };
             $print = hash('sha256', SearchText::fold($input['body']));
             $copied = DB::table('company_reviews')->where('fingerprint', $print)->where('created_at', '>=', now()->subDays(90))
                 ->when($existing !== null, static fn ($scan) => $scan->where('id', '<>', $existing->id))->exists();
             $burst = DB::table('company_reviews')->where('user_id', $actor->id)->where('created_at', '>=', now()->subDay())->offset(3)->limit(1)->exists();
             $flag = $copied ? 'Powtarzana treść' : ($burst ? 'Seria ocen w krótkim czasie' : null);
             $patch = ['rating' => $input['rating'], 'body' => $input['body'], 'scores' => CompanyData::json(array_filter($input['scores'] ?? [])),
-                'basis' => ($existing->basis ?? null) === 'confirmed_service' ? 'confirmed_service' : ($contacts ? 'portal_contact' : 'account'),
+                'basis' => $basis,
                 'fingerprint' => $print, 'flag' => $flag, 'state' => 'pending', 'updated_at' => now()];
             if ($existing) {
                 $id = $existing->id;

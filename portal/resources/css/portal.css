@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./companies.css";
+@import "./jobs.css";
 @source "../views";
 @font-face {
   font-family: Manrope;

@@ -24,6 +24,10 @@ enum NotificationType: string
     case CompanyUpdate = 'company.update';
     case CompanyReview = 'company.review';
 
+    case RequestCustomer = 'request.customer';
+    case RequestCompany = 'request.company';
+    case RequestMatch = 'request.match';
+
     public function topic(): string
     {
         return match ($this) {
@@ -31,6 +35,7 @@ enum NotificationType: string
             self::Favorite, self::CompanyUpdate => 'favorites',
             self::CompanyProfile, self::CompanyInquiry, self::CompanyReview => 'business',
             self::SavedSearch => 'searches',
+            self::RequestMatch, self::RequestCustomer, self::RequestCompany => 'jobs',
             self::Announcement => 'portal',
             self::Security, self::SecurityAnnouncement => 'security',
             default => 'listings',
@@ -57,6 +62,9 @@ enum NotificationType: string
             self::CompanyInquiry => 'Nowa wiadomość do firmy',
             self::CompanyUpdate => 'Obserwowana firma zaktualizowała wizytówkę',
             self::CompanyReview => 'Sprawa dotycząca firmy lub opinii',
+            self::RequestCustomer => 'Nowa aktywność w Twoim zleceniu',
+            self::RequestCompany => 'Zmiana dotycząca oferty wykonawcy',
+            self::RequestMatch => 'Nowe dopasowane zlecenie',
         };
     }
 
@@ -72,6 +80,10 @@ enum NotificationType: string
         }
         if ($this === self::CompanyReview) {
             return route('companies.myCases');
+        }
+
+        if ($reference !== null && $this->topic() === 'jobs') {
+            return $this === self::RequestCustomer ? route('jobs.customer', $reference) : route('jobs.business.index', $reference);
         }
 
         return match ($this->topic()) {

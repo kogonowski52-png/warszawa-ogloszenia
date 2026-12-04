@@ -76,3 +76,9 @@ Widoki zespołu i mutacje muszą zawsze rozwiązać zasób w bieżącym kontekś
 Zaproszenia używają jednorazowego tokenu w fragmencie adresu i wymagają przypisanego zweryfikowanego konta. Token w bazie jest tylko skrótem. Aplikacja ogranicza rate zaproszeń, spraw, edycji i przesyłania zdjęć. Warianty obrazów trafiają do prywatnego katalogu. Dokładne adresy i współrzędne objęte wyłączeniem widoczności nie przechodzą do opublikowanych danych.
 
 [Uprawnienia](COMPANY_TEAMS.md) · [Własność](COMPANY_OWNERSHIP.md) · [Moderacja opinii](REVIEW_MODERATION.md)
+
+## Giełda zleceń
+
+Zlecenia używają ULID i sprawdzają właściciela na trasach prywatnych. Własność oferty zależy również od aktualnego właściciela firmy. Uprawnienia pracownika do oferty, skrzynki i kontaktów są weryfikowane w bieżącym kontekście. Dostęp do kontaktu i plików zależy od ważnej zgody danej firmie oraz poprawnego rozliczenia w rejestrze. HTML, XML i mapa używają zatwierdzonej projekcji.
+
+Idempotentne zapisy i blokady wierszy obejmują m.in. operacje szkicu, wyboru i kredytu. Zdjęcia przechodzą kontrolę pliku i ponowne kodowanie po stronie serwera. Operator umieszcza uzasadnienie przy dowodach sprawy i zwrocie uprawnień. [Prywatność i retencja](LEAD_PRIVACY.md) · [Moderacja](REQUEST_MODERATION.md)

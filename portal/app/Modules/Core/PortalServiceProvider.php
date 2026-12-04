@@ -24,7 +24,7 @@ final class PortalServiceProvider extends ServiceProvider
     {
         Gate::policy(Listing::class, ListingPolicy::class);
         Gate::policy(User::class, AccountPolicy::class);
-        foreach (['portal-admin', 'users.read', 'users.private', 'users.status', 'users.roles', 'users.permissions', 'users.sessions', 'admin.audit', 'admin.queue', 'admin.settings', 'listings.manage', 'listings.review', 'listings.rules', 'listings.reports', 'listings.transfer', 'catalog.categories', 'catalog.attributes', 'catalog.locations', 'search.reports', 'messages.moderate', 'communications.configure', 'communications.announce', 'communications.monitor', 'companies.moderate', 'companies.verify', 'companies.manage', 'companies.grants'] as $permission) {
+        foreach (['portal-admin', 'users.read', 'users.private', 'users.status', 'users.roles', 'users.permissions', 'users.sessions', 'admin.audit', 'admin.queue', 'admin.settings', 'listings.manage', 'listings.review', 'listings.rules', 'listings.reports', 'listings.transfer', 'catalog.categories', 'catalog.attributes', 'catalog.locations', 'search.reports', 'messages.moderate', 'communications.configure', 'communications.announce', 'communications.monitor', 'companies.moderate', 'companies.verify', 'companies.manage', 'companies.grants', 'requests.moderate', 'requests.configure', 'requests.evidence', 'requests.credits'] as $permission) {
             Gate::define($permission, static fn (User $user): bool => $user->hasPermission($permission));
         }
         Gate::define('company.resource', static fn (User $user, \stdClass $site, string $ability): bool => CompanyAccess::permitted($site, $user, $ability));
@@ -54,6 +54,7 @@ final class PortalServiceProvider extends ServiceProvider
         foreach (['communication-read' => 28, 'communication-write' => 40, 'communication-upload' => 8, 'communication-media' => 100] as $name => $perMinute) {
             RateLimiter::for($name, static fn (Request $request): Limit => Limit::perMinute($perMinute)->by((string) ($request->user()->id ?? $request->ip())));
         }
+        RateLimiter::for('jobs-contact', static fn (Request $request): Limit => Limit::perHour(30)->by((string) ($request->user()->id ?? $request->ip())));
         RateLimiter::for('account-write', static fn (Request $request): Limit => Limit::perMinute(30)->by((string) ($request->user()->id ?? $request->ip())));
     }
 }

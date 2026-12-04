@@ -244,3 +244,32 @@ erDiagram
 Indeksy katalogu obejmują status, datę publikacji, lokalizację, reputację oraz współrzędne. Indeks FULLTEXT obejmuje nazwę i tekst wyszukiwania. Relacje pośrednie mają klucze zaczynające się od kategorii albo lokalizacji. Zdjęcia i wpisy zachowują dane oraz kolejność wersji opublikowanej. Historia uprawnień, weryfikacji, moderacji i zaproszeń pozostaje odrębna od publicznych treści.
 
 Zmieniono klucze relacji `listings` i `message_threads` oraz dodano ślad operatora w `messages`. CHECK rozmowy wymaga dokładnie jednego kontekstu. Dane z poprzednich etapów używają istniejącego powiązania z ogłoszeniem. [Próba migracji](UPGRADE_STAGE_07_TO_08.md)
+
+## Etap 09 · relacje zleceń
+
+`09-service-requests-schema.sql` dodaje rekord zlecenia, prywatny kontakt, rewizje, zdjęcia, zdarzenia, formularze, dopasowania, oferty, wybory i dostęp do kontaktu. Tabele istniejących wiadomości i opinii otrzymują kontekst zlecenia oraz dodatkowe podstawy oceny. Wartość `request_context_key=0` zachowuje dotychczasowe rozróżnienie rozmów bez zlecenia.
+
+```mermaid
+erDiagram
+    USERS ||--o{ SERVICE_REQUESTS : tworzy
+    CATEGORIES ||--o{ SERVICE_REQUESTS : klasyfikuje
+    LOCATIONS ||--o{ SERVICE_REQUESTS : lokalizuje
+    SERVICE_REQUESTS ||--o| REQUEST_PRIVATE_DETAILS : chroni
+    SERVICE_REQUESTS ||--o{ REQUEST_REVISIONS : wersjonuje
+    SERVICE_REQUESTS ||--o{ REQUEST_IMAGES : ilustruje
+    SERVICE_REQUESTS ||--o{ REQUEST_EVENTS : zapisuje
+    SERVICE_REQUESTS ||--o{ REQUEST_MATCHES : dopasowuje
+    COMPANY_SITES ||--o{ REQUEST_MATCHES : otrzymuje
+    SERVICE_REQUESTS ||--o{ REQUEST_OFFERS : otrzymuje
+    COMPANY_SITES ||--o{ REQUEST_OFFERS : składa
+    REQUEST_OFFERS ||--o{ REQUEST_OFFER_VERSIONS : wersjonuje
+    REQUEST_OFFER_VERSIONS ||--o{ REQUEST_AWARDS : utrwala
+    SERVICE_REQUESTS ||--o{ REQUEST_REPORTS : dotyczy
+    SERVICE_REQUESTS ||--o{ MESSAGE_THREADS : kontekst
+    SERVICE_REQUESTS ||--o{ REQUEST_CONTACT_PERMISSIONS : zgoda
+    SERVICE_REQUESTS ||--o{ LEAD_ACCESS : cel
+    LEAD_GRANTS ||--o{ LEAD_ACCESS : przydział
+    LEAD_ACCESS ||--o{ LEAD_LEDGER : historia
+```
+
+Dane kontrolne wydania obejmują 39 definicji formularzy, 6 produktów, cztery uprawnienia i ich przypisanie do istniejących ról. [Import i aktualizacja](UPGRADE_STAGE_08_TO_09.md)

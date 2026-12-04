@@ -151,3 +151,9 @@ flowchart LR
 ```
 
 Pakiety definiują możliwości czasowe, a sprawy weryfikacyjne, własność i dowody opinii mają odrębne cykle życia. Klucze publiczne usług, zdjęć i wątków są sprawdzane razem z relacją do firmy. Aktualizacja z Etapu 07 zachowuje wątki ofertowe i ich załączniki. [Katalog firm](COMPANY_DIRECTORY.md) · [ERD Etapu 08](DATABASE.md#erd-etapu-08)
+
+## Giełda zleceń
+
+`ServiceRequests` współdzieli konta, hierarchię, mapy, RBAC firm, wizytówki, opinie, komunikator i powiadomienia. Zapis szkicu, zatwierdzona projekcja i rewizja oferty mają inne modele odczytu. Kontekst oferty w istniejącej rozmowie wskazuje konkretną firmę i zlecenie, a wybór zachowuje dokładny numer rewizji i kopię zaakceptowanych warunków.
+
+CRON obsługuje stronicowane dopasowania, wygaśnięcie zleceń, okres potwierdzenia, rezerwacje uprawnień i usuwanie zdjęć. `Notify` i baza zadań obsługują alerty z harmonogramem. Polityki odpowiedzi i kontaktu mają wewnętrzny rejestr przydziałów. [Giełda](SERVICE_REQUESTS.md) · [Dopasowania](CONTRACTOR_MATCHING.md)

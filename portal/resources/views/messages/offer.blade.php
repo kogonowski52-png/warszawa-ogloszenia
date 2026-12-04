@@ -2,6 +2,8 @@
     <div class="message-offer-card"><div><strong>{{ $thread->listing_title }}</strong>
         @if($companySite)<a class="text-link" href="{{ \App\Modules\Companies\CompanyData::url($companySite) }}">Otwórz wizytówkę</a>
         @else<p class="meta">Wizytówka jest niedostępna.</p>@endif
+        @if($jobOffer ?? null)<a class="text-link" href="{{ route('jobs.offer.show',[$jobOffer->job_id,$jobOffer->offer_id]) }}">Oferta do zlecenia</a>
+            <a class="text-link" href="{{ route('jobs.offer.print',[$jobOffer->job_id,$jobOffer->offer_id]) }}">Kosztorys</a>@endif
     </div></div>
 @else
 <div class="message-offer-card">
