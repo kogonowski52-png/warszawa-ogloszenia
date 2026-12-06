@@ -9,7 +9,9 @@ use App\Modules\Advertising\AdEvents;
 use App\Modules\Advertising\AdMedia;
 use App\Modules\Advertising\AdReports;
 use App\Modules\Advertising\Ads;
+use App\Modules\Advertising\AdSense\Policy as AdSensePolicy;
 use App\Modules\Finance\Checkout;
+use App\Modules\Finance\Delivery;
 use App\Modules\Finance\Finance;
 use App\Modules\Finance\FinanceWork;
 use App\Modules\Identity\Role;
@@ -263,6 +265,80 @@ final class AdvertisingTest extends TestCase
         self::assertArrayHasKey('home-local', app(AdDelivery::class)->batch($this->browser(), ['home-local']));
         DB::transaction(fn () => AdBookings::releaseOrder($order->id, 'refunded'));
         self::assertSame([], app(AdDelivery::class)->batch($this->browser(), ['home-local']));
+    }
+
+    public function test_combined_campaign_pro_and_promotions_fulfil_once_with_the_paid_reservation(): void
+    {
+        $owner = $this->account('firma');
+        $this->configureFinance($owner);
+        $sitePublic = (string) Str::ulid();
+        $site = DB::table('company_sites')->insertGetId([
+            'public_id' => $sitePublic, 'owner_id' => $owner->id, 'nip' => '9918002307',
+            'registry' => '{}', 'slug' => 'spolka-testowa', 'name' => 'Spółka testowa', 'state' => 'published',
+            'draft_data' => '{}', 'public_data' => '{}', 'search_text' => 'spółka', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('finance_products')->where('sku', 'ad-1-day')->update(['delivery' => Finance::json([
+            'model' => 'time', 'sale_mode' => 'exclusive', 'listing_promo_units' => 2, 'company_promo_units' => 1, 'pro_days' => 30,
+        ])]);
+        $advertiser = AdCampaigns::enroll($owner, ['company' => $sitePublic, 'public_name' => 'Spółka testowa', 'payer_name' => 'Spółka testowa']);
+        $id = AdCampaigns::create($owner, $advertiser, 'Pakiet łączony z PRO');
+        $campaign = DB::table('ad_campaigns')->where('public_id', $id)->firstOrFail();
+        DB::table('ad_campaigns')->where('id', $campaign->id)->update(['state' => 'submitted', 'sale_mode' => 'exclusive']);
+        $placement = DB::table('ad_placements')->where('code', 'home')->value('id');
+        DB::table('ad_campaign_slots')->insert(['campaign_id' => $campaign->id, 'placement_id' => $placement]);
+        $hold = AdBookings::hold($campaign->id, $owner->id);
+        $cart = [['sku' => 'ad-1-day', 'quantity' => 1, 'target' => $id]];
+        $checkout = app(Checkout::class);
+        $quote = $checkout->quote($owner, $cart, []);
+        $order = $checkout->place($owner, $cart, [], ['buyer' => ['kind' => 'company', 'name' => 'Spółka testowa', 'nip' => '9918002307',
+            'line' => 'Ulica 1', 'postal' => '00-001', 'city' => 'Warszawa'], 'operator' => 'test',
+            'key' => (string) Str::uuid(), 'quote' => $quote['hash'], 'purchase_ip' => '127.0.0.1']);
+        self::assertFalse(AdSensePolicy::paidReservation($placement));
+        $this->assertDatabaseCount('company_grants', 0)->assertDatabaseCount('mon_credits', 0);
+        app(FinanceWork::class)->tick(hrtime(true) + 10_000_000_000, 20);
+        $this->sign($owner)->post(route('finance.test.confirm', $order->public_id))->assertRedirect();
+        app(FinanceWork::class)->tick(hrtime(true) + 10_000_000_000, 20);
+        $this->assertDatabaseHas('finance_orders', ['id' => $order->id, 'status' => 'fulfilled']);
+        $this->assertDatabaseHas('ad_bookings', ['id' => $hold->id, 'order_id' => $order->id, 'state' => 'confirmed']);
+        self::assertTrue(AdSensePolicy::paidReservation($placement));
+        app(Delivery::class)->fulfil($order->id);
+        $item = DB::table('finance_items')->where('order_id', $order->id)->firstOrFail();
+        $this->assertDatabaseCount('mon_credits', 2)->assertDatabaseCount('company_grants', 1);
+        $this->assertDatabaseHas('mon_credits', ['company_id' => $site, 'finance_item_id' => $item->id, 'kind' => 'listing_promo', 'remaining' => 2]);
+        $this->assertDatabaseHas('mon_credits', ['company_id' => $site, 'finance_item_id' => $item->id, 'kind' => 'company_promo', 'remaining' => 1]);
+        $this->assertDatabaseHas('company_grants', ['company_id' => $site, 'finance_item_id' => $item->id, 'tier' => 'pro', 'origin' => 'bundle']);
+    }
+
+    public function test_retention_rebuild_preserves_report_totals_and_keeps_paid_record(): void
+    {
+        $owner = $this->account();
+        $house = $this->campaign($owner);
+        $paid = $this->campaign($owner, ['model' => 'time'], withCreative: false);
+        $day = now('Europe/Warsaw')->subDays(100)->toDateString();
+        $dimensions = [
+            'creative_id' => DB::table('ad_creatives')->where('advertiser_id', $house->advertiser_id)->value('id'),
+            'placement_id' => DB::table('ad_placements')->where('code', 'home')->value('id'),
+            'device' => 'desktop', 'day' => $day, 'kind' => 'visible', 'units' => 1, 'created_at' => now()->subDays(100),
+        ];
+        DB::table('ad_events')->insert([
+            ['token_id' => (string) Str::ulid(), 'campaign_id' => $house->id, 'cost_milli_grosze' => 0] + $dimensions,
+            ['token_id' => (string) Str::ulid(), 'campaign_id' => $paid->id, 'cost_milli_grosze' => 10] + $dimensions,
+        ]);
+        self::assertTrue(AdReports::step());
+        $range = ['from' => $day, 'until' => $day];
+        $state = fn (): stdClass => DB::table('ad_rollup_state')->where('id', 1)->firstOrFail();
+        $expected = AdReports::totals(AdReports::query($state(), $range, null));
+        self::assertSame(2, $expected['units']);
+        self::assertSame(1, AdReports::archive(90));
+        $this->assertDatabaseCount('ad_daily_archive', 1)->assertDatabaseCount('ad_events', 1)
+            ->assertDatabaseHas('ad_events', ['campaign_id' => $paid->id, 'cost_milli_grosze' => 10]);
+        self::assertSame($expected, AdReports::totals(AdReports::query($state(), $range, null)));
+        AdReports::startRebuild();
+        self::assertSame(0, AdReports::archive(90));
+        for ($step = 0; $step < 5 && AdReports::step(1); $step++) {
+        }
+        self::assertNull($state()->rebuild_generation);
+        self::assertSame($expected, AdReports::totals(AdReports::query($state(), $range, null)));
     }
 
     public function test_campaign_notices_use_independent_user_preferences(): void

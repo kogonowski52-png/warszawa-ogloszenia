@@ -45,3 +45,7 @@ Odczyt raportów abonamentowych przy 100 tys. terminów osiągnął p95 ok. 1,88
 ## Etap 12 · otwarte prace
 
 W rejestrze pozostają analiza wolumenu i retencji, prawna kwalifikacja pomiaru reklam, niezależna weryfikacja jakości ruchu, dostępność okna importu na produkcyjnym MySQL oraz procedury reklamowe. Obecne ograniczenia funkcjonalne i techniczne opisuje audyt. [Audyt](AUDYT_ETAPU_12.md)
+
+## Etap 13 · otwarte warunki integracji
+
+Wymagane są próby konkretnego certyfikowanego CMP i Google Privacy & Messaging na docelowej domenie, potwierdzenie rzeczywistego odczytu ads.txt, akceptacja regulaminu i prywatności, weryfikacja uprawnień oraz hostów CSP dla rzeczywistego dostawcy, i odczyt raportu rzeczywistego konta przez OAuth o ograniczonym zakresie. Pomiary testowego renderera nie obejmują opóźnień ani zmienności zewnętrznych kreacji. Analityka Google wymaga osobnego wdrożenia. [Instrukcja CMP](CMP.md) · [Audyt](AUDYT_ETAPU_13.md)

@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v6
         with:
           node-version-file: .node-version
@@ -33,25 +35,28 @@ jobs:
           npm audit
           npx playwright install --with-deps chromium
       - name: Audyt zależności Composer
-        run: docker run --rm -v "$PWD/portal:/app:ro" -w /app composer:2 audit --locked
+        run: |
+          set -o pipefail
+          mkdir -p test-results-stage13
+          docker run --rm -v "$PWD/portal:/app:ro" -w /app composer:2 audit --locked | tee test-results-stage13/composer-audit.txt
       - name: Sprawdź Laravel, migracje, paczkę i instalację Apache
         run: |
           set -o pipefail
-          if bash scripts/stage12.sh 2>&1 | tee "$RUNNER_TEMP/etap-12.log"; then
+          if bash scripts/stage13.sh 2>&1 | tee "$RUNNER_TEMP/etap-13.log"; then
             exit 0
           fi
           node --input-type=module <<'JS'
           import { existsSync, readdirSync, readFileSync } from 'node:fs';
-          const log = readFileSync(process.env.RUNNER_TEMP + '/etap-12.log', 'utf8');
+          const log = readFileSync(process.env.RUNNER_TEMP + '/etap-13.log', 'utf8');
           const phase = log.split('\n').filter(line => /^=== .+ ===$/.test(line)).at(-1) ?? 'Uruchomienie skryptu';
-          console.log('::error title=Przebieg Etapu 12::' + phase);
+          console.log('::error title=Przebieg Etapu 13::' + phase);
 
           const checks = log.split('\n').map(line => line.replace(/\x1b\[[0-9;]*m/g, '').trim())
             .filter(line => /^(?:\[ERROR\]|\[FAIL\]|(?:ERROR|FAIL) +\.|Tests:|Failed asserting|Parse error:|Errors parsing)/.test(line))
             .slice(-12).join(' ').replace(/https?:\/\/[^\s]+/g, '[URL]').replace(/%/g, '%25');
-          if (checks) console.log('::error title=Kontrole Etapu 12::' + checks);
+          if (checks) console.log('::error title=Kontrole Etapu 13::' + checks);
 
-          const root = 'test-results-stage12';
+          const root = 'test-results-stage13';
           if (existsSync(root)) {
             for (const file of readdirSync(root).filter(name => /^playwright.*\.json$/.test(name))) {
               const { suites, stats } = JSON.parse(readFileSync(root + '/' + file, 'utf8'));
@@ -74,23 +79,23 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: warszawa-uslugi-etap-12
-          path: test-results-stage12/
+          name: warszawa-uslugi-etap-13
+          path: test-results-stage13/
           if-no-files-found: warn
           retention-days: 30
       - name: Zachowaj osobny plik SQL aktualizacji
-        if: always() && hashFiles('test-results-stage12/upgrade-11-to-12.sql') != ''
+        if: always() && hashFiles('test-results-stage13/upgrade-12-to-13.sql') != ''
         uses: actions/upload-artifact@v6
         with:
-          name: aktualizacja-etap-11-do-12
-          path: test-results-stage12/upgrade-11-to-12.sql
+          name: aktualizacja-etap-12-do-13
+          path: test-results-stage13/upgrade-12-to-13.sql
           if-no-files-found: error
           retention-days: 30
       - name: Zachowaj galerię z przeglądarki
-        if: always() && hashFiles('test-results-stage12/advertising-gallery/index.html') != ''
+        if: always() && hashFiles('test-results-stage13/adsense-gallery/index.html') != ''
         uses: actions/upload-artifact@v6
         with:
-          name: galeria-etap-12
-          path: test-results-stage12/advertising-gallery/
+          name: galeria-etap-13
+          path: test-results-stage13/adsense-gallery/
           if-no-files-found: error
           retention-days: 30

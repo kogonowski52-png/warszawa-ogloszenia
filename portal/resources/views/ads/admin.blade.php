@@ -101,6 +101,12 @@
                         <label>Stawka VAT<select name="tax_id" required>@foreach($taxes as $tax)<option value="{{ $tax->id }}">{{ $tax->code }} · {{ $tax->basis_points / 100 }}%</option>@endforeach</select></label>
                         <label>Stawka CPM w groszach<input name="cpm_grosze" type="number" min="1" max="100000"></label>
                         <label>Maksymalny budżet w groszach<input name="max_budget" type="number" min="100" max="10000000"></label>
+                        <label>Promocje ogłoszeń w pakiecie<input name="listing_promo_units" type="number" min="0" max="10"></label>
+                        <label>Promocje firmy w pakiecie<input name="company_promo_units" type="number" min="0" max="10"></label>
+                        <label>Pakiet PRO<select name="pro_days">
+                            <option value="0">Bez PRO</option>
+                            @foreach([30,90,180,365] as $days)<option value="{{ $days }}">{{ $days }} dni PRO</option>@endforeach
+                        </select></label>
                         <label>Powierzchnia<select name="ad_placement_id"><option value="">Dowolna</option>@foreach($placements as $row)<option value="{{ $row->id }}">{{ $row->label }}</option>@endforeach</select></label>
                         <label>Urządzenie<select name="ad_device"><option value="">Dowolne</option><option value="desktop">Komputer</option><option value="tablet">Tablet</option><option value="mobile">Telefon</option></select></label>
                         <label>Identyfikator kategorii<input name="category_id" type="number" min="1"></label>

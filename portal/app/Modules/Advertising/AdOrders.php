@@ -5,6 +5,9 @@ namespace App\Modules\Advertising;
 use App\Modules\Companies\CompanyAccess;
 use App\Modules\Finance\Finance;
 use App\Modules\Finance\Providers\ProviderFailure;
+use App\Modules\Monetization\Credits;
+use App\Modules\Monetization\Monetization;
+use App\Modules\Monetization\Subscriptions;
 use App\Modules\Users\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -17,8 +20,13 @@ final class AdOrders
     public static function valid(array $data): bool
     {
         $mode = $data['sale_mode'] ?? null;
+        $listing = $data['listing_promo_units'] ?? 0;
+        $company = $data['company_promo_units'] ?? 0;
 
-        return in_array($mode, ['rotation', 'exclusive'], true)
+        return is_int($listing) && $listing >= 0 && $listing <= 10
+            && is_int($company) && $company >= 0 && $company <= 10
+            && in_array($data['pro_days'] ?? 0, [0, 30, 90, 180, 365], true)
+            && in_array($mode, ['rotation', 'exclusive'], true)
             && match ($data['model'] ?? null) {
                 'time' => true,
                 'pack' => $mode === 'rotation' && in_array($data['pack_units'] ?? null, Ads::PACKS, true),
@@ -41,6 +49,9 @@ final class AdOrders
             ->when($lock, fn ($query) => $query->sharedLock())->first() : null;
         if ($advertiser->company_id && (! $company || $company->state === 'suspended' || ! CompanyAccess::permitted($company, $actor, 'billing_purchase'))) {
             Ads::fail('Brak uprawnienia do złożenia zamówienia firmowego.');
+        }
+        if ((($data['company_promo_units'] ?? 0) || ($data['pro_days'] ?? 0)) && (! $company || $company->state !== 'published')) {
+            Ads::fail('Pakiet z promocją firmy lub PRO wymaga opublikowanej wizytówki reklamodawcy.');
         }
         if ($advertiser->terms_version !== Ads::settings()->terms_version || ! in_array($row->state, ['submitted', 'approved'], true)
             || $row->ends_at <= now()->toDateTimeString()) {
@@ -111,7 +122,7 @@ final class AdOrders
     }
 
     /** @param array<string,mixed> $delivery */
-    public static function fulfil(stdClass $order, array $delivery): int
+    public static function fulfil(stdClass $order, stdClass $item, ?stdClass $site, array $delivery): int
     {
         $booking = DB::table('ad_bookings')->where(['id' => $delivery['booking_id'], 'order_id' => $order->id,
             'campaign_id' => $delivery['campaign_id'], 'state' => 'confirmed'])->lockForUpdate()->first();
@@ -121,6 +132,22 @@ final class AdOrders
         DB::table('ad_campaigns')->where('id', $booking->campaign_id)->update([
             'cpm_grosze' => $delivery['cpm_grosze'] ?? null,
         ]);
+        if ((($delivery['company_promo_units'] ?? 0) || ($delivery['pro_days'] ?? 0)) && (! $site || $site->state !== 'published')) {
+            throw new ProviderFailure('ad_bundle_company_unavailable', false);
+        }
+        $owner = (int) ($site->owner_id ?? $order->user_id);
+        foreach (['listing_promo' => 'highlight', 'company_promo' => 'directory'] as $kind => $variant) {
+            $units = $delivery[$kind.'_units'] ?? 0;
+            if ($units > 0) {
+                $grant = Credits::grant('finance:'.$item->id.':'.$kind, $item->id, $owner, $site?->id, null,
+                    $kind, $units, 90, ['variant' => $variant, 'hours' => 168]);
+                Monetization::audit('bundle.component', (int) $order->user_id, (int) $item->id, ['kind' => $kind, 'grant' => $grant]);
+            }
+        }
+        if ($delivery['pro_days'] ?? 0) {
+            $grant = Subscriptions::grant($site, $order, $item, ['tier' => 'pro', 'months' => 0, 'days' => $delivery['pro_days']], 'bundle');
+            Monetization::audit('bundle.component', (int) $order->user_id, (int) $item->id, ['kind' => 'pro', 'grant' => $grant]);
+        }
 
         return (int) $booking->id;
     }

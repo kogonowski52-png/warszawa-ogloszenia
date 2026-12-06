@@ -2,6 +2,7 @@
 
 namespace App\Modules\Advertising;
 
+use App\Modules\Advertising\AdSense\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
@@ -21,7 +22,9 @@ final class AdReports
         DB::transaction(function (): void {
             $state = DB::table('ad_rollup_state')->where('id', 1)->lockForUpdate()->firstOrFail();
             if (! $state->rebuild_generation) {
-                DB::table('ad_rollup_state')->where('id', 1)->update(['rebuild_generation' => $state->generation + 1, 'rebuild_cursor' => 0]);
+                DB::table('ad_rollup_state')->where('id', 1)->update([
+                    'rebuild_generation' => $state->generation + 1, 'rebuild_cursor' => 0, 'archive_cursor' => 0,
+                ]);
             }
         }, 3);
     }
@@ -33,9 +36,9 @@ final class AdReports
             $state = (clone $stateQuery)->lockForUpdate()->firstOrFail();
             $events = DB::table('ad_events')->where('processed', false)->orderBy('id')->limit($size)->get();
             if ($events->isNotEmpty()) {
-                self::aggregate($state->generation, $events);
+                self::aggregate('ad_daily', $events, $state->generation);
                 if ($state->rebuild_generation) {
-                    self::aggregate($state->rebuild_generation, $events->filter(fn (stdClass $row): bool => $row->id <= $state->rebuild_cursor));
+                    self::aggregate('ad_daily', $events->filter(fn (stdClass $row): bool => $row->id <= $state->rebuild_cursor), $state->rebuild_generation);
                 }
                 DB::table('ad_events')->whereIn('id', $events->pluck('id'))->update(['processed' => true]);
                 $stateQuery->update(['last_event_id' => max($state->last_event_id, $events->last()->id), 'updated_at' => now()]);
@@ -43,12 +46,21 @@ final class AdReports
             if (! $state->rebuild_generation) {
                 return $events->isNotEmpty();
             }
+            if ($state->archive_cursor !== null) {
+                $archive = DB::table('ad_daily_archive')->where('id', '>', $state->archive_cursor)->orderBy('id')->limit($size)->get();
+                $rows = $archive->map(fn (stdClass $row): array => ['generation' => $state->rebuild_generation]
+                    + array_intersect_key((array) $row, array_flip([...self::DIMENSIONS, ...self::SUMS])))->all();
+                self::add('ad_daily', $rows);
+                $stateQuery->update(['archive_cursor' => $archive->last()->id ?? null]);
+
+                return true;
+            }
             $history = DB::table('ad_events')->where('id', '>', $state->rebuild_cursor)
                 ->where('processed', true)->orderBy('id')->limit($size)->get();
             if ($history->isEmpty()) {
                 $stateQuery->update(['generation' => $state->rebuild_generation, 'rebuild_generation' => null, 'rebuild_cursor' => 0, 'updated_at' => now()]);
             } else {
-                self::aggregate($state->rebuild_generation, $history);
+                self::aggregate('ad_daily', $history, $state->rebuild_generation);
                 $stateQuery->update(['rebuild_cursor' => $history->last()->id]);
             }
 
@@ -57,14 +69,14 @@ final class AdReports
     }
 
     /** @param Collection<int,stdClass> $events */
-    private static function aggregate(int $generation, Collection $events): void
+    private static function aggregate(string $table, Collection $events, ?int $generation = null): void
     {
         $rows = [];
         foreach ($events as $event) {
             $key = array_intersect_key((array) $event, array_flip(self::DIMENSIONS));
             ksort($key);
             $index = implode(':', $key);
-            $rows[$index] ??= ['generation' => $generation] + $key + array_fill_keys(self::SUMS, 0);
+            $rows[$index] ??= ($generation !== null ? ['generation' => $generation] : []) + $key + array_fill_keys(self::SUMS, 0);
             $rows[$index]['loaded'] += (int) ($event->kind === 'loaded');
             $rows[$index]['visible'] += (int) ($event->kind === 'visible');
             $rows[$index]['clicks'] += (int) ($event->kind === 'click');
@@ -73,14 +85,46 @@ final class AdReports
             $rows[$index]['units'] += $event->units;
             $rows[$index]['cost_milli_grosze'] += $event->cost_milli_grosze;
         }
+        self::add($table, array_values($rows));
+    }
+
+    /** @param list<array<string,mixed>> $rows */
+    private static function add(string $table, array $rows): void
+    {
         if ($rows === []) {
             return;
         }
         $columns = array_keys(reset($rows));
         $batch = implode(',', array_fill(0, count($rows), '('.implode(',', array_fill(0, count($columns), '?')).')'));
-        DB::statement('INSERT INTO ad_daily ('.implode(',', $columns).') VALUES '.$batch.' ON DUPLICATE KEY UPDATE '.
-            implode(',', array_map(fn (string $key): string => $key.'=ad_daily.'.$key.'+VALUES('.$key.')', self::SUMS)),
-            array_merge(...array_map('array_values', array_values($rows))));
+        DB::statement('INSERT INTO '.$table.' ('.implode(',', $columns).') VALUES '.$batch.' ON DUPLICATE KEY UPDATE '.
+            implode(',', array_map(fn (string $key): string => $key.'='.$table.'.'.$key.'+VALUES('.$key.')', self::SUMS)),
+            array_merge(...array_map('array_values', $rows)));
+    }
+
+    public static function archive(int $days, int $size = 400): int
+    {
+        return DB::transaction(function () use ($days, $size): int {
+            $state = DB::table('ad_rollup_state')->where('id', 1)->lockForUpdate()->firstOrFail();
+            if ($state->rebuild_generation) {
+                return 0;
+            }
+            // House campaigns without orders may be compacted. Billable records remain available for adjustments.
+            $cutoff = now('Europe/Warsaw')->subDays($days)->toDateString();
+            $eligible = static fn (): Builder => DB::table('ad_events as e')->forceIndex('ad_archive_candidates')
+                ->where('e.processed', true)->where('e.day', '<', $cutoff)->where('e.cost_milli_grosze', 0);
+            $campaign = DB::table('ad_campaigns as c')->where('c.model', 'house')
+                ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('ad_bookings as b')
+                    ->whereColumn('b.campaign_id', 'c.id')->whereNotNull('b.order_id'))
+                ->whereExists($eligible()->selectRaw('1')->whereColumn('e.campaign_id', 'c.id'))
+                ->orderBy('c.id')->value('c.id');
+            if ($campaign === null) {
+                return 0;
+            }
+            $events = $eligible()->where('e.campaign_id', $campaign)->orderBy('e.day')->orderBy('e.id')->limit($size)->get(['e.*']);
+            self::aggregate('ad_daily_archive', $events);
+
+            return DB::table('ad_events')->whereIn('id', $events->pluck('id'))->delete();
+        }, 3);
     }
 
     public function tick(int $deadline): void
@@ -95,6 +139,9 @@ final class AdReports
             if (! self::step()) {
                 break;
             }
+        }
+        if (hrtime(true) < $deadline) {
+            self::archive((int) Settings::get()->retention_days);
         }
     }
 

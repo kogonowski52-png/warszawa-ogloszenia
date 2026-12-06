@@ -37,7 +37,7 @@ final class Catalogue
             'subscription' => ['tier', 'months', 'answers', 'contacts'],
             'listing_promo', 'company_promo' => ['variant'],
             'photo_package' => ['extra'],
-            'ad_campaign' => ['model', 'sale_mode', 'pack_units', 'cpm_grosze', 'max_budget'],
+            'ad_campaign' => ['model', 'sale_mode', 'pack_units', 'cpm_grosze', 'max_budget', 'listing_promo_units', 'company_promo_units', 'pro_days'],
             'bundle' => ['scope', 'components'],
             default => [],
         };

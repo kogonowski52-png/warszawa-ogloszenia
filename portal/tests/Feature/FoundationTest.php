@@ -55,11 +55,15 @@ final class FoundationTest extends TestCase
         self::assertSame('+00:00', DB::selectOne('SELECT @@session.time_zone AS tz')->tz);
         self::assertSame('InnoDB', DB::selectOne("SELECT ENGINE AS engine FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'listings'")->engine);
         self::assertSame('utf8mb4_0900_ai_ci', DB::selectOne('SELECT @@collation_connection AS collation')->collation);
-        $this->assertDatabaseCount('roles', 9)->assertDatabaseCount('permission_role', 122)
+        $this->assertDatabaseCount('roles', 9)->assertDatabaseCount('permission_role', 125)
             ->assertDatabaseCount('users', 0)->assertDatabaseCount('listings', 0)
             ->assertDatabaseCount('finance_orders', 0)->assertDatabaseCount('finance_documents', 0);
         self::assertSame(74, DB::table('permission_role as pr')->join('permissions as p', 'p.id', '=', 'pr.permission_id')
-            ->where('p.slug', 'not like', 'finance.%')->where('p.slug', 'not like', 'monetization.%')->where('p.slug', 'not like', 'advertising.%')->count());
+            ->where('p.slug', 'not like', 'finance.%')->where('p.slug', 'not like', 'monetization.%')->where('p.slug', 'not like', 'advertising.%')
+            ->where('p.slug', 'not like', 'adsense.%')->count());
+        self::assertSame(['adsense.configure', 'adsense.moderate', 'adsense.reports'], DB::table('permission_role as pr')
+            ->join('roles as r', 'r.id', '=', 'pr.role_id')->join('permissions as p', 'p.id', '=', 'pr.permission_id')
+            ->where('r.slug', 'administrator')->where('p.slug', 'like', 'adsense.%')->orderBy('p.slug')->pluck('p.slug')->all());
         self::assertSame(18, DB::table('locations')->where('kind', 'district')->count());
 
         $this->get(route('home'))->assertOk()->assertSee('Czekamy na pierwsze ogłoszenia')

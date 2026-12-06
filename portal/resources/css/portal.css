@@ -884,3 +884,65 @@ th { background: var(--soft); text-align: left; }
 }
 
 .listing-grid > .ad-slot { grid-column: 1 / -1; }
+
+.privacy-page {
+    display: grid;
+    gap: 1.25rem;
+    max-inline-size: 55rem;
+}
+.privacy-options {
+    min-inline-size: 0;
+    display: grid;
+    gap: .75rem;
+    padding: .8rem 1rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: .65rem;
+}
+.privacy-options label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .6rem;
+    align-items: start;
+}
+.privacy-options input { margin-block-start: .2rem; }
+.adsense-admin {
+    display: grid;
+    gap: 1rem;
+}
+.adsense-admin form {
+    display: grid;
+    gap: .75rem;
+    max-inline-size: 42rem;
+    margin-block: .75rem;
+}
+.adsense-admin form label { display: grid; gap: .2rem; }
+.adsense-admin details { padding-block: .45rem; border-block-end: 1px solid var(--line); }
+.adsense-admin details summary { cursor: pointer; }
+.adsense-admin .table-wrap { overflow-x: auto; }
+.adsense-slot {
+    --portal-ad-height: 100px;
+    min-block-size: var(--portal-ad-height);
+    margin-block: 1rem;
+    min-inline-size: 0;
+}
+.adsense-size-small { --portal-ad-height: 94px; }
+.adsense-size-medium { --portal-ad-height: 280px; }
+.adsense-slot [data-adsense-unit] {
+    min-block-size: calc(var(--portal-ad-height) - 30px);
+}
+.portal-adsense-unit {
+    display: block;
+    inline-size: 100%;
+    block-size: calc(var(--portal-ad-height) - 30px);
+}
+.adsense-slot [data-adsense-placement]:not([hidden]) {
+    border: 1px solid #dce5ef;
+    border-radius: 12px;
+    padding: .5rem;
+}
+.adsense-slot[data-adsense-result="test"] [data-adsense-unit] {
+    display: grid;
+    place-items: center;
+    color: #35506a;
+    background: #f3f7fb;
+}
