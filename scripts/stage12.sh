@@ -536,11 +536,15 @@ verify_advertising_upgrade verify_mysql80_stage11
 db_80 -Nse 'SELECT VERSION()'
 docker rm -fv "$mysql80" >/dev/null
 
-find "$stage" -type f -exec chmod a+r {} +
+# Normalize the release before archiving so the FTPS rehearsal uses the ZIP's own modes.
+chmod -R u=rwX,g=rX,o= "$private"
+find "$stage" -type d ! -path "$private" ! -path "$private/*" -exec chmod 755 {} +
+find "$stage" -type f ! -path "$private/*" -exec chmod 644 {} +
 
 python3 - "$stage" "$package" <<'PY'
 from hashlib import sha256
 from pathlib import Path
+from stat import S_IMODE
 from sys import argv
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -556,9 +560,10 @@ for line in (stage / 'warszawa-private/.env.example').read_text().splitlines():
         assert line.endswith('=')
 assert not any(p.name in ('finance-fixture.php', 'finance-sessions', 'monetization-fixture.php', 'monetization-targets', 'advertising-fixture.php', 'advertising-targets', 'advertising-sessions') for p in files)
 (stage / 'SHA256SUMS').write_text(''.join(f'{sha256(f.read_bytes()).hexdigest()}  {f.relative_to(stage)}\n' for f in files))
+(stage / 'SHA256SUMS').chmod(0o644)
 with ZipFile(destination, 'w', compression=ZIP_DEFLATED, compresslevel=6) as archive:
     for folder in sorted(p for p in stage.rglob('*') if p.is_dir()):
-        archive.mkdir(str(folder.relative_to(stage)), 0o755)
+        archive.mkdir(str(folder.relative_to(stage)), S_IMODE(folder.stat().st_mode))
     for file in files + [stage / 'SHA256SUMS']:
         archive.write(file, file.relative_to(stage))
     assert archive.testzip() is None
@@ -569,6 +574,9 @@ release="$work/hosting"
 mkdir "$release"
 unzip -q "$package" -d "$release"
 (cd "$release" && sha256sum --check --quiet SHA256SUMS)
+[[ -z "$(find "$release/public_html" -type f ! -perm 0644 -print -quit)" ]]
+[[ -z "$(find "$release/public_html" -type d ! -perm 0755 -print -quit)" ]]
+[[ -z "$(find "$release/warszawa-private" -perm /007 -print -quit)" ]]
 archive=$(basename "$package")
 (cd "$work" && sha256sum "$archive" > "$archive.sha256")
 cp "$package" "$package.sha256" "$stage/sql/upgrade-08-to-09.sql" "$stage/sql/upgrade-09-to-10.sql" "$stage/sql/upgrade-10-to-11.sql" "$stage/sql/upgrade-11-to-12.sql" "$stage/sql/install.sql" "$output/"
@@ -582,7 +590,7 @@ done
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.ad_placements')" == 29 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.ad_settings WHERE enabled=0 AND sales_enabled=0')" == 1 ]]
 [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.locations WHERE kind='district'")" == 18 ]]
-printf '<!doctype html><html lang="pl"><main>Istniejąca strona testowa</main></html>\n' > "$release/public_html/index.html"
+(umask 022; printf '<!doctype html><html lang="pl"><main>Istniejąca strona testowa</main></html>\n' > "$release/public_html/index.html")
 
 cat > "$release/warszawa-private/.env" <<ENV
 APP_ENV=production
@@ -616,14 +624,12 @@ return [
 ];
 PHP
 chmod 600 "$release/warszawa-private/.env" "$release/warszawa-private/hosting-check.local.php"
-cp "$release/diagnostics/hosting-check.php" "$release/public_html/ogloszenia/"
-cp prototypes/concept-d/cards/mieszkanie.webp "$release/public_html/ogloszenia/media/mieszkanie_test.webp"
-cp prototypes/concept-d/cards/auto.webp "$release/public_html/ogloszenia/media/auto_test.webp"
-cp prototypes/concept-d/cards/elektryk.webp "$release/public_html/ogloszenia/media/elektryk_test.webp"
+install -m 0644 "$release/diagnostics/hosting-check.php" "$release/public_html/ogloszenia/hosting-check.php"
+install -m 0644 prototypes/concept-d/cards/mieszkanie.webp "$release/public_html/ogloszenia/media/mieszkanie_test.webp"
+install -m 0644 prototypes/concept-d/cards/auto.webp "$release/public_html/ogloszenia/media/auto_test.webp"
+install -m 0644 prototypes/concept-d/cards/elektryk.webp "$release/public_html/ogloszenia/media/elektryk_test.webp"
 printf 'Test pliku zabronionego\n' > "$release/public_html/ogloszenia/media/blocked.php.webp"
 printf 'Test pliku zabronionego\n' > "$release/public_html/ogloszenia/media/metadata.txt"
-find "$release" -type d -exec chmod 755 {} +
-find "$release" -type f ! -name '.env' ! -name 'hosting-check.local.php' -exec chmod 644 {} +
 mkdir "$work/tls"
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' \
   -addext 'subjectAltName=IP:127.0.0.1,DNS:localhost' \

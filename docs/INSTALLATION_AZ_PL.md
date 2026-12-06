@@ -33,6 +33,8 @@ Przy innym położeniu katalogów zmień ścieżkę wskazującą na ten sam pryw
 
 Po rozpakowaniu i imporcie uruchomienie składa się z żądań Apache/PHP i opcjonalnego okresowego PHP CLI. Test techniczny używa kopii plików do osobnego docroot oraz importu tego samego SQL przez klienta MySQL, który symuluje rezultat importu w phpMyAdmin.
 
+Archiwum ustawia `0755` dla katalogów publicznych oraz `0644` dla plików publicznych, w tym `.htaccess`, `index.php` i zasobów `build/`. Katalog prywatny używa `0750` dla katalogów i narzędzi wykonywalnych oraz `0640` dla zwykłych plików. Zachowaj te tryby przy przesyłaniu. Jeśli klient FTPS narzuca własne tryby, ustaw je w panelu hostingu i sprawdź właściciela oraz grupę procesu PHP. Sam proces PHP musi mieć zapis do `storage` i `bootstrap/cache`, a pliki `.env` i konfiguracja diagnostyki mają tryb `0600` i pozostają poza docroot.
+
 Po imporcie możesz utworzyć pierwszego superadministratora po HTTPS i zakończyć aktywację z 2FA. Do rejestracji nowych kont ustaw wersje i adresy zweryfikowanych dokumentów prawnych. Utwórz testowe ogłoszenie, prześlij zdjęcia, zatwierdź i opublikuj ofertę. Porównaj odpowiedzi prywatnego i publicznego adresu zdjęcia po wygaśnięciu. [Pierwszy administrator](ACCOUNT_SECURITY.md) · [SMTP](SMTP_CONFIGURATION.md) · [Google](GOOGLE_OAUTH.md) · [Aktualizacja](UPGRADE_STAGE_05_TO_06.md)
 
 Wyszukiwanie i autocomplete korzystają z lokalnego MySQL. Mapa może użyć dostawcy HTTPS po konfiguracji w prywatnym pliku. Z pustym adresem dostępna jest mapa referencyjna. CRON oprócz bieżącej kolejki aktualizuje indeks i sprawdza powiadomienia z zapisów. [Mapa](MAP_INTEGRATION.md) · [Dane](LOCATION_DATA_SOURCES.md) · [Powiadomienia](SAVED_SEARCHES.md)
