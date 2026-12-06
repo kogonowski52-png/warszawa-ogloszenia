@@ -4,6 +4,9 @@ use App\Modules\Advertising\AdCampaigns;
 use App\Modules\Advertising\AdDelivery;
 use App\Modules\Advertising\AdEvents;
 use App\Modules\Advertising\AdReports;
+use App\Modules\Advertising\AdSense\Delivery as AdSenseDelivery;
+use App\Modules\Advertising\AdSense\Policy as AdSensePolicy;
+use App\Modules\Advertising\AdSense\Privacy;
 use App\Modules\Finance\Finance;
 use App\Modules\Users\User;
 use Illuminate\Contracts\Http\Kernel;
@@ -119,6 +122,23 @@ DB::table('ad_settings')->where('id', 1)->update(['enabled' => true]);
 $pageWith = $measure($home);
 $withSize = $home();
 
+config(['adsense.test_enabled' => true]);
+DB::table('adsense_settings')->where('id', 1)->update(['mode' => 'test', 'fallback_order' => 'adsense_first']);
+DB::table('adsense_routes')->where('route', 'home')->update(['enabled' => true]);
+DB::table('adsense_placements')->whereIn('placement_id', $homeSlots)->update(['enabled' => true, 'unit' => '1']);
+$senseBrowser = static function (bool $consent) use ($request, $session): Request {
+    $probe = $request();
+    $probe->setLaravelSession($session);
+    $probe->setRouteResolver(fn () => app('router')->getRoutes()->getByName('home'));
+    $probe->cookies->set('warszawa_uslugi_privacy', Finance::json(['version' => 1, 'ads' => $consent]));
+
+    return $probe;
+};
+$consentCheck = $measure(fn () => Privacy::choices($senseBrowser(true)));
+$policyCheck = $measure(fn () => AdSensePolicy::allowed('home', null, []));
+$selection = $measure(fn () => app(AdSenseDelivery::class)->candidate($senseBrowser(true), 'home', [], null));
+$rejected = $measure(fn () => app(AdSenseDelivery::class)->candidate($senseBrowser(false), 'home', [], null));
+
 $first = app(AdDelivery::class)->batch($browser, ['home-local'])['home-local'];
 $row = $first['campaign'];
 $slot = $first['placement'];
@@ -150,12 +170,13 @@ if (! in_array($eventCount, [10000, 1000000, 10000000], true)) {
     throw new RuntimeException('Wolumen benchmarku powinien wynosić 10 tys., 1 mln lub 10 mln zdarzeń.');
 }
 $started = hrtime(true);
+$paidCampaign = DB::table('ad_campaigns')->where('model', 'time')->min('id');
 for ($offset = 0; $offset < $eventCount; $offset += 10000) {
     DB::insert("INSERT INTO ad_events (token_id,campaign_id,placement_id,creative_id,day,device,category_id,location_id,kind,units,cost_milli_grosze,created_at)
-        SELECT LPAD(CONV(seq+?,10,32),26,'0'), ?, ?, ?, CURRENT_DATE-INTERVAL (seq MOD 30) DAY,
+        SELECT LPAD(CONV(seq+?,10,32),26,'0'), IF(seq MOD 2=0,?,?), ?, ?, CURRENT_DATE-INTERVAL (100+seq MOD 30) DAY,
         ELT(seq MOD 3+1,'desktop','tablet','mobile'),seq MOD 23,seq MOD 29,ELT(seq MOD 9+1,'visible','loaded','loaded','visible','click','visible','loaded','invalid','visible'),
-        seq MOD 9 IN (0,3,5,8),IF(seq MOD 9 IN (0,3,5,8),3,0),UTC_TIMESTAMP() FROM wu12_sequence",
-        [$offset + 1, $row->id, $slot->id, $creative->id]);
+        seq MOD 9 IN (0,3,5,8),IF(seq MOD 2=1 AND seq MOD 9 IN (0,3,5,8),3,0),UTC_TIMESTAMP() FROM wu12_sequence",
+        [$offset + 1, $row->id, $paidCampaign, $slot->id, $creative->id]);
 }
 $seeding = round((hrtime(true) - $started) / 1e9, 3);
 $aggregateWindow = $measure(fn () => AdReports::step(), 25);
@@ -164,7 +185,7 @@ while (AdReports::step(1000)) {
 }
 $aggregateSeconds = round((hrtime(true) - $start) / 1e9, 3);
 $state = DB::table('ad_rollup_state')->where('id', 1)->firstOrFail();
-$range = ['from' => now('Europe/Warsaw')->subDays(32)->toDateString(), 'until' => now('Europe/Warsaw')->addDay()->toDateString()];
+$range = ['from' => now('Europe/Warsaw')->subDays(132)->toDateString(), 'until' => now('Europe/Warsaw')->addDay()->toDateString()];
 $report = $measure(fn () => AdReports::totals(AdReports::query($state, $range, $row->id)));
 $all = $measure(fn () => AdReports::totals(AdReports::query($state, $range, null)));
 $projected = AdReports::totals(AdReports::query($state, $range, null));
@@ -172,13 +193,45 @@ $real = (int) DB::table('ad_events')->sum('units');
 if ($projected['units'] !== $real) {
     throw new RuntimeException('Rozbieżność rejestru i agregatu benchmarku.');
 }
-DB::select('ANALYZE TABLE ad_campaigns, ad_events, ad_daily');
+DB::select('ANALYZE TABLE ad_campaigns, ad_events, ad_daily, ad_daily_archive');
 DB::statement('SET SESSION information_schema_stats_expiry = 0');
-$tables = DB::select("SELECT table_name, data_length+index_length AS bytes FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name IN ('ad_campaigns','ad_events','ad_daily')");
+$storage = static fn (): array => DB::select("SELECT table_name, data_length+index_length AS bytes FROM information_schema.tables
+    WHERE table_schema=DATABASE() AND table_name IN ('ad_campaigns','ad_events','ad_daily','ad_daily_archive')");
+$tables = $storage();
+$archiveWindow = $measure(fn () => AdReports::archive(90), 25);
+$pending = (int) DB::table('ad_events')->where('campaign_id', $row->id)->count();
+$start = hrtime(true);
+$archiveCpu = getrusage();
+while (AdReports::archive(90, 1000) > 0) {
+}
+$archiveSeconds = round((hrtime(true) - $start) / 1e9, 3);
+$cpuTime = static fn (array $usage): float => $usage['ru_utime.tv_sec'] + $usage['ru_stime.tv_sec']
+    + ($usage['ru_utime.tv_usec'] + $usage['ru_stime.tv_usec']) / 1e6;
+$archiveCpuSeconds = round($cpuTime(getrusage()) - $cpuTime($archiveCpu), 3);
+$retained = DB::table('ad_events')->count();
+$after = AdReports::totals(AdReports::query($state, $range, null));
+if ($after !== $projected || $retained !== intdiv($eventCount, 2)) {
+    throw new RuntimeException('Retencja zmieniła raport lub usunęła rekord kampanii płatnej.');
+}
+AdReports::startRebuild();
+$rebuildStart = hrtime(true);
+while (AdReports::step(1000)) {
+}
+$rebuilt = AdReports::totals(AdReports::query(DB::table('ad_rollup_state')->where('id', 1)->firstOrFail(), $range, null));
+if ($rebuilt !== $projected) {
+    throw new RuntimeException('Odbudowa po retencji zmieniła raport.');
+}
+DB::select('ANALYZE TABLE ad_events, ad_daily_archive');
 echo json_encode(['mysql' => DB::selectOne('SELECT VERSION() AS version')->version, 'php' => PHP_VERSION,
     'campaigns' => $campaignResults, 'events' => $eventCount, 'dataset_seed_seconds' => $seeding, 'event_tables_bytes' => $tables,
     'home_without_ads' => $pageWithout + ['body_bytes' => $withoutSize], 'home_with_ads' => $pageWith + ['body_bytes' => $withSize],
     'home_median_overhead_ms' => round($pageWith['median_ms'] - $pageWithout['median_ms'], 3),
     'loaded_event' => $loaded, 'qualified_view_and_limit' => $visible, 'click_event' => $clicks, 'aggregate_250' => $aggregateWindow,
     'aggregate_remaining_seconds_at_1000' => $aggregateSeconds,
-    'advertiser_report' => $report, 'admin_report' => $all, 'qualified_projection' => $real], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR).PHP_EOL;
+    'advertiser_report' => $report, 'admin_report' => $all, 'qualified_projection' => $real,
+    'adsense_local_selection' => $selection, 'adsense_denied' => $rejected, 'privacy_choice' => $consentCheck, 'route_policy' => $policyCheck,
+    'retention' => ['sample_400' => $archiveWindow, 'remaining_before_batch_1000' => $pending,
+        'remaining_seconds_at_1000' => $archiveSeconds, 'cpu_seconds_at_1000' => $archiveCpuSeconds,
+        'archived' => $eventCount - $retained, 'retained' => $retained, 'tables_after_bytes' => $storage(),
+        'aggregates_before' => $projected, 'aggregates_after' => $after, 'aggregates_rebuilt' => $rebuilt,
+        'rebuild_seconds_at_1000' => round((hrtime(true) - $rebuildStart) / 1e9, 3)]], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR).PHP_EOL;

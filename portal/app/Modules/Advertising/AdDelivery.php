@@ -2,6 +2,7 @@
 
 namespace App\Modules\Advertising;
 
+use App\Modules\Advertising\AdSense\Privacy;
 use App\Modules\Finance\Finance;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Encryption\DecryptException;
@@ -33,6 +34,11 @@ final class AdDelivery
         'jobs.landing' => ['jobs-category-inline', 'jobs-location-inline'],
         'jobs.show' => ['jobs-detail-inline'],
     ];
+
+    public static function surface(string $route, string $code): bool
+    {
+        return in_array($code, self::SURFACES[$route] ?? [], true);
+    }
 
     /** @param array<string,mixed> $context
      * @return array<string,mixed>|null
@@ -136,8 +142,18 @@ final class AdDelivery
     public static function allows(Request $request): bool
     {
         return $request->hasSession() && ! $request->session()->get('ads.opt_out', false)
-            && $request->header('DNT') !== '1' && $request->header('Sec-GPC') !== '1'
+            && Privacy::choices($request)['measurement'] !== false && self::browserAllowed($request);
+    }
+
+    public static function browserAllowed(Request $request): bool
+    {
+        return $request->header('DNT') !== '1' && $request->header('Sec-GPC') !== '1'
             && ! preg_match('/bot|crawl|spider|preview|headless|curl|wget/i', (string) $request->userAgent());
+    }
+
+    public static function hasSurface(string $route): bool
+    {
+        return isset(self::SURFACES[$route]);
     }
 
     /** @param array<string,mixed> $data

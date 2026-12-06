@@ -40,6 +40,9 @@
                 @canany(['advertising.inventory','advertising.moderate','advertising.prices','advertising.reports'])
                     <a href="{{ route('admin.ads.index') }}" @if(request()->routeIs('admin.ads.*')) aria-current="page" @endif><x-ui.icon name="list" /> Reklamy</a>
                 @endcanany
+                @canany(['adsense.configure','adsense.moderate','adsense.reports'])
+                    <a href="{{ route('admin.adsense.index') }}" @if(request()->routeIs('admin.adsense.*')) aria-current="page" @endif><x-ui.icon name="list" /> AdSense i CMP</a>
+                @endcanany
                 @can('admin.queue')<a href="{{ route('admin.queues') }}" @if(request()->routeIs('admin.queues')) aria-current="page" @endif><x-ui.icon name="list" /> Kolejka zadań</a>@endcan
                 @can('admin.audit')<a href="{{ route('admin.audit') }}" @if(request()->routeIs('admin.audit')) aria-current="page" @endif><x-ui.icon name="clock" /> Dziennik audytu</a>@endcan
                 @can('admin.settings')<p>Konfiguracja</p>

@@ -92,3 +92,7 @@ Cennik portalu znajduje się w `/ogloszenia/cennik/`. W zakresie wydania działa
 ## Etap 12 · system reklamowy
 
 Oferta reklamowa, panel i kalendarz działają w podkatalogu /ogloszenia/. Kampanie korzystają z istniejącego checkoutu, moderacji i rezerwacji MySQL. Skrypt bash scripts/stage12.sh sprawdza poprzednie etapy i publikuje paczkę, upgrade-11-to-12.sql, galerię oraz pomiary w GitHub Actions. [Reklamy](docs/ADVERTISING.md) [Audyt](docs/AUDYT_ETAPU_12.md)
+
+## Etap 13 · AdSense i centrum prywatności
+
+Zainstaluj zależności przez npm ci w katalogu głównym i portal/, a do regresji Apache i MySQL uruchom bash scripts/stage13.sh. Podgląd Laravel jest dostępny pod /ogloszenia/, a centrum prywatności pod /ogloszenia/prywatnosc. [AdSense](docs/ADSENSE.md) · [CMP](docs/CMP.md) · [Weryfikacja](docs/AUDYT_ETAPU_13.md)

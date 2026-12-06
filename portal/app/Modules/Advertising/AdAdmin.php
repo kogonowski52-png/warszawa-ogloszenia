@@ -188,12 +188,19 @@ final class AdAdmin
             'sale_mode' => 'required|in:rotation,exclusive', 'pack_units' => ['nullable', 'required_if:model,pack', 'integer', Rule::in(Ads::PACKS)],
             'cpm_grosze' => 'nullable|required_if:model,cpm|integer|between:1,100000', 'max_budget' => 'nullable|required_if:model,cpm|integer|between:100,10000000',
             'gross' => 'required|integer|between:1,10000000', 'tax_id' => 'required|integer|exists:finance_tax_rates,id',
+            'listing_promo_units' => 'nullable|integer|between:0,10', 'company_promo_units' => 'nullable|integer|between:0,10',
+            'pro_days' => ['nullable', 'integer', Rule::in([0, 30, 90, 180, 365])],
             'category_id' => 'nullable|integer|exists:categories,id', 'ad_location_id' => 'nullable|integer|exists:locations,id',
             'ad_placement_id' => 'nullable|integer|exists:ad_placements,id', 'ad_device' => ['nullable', Rule::in(Ads::DEVICES)],
             'starts_at' => 'nullable|date_format:Y-m-d\TH:i', 'ends_at' => 'nullable|date_format:Y-m-d\TH:i']);
         $meta = ['model' => $input['model'], 'sale_mode' => $input['sale_mode']];
         foreach (['pack_units', 'cpm_grosze', 'max_budget'] as $name) {
             if (isset($input[$name])) {
+                $meta[$name] = (int) $input[$name];
+            }
+        }
+        foreach (['listing_promo_units', 'company_promo_units', 'pro_days'] as $name) {
+            if (! empty($input[$name])) {
                 $meta[$name] = (int) $input[$name];
             }
         }

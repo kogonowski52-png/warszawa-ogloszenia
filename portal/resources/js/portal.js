@@ -1,4 +1,5 @@
 import './advertising.js';
+import './adsense.js';
 import './monetization.js';
 import './jobs.js';
 import './listings.js';

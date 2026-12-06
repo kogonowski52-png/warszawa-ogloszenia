@@ -884,3 +884,31 @@ th { background: var(--soft); text-align: left; }
 }
 
 .listing-grid > .ad-slot { grid-column: 1 / -1; }
+
+.adsense-slot {
+    --portal-ad-height: 100px;
+    min-block-size: var(--portal-ad-height);
+    margin-block: 1rem;
+    min-inline-size: 0;
+}
+.adsense-size-small { --portal-ad-height: 94px; }
+.adsense-size-medium { --portal-ad-height: 280px; }
+.adsense-slot [data-adsense-unit] {
+    min-block-size: calc(var(--portal-ad-height) - 30px);
+}
+.portal-adsense-unit {
+    display: block;
+    inline-size: 100%;
+    block-size: calc(var(--portal-ad-height) - 30px);
+}
+.adsense-slot [data-adsense-placement]:not([hidden]) {
+    border: 1px solid #dce5ef;
+    border-radius: 12px;
+    padding: .5rem;
+}
+.adsense-slot[data-adsense-result="test"] [data-adsense-unit] {
+    display: grid;
+    place-items: center;
+    color: #35506a;
+    background: #f3f7fb;
+}

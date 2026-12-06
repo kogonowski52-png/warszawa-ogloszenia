@@ -92,3 +92,7 @@ Katalog Etapu 11, uprawnienia, emisja i raporty podlegają odbiorowi w osobnym P
 ## Etap 12 · system reklamowy
 
 Zakres techniczny i stan weryfikacji odnotowano w audycie Etapu 12. Aktywacja produkcyjna ma otwarte bramki hostingu, operatorów płatności, regulaminów i ochrony prywatności. [Audyt](AUDYT_ETAPU_12.md) [Bramki produkcji](PRODUCTION_PAYMENT_CHECKLIST.md)
+
+## Etap 13 · AdSense i CMP
+
+Odtworzenie na bazie PR #11 i commitu 73f8f05 obejmuje kwalifikację 25 powierzchni, centrum prywatności, panel AdSense, raporty i retencję zdarzeń. Podgląd Laravel korzysta z osobnej bazy demonstracyjnej. Stan odbioru i ograniczenia udokumentowano w audycie. [Audyt](AUDYT_ETAPU_13.md) · [AdSense](ADSENSE.md) · [CMP](CMP.md)
