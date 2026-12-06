@@ -169,6 +169,7 @@
                         <form class="ads-list-row" method="post" action="{{ route('finance.cart.add') }}">@csrf
                             <input type="hidden" name="sku" value="{{ $quote['sku'] }}"><input type="hidden" name="target" value="{{ $id }}"><input type="hidden" name="quantity" value="1">
                             <strong>{{ $quote['name'] }} · {{ Finance::zl($quote['gross']) }}</strong>
+                            @include('ads.bundle-benefits', ['benefits' => $quote['benefits']])
                             @if($step === 10)<x-ui.button type="submit">Zarezerwuj i przejdź do koszyka</x-ui.button>@endif
                         </form>
                     @endforeach

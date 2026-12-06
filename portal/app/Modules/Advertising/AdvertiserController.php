@@ -313,7 +313,8 @@ final class AdvertiserController
         foreach ($products as $product) {
             try {
                 $price = app(Checkout::class)->quote($actor, [['sku' => $product->sku, 'target' => $campaign->public_id, 'quantity' => 1]], [], requireAdHold: false);
-                $quotes[] = ['sku' => $product->sku, 'name' => $product->name, 'gross' => $price['gross']];
+                $quotes[] = ['sku' => $product->sku, 'name' => $product->name, 'gross' => $price['gross'],
+                    'benefits' => Finance::decode($price['items'][0]['delivery'])];
             } catch (ValidationException) {
                 continue;
             }

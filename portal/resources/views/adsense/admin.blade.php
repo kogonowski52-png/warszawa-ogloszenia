@@ -1,4 +1,5 @@
 <x-layouts.admin title="AdSense i zarządzanie zgodami">
+    <div class="adsense-admin">
     <nav class="tabs" aria-label="Sekcje AdSense">
         @if($configure)<a href="#emisja">Emisja</a><a href="#powierzchnie">Powierzchnie</a><a href="#trasy">Trasy</a>@endif
         @if($moderate)<a href="#kwalifikacja">Kwalifikacja</a><a href="#kategorie">Kategorie</a>@endif
@@ -120,7 +121,7 @@
                     </form>
                 </details>
             @endforeach
-            {{ $categories->fragment('kategorie')->links() }}
+            {{ $categories->fragment('kategorie')->links('components.ui.pagination') }}
         </section>
     @endif
     @if($reports)
@@ -153,9 +154,10 @@
                     @empty<tr><td colspan="5">Brak zaimportowanych danych.</td></tr>@endforelse</tbody>
                 </table>
             </div>
-            {{ $rows->fragment('raporty')->links() }}
+            {{ $rows->fragment('raporty')->links('components.ui.pagination') }}
             <h3>Rozmiar danych reklamowych</h3>
             <ul>@foreach($storage as $table)<li>{{ $table->name }} · {{ number_format($table->bytes / 1048576, 2, ',', ' ') }} MiB (szacunek MySQL)</li>@endforeach</ul>
         </section>
     @endif
+    </div>
 </x-layouts.admin>

@@ -30,7 +30,7 @@ final class Reports
             Ads::fail('Uzupełnij prywatną konfigurację OAuth raportów.', 'report');
         }
         try {
-            $grant = Http::asForm()->acceptJson()->connectTimeout(3)->timeout(7)->post('https://oauth2.googleapis.com/token', [
+            $grant = Http::asForm()->acceptJson()->withoutRedirecting()->connectTimeout(3)->timeout(7)->post('https://oauth2.googleapis.com/token', [
                 'grant_type' => 'refresh_token',
                 'client_id' => config('adsense.oauth.client_id'),
                 'client_secret' => config('adsense.oauth.client_secret'),
@@ -48,7 +48,7 @@ final class Reports
             }
             $metrics = '&metrics=IMPRESSIONS&metrics=CLICKS&metrics=ESTIMATED_EARNINGS';
             $url = 'https://adsense.googleapis.com/v2/accounts/'.$publisher.'/reports:generate?'.http_build_query($params).$metrics;
-            $result = Http::withToken($token)->acceptJson()->connectTimeout(3)->timeout(12)->get($url);
+            $result = Http::withToken($token)->acceptJson()->withoutRedirecting()->connectTimeout(3)->timeout(12)->get($url);
             $payload = $result->json();
         } catch (ConnectionException) {
             Ads::fail('Nie udało się połączyć z usługą raportowania Google.', 'report');

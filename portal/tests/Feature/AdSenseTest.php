@@ -60,6 +60,8 @@ final class AdSenseTest extends TestCase
         $id = DB::table('ad_placements')->where('code', 'home')->value('id');
         DB::table('adsense_placements')->where('placement_id', $id)->update(['enabled' => true, 'unit' => '100']);
         $home = $this->get(route('home'))->assertOk()->assertSee('data-adsense-consent="no"', false);
+        $session = config('session.cookie');
+        $this->withUnencryptedCookie($session, $home->getCookie($session, decrypt: false)->getValue());
         preg_match('/data-adsense-ticket="([^"]+)"/', $home->getContent(), $ticket);
         $data = ['ticket' => $ticket[1]];
         $this->postJson(route('adsense.permit'), $data)->assertExactJson(['mode' => 'off']);

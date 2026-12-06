@@ -62,6 +62,6 @@ final class Privacy
         }
         Cookie::queue(self::COOKIE, Finance::json($value), 180 * 24 * 60, config('session.path'), null, config('session.secure'), true, false, 'lax');
 
-        return redirect()->route('privacy.center')->with('status', 'Zapisano ustawienia prywatności.')->with('privacy.changed', true);
+        return redirect()->route('privacy.center')->with('notice', 'Zapisano ustawienia prywatności.')->with('privacy.changed', true);
     }
 }

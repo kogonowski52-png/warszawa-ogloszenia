@@ -64,7 +64,7 @@ final class Admin
             Ads::audit('adsense.'.$action, null, self::actor($request)->id, ['reason' => $reason, ...$detail]);
         }, 3);
 
-        return back()->with('status', 'Zapisano ustawienie AdSense.');
+        return back()->with('notice', 'Zapisano ustawienie AdSense.');
     }
 
     public function adsTxt(): Response
@@ -89,7 +89,7 @@ final class Admin
             : $reports->fromCsv($publisher, $data['currency'], $request->file('report_csv'), $range);
         Ads::audit('adsense.report.'.$source, null, self::actor($request)->id, $range + ['rows' => $count, 'currency' => $data['currency']]);
 
-        return back()->with('status', 'Zapisano wiersze raportu: '.$count.'.');
+        return back()->with('notice', 'Zapisano wiersze raportu: '.$count.'.');
     }
 
     /** @return array<string,mixed> */

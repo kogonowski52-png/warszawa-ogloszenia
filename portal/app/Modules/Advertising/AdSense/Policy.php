@@ -39,7 +39,8 @@ final class Policy
         if ($type === 'listing') {
             $row = Listing::publicCatalog()->withoutEagerLoads()->where('public_id', $publicId)
                 ->where('moderation_status', 'approved')->where('status', 'published')
-                ->first(['id', 'category_id', 'title', 'description', 'parameters', 'cover_image_id', 'published_at']);
+                ->first(['id', 'category_id', 'location_id', 'slug', 'kind', 'title', 'description', 'parameters', 'product_condition',
+                    'price_mode', 'price_grosze', 'price_to_grosze', 'cover_image_id', 'published_at']);
             if (! $row) {
                 return null;
             }

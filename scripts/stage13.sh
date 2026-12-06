@@ -102,7 +102,6 @@ php_in "$repo/portal" wu_reference composer --version
 db_admin -Nse 'SELECT VERSION()'
 php_in "$repo/portal" wu_reference composer validate --strict
 php_in "$repo/portal" wu_reference composer install --prefer-dist --no-interaction --no-progress
-php_in "$repo/portal" wu_reference composer audit --locked | tee "$output/composer-audit.txt"
 npm audit | tee "$output/npm-audit-root.txt"
 npm --prefix portal audit | tee "$output/npm-audit-portal.txt"
 node --test tests/adsense-tcf.unit.mjs

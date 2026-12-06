@@ -25,6 +25,7 @@
                     @foreach($products as $product)
                         <article class="panel ads-tile"><h3>{{ $product->name }}</h3><p>{{ $product->description }}</p>
                             <strong>{{ \App\Modules\Finance\Finance::zl((int)$product->gross) }}</strong>
+                            @include('ads.bundle-benefits', ['benefits' => \App\Modules\Finance\Finance::decode($product->delivery)])
                             <p class="meta">Cena lub budżet minimalny w obowiązującym wariancie. Szczegóły w podsumowaniu kampanii.</p></article>
                     @endforeach
                 </div>
@@ -74,6 +75,7 @@
 
         <section class="panel ads-privacy" id="prywatnosc">
             <h2>Informacje o reklamach i prywatności</h2>
+            <p><a href="{{ route('privacy.center') }}">Zarządzaj zgodami w centrum prywatności</a></p>
             <p>Reklamy oznaczamy i wskazujemy reklamodawcę oraz podmiot finansujący, gdy są różne. Dobór wykorzystuje stronę, kategorię, lokalizację i urządzenie. Pomiar widoczności wykorzystuje dzienny skrót sesji, który usuwamy po okresie retencji.</p>
             <form method="post" action="{{ route('ads.privacy') }}" class="wizard-actions">@csrf
                 <input type="hidden" name="opt_out" value="{{ $optOut ? 0 : 1 }}">

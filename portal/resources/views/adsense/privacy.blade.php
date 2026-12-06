@@ -1,5 +1,5 @@
 <x-layouts.public title="Centrum prywatności" noindex>
-    <div class="wrap flow">
+    <div class="wrap page privacy-page">
         <header class="page-hero">
             <h1>Centrum prywatności</h1>
             <p>Zdecyduj, które opcjonalne technologie mogą działać w tej przeglądarce.</p>
@@ -8,16 +8,16 @@
         @if(session('privacy.changed'))<span data-privacy-changed hidden></span>@endif
         <section class="panel" aria-labelledby="prefs-title">
             <h2 id="prefs-title">Twoje preferencje</h2>
-            <form method="post" action="{{ route('privacy.save') }}" class="flow">
+            <form method="post" action="{{ route('privacy.save') }}" class="account-form">
                 @csrf
                 <p>Sesja, zabezpieczenie formularzy i zapis Twojego wyboru są niezbędne do działania ustawień. Preferencje zapisujemy na 180 dni.</p>
-                <fieldset class="flow">
+                <fieldset class="privacy-options">
                     <legend>Opcjonalne zastosowania</legend>
                     <label><input type="checkbox" name="measurement" value="1" @checked($choices['measurement'])> Pomiar własnych kampanii portalu</label>
                     <label><input type="checkbox" name="ads" value="1" @checked($choices['ads'])> Reklamy Google po uzyskaniu zgody w CMP</label>
                     <label><input type="checkbox" name="analytics" value="1" @checked($choices['analytics'])> Analityka witryny, gdy zostanie uruchomiona</label>
                 </fieldset>
-                <div class="actions">
+                <div class="wizard-actions">
                     <x-ui.button type="submit" name="choice" value="save">Zapisz wybór</x-ui.button>
                     <x-ui.button type="submit" name="choice" value="reject" secondary>Odrzuć opcjonalne</x-ui.button>
                 </div>
