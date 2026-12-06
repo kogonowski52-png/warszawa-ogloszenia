@@ -109,15 +109,18 @@ final class AdReports
                 return 0;
             }
             // House campaigns without orders may be compacted. Billable records remain available for adjustments.
-            $events = DB::table('ad_campaigns as c')->join('ad_events as e', 'e.campaign_id', '=', 'c.id')
-                ->where('c.model', 'house')->where('e.processed', true)->where('e.cost_milli_grosze', 0)
-                ->where('e.day', '<', now('Europe/Warsaw')->subDays($days)->toDateString())
+            $cutoff = now('Europe/Warsaw')->subDays($days)->toDateString();
+            $eligible = static fn (): Builder => DB::table('ad_events as e')->forceIndex('ad_archive_candidates')
+                ->where('e.processed', true)->where('e.day', '<', $cutoff)->where('e.cost_milli_grosze', 0);
+            $campaign = DB::table('ad_campaigns as c')->where('c.model', 'house')
                 ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('ad_bookings as b')
                     ->whereColumn('b.campaign_id', 'c.id')->whereNotNull('b.order_id'))
-                ->orderBy('e.day')->orderBy('e.id')->limit($size)->get(['e.*']);
-            if ($events->isEmpty()) {
+                ->whereExists($eligible()->selectRaw('1')->whereColumn('e.campaign_id', 'c.id'))
+                ->orderBy('c.id')->value('c.id');
+            if ($campaign === null) {
                 return 0;
             }
+            $events = $eligible()->where('e.campaign_id', $campaign)->orderBy('e.day')->orderBy('e.id')->limit($size)->get(['e.*']);
             self::aggregate('ad_daily_archive', $events);
 
             return DB::table('ad_events')->whereIn('id', $events->pluck('id'))->delete();
