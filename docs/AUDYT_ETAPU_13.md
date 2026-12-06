@@ -12,6 +12,8 @@ Produkcja startuje z wyłączonymi AdSense, płatnościami i KSeF. Dane demonstr
 
 Lokalna próba Chromium zaliczyła 9 scenariuszy AdSense. Macierz od 320 do 1920 px objęła dostępność centrum prywatności i stabilność miejsca reklamowego. Najwyższy CLS w tej próbie wyniósł 0,0092, a LCP mieścił się od 108 do 212 ms. Przeglądarka nie wysłała żądań Google. Wyniki dotyczą lokalnego renderera przy odizolowanej bazie.
 
+Pełny lokalny PHPUnit zaliczył 107 testów i 1522 asercje. Próba miliona zdarzeń zachowała identyczne agregaty po retencji i odbudowie, z połową zdarzeń skompaktowanych i połową zachowaną w rejestrze płatnym. Surowe wyniki i dowody dla danego SHA są dostępne w artefaktach GitHub Actions.
+
 Poradniki Google Help i Google Developers zwróciły odmowę proxy podczas prób z maszyny. Kontrakt raportów v2 sprawdzono w oficjalnej publikacji discovery Google. Próby z rzeczywistym kontem, dostawcą CMP i żywą emisją wymagają osobnego odbioru.
 
 [Instrukcja AdSense](ADSENSE.md) · [Zgody i CMP](CMP.md) · [Aktualizacja](UPGRADE_STAGE_12_TO_13.md)

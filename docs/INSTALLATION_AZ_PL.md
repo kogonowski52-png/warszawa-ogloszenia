@@ -1,6 +1,6 @@
 # Testowa instalacja Warszawa Usługi na AZ.pl
 
-Paczka Etapu 10 służy do próby na osobnej bazie i odizolowanym środowisku testowym. Wybierz PHP 8.4 z PDO MySQL, GD z obsługą JPG, PNG i WebP, XMLWriter i pozostałymi rozszerzeniami wskazanymi w diagnostyce. EXIF służy automatycznej korekcie orientacji JPG. Użyj MySQL 8.0.16 lub nowszego, silnika InnoDB i `utf8mb4`. Parametry rzeczywistego pakietu wymagają sprawdzenia. [Diagnostyka](HOSTING_DIAGNOSTICS.md)
+Paczka Etapu 13 służy do próby na osobnej bazie i odizolowanym środowisku testowym. Wybierz PHP 8.4 z PDO MySQL, GD z obsługą JPG, PNG i WebP, XMLWriter i pozostałymi rozszerzeniami wskazanymi w diagnostyce. EXIF służy automatycznej korekcie orientacji JPG. Użyj MySQL 8.0.16 lub nowszego, silnika InnoDB i `utf8mb4`. Parametry rzeczywistego pakietu wymagają sprawdzenia. [Diagnostyka](HOSTING_DIAGNOSTICS.md)
 
 Docelowa ścieżka portalu to `https://warszawa-uslugi.pl/ogloszenia/`. Pierwszy test używa niezależnego środowiska. Główny portal domeny i jego konfiguracja pozostają odizolowane od plików instalacji.
 
@@ -17,6 +17,8 @@ Docelowa ścieżka portalu to `https://warszawa-uslugi.pl/ogloszenia/`. Pierwszy
 | `sql/upgrade-08-to-09.sql` | Import na kopii istniejącej bazy Etapu 08. [Aktualizacja](UPGRADE_STAGE_08_TO_09.md) |
 | `sql/upgrade-09-to-10.sql` | Import na kopii bazy Etapu 09. [Aktualizacja](UPGRADE_STAGE_09_TO_10.md) |
 | `sql/upgrade-10-to-11.sql` | Import na kopii bazy Etapu 10. [Aktualizacja](UPGRADE_STAGE_10_TO_11.md) |
+| `sql/upgrade-11-to-12.sql` | Import na kopii bazy Etapu 11. [Aktualizacja](UPGRADE_STAGE_11_TO_12.md) |
+| `sql/upgrade-12-to-13.sql` | Import na kopii bazy Etapu 12. [Aktualizacja](UPGRADE_STAGE_12_TO_13.md) |
 | `diagnostics/` i `SHA256SUMS` | Tymczasowe narzędzie i manifest do lokalnego sprawdzenia paczki. |
 
 Przy innym położeniu katalogów zmień ścieżkę wskazującą na ten sam prywatny katalog w `index.php`, opcjonalnym `cron-5min.php` i kopii skryptu diagnostycznego. Powinna znajdować się poza docroot wszystkich domen konta i być dostępna przez `open_basedir` dla tego PHP. Zanim dodasz PHP, zapisz kontrolne odpowiedzi istniejącej strony i podstrony w katalogu głównym. [Kontrakt public/private](HOSTING_AZ_PL.md)
@@ -24,7 +26,7 @@ Przy innym położeniu katalogów zmień ścieżkę wskazującą na ten sam pryw
 ## Procedura przez FTPS i phpMyAdmin
 
 1. Rozpakuj ZIP lokalnie i sprawdź SHA-256. Wskaż bazę wyłącznie dla tej próby i połącz się w phpMyAdmin kontem z uprawnieniami tworzenia tabel w tej bazie.
-2. W zakładce **Import** wczytaj `sql/install.sql` jako SQL i UTF-8. Sprawdź raport importu oraz obecność dziesięciu wierszy w `migrations`. Jeżeli baza nie jest pusta lub import zostanie przerwany, wykonaj kolejną próbę w nowej dedykowanej bazie po sprawdzeniu przyczyny. Dla PHP aplikacji użyj konta z DML w tej bazie.
+2. W zakładce **Import** wczytaj `sql/install.sql` jako SQL i UTF-8. Sprawdź raport importu oraz obecność trzynastu wierszy w `migrations`. Jeżeli baza nie jest pusta lub import zostanie przerwany, wykonaj kolejną próbę w nowej dedykowanej bazie po sprawdzeniu przyczyny. Dla PHP aplikacji użyj konta z DML w tej bazie.
 3. Skopiuj `.env.example` do `.env` w katalogu prywatnym. Ustaw rzeczywisty adres testowy z końcówką `/ogloszenia`, dane MySQL, `APP_ENV=production`, `APP_DEBUG=false` i `PORTAL_INDEX=false`. W `APP_KEY` wpisz prefiks `base64:` i Base64 z 32 losowych bajtów. Wygeneruj go lokalnie z zaufanego generatora, np. poleceniem `openssl rand -base64 32`. Każda instalacja ma własny klucz, który zachowuje przy aktualizacjach. Konfigurację SMTP wpisuj wyłącznie w prywatnym pliku.
 4. Przez FTPS prześlij katalog prywatny i dopiero potem zawartość `ogloszenia/`. Upewnij się, że klient przesłał `.htaccess` portalu, `media/.htaccess` i podkatalogi zapisu. Użytkownik PHP musi odczytać kod i mieć zapis w `storage` oraz `bootstrap/cache`. `.env` powinien być dostępny wyłącznie dla konta i właściwego procesu PHP. Środowisko testowe wymaga HTTPS.
 5. Otwórz `/ogloszenia/`, `/ogloszenia/kategorie` i `/ogloszenia/szukaj`. Sprawdź grafikę, CSS i czcionki, przekierowanie adresu bez końcowego ukośnika, odrzucenie żądań do `.env`, `vendor` i `cron-5min.php`, scope cookie oraz zachowanie istniejącej strony. Pusta lista ofert jest oczekiwanym wynikiem po czystym imporcie.
@@ -47,6 +49,10 @@ Po imporcie Etapu 09 zweryfikuj `/ogloszenia/zlecenia/`, szkic, moderację i odc
 
 W paczce Etapu 10 zachowaj `FINANCE_MODE=DISABLED`. Do osobnego testu operatora użyj środowiska SANDBOX zgodnie z rozdziałem o płatnościach. Dompdf potrzebuje dostępu do prywatnego katalogu cache oraz rozszerzeń XML i DOM. [Płatności](PAYMENTS.md) · [KSeF](KSEF_20.md)
 
-## Etap 12 · reklamy i obecna baza
+## Etap 12 · kampanie bezpośrednie
 
 Z GitHub Actions pobierz ZIP, SHA-256 i plik SQL odpowiadający poprzedniemu wydaniu. Nową bazę inicjuje install.sql, a istniejącą instalację Etapu 11 aktualizuje upgrade-11-to-12.sql. Przykładowe ustawienia reklam są wyłączone. Sprawdź GD z JPEG, PNG i WebP w diagnostyce, a po instalacji /ogloszenia/reklama/ oraz prywatny CRON. [Aktualizacja](UPGRADE_STAGE_11_TO_12.md) [Host](HOSTING_AZ_PL.md)
+
+## Etap 13 · obecna baza i prywatność
+
+Nową bazę Etapu 13 inicjuje `sql/install.sql`. Istniejącą, zweryfikowaną bazę Etapu 12 aktualizuje `sql/upgrade-12-to-13.sql`. Po imporcie otwórz centrum prywatności w `/ogloszenia/prywatnosc` i sprawdź, czy panel AdSense pokazuje wyłączoną emisję. `PORTAL_ADSENSE_LIVE_APPROVED` i `FINANCE_KSEF_PRODUCTION_APPROVED` zostaw ustawione na `false`, a `FINANCE_MODE` na `DISABLED`. W archiwum odpowiednie instrukcje są w `ADSENSE.md`, `CMP.md` i `AKTUALIZACJA.md`. [AdSense](ADSENSE.md) · [CMP](CMP.md) · [Aktualizacja](UPGRADE_STAGE_12_TO_13.md)
