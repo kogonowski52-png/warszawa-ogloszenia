@@ -18,11 +18,14 @@ fi
 test -r "$repo/portal/public/build/manifest.json"
 test -r "$repo/portal/vendor/autoload.php"
 mkdir -p "$public/premium" "$private/premium"
-cp -R "$repo"/portal/{app,bootstrap,config,database,lang,resources,routes,storage,vendor} "$private/"
+cp -R "$repo"/portal/{app,bootstrap,config,database,lang,resources,routes,vendor} "$private/"
 cp "$repo"/portal/{artisan,composer.json,composer.lock} "$private/"
 mkdir -p "$private"/storage/{app/private,framework/{cache,views,sessions},logs}
 find "$private/bootstrap/cache" -maxdepth 1 -type f -name '*.php' -delete
 cp -R "$review"/preview/{bootstrap.php,views} "$private/premium/"
+for layout in public admin; do
+    sed -i "/^<body/a\\    @include('premium::demo-marker')" "$private/resources/views/components/layouts/$layout.blade.php"
+done
 cp -R "$repo"/portal/public/{assets,build,media} "$public/"
 cp "$review"/public/index.html "$public/premium/"
 cp -R "$review"/public/design "$public/premium/"

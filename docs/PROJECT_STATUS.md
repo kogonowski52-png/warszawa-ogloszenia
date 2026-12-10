@@ -96,3 +96,7 @@ Zakres techniczny i stan weryfikacji odnotowano w audycie Etapu 12. Aktywacja pr
 ## Etap 13 · AdSense i CMP
 
 Odtworzenie na bazie PR #11 i commitu 73f8f05 obejmuje kwalifikację 25 powierzchni, centrum prywatności, panel AdSense, raporty i retencję zdarzeń. Podgląd Laravel korzysta z osobnej bazy demonstracyjnej. Stan odbioru i ograniczenia udokumentowano w audycie. [Audyt](AUDYT_ETAPU_13.md) · [AdSense](ADSENSE.md) · [CMP](CMP.md)
+
+## Etap 13.2 · Warsaw Marketplace Premium 2.0
+
+Gałąź `etap-13-2-redesign-premium` bazuje na commicie `312929f48e0bac54dcf0f9465821bb1bcf784919`. Do wyboru właściciela przygotowano trzy kierunki wizualne, każdy ze stroną główną, wynikami wyszukiwania i szczegółami ogłoszenia na wspólnej, izolowanej bazie testowej. Weryfikacja obejmuje 45 kombinacji widoku i rozmiaru, 15 kontroli axe oraz 116 testów regresji wcześniejszych koncepcji. Pełna modernizacja paneli i paczka instalacyjna nastąpią po akceptacji kierunku. [Galeria](../artifacts/premium-2/README.md) · [Podgląd i izolacja danych](../prototypes/premium-2/README.md)

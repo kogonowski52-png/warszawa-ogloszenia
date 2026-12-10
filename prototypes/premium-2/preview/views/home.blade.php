@@ -1,7 +1,7 @@
 <x-layouts.public title="Ogłoszenia z Warszawy" :noindex="true">
     @php
         $hero = [
-            'a' => ['Oferty od sąsiadów i lokalnych firm', 'Warszawa po sąsiedzku.', 'Znajdź mieszkanie, fachowca albo coś wyjątkowego kilka ulic dalej.'],
+            'a' => ['Oferty od sąsiadów i lokalnych firm', "Warszawa po\u{00A0}sąsiedzku.", 'Znajdź mieszkanie, fachowca albo coś wyjątkowego kilka ulic dalej.'],
             'b' => ['Ogłoszenia z Warszawy i okolic', 'Dobra okazja jest blisko.', 'Kupuj, sprzedawaj i odkrywaj to, co jest pod ręką.'],
             'c' => ['Warszawa i okolice', 'Dobry fachowiec jest bliżej, niż myślisz.', 'Poznaj lokalne firmy, zobacz ich realizacje i wybierz, z kim chcesz współpracować.'],
         ][$premiumVariant];

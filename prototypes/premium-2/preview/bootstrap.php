@@ -40,7 +40,8 @@ return static function (string $publicPath, string $variant): void {
         }
 
         $views->composer('market.home', static function (View $view): void {
-            $latest = Listing::publicCatalog()->orderByDesc('published_at')->orderByDesc('id')->limit(8)->get();
+            $promoted = $view->getData()['sponsored']->pluck('item.id');
+            $latest = Listing::publicCatalog()->whereNotIn('id', $promoted)->orderByDesc('published_at')->orderByDesc('id')->limit(8)->get();
             $companies = CompanyData::publicQuery()
                 ->leftJoin('locations', 'locations.id', '=', 'c.location_id')
                 ->leftJoin('categories', 'categories.id', '=', 'c.category_id')
