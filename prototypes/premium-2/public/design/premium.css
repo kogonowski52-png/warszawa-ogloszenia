@@ -145,6 +145,7 @@
 .premium-a .p-hero-copy { padding-top: clamp(34px, 4.7vw, 76px); }
 .premium-a .p-hero h1 { max-width: 15ch; font-size: clamp(2.4rem, 4.9vw, 5.65rem); }
 .premium-a .p-hero .btn { background: #dfc59a; color: #182b44; }
+.premium-a .p-hero .btn svg { color: inherit; }
 .premium-a .p-hero .btn:hover { background: #f3d9af; }
 .premium-a .p-hero a:focus-visible { outline-color: #ffe2aa; }
 .premium-b .p-hero { min-height: 436px; grid-template-columns: minmax(0, 57%) minmax(0, 43%); grid-template-areas: "copy visual" "search visual"; }
@@ -314,6 +315,8 @@
     .premium .search-bar .catalog-search-query { border-bottom: 1px solid var(--line); }
     .premium .p-hero-search .search-bar label, .premium .page > .search-bar label { padding-inline: .4rem; }
     .premium .search-bar select, .premium .search-bar input { font-size: .85rem; }
+    .premium .search-bar > label > svg { display: none; }
+    .premium .search-bar select { width: 100%; }
     .p-popular { margin-top: .65rem; gap: .3rem; }
     .p-popular a { font-size: .73rem; padding: .2rem .5rem; }
     .premium-b .p-hero-popover { bottom: .45rem; left: .45rem; right: .45rem; max-width: 252px; font-size: .78rem; }
@@ -348,6 +351,8 @@
 }
 @media (max-width: 339px) {
     .premium-a .p-hero h1 { font-size: 2.25rem; }
+    .premium .p-hero-search .search-bar, .premium .page > .search-bar { grid-template-columns: minmax(0, 1fr); }
+    .premium .search-bar > label { border-right: 0; border-bottom: 1px solid var(--line); }
     .premium .p-home-grid, .premium .search-layout .listing-grid:not(.listing-result-list), .premium .listing-detail-page .listing-grid { grid-template-columns: minmax(0, 1fr); }
     .p-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .premium-a .p-category:nth-child(n) { border-left: 0; }
