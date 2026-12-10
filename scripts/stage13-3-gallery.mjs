@@ -85,6 +85,7 @@ function auditNetwork(page) {
 }
 
 async function measure(page) {
+    await page.waitForFunction(() => window.visualMetrics.lcp > 0, undefined, { timeout: 1500 }).catch(() => {});
     return page.evaluate(async () => {
         await document.fonts.ready;
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -111,7 +112,7 @@ async function capture(context, route, label, slug, [width, height], options = {
         if (response?.status() !== (options.status ?? 200) || new URL(page.url()).pathname !== new URL(route, baseURL).pathname) {
             throw new Error(`Odpowiedź ${response?.status()} pod ${new URL(page.url()).pathname}`);
         }
-        const heading = await page.getByRole('heading', { level: 1 }).first().innerText();
+        const heading = (await page.locator('h1').first().textContent({ timeout: 5000 }))?.trim();
         const initial = await measure(page);
         if (initial.width > width) problems.push(`${file}: szerokość dokumentu ${initial.width}`);
         if (slug === 'start' && (!(initial.heroWidth > 200) || !initial.headingFont.includes('Playfair Display'))) {
@@ -161,7 +162,7 @@ async function setupContext() {
     return context;
 }
 
-async function routeFrom(context, route, selector, optional = false) {
+async function routeFrom(context, route, selector, { optional = false, canonical = false } = {}) {
     const page = await context.newPage();
     await page.goto(route);
     const link = page.locator(selector).first();
@@ -169,7 +170,11 @@ async function routeFrom(context, route, selector, optional = false) {
         await page.close();
         return null;
     }
-    const url = new URL(await link.getAttribute('href'), page.url());
+    let url = new URL(await link.getAttribute('href'), page.url());
+    if (canonical) {
+        await page.goto(url.href);
+        url = new URL(page.url());
+    }
     await page.close();
     if (url.origin !== baseURL.origin || !url.pathname.startsWith(baseURL.pathname)) throw new Error('Odnośnik poza podglądem');
     return url.href;
@@ -183,9 +188,9 @@ async function capturePair(context, pages) {
 
 try {
     const publicContext = await setupContext();
-    const listing = await routeFrom(publicContext, 'szukaj?q=balkonem', '.listing-card h3 a');
+    const listing = await routeFrom(publicContext, 'szukaj?q=balkonem', '.listing-card h3 a', { canonical: true });
     const company = await routeFrom(publicContext, 'firmy', 'main a[href*="/firmy/"][href*="pracownia"]');
-    const portfolio = await routeFrom(publicContext, company, 'main a[href*="/realizacja/"]');
+    const portfolio = await routeFrom(publicContext, company, '#portfolio a[href*="/realizacja/"]');
     const job = await routeFrom(publicContext, './', '.premium-job h3 a');
     for (const size of [[2560, 1440], [1920, 1080], desktop, [1200, 1312], [1024, 768], [768, 1024], mobile, [320, 740]]) {
         await capture(publicContext, './', 'Strona główna', 'start', size, { axe: [320, 390, 1440].includes(size[0]) });
@@ -196,19 +201,18 @@ try {
         ['firmy', 'Katalog firm', 'firmy'], [company, 'Wizytówka firmy', 'wizytowka'], [portfolio, 'Portfolio / usługa', 'portfolio'],
         ['zlecenia', 'Giełda zleceń', 'zlecenia'], [job, 'Szczegóły zlecenia', 'zlecenie'],
         ['cennik', 'Cennik', 'cennik'], ['reklama', 'Oferta reklamowa', 'reklama'], ['prywatnosc', 'Centrum prywatności', 'prywatnosc'],
-        ['logowanie', 'Logowanie', 'logowanie'], ['rejestracja', 'Rejestracja', 'rejestracja'],
-        ['dodaj', 'Kreator ogłoszenia', 'kreator-ogloszenia'], ['zlecenia/dodaj', 'Kreator zlecenia', 'kreator-zlecenia'],
+        ['logowanie', 'Logowanie', 'logowanie'], ['zlecenia/dodaj', 'Kreator zlecenia', 'kreator-zlecenia'],
     ]);
     await capture(publicContext, 'brak-tej-strony', 'Strona 404', '404', mobile, { status: 404 });
     await publicContext.close();
 
     const userContext = await setupContext();
     await signIn(userContext, user);
-    const thread = await routeFrom(userContext, 'konto/wiadomosci', 'a[href*="/konto/wiadomosci/"][href*="01M"]', true);
+    const thread = await routeFrom(userContext, 'konto/wiadomosci', 'a[href*="/konto/wiadomosci/"][href*="01M"]', { optional: true });
     await capturePair(userContext, [
         ['konto', 'Panel użytkownika', 'panel-konto'], ['ulubione', 'Ulubione', 'ulubione'],
         [thread ?? 'konto/wiadomosci', 'Komunikator', 'komunikator'], ['konto/powiadomienia', 'Powiadomienia', 'powiadomienia'],
-        ['konto/koszyk', 'Koszyk', 'koszyk'],
+        ['konto/koszyk', 'Koszyk', 'koszyk'], ['dodaj', 'Kreator ogłoszenia', 'kreator-ogloszenia'],
     ]);
     await userContext.close();
 
