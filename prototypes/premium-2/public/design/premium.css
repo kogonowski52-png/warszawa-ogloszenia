@@ -246,6 +246,8 @@
 .premium .catalog-view-switch { border: 1px solid var(--line); border-radius: 11px; background: var(--paper); }
 .premium .catalog-view-switch a { border-radius: 8px; min-height: 44px; }
 .premium .search-layout .listing-grid:not(.listing-result-list) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.7rem, 1.35vw, 1.25rem); }
+.premium-a .listing-visuals { padding: 0; border: 0; background: transparent; }
+.premium-a .desktop-filters { background: #f0ede4; }
 .premium-b .catalog-result-heading { padding: .65rem .85rem; border-radius: var(--radius); background: var(--soft); }
 .premium-c .desktop-filters { background: #eff5ec; }
 .premium .listing-detail-heading { padding-block: .7rem 1.1rem; }
@@ -257,6 +259,7 @@
 .premium .listing-photos .photo-button img { border-radius: 10px; object-fit: cover; }
 .premium .listing-details-side .listing-contact { position: static; border: 0; background: var(--soft); }
 .premium .listing-contact .price { color: var(--ink); font-size: clamp(1.9rem, 3.4vw, 3.15rem); letter-spacing: -.05em; }
+.premium-b .listing-detail-heading { padding-inline: clamp(.85rem, 2.45vw, 2.25rem); background: var(--soft); border-radius: var(--radius); margin-bottom: 1.15rem; }
 .premium-b .listing-details-side .listing-contact { background: #e8eeff; border-top: 4px solid var(--blue); }
 .premium-c .listing-detail-heading { border-bottom: 1px solid var(--line); margin-bottom: 1rem; }
 .premium-c .listing-details-side .listing-contact { background: #e6f0e2; }
@@ -321,7 +324,7 @@
     .p-category small { font-size: .68rem; }
     .premium .p-home-grid, .premium .listing-detail-page .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
     .premium .p-card-image img, .p-card-placeholder { aspect-ratio: 1.36; }
-    .p-favorite { width: 40px; height: 40px; }
+    .p-favorite { width: 44px; height: 44px; }
     .p-promo { font-size: .66rem; left: 5px; padding: .15rem .35rem; }
     .p-card-image form { right: 5px; top: 5px; }
     .p-card-meta { font-size: .71rem; }

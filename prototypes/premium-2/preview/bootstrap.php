@@ -70,6 +70,13 @@ return static function (string $publicPath, string $variant): void {
             }
             $view->with('premiumFavorites', $favorites);
         });
+
+        if ($variant === 'c') {
+            $views->composer('market.search', static function (View $view): void {
+                $filter = $view->getData()['filter'];
+                $view->with('filter', $filter + ['widok' => 'lista']);
+            });
+        }
     });
     $app->handleRequest(Request::capture());
 };
