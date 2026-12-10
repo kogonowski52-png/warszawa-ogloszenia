@@ -2,12 +2,12 @@
 <!doctype html>
 <html lang="pl">
 <head><x-layouts.head :title="$title" private /></head>
-<body class="admin-body">
+<body class="admin-body portal-premium">
     <a class="skip" href="#tresc">Przejdź do treści</a>
     <div class="admin-shell">
         <aside class="admin-side">
-            <img src="{{ asset(config('portal.logo_asset')) }}" alt="{{ config('app.name') }}" width="167" height="46">
-            <p class="admin-caption">Administracja</p>
+            <img src="{{ asset(\App\Modules\Core\Appearance::logo(dark: true)) }}" alt="{{ config('app.name') }}" width="167" height="46">
+            <p class="admin-caption">{{ config('portal.demo') ? 'Administracja · podgląd demonstracyjny' : 'Administracja' }}</p>
             <nav aria-label="Panel administracyjny">
                 <p>Przegląd</p>
                 <a href="{{ route('admin.home') }}" @if(request()->routeIs('admin.home')) aria-current="page" @endif><x-ui.icon name="grid" /> Pulpit</a>
@@ -46,7 +46,8 @@
                 @can('admin.queue')<a href="{{ route('admin.queues') }}" @if(request()->routeIs('admin.queues')) aria-current="page" @endif><x-ui.icon name="list" /> Kolejka zadań</a>@endcan
                 @can('admin.audit')<a href="{{ route('admin.audit') }}" @if(request()->routeIs('admin.audit')) aria-current="page" @endif><x-ui.icon name="clock" /> Dziennik audytu</a>@endcan
                 @can('admin.settings')<p>Konfiguracja</p>
-                <a href="{{ route('admin.settings') }}" @if(request()->routeIs('admin.settings')) aria-current="page" @endif><x-ui.icon name="sliders" /> Ustawienia systemu</a>@endcan
+                <a href="{{ route('admin.settings') }}" @if(request()->routeIs('admin.settings')) aria-current="page" @endif><x-ui.icon name="sliders" /> Ustawienia systemu</a>
+                <a href="{{ route('admin.appearance') }}" @if(request()->routeIs('admin.appearance')) aria-current="page" @endif><x-ui.icon name="image" /> Wygląd portalu</a>@endcan
             </nav>
             <a class="admin-return" href="{{ rtrim(route('home'), '/') }}/">Przejdź do portalu <x-ui.icon name="arrow" /></a>
             <form method="post" action="{{ route('logout') }}">@csrf <x-ui.button type="submit" secondary>Wyloguj się</x-ui.button></form>

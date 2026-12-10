@@ -22,7 +22,7 @@ async function checkAndCapture(page, view, width, fullPage = false) {
 }
 
 for (const [view, route, heading] of [
-  ['glowna', './', 'Twoja Warszawa. Lokalne ogłoszenia.'],
+  ['glowna', './', 'Wszystko, czego szukasz w Warszawie.'],
   ['kategorie', 'kategorie', 'Kategorie ogłoszeń'],
   ['wyszukiwanie', 'szukaj?kategoria=motoryzacja', 'Ogłoszenia z Warszawy i okolic'],
   ['404', 'niedostepny-adres', 'Nie znaleziono strony'],

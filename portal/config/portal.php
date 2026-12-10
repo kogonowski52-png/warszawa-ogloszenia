@@ -3,6 +3,7 @@
 return [
     'logo_asset' => 'assets/logo.svg',
     'contact_email' => env('PORTAL_CONTACT_EMAIL'),
+    'demo' => env('APP_ENV') === 'local' && (bool) env('PORTAL_DEMO', false),
     'currency' => 'PLN',
     'display_timezone' => 'Europe/Warsaw',
     'upload' => ['photos' => 12, 'max_kib' => 8192],

@@ -2,6 +2,7 @@
 @import "./companies.css";
 @import "./jobs.css";
 @import "./finance.css";
+@import "./premium.css";
 @source "../views";
 @font-face {
   font-family: Manrope;

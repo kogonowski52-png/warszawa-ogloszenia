@@ -29,6 +29,14 @@
         @case('link')<path d="m10 13 4-4m-6 6-1 1a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 0 1-1a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0"/>@break
         @case('image')<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="8" r="1"/>@break
         @case('clip')<path d="m8 13 6-6a3 3 0 1 1 4 4l-8 8a4.5 4.5 0 0 1-6-6l8-8m-6 11 8-8"/>@break
+        @case('crown')<path d="m3 7 4 4 5-6 5 6 4-4-2 12H5zM6 22h12"/>@break
+        @case('building')<path d="M3 21h18M5 21V8h5v13m0 0V3h8v18M7 11h1m-1 4h1m5-9h2m-2 4h2m-2 4h2m-2 4h2"/>@break
+        @case('megaphone')<path d="M4 10v5h5l11 4V6l-11 4H4Zm5 5 2 6H7l-2-6m4-5v5m13-5v5"/>@break
+        @case('clipboard')<path d="M8 5H5v16h14V5h-3M8 4h8v4H8zM8 14l2 2 5-5"/>@break
+        @case('chevron')<path d="m9 6 6 6-6 6"/>@break
+        @case('check')<path d="m4 12 5 5L20 6"/>@break
+        @case('handshake')<path d="m2 12 4-6 4 1 4-2 4 2 4 6-3 3-3-1-3 4-5-3-4-1zm8-5-3 4 2 2 3-2 7 5m-6 3-3-3"/>@break
+        @case('chart')<path d="M3 21h18M5 18v-5h3v5m3 0V8h3v10m3 0V3h3v15"/>@break
         @default<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/>
     @endswitch
 </svg>

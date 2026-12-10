@@ -13,5 +13,5 @@
     <meta property="og:description" content="{{ $description ?? config('portal.seo.description') }}">
     @if($image)<meta property="og:image" content="{{ $image }}">@endif
 @endif
-<link rel="icon" href="{{ asset(config('portal.logo_asset')) }}" type="image/svg+xml">
+<link rel="icon" href="{{ asset('assets/premium/mark.svg') }}" type="image/svg+xml">
 @vite(['resources/css/portal.css', 'resources/js/portal.js'])
