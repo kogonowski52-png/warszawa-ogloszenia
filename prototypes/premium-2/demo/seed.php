@@ -240,7 +240,7 @@ DB::transaction(static function () use ($catalog, $categories, $places, $distric
         $place = $districts[($i + 3) % $districts->count()];
         $label = $title.' · '.$place->name;
         $dates = $date->copy()->subHours($i + 1);
-        $budgetMode = ['mode' => 'max', 'high' => $budget * 100];
+        $budgetMode = ['mode' => 'max', 'low' => null, 'high' => $budget * 100];
         $public = CompanyData::json([
             'title' => $label, 'description' => 'Szukam wykonawcy z Warszawy. Proszę o wycenę i dostępny termin. Zlecenie demonstracyjne.',
             'budget' => $budgetMode, 'schedule' => $i % 4 === 0 ? 'urgent' : 'flexible',
