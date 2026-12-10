@@ -22,7 +22,7 @@ async function checkAndCapture(page, view, width, fullPage = false) {
 }
 
 for (const [view, route, heading] of [
-  ['glowna', './', 'Twoja Warszawa. Lokalne ogłoszenia.'],
+  ['glowna', './', 'Wszystko, czego szukasz w Warszawie.'],
   ['kategorie', 'kategorie', 'Kategorie ogłoszeń'],
   ['wyszukiwanie', 'szukaj?kategoria=motoryzacja', 'Ogłoszenia z Warszawy i okolic'],
   ['404', 'niedostepny-adres', 'Nie znaleziono strony'],
@@ -102,7 +102,56 @@ test('budżet strony głównej i stabilność układu', async ({page}) => {
   }
 });
 
+test('Premium wyświetla panoramę, grafiki kategorii i dzielnic oraz działające wyszukiwanie', async ({ page }) => {
+  await page.setViewportSize(desktop);
+  await page.goto('./');
+  const hero = page.getByRole('heading', { level: 1 });
+  await expect(hero).toHaveCSS('font-family', /Warszawa Serif/);
+  await expect(hero.locator('em')).toHaveCSS('color', 'rgb(244, 203, 130)');
+  await expect.poll(() => page.locator('.premium-hero-photo img').evaluate(image => image.naturalWidth)).toBeGreaterThan(600);
+  const categories = page.locator('.premium-category-strip');
+  await expect(categories.getByRole('link')).toHaveCount(10);
+  await expect(categories.getByRole('link', { name: /Motoryzacja/ })).toHaveAttribute('href', /\/ogloszenia\/kategoria\/motoryzacja$/);
+  const district = page.locator('.premium-district').first();
+  await district.scrollIntoViewIfNeeded();
+  await expect.poll(() => district.locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(100);
+  await page.getByRole('link', { name: 'Mieszkanie na Mokotowie', exact: true }).click();
+  const search = new URL(page.url());
+  expect(search.pathname).toBe('/ogloszenia/szukaj');
+  expect(search.searchParams.get('kategoria')).toBe('mieszkania');
+  expect(search.searchParams.get('lokalizacja')).toBe('mokotow');
+});
+
 test.describe('Aplikacja z izolowanymi danymi @fixture', () => {
+  test('wygląd portalu wymaga uprawnień, waliduje odnośniki i można go zmienić', async ({ page, context, baseURL }) => {
+    await page.goto('admin/wyglad');
+    await expect(page).toHaveURL(new URL('logowanie', baseURL).href);
+    await context.addCookies([{
+      name: 'warszawa_uslugi_session',
+      value: await readFile(process.env.STAGE05_FIXTURE_SESSION_FILE, 'utf8'),
+      url: baseURL,
+    }]);
+    await page.goto('admin/wyglad');
+    await expect(page.getByRole('heading', { level: 1, name: 'Wygląd portalu' })).toBeVisible();
+    const heading = page.getByLabel('Nagłówek', { exact: true });
+    const initial = await heading.inputValue();
+    await heading.fill('Sprawdź, co jest blisko');
+    await page.getByLabel('Facebook').fill('http://example.test');
+    await page.getByRole('button', { name: 'Zapisz wygląd' }).click();
+    await expect(page.getByRole('alert')).toBeVisible();
+    try {
+      await page.getByLabel('Facebook').fill('');
+      await page.getByRole('button', { name: 'Zapisz wygląd' }).click();
+      await expect(page.getByText('Zapisano wygląd portalu.')).toBeVisible();
+      await page.getByRole('link', { name: 'Otwórz stronę główną' }).click();
+      await expect(page.getByRole('heading', { level: 1, name: 'Sprawdź, co jest blisko w Warszawie.' })).toBeVisible();
+    } finally {
+      await page.goto('admin/wyglad');
+      await heading.fill(initial);
+      await page.getByRole('button', { name: 'Zapisz wygląd' }).click();
+    }
+  });
+
   for (const viewport of [mobile, desktop]) {
     const { width } = viewport;
 

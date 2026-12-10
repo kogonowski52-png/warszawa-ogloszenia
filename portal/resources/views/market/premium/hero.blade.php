@@ -1,0 +1,40 @@
+@php($hero = $appearance['hero'] === 'city' ? 'city' : 'panorama')
+<section class="premium-hero" aria-labelledby="home-title">
+    <picture class="premium-hero-photo">
+        <source media="(max-width: 700px)" srcset="{{ asset('assets/premium/'.$hero.'-small.webp') }}">
+        @if($hero === 'panorama')<source media="(max-width: 1540px)" srcset="{{ asset('assets/premium/panorama-mid.webp') }}">@endif
+        <img src="{{ asset('assets/premium/'.$hero.'.webp') }}" width="1920" height="640" fetchpriority="high" alt="">
+    </picture>
+    <div class="wrap premium-hero-layout">
+        <div class="premium-hero-main">
+            <p class="premium-eyebrow">Lokalny portal premium</p>
+            <h1 id="home-title">{{ $appearance['heading'] }}<br>w <em>{{ $appearance['accent'] }}</em>.</h1>
+            <p class="premium-hero-intro">{{ $appearance['intro'] }}</p>
+            <x-market.search-form :categories="$categories" :locations="$locations" />
+            @if($appearance['popular'])
+                <nav aria-label="Popularne wyszukiwania" class="premium-queries">
+                    <strong>Popularne wyszukiwania</strong>
+                    @foreach($appearance['popular'] as $label)
+                        <a href="{{ route('search', \App\Modules\Core\Appearance::search($label)) }}">{{ $label }}</a>
+                    @endforeach
+                </nav>
+            @endif
+        </div>
+        @if($figures['listings'] || $figures['companies'] || $figures['jobs'])
+            <dl class="premium-figures" aria-label="Aktualne dane portalu">
+                @foreach([
+                    'listings'=>['Aktualne ogłoszenia','megaphone','search'],
+                    'companies'=>['Lokalne firmy','building','companies.index'],
+                    'jobs'=>['Aktywne zlecenia','clipboard','jobs.index'],
+                ] as $key => [$label,$icon,$link])
+                    @if($figures[$key])
+                        <div>
+                            <dt><x-ui.icon :name="$icon" :size="26" /><a href="{{ route($link) }}">{{ $label }}</a></dt>
+                            <dd>{{ number_format($figures[$key], 0, ',', ' ') }}</dd>
+                        </div>
+                    @endif
+                @endforeach
+            </dl>
+        @endif
+    </div>
+</section>

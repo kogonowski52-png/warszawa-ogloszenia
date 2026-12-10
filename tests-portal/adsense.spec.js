@@ -83,9 +83,16 @@ test.describe.serial('@adsense zgody i powierzchnia testowa pod Apache', () => {
         test('centrum prywatności i stabilność miejsca reklamowego przy ' + width + ' px', async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
             await page.addInitScript(() => {
-                window.demoTimings = { cls: 0, lcp: 0 };
+                window.demoTimings = { cls: 0, lcp: 0, shifts: [] };
                 new PerformanceObserver(list => {
-                    for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.demoTimings.cls += entry.value;
+                    for (const entry of list.getEntries()) {
+                        if (entry.hadRecentInput) continue;
+                        window.demoTimings.cls += entry.value;
+                        window.demoTimings.shifts.push({
+                            value: entry.value,
+                            sources: entry.sources.map(source => source.node?.nodeName),
+                        });
+                    }
                 }).observe({ type: 'layout-shift', buffered: true });
                 new PerformanceObserver(list => {
                     window.demoTimings.lcp = list.getEntries().at(-1)?.startTime ?? 0;
@@ -100,15 +107,17 @@ test.describe.serial('@adsense zgody i powierzchnia testowa pod Apache', () => {
             await page.goto('');
             await page.waitForFunction(() => window.demoTimings.lcp > 0);
             const slot = page.locator('[data-adsense-ticket]');
+            const reservedHeight = await slot.evaluate(element => element.getBoundingClientRect().height);
             await slot.scrollIntoViewIfNeeded();
             await expect(slot).toContainText('Miejsce reklamowe · tryb testowy');
+            expect(await slot.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(reservedHeight);
             const sizes = await page.evaluate(() => ({
                 document: document.documentElement.scrollWidth,
                 viewport: innerWidth,
                 ...window.demoTimings,
             }));
             expect(sizes.document).toBeLessThanOrEqual(sizes.viewport);
-            expect(sizes.cls).toBeLessThanOrEqual(0.1);
+            expect(sizes.cls, JSON.stringify(sizes.shifts)).toBeLessThanOrEqual(0.1);
             expect(sizes.lcp).toBeLessThan(2500);
             await test.info().attach('wydajnosc', { body: JSON.stringify(sizes), contentType: 'application/json' });
             await page.screenshot({ path: join(gallery, 'miejsce-testowe-' + width + '.png'), fullPage: true });

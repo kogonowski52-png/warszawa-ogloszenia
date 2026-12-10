@@ -7,4 +7,6 @@
     @include('adsense.slot', ['sense' => $sense, 'ad' => $ad, 'placement' => $placement])
 @elseif($ad)
     @include('ads.material', ['ad' => $ad, 'placement' => $placement])
+@elseif($slot->isNotEmpty())
+    {{ $slot }}
 @endif

@@ -136,7 +136,7 @@ test('@monetization promocja spełnia filtry i wygasa na odczycie', async ({ pag
     await pay(page, bought);
     const impression = page.waitForResponse(response => response.url().includes('/wyswietlenie?') && response.status() === 204, { timeout: 12_000 });
     await page.goto('');
-    const promoted = page.getByRole('region', { name: 'Promowane ogłoszenia' });
+    const promoted = page.getByRole('region', { name: 'Polecane ogłoszenia' });
     await expect(promoted.getByText('Renowacja mebli na Mokotowie')).toBeVisible();
     await shot(page, '08-promowana-oferta-1920.png', { width: 1920, height: 1080 });
     await promoted.scrollIntoViewIfNeeded();
@@ -144,12 +144,12 @@ test('@monetization promocja spełnia filtry i wygasa na odczycie', async ({ pag
     await promoted.getByRole('link', { name: 'Renowacja mebli na Mokotowie' }).click();
     await expect(page.getByRole('heading', { name: 'Renowacja mebli na Mokotowie' })).toBeVisible();
     await page.goto('szukaj?cena_od=5000');
-    await expect(page.getByRole('region', { name: 'Promowane ogłoszenia' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Polecane ogłoszenia' })).toHaveCount(0);
     await page.goto('konto/pakiety');
     await shot(page, '09-statystyki-promocji.png');
     await fixture('expire-promotion', bought);
     await page.goto('');
-    await expect(page.getByRole('region', { name: 'Promowane ogłoszenia' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Polecane ogłoszenia' })).toHaveCount(0);
     expect((await fixture('listing', target.public)).published).toBe(before);
 });
 

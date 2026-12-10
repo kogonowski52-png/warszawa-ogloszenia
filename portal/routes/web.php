@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Administration\AppearanceController;
 use App\Modules\Administration\SystemController;
 use App\Modules\Administration\UserAdminController;
 use App\Modules\Categories\CategoryController;
@@ -16,6 +17,7 @@ use App\Modules\Users\PublicProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::view('/o-portalu', 'market.about')->name('portal.about');
 Route::get('/kategorie', CategoryController::class)->name('categories');
 Route::get('/szukaj', SearchController::class)->middleware('throttle:market-search')->name('search');
 Route::get('/uzytkownik/{publicId}', [PublicProfileController::class, 'show'])->whereUlid('publicId')->name('profile.public');
@@ -103,6 +105,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'identity:verified',
     Route::get('/kolejka', [SystemController::class, 'queues'])->middleware('can:admin.queue')->name('queues');
     Route::get('/audyt', [SystemController::class, 'audit'])->middleware('can:admin.audit')->name('audit');
     Route::get('/ustawienia', [SystemController::class, 'settings'])->middleware('can:admin.settings')->name('settings');
+    Route::get('/wyglad', [AppearanceController::class, 'show'])->middleware('can:admin.settings')->name('appearance');
+    Route::post('/wyglad', [AppearanceController::class, 'save'])->middleware(['can:admin.settings', 'identity:confirmed', 'throttle:account-write'])->name('appearance.save');
     Route::prefix('uzytkownicy')->controller(UserAdminController::class)->name('users.')->middleware('can:users.read')->group(function (): void {
         Route::get('/', 'index')->name('index');
         Route::get('/{publicId}', 'show')->whereUlid('publicId')->name('show');
