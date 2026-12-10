@@ -62,14 +62,17 @@ ENV
 
 host=${origin#https://}
 awk -v host="$host" -v origin="$origin" '
-    { print }
-    /<VirtualHost \*:80>/ {
+    /<VirtualHost \*:80>/ { http = 1 }
+    http && /^    ServerName / {
+        http = 0
         print "    SetEnvIf Request_URI \"^/\" HTTPS=on"
         print "    RequestHeader set Host \"" host "\""
         print "    ServerName " origin ":443"
         print "    UseCanonicalName On"
         print "    RedirectMatch 302 \"^/(?:ogloszenia(?:/concept-d/?)?)?$\" \"" origin "/ogloszenia/\""
+        next
     }
+    { print }
 ' "$repo/deployment/apache/site.conf" > "$work/site.conf"
 openssl req -x509 -newkey rsa:2048 -nodes -days 7 -subj '/CN=localhost' \
     -addext 'subjectAltName=IP:127.0.0.1,DNS:localhost' \

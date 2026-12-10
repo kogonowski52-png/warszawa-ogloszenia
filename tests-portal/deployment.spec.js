@@ -106,7 +106,7 @@ test('Premium wyświetla panoramę, grafiki kategorii i dzielnic oraz działają
   await page.setViewportSize(desktop);
   await page.goto('./');
   const hero = page.getByRole('heading', { level: 1 });
-  await expect(hero).toHaveCSS('font-family', /Playfair Display/);
+  await expect(hero).toHaveCSS('font-family', /Warszawa Serif/);
   await expect(hero.locator('em')).toHaveCSS('color', 'rgb(244, 203, 130)');
   await expect.poll(() => page.locator('.premium-hero-photo img').evaluate(image => image.naturalWidth)).toBeGreaterThan(600);
   const categories = page.locator('.premium-category-strip');

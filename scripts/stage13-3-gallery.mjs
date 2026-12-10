@@ -105,6 +105,7 @@ async function measure(page) {
 async function capture(context, route, label, slug, [width, height], options = {}) {
     const page = await context.newPage();
     await page.setViewportSize({ width, height });
+    page.setDefaultTimeout(10_000);
     const network = auditNetwork(page);
     const file = `${slug}-${width}.jpg`;
     try {
@@ -115,7 +116,7 @@ async function capture(context, route, label, slug, [width, height], options = {
         const heading = (await page.locator('h1').first().textContent({ timeout: 5000 }))?.trim();
         const initial = await measure(page);
         if (initial.width > width) problems.push(`${file}: szerokość dokumentu ${initial.width}`);
-        if (slug === 'start' && (!(initial.heroWidth > 200) || !initial.headingFont.includes('Playfair Display'))) {
+        if (slug === 'start' && (!(initial.heroWidth > 200) || !initial.headingFont.includes('Warszawa Serif'))) {
             problems.push(`${file}: brak panoramy lub kroju nagłówka`);
         }
 
@@ -125,10 +126,14 @@ async function capture(context, route, label, slug, [width, height], options = {
                 window.scrollTo(0, y);
                 await new Promise(resolve => setTimeout(resolve, 65));
             }
-            await Promise.allSettled([...document.images].filter(image => image.currentSrc).map(image => image.decode()));
+            const visible = [...document.images].filter(image => image.currentSrc && image.getClientRects().length);
+            await Promise.race([
+                Promise.allSettled(visible.map(image => image.decode())),
+                new Promise(resolve => setTimeout(resolve, 3000)),
+            ]);
             window.scrollTo(0, 0);
         });
-        const images = await page.evaluate(() => [...document.images].filter(image => image.currentSrc).map(image => ({
+        const images = await page.evaluate(() => [...document.images].filter(image => image.currentSrc && image.getClientRects().length).map(image => ({
             path: new URL(image.currentSrc).pathname, ok: image.naturalWidth > 0,
         })));
         images.filter(image => !image.ok).forEach(image => problems.push(`${file}: obraz ${image.path}`));

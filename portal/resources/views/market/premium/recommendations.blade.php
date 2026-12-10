@@ -6,14 +6,13 @@
         </header>
         @if($sponsored->isNotEmpty() || $listings->isNotEmpty())
             <div class="listing-grid premium-home-cards">
-                @forelse($sponsored as $placement)
+                @foreach($sponsored as $placement)
                     @php($listing = $placement['item'])
                     <x-market.card :listing="$listing" :promotion="$placement['promo']" :highlights="app(\App\Modules\Listings\CategoryRules::class)->definitions($listing->category_id)" />
-                @empty
-                    @foreach($listings as $listing)
-                        <x-market.card :listing="$listing" :promotion="$highlighted->get($listing->id)" :highlights="app(\App\Modules\Listings\CategoryRules::class)->definitions($listing->category_id)" />
-                    @endforeach
-                @endforelse
+                @endforeach
+                @foreach($listings->take((int) $appearance['listing_limit'] - $sponsored->count()) as $listing)
+                    <x-market.card :listing="$listing" :promotion="$highlighted->get($listing->id)" :highlights="app(\App\Modules\Listings\CategoryRules::class)->definitions($listing->category_id)" />
+                @endforeach
             </div>
         @else
             <x-ui.empty title="Czekamy na pierwsze ogłoszenia" description="Opublikowane oferty z Warszawy i okolic pojawią się w tym miejscu." :href="route('listings.start')" action="Dodaj ogłoszenie" />

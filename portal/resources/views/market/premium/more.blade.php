@@ -1,9 +1,10 @@
 <details class="premium-more">
     <summary><span>Więcej z Warszawy i okolic</span><x-ui.icon name="chevron" :size="18" /></summary>
-    @if($sponsored->isNotEmpty() && $listings->isNotEmpty())
+    @php($remaining = in_array('recommendations', $appearance['sections'], true) ? $listings->skip((int) $appearance['listing_limit'] - $sponsored->count()) : $listings)
+    @if($remaining->isNotEmpty())
         <section>
             <header class="premium-section-head"><h2>Najnowsze ogłoszenia</h2><a class="text-link" href="{{ route('search') }}">Wszystkie ogłoszenia</a></header>
-            <div class="listing-grid">@foreach($listings as $listing)<x-market.card :listing="$listing" :promotion="$highlighted->get($listing->id)" />@endforeach</div>
+            <div class="listing-grid">@foreach($remaining as $listing)<x-market.card :listing="$listing" :promotion="$highlighted->get($listing->id)" />@endforeach</div>
         </section>
     @endif
     @foreach($sections as $heading=>$items)
