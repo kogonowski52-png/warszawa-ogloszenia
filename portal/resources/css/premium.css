@@ -2,14 +2,14 @@
     font-family: "Warszawa Serif";
     src: url("../fonts/warszawa-serif-latin-ext.woff2") format("woff2");
     font-weight: 760;
-    font-display: swap;
+    font-display: optional;
     unicode-range: U+0104-0107,U+0118-0119,U+0141-0144,U+015A-015B,U+0179-017C;
 }
 @font-face {
     font-family: "Warszawa Serif";
     src: url("../fonts/warszawa-serif-latin.woff2") format("woff2");
     font-weight: 760;
-    font-display: swap;
+    font-display: optional;
     unicode-range: U+0020-007E,U+00A0,U+00AB,U+00B7,U+00BB,U+00D3,U+00F3,U+2013-2014,U+201D-201E,U+2026,U+20AC;
 }
 
