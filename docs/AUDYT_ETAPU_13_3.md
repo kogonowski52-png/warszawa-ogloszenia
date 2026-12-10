@@ -29,6 +29,8 @@ Skrypt uruchomienia został sprawdzony z rozpakowanym ZIP-em i nową bazą MySQL
 
 Pierwsze kontrole wykazały przekroczenie limitu 350 kB dla instalacji bez danych przy 1440 px. Odchudzono warianty WebP panoramy, kategorii i dzielnic oraz zastosowano szeryfowy krój z zakresem znaków używanym w interfejsie. Test zachowuje pierwotny limit 350&nbsp;000 bajtów i CLS poniżej 0,1. Audyt Composer doprowadził do aktualizacji Carbon do 3.15.2 oraz Guzzle do 8.6.5 z PSR-7 w wersji 3.6.1. [Wydanie Carbon](https://github.com/briannesbitt/Carbon/releases/tag/3.15.2) · [Wydanie Guzzle](https://github.com/guzzle/guzzle/releases/tag/8.6.5)
 
+Laravel zaktualizowano do oficjalnego wydania 13.46.0 z poprawkami bezpieczeństwa i zweryfikowano identyfikator źródłowy w pliku blokady. Dwa zakresy metadanych Packagist, `PKSA-4hy6-m98j-dz9f` i `PKSA-8qx3-n5y5-vvnd`, są szersze od odpowiadających im zakresów w GitHub Advisory Database. Pierwszy biuletyn podaje poprawkę dla linii 13 od 13.27.0, a drugi dotyczy starszych linii do 12.1.1. Kontrola Composer w GitHub Actions zachowuje swoją bramkę. [Laravel 13.46.0](https://github.com/laravel/framework/releases/tag/v13.46.0) · [GHSA-5wcm-3v2w-8362](https://github.com/advisories/GHSA-5wcm-3v2w-8362) · [GHSA-78fx-h6xr-vch4](https://github.com/advisories/GHSA-78fx-h6xr-vch4)
+
 Weryfikacja obejmuje pełny przebieg Etapu 13, instalację i aktualizacje w MySQL 8.0 i 8.4 oraz zrzuty A–D. Dane prezentacyjne, konta testowe i statystyki demonstracyjne pozostają w oddzielnej bazie Cloud. Konfiguracja wyglądu jest przechowywana w katalogu prywatnym. Aktualizacja plików z Etapu 13 do 13.3 korzysta z istniejącego schematu.
 
 | Pomiary czystej instalacji | Zasoby strony startowej | CLS |
