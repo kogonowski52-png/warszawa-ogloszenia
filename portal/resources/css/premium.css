@@ -113,7 +113,7 @@
 .premium-hero h1 em { font-style: normal; margin-inline-start: .065em; color: #f4cb82; }
 .premium-hero-intro { margin-block: .62rem 1.05rem; color: #fff; font-size: clamp(1.02rem, 1.38vw, 1.3rem); font-weight: 630; line-height: 1.35; }
 .portal-premium .premium-hero .search-bar {
-    width: min(100%, 64vw, 1050px); max-width: none; min-height: 54px; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.02fr) minmax(0, 1fr) auto;
+    width: min(100%, 68vw, 1050px); max-width: none; min-height: 54px; grid-template-columns: minmax(0, 1.36fr) minmax(0, 1.08fr) minmax(0, 1.03fr) auto;
     padding: 4px; background: #fff; border: 1px solid #e4e9ef; border-radius: 11px; color: var(--ink);
     box-shadow: 0 8px 26px #0002;
 }
@@ -370,6 +370,10 @@
     .premium-job { gap: .32rem; padding: .4rem; }
     .premium-job time { align-self: start; }
     .portal-premium .listing-result-list .premium-card-image + .listing-body { min-width: 0; }
+    .portal-premium .admin-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .38rem .7rem; }
+    .portal-premium .admin-side > :is(img, p, nav) { grid-column: 1 / -1; }
+    .portal-premium .admin-side nav { max-height: min(32vh, 250px); overflow-y: auto; overscroll-behavior-y: contain; scrollbar-color: #7f95ad #132a46; }
+    .portal-premium .admin-side > :is(.admin-return, form) { margin-top: .25rem; }
 }
 @media (max-width: 339px) {
     .portal-premium .premium-hero .search-bar { grid-template-columns: minmax(0,1fr); }

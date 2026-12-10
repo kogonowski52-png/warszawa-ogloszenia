@@ -41,7 +41,7 @@ Podgląd korzysta z danych przygotowanych w `prototypes/premium-2/demo/`. Zawier
 `stage13-3-preview.sh` uruchamia instalacyjny ZIP na Apache, korzystając z osobnej sieci i bazy MySQL 8.4. Na Cloud podaj origin z **Edit Environment → HTTP Previews** i port wskazany w tej konfiguracji. Przy już działającym podglądzie użyj istniejącego portu i zachowaj bazę oraz pliki mediów. Poniższe polecenie uruchamia nową, izolowaną instancję.
 
 ```bash
-export PREMIUM_FINAL_ORIGIN='https://HOST-Z-USTAWIEN.preview.chatgpt.site'
+export PREMIUM_FINAL_ORIGIN='https://host-z-ustawien--3000--preview.chatgpt.site'
 export PREMIUM_FINAL_PORT=3000
 bash scripts/stage13-3-preview.sh /sciezka/do/zweryfikowanej-paczki.zip
 ```

@@ -151,7 +151,7 @@ test.describe('Cykl ogłoszenia pod /ogloszenia/ @listings', () => {
       await expect(second.getByRole('dialog')).toBeVisible();
       await second.keyboard.press('Escape');
       await expect(second.getByRole('dialog')).toHaveCount(0);
-      await second.getByRole('button', { name: 'Dodaj do ulubionych' }).click();
+      await second.getByRole('button', { name: 'Dodaj do ulubionych', exact: true }).click();
       await second.goto('ulubione');
       await expect(second.getByRole('link', { name })).toBeVisible();
       await register(second, request, 'Klient testowy', 'ogloszenia-klient@example.test');

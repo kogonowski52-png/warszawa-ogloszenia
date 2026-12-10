@@ -6,7 +6,7 @@ repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 archive=${1:?Podaj ścieżkę do zweryfikowanej paczki AZ.pl}
 origin=${PREMIUM_FINAL_ORIGIN:?Podaj origin właścicielskiego podglądu HTTPS}
 port=${PREMIUM_FINAL_PORT:-3000}
-if [[ ! "$origin" =~ ^https://[a-z0-9-]+\.preview\.chatgpt\.site$ || ! "$port" =~ ^[0-9]+$ ]]; then
+if [[ ! "$origin" =~ ^https://[a-z0-9-]+(--|\.)preview\.chatgpt\.site$ || ! "$port" =~ ^[0-9]+$ ]]; then
     printf '%s\n' 'Użyj hosta z ustawień HTTP Preview oraz portu bez podkatalogu.' >&2
     exit 2
 fi
