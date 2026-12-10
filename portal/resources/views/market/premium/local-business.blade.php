@@ -31,7 +31,7 @@
                                 @if($company->rating_count)
                                     <p class="premium-company-rating"><x-ui.icon name="star" :size="15" /> <strong>{{ number_format($company->rating_total / $company->rating_count, 1, ',', '') }}</strong><span>({{ $company->rating_count }} opinii)</span></p>
                                 @endif
-                                @if($place)<p><x-ui.icon name="pin" :size="14" /> {{ $place }}</p>@endif
+                                @if($place)<p class="premium-company-place"><x-ui.icon name="pin" :size="14" /> {{ $place }}</p>@endif
                                 @if($company->verified_until && $company->verified_until > now()->toDateTimeString())<span class="premium-company-badge">Zweryfikowana firma</span>@endif
                                 @if($promoted)<span class="premium-company-badge">Promowana</span>@endif
                             </div>
@@ -50,7 +50,12 @@
                     @foreach($jobs as $item)
                         @php($jobData = \App\Modules\ServiceRequests\RequestData::class)
                         <article class="premium-job">
-                            <span class="premium-job-icon"><x-ui.icon :name="['tools','bolt','leaf'][$loop->index]" :size="23" /></span>
+                            <span class="premium-job-icon"><x-ui.icon :name="match($item->category_slug) {
+                                'elektrycy', 'klimatyzacja' => 'bolt',
+                                'budownictwo-i-remonty', 'malowanie-scian', 'hydraulicy' => 'tools',
+                                'dom-i-ogrod', 'ogrody' => 'leaf',
+                                default => 'clipboard',
+                            }" :size="23" /></span>
                             <div>
                                 <h3><a href="{{ $jobData::url($item) }}">{{ $item->title }}</a></h3>
                                 <p>{{ $item->remote_work ? 'Zdalnie' : $item->location_name }}

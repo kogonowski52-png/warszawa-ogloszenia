@@ -8,7 +8,9 @@
             @foreach($appearance['districts'] as $slug)
                 @continue(!$locations->has($slug))
                 <a class="premium-district" href="{{ route('catalog.location',$slug) }}">
-                    <img src="{{ asset('assets/premium/district-'.$slug.'.webp') }}" width="360" height="202" alt="" loading="lazy" decoding="async">
+                    @php($photo = asset('assets/premium/district-'.$slug.'.webp'))
+                    <img data-district-photo="{{ $photo }}" width="360" height="202" alt="" loading="lazy" decoding="async">
+                    <noscript><img src="{{ $photo }}" width="360" height="202" alt="" loading="lazy" decoding="async"></noscript>
                     <span><strong>{{ $locations->get($slug)->name }}</strong><small>{{ number_format($figures['districts'][$slug] ?? 0, 0, ',', ' ') }} ofert</small></span>
                 </a>
             @endforeach

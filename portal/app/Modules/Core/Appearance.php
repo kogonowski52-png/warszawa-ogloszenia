@@ -72,13 +72,13 @@ final class Appearance
     public static function get(): array
     {
         return once(static function (): array {
-            $path = self::path();
-            if (! is_file($path)) {
+            $contents = @file_get_contents(self::path());
+            if ($contents === false) {
                 return self::defaults();
             }
 
             try {
-                $saved = File::json($path);
+                $saved = json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
             } catch (JsonException) {
                 return self::defaults();
             }

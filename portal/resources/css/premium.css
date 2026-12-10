@@ -142,7 +142,7 @@
 }
 .premium-category img { width: 100%; height: auto; aspect-ratio: 1.77; object-fit: cover; }
 .premium-category-caption { padding: clamp(.43rem, .65vw, .76rem); min-width: 0; }
-.premium-category-caption strong { display: block; font-size: clamp(.79rem, 1.15vw, 1.01rem); line-height: 1.16; font-weight: 850; overflow-wrap: anywhere; }
+.premium-category-caption strong { display: block; font-size: clamp(.76rem, 1.07vw, 1.01rem); line-height: 1.16; letter-spacing: -.025em; font-weight: 850; hyphens: auto; overflow-wrap: anywhere; }
 .premium-category-caption small { display: block; margin-top: .18rem; font-size: clamp(.69rem, .88vw, .83rem); color: #34445a; }
 .premium-category-lead { color: #fff; background: var(--navy); justify-content: end; isolation: isolate; }
 .premium-category-lead img { position: absolute; z-index: -2; inset: 0; height: 100%; object-position: 64% center; }
@@ -158,7 +158,7 @@
 .portal-premium .premium-home-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.62rem, 1vw, 1.05rem); }
 .portal-premium .premium-home-cards:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0,1fr)); }
 .portal-premium .premium-recommendations > .ad-slot { margin: 0; width: 100%; min-width: 0; height: fit-content; align-self: end; }
-.premium-marketing { display: grid; align-items: center; min-height: 230px; position: relative; isolation: isolate; overflow: hidden; padding: clamp(13px, 1.65vw, 28px); border-radius: var(--radius); color: #fff; background: var(--navy); box-shadow: var(--market-shadow); }
+.premium-marketing { display: grid; align-items: center; min-height: 208px; position: relative; isolation: isolate; overflow: hidden; padding: clamp(13px, 1.65vw, 28px); border-radius: var(--radius); color: #fff; background: var(--navy); box-shadow: var(--market-shadow); }
 .premium-marketing img, .premium-marketing::before { position: absolute; inset: 0; width: 100%; height: 100%; }
 .premium-marketing img { z-index: -2; object-fit: cover; object-position: 64% 57%; }
 .premium-marketing::before { content: ""; z-index: -1; background: linear-gradient(90deg,#08182df7 0%,#08182df0 29%,#08182d94 53%,#08182d23 100%); }
@@ -180,10 +180,13 @@
 .premium-card-favorite[aria-pressed="true"] { color: #a71a37; }
 .premium-card-favorite[aria-pressed="true"] svg { fill: currentColor; }
 .portal-premium .listing-body h3 { margin-top: 0; font-size: clamp(.91rem, 1.15vw, 1.08rem); line-height: 1.24; }
+.portal-premium .premium-home-cards .listing-body { padding: .53rem .65rem; }
+.portal-premium .premium-home-cards .listing-body .meta { font-size: .73rem; }
 .portal-premium .listing-body h3 a:hover { text-decoration: underline; }
 .portal-premium .listing-body .price { color: var(--gold-ink); margin-block: .25rem .4rem; font-size: clamp(1.04rem, 1.55vw, 1.45rem); letter-spacing: -.035em; }
 .premium-card-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .24rem .45rem; margin-top: .45rem; color: var(--muted); font-size: .73rem; overflow-wrap: anywhere; }
-.premium-card-meta svg { vertical-align: -.16em; }
+.premium-card-meta span, .premium-company-place { display: inline-flex; gap: .25rem; align-items: baseline; }
+.premium-card-meta svg, .premium-company-place svg { flex: 0 0 auto; align-self: center; }
 .portal-premium .listing-result-list .premium-card-image img { border-radius: calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px); }
 .portal-premium .listing-result-list .premium-card-image a { height: 100%; }
 .portal-premium .listing-result-list .premium-card-image + .listing-body { grid-column: auto; }
@@ -218,6 +221,7 @@
 .premium-district strong { display: block; font-size: clamp(.84rem, 1.15vw, 1rem); line-height: 1.1; }
 .premium-district small { font-size: .75rem; }
 .premium-image-credit { margin-top: .25rem; color: var(--muted); font-size: .74rem; }
+.premium-district img[data-district-photo] { visibility: hidden; }
 .premium-more { border-block: 1px solid var(--line); padding-block: .15rem; }
 .premium-more summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: .6rem; color: var(--blue); font-weight: 800; cursor: pointer; }
 .premium-more summary::-webkit-details-marker { display: none; }

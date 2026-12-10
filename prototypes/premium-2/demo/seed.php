@@ -110,12 +110,12 @@ $places = DB::table('locations')->where('is_active', true)->whereIn('kind', ['di
 $districts = $places->values();
 $date = now();
 $photoRoot = __DIR__.'/photos/';
-$previous = '/demo-archive/';
+$previous = dirname(__DIR__, 2).'/concept-d/cards/';
 $sample = static fn (int $number): string => $photoRoot.sprintf('studio-%02d.webp', $number);
 $listMedia = config('listings.media.sizes');
 
 DB::transaction(static function () use ($catalog, $categories, $places, $districts, $date, $photoRoot, $previous, $sample, $listMedia): void {
-    echo "# Konta demonstracyjne Premium 2.0\n\n";
+    echo "# Konta demonstracyjne Warszawa Usługi Premium\n\n";
     $admin = createAccount('Administrator podglądu', 'admin@premium.example.test', 'administrator', true);
     $consumer = createAccount('Alicja z Warszawy', 'alicja@premium.example.test', 'prywatny', true);
     $business = createAccount('Pracownia na Woli', 'firma@premium.example.test', 'firma', true);

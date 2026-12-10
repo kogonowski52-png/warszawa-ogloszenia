@@ -62,7 +62,8 @@ final class HomeController
         $recentCompanies = CompanyData::publicQuery()->orderByDesc('c.published_at')->orderByDesc('c.id')->limit(4)->get();
         $showcaseCompanies = $sponsoredCompanies->pluck('item')->concat($recentCompanies)->unique('id')->take(4);
         $companyMedia = $this->companyMedia($showcaseCompanies);
-        $jobs = RequestCatalog::listing()->where('j.state', 'active')->orderByDesc('j.published_at')->orderByDesc('j.id')->limit(3)->get();
+        $jobs = RequestCatalog::listing()->addSelect('c.slug as category_slug')->where('j.state', 'active')
+            ->orderByDesc('j.published_at')->orderByDesc('j.id')->limit(3)->get();
         $highlighted = PromotionInventory::highlights(array_map(fn (Listing $item): int => $item->id, $items));
         $figures = $this->figures($catalog, $categories, $locations);
 

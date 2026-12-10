@@ -23,7 +23,7 @@
         @if($figures['listings'] || $figures['companies'] || $figures['jobs'])
             <dl class="premium-figures" aria-label="Aktualne dane portalu">
                 @foreach([
-                    'listings'=>['Ogłoszenia','megaphone','search'],
+                    'listings'=>['Aktualne ogłoszenia','megaphone','search'],
                     'companies'=>['Lokalne firmy','building','companies.index'],
                     'jobs'=>['Aktywne zlecenia','clipboard','jobs.index'],
                 ] as $key => [$label,$icon,$link])
