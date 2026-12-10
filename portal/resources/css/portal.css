@@ -922,7 +922,8 @@ th { background: var(--soft); text-align: left; }
 .adsense-admin .table-wrap { overflow-x: auto; }
 .adsense-slot {
     --portal-ad-height: 100px;
-    min-block-size: var(--portal-ad-height);
+    /* Reserve the disclosure, padding and border before the creative becomes visible. */
+    min-block-size: calc(var(--portal-ad-height) + 1.5rem);
     margin-block: 1rem;
     min-inline-size: 0;
 }

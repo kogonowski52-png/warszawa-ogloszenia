@@ -37,3 +37,5 @@ Weryfikacja obejmuje pełny przebieg Etapu 13, instalację i aktualizacje w MySQ
 | 1440 px | 319&nbsp;086 B | 0,000 |
 
 Wyniki są pomiarem ścieżki instalacyjnej pod lokalnym Apache TLS. W galerii demonstracyjnej sprawdzono 63 widoki, w tym stronę główną od 320 do 2560 px przy powiększeniu 100%. Przeglądarka załadowała zdjęcia, logo, CSS, fonty i JavaScript bez odnotowanego błędu zasobów. Dla strony głównej CLS wyniósł maksymalnie 0,00245, a LCP wyniósł 348–456 ms w lokalnej sieci. Axe nie wykrył naruszeń w skanowanych widokach startowych przy 320, 390 i 1440 px. [Raport przeglądarkowy](../artifacts/stage13-3/raport.json)
+
+Miejsce testowej reklamy rezerwuje wysokość kreacji, informacji o reklamie i obramowania przed rozpoczęciem emisji. Test porównuje wysokość przed emisją i po niej przy pięciu szerokościach. Pomiar bazy na milionie zdarzeń zachował identyczne agregaty po retencji i po odbudowie. Test przeniósł 500&nbsp;000 zdarzeń do archiwum i pozostawił 500&nbsp;000 w warstwie aktywnej.
