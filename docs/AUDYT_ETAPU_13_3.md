@@ -27,7 +27,7 @@ Skrypt uruchomienia został sprawdzony z rozpakowanym ZIP-em i nową bazą MySQL
 
 ## Zależności i regresja
 
-Pierwsze kontrole wykazały przekroczenie limitu 350 kB dla instalacji bez danych przy 1440 px. Odchudzono warianty WebP panoramy, kategorii i dzielnic oraz zastosowano szeryfowy krój z zakresem znaków używanym w interfejsie. Test zachowuje pierwotny limit 350&nbsp;000 bajtów i CLS poniżej 0,1. W kontrolce Composer dwie aktualne podatności dotyczyły Carbon 3.15.1. Zaktualizowano Carbon do 3.15.2 i ponowiono kontrolę. [Wydanie Carbon](https://github.com/briannesbitt/Carbon/releases/tag/3.15.2)
+Pierwsze kontrole wykazały przekroczenie limitu 350 kB dla instalacji bez danych przy 1440 px. Odchudzono warianty WebP panoramy, kategorii i dzielnic oraz zastosowano szeryfowy krój z zakresem znaków używanym w interfejsie. Test zachowuje pierwotny limit 350&nbsp;000 bajtów i CLS poniżej 0,1. Audyt Composer doprowadził do aktualizacji Carbon do 3.15.2 oraz Guzzle do 8.6.5 z PSR-7 w wersji 3.6.1. [Wydanie Carbon](https://github.com/briannesbitt/Carbon/releases/tag/3.15.2) · [Wydanie Guzzle](https://github.com/guzzle/guzzle/releases/tag/8.6.5)
 
 Weryfikacja obejmuje pełny przebieg Etapu 13, instalację i aktualizacje w MySQL 8.0 i 8.4 oraz zrzuty A–D. Dane prezentacyjne, konta testowe i statystyki demonstracyjne pozostają w oddzielnej bazie Cloud. Konfiguracja wyglądu jest przechowywana w katalogu prywatnym. Aktualizacja plików z Etapu 13 do 13.3 korzysta z istniejącego schematu.
 
