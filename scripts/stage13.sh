@@ -141,6 +141,7 @@ cp portal/public/.htaccess deployment/public/index.php deployment/public/cron-5m
 cp portal/public/media/.htaccess "$public/media/"
 cp -R deployment/diagnostics/hosting-check.php deployment/diagnostics/hosting-check.local.example.php "$stage/diagnostics/"
 cp docs/INSTALLATION_AZ_PL.md "$stage/INSTALACJA.md"
+cp docs/DESIGN_PREMIUM_FINAL.md "$stage/WYGLAD_PORTALU.md"
 cp docs/HOSTING_DIAGNOSTICS.md "$stage/DIAGNOSTYKA.md"
 cp docs/UPGRADE_STAGE_12_TO_13.md "$stage/AKTUALIZACJA.md"
 cp docs/GOOGLE_OAUTH.md "$stage/GOOGLE_OAUTH.md"

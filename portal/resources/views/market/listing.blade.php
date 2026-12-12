@@ -25,7 +25,7 @@
                             @foreach($ordered as $image)
                                 <button type="button" class="photo-button" data-gallery-photo="{{ $image->url($listing,1440) }}" aria-label="Powiększ zdjęcie {{ $loop->iteration }}">
                                     <img src="{{ $image->url($listing,$loop->first ? 760 : 360) }}"
-                                        srcset="{{ $image->srcset($listing) }}" sizes="{{ $loop->first ? '(max-width: 700px) 94vw, 680px' : '170px' }}"
+                                        srcset="{{ $image->srcset($listing) }}" sizes="{{ $loop->first ? '(max-width: 700px) 94vw, (max-width: 1500px) 65vw, 1000px' : '170px' }}"
                                         width="{{ $image->width }}" height="{{ $image->height }}" alt="" @unless($loop->first)loading="lazy"@endunless decoding="async">
                                 </button>
                             @endforeach

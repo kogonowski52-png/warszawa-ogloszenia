@@ -49,6 +49,26 @@ window.addEventListener('pageshow', () => {
 
 import './catalog.js';
 
+const districtPhotos = document.querySelectorAll('img[data-district-photo]');
+if (districtPhotos.length) {
+    const show = photo => {
+        photo.src = photo.dataset.districtPhoto;
+        photo.removeAttribute('data-district-photo');
+    };
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+            for (const { isIntersecting, target } of entries) {
+                if (!isIntersecting) continue;
+                observer.unobserve(target);
+                show(target);
+            }
+        }, { rootMargin: '100px 0px' });
+        districtPhotos.forEach(photo => observer.observe(photo));
+    } else {
+        districtPhotos.forEach(show);
+    }
+}
+
 if (document.querySelector('[data-thread],[data-inbox-poll],[data-communication-header]')) {
     void import('./communications.js');
 }

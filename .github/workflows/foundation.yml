@@ -35,11 +35,19 @@ jobs:
           npm audit
           npx playwright install --with-deps chromium
       - name: Audyt zależności Composer
+        id: composer-audit
         run: |
           set -o pipefail
           mkdir -p test-results-stage13
-          docker run --rm -v "$PWD/portal:/app:ro" -w /app composer:2 audit --locked | tee test-results-stage13/composer-audit.txt
+          log=test-results-stage13/composer-audit.txt
+          if docker run --rm -v "$PWD/portal:/app:ro" -w /app composer:2 audit --locked 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          detail=$(sed -E 's#https?://[^[:space:]|]+#[URL]#g' "$log" | tail -24 | tr '\n' ' ')
+          printf '::error title=Audyt Composer::%s\n' "$detail"
+          exit 1
       - name: Sprawdź Laravel, migracje, paczkę i instalację Apache
+        if: success() || steps.composer-audit.outcome == 'failure'
         run: |
           set -o pipefail
           if bash scripts/stage13.sh 2>&1 | tee "$RUNNER_TEMP/etap-13.log"; then

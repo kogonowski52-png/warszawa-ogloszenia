@@ -1,0 +1,1203 @@
+{
+  "viewports": [
+    {
+      "mode": "demo",
+      "width": 320,
+      "pageWidth": 320,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 20,
+      "viewport": 320,
+      "heroPixels": 660,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": true
+    },
+    {
+      "mode": "demo",
+      "width": 390,
+      "pageWidth": 390,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 77.6,
+      "viewport": 390,
+      "heroPixels": 660,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": true
+    },
+    {
+      "mode": "demo",
+      "width": 680,
+      "pageWidth": 680,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 350,
+      "viewport": 680,
+      "heroPixels": 660,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": true
+    },
+    {
+      "mode": "demo",
+      "width": 690,
+      "pageWidth": 690,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 359.3,
+      "viewport": 690,
+      "heroPixels": 660,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": true
+    },
+    {
+      "mode": "demo",
+      "width": 700,
+      "pageWidth": 700,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 368.7,
+      "viewport": 700,
+      "heroPixels": 660,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": true
+    },
+    {
+      "mode": "demo",
+      "width": 701,
+      "pageWidth": 701,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 62.7,
+      "viewport": 701,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "demo",
+      "width": 768,
+      "pageWidth": 768,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 125.2,
+      "viewport": 768,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "demo",
+      "width": 910,
+      "pageWidth": 910,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 257.7,
+      "viewport": 910,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "demo",
+      "width": 911,
+      "pageWidth": 911,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 258.6,
+      "viewport": 911,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "demo",
+      "width": 1024,
+      "pageWidth": 1024,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 9.6,
+      "viewport": 1024,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "demo",
+      "width": 1130,
+      "pageWidth": 1130,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 9.6,
+      "viewport": 1130,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "demo",
+      "width": 1131,
+      "pageWidth": 1131,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 9.6,
+      "viewport": 1131,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "demo",
+      "width": 1171,
+      "pageWidth": 1171,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 9.9,
+      "viewport": 1171,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "demo",
+      "width": 1200,
+      "pageWidth": 1200,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 9.9,
+      "viewport": 1200,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "demo",
+      "width": 1280,
+      "pageWidth": 1280,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 9.9,
+      "viewport": 1280,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "demo",
+      "width": 1350,
+      "pageWidth": 1350,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 9.9,
+      "viewport": 1350,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "demo",
+      "width": 1380,
+      "pageWidth": 1380,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 9.9,
+      "viewport": 1380,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "demo",
+      "width": 1381,
+      "pageWidth": 1381,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 9.9,
+      "viewport": 1381,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "demo",
+      "width": 1440,
+      "pageWidth": 1440,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 9.9,
+      "viewport": 1440,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "demo",
+      "width": 1481,
+      "pageWidth": 1481,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 30.4,
+      "viewport": 1481,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "clean",
+      "width": 320,
+      "pageWidth": 320,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 20,
+      "viewport": 320,
+      "heroPixels": 660,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": true
+    },
+    {
+      "mode": "clean",
+      "width": 390,
+      "pageWidth": 390,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 77.6,
+      "viewport": 390,
+      "heroPixels": 660,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": true
+    },
+    {
+      "mode": "clean",
+      "width": 1024,
+      "pageWidth": 1024,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 9.6,
+      "viewport": 1024,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    },
+    {
+      "mode": "clean",
+      "width": 1440,
+      "pageWidth": 1440,
+      "scale": 1,
+      "insideHeader": true,
+      "minHeaderGap": 9.9,
+      "viewport": 1440,
+      "heroPixels": 1280,
+      "logoPixels": 188,
+      "fonts": [
+        "Manrope",
+        "Manrope",
+        "Warszawa Serif",
+        "Warszawa Serif"
+      ],
+      "mobileNav": false
+    }
+  ],
+  "counters": {
+    "home": [
+      500,
+      100,
+      100
+    ],
+    "categories": {
+      "uslugi": 83,
+      "budownictwo-i-remonty": 28,
+      "nieruchomosci": 84,
+      "motoryzacja": 56,
+      "praca": 28,
+      "dom-i-ogrod": 83,
+      "elektronika": 28,
+      "zdrowie-i-uroda": 27,
+      "firmy-i-przemysl": 0,
+      "zlecenia": 100
+    },
+    "badges": {
+      "messages": 1,
+      "notifications": 1
+    }
+  },
+  "homepageLinks": [
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/lokalizacje",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacje"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/konto/biznes",
+      "status": 200,
+      "final": "/ogloszenia/logowanie"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/reklama",
+      "status": 200,
+      "final": "/ogloszenia/reklama"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/o-portalu",
+      "status": 200,
+      "final": "/ogloszenia/o-portalu"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/",
+      "status": 200,
+      "final": "/ogloszenia/"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/szukaj",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/firmy",
+      "status": 200,
+      "final": "/ogloszenia/firmy"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/kategoria/uslugi",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/uslugi"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/zlecenia",
+      "status": 200,
+      "final": "/ogloszenia/zlecenia"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/cennik",
+      "status": 200,
+      "final": "/ogloszenia/cennik"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/ulubione",
+      "status": 200,
+      "final": "/ogloszenia/ulubione"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/konto/wiadomosci",
+      "status": 200,
+      "final": "/ogloszenia/logowanie"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/konto/powiadomienia",
+      "status": 200,
+      "final": "/ogloszenia/logowanie"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/logowanie",
+      "status": 200,
+      "final": "/ogloszenia/logowanie"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/zlecenia/dodaj",
+      "status": 200,
+      "final": "/ogloszenia/zlecenia/dodaj"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/dodaj",
+      "status": 200,
+      "final": "/ogloszenia/logowanie"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/kategorie",
+      "status": 200,
+      "final": "/ogloszenia/kategorie"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/konto",
+      "status": 200,
+      "final": "/ogloszenia/logowanie"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/o-portalu",
+      "status": 200,
+      "final": "/ogloszenia/o-portalu"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/prywatnosc",
+      "status": 200,
+      "final": "/ogloszenia/prywatnosc"
+    },
+    {
+      "mode": "demo",
+      "label": "nawigacja",
+      "route": "/ogloszenia/o-portalu",
+      "status": 200,
+      "final": "/ogloszenia/o-portalu"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/szukaj?kategoria=elektrycy",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/szukaj?kategoria=budownictwo-i-remonty",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/szukaj?kategoria=mieszkania&lokalizacja=mokotow",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/szukaj?kategoria=motoryzacja",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/szukaj?kategoria=sprzatanie",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/szukaj?q=Klimatyzacja",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/szukaj",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/firmy",
+      "status": 200,
+      "final": "/ogloszenia/firmy"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/zlecenia",
+      "status": 200,
+      "final": "/ogloszenia/zlecenia"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/uslugi",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/uslugi"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/budownictwo-i-remonty",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/budownictwo-i-remonty"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/nieruchomosci",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/nieruchomosci"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/motoryzacja",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/motoryzacja"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/praca",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/praca"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/dom-i-ogrod",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/dom-i-ogrod"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/elektronika",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/elektronika"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/zdrowie-i-uroda",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/zdrowie-i-uroda"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/firmy-i-przemysl",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/firmy-i-przemysl"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/reklama",
+      "status": 200,
+      "final": "/ogloszenia/reklama"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacje",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacje"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/mokotow",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/mokotow"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/srodmiescie",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/srodmiescie"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/wola",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/wola"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/zoliborz",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/zoliborz"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/wilanow",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/wilanow"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/ursynow",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/ursynow"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/praga-poludnie",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/praga-poludnie"
+    },
+    {
+      "mode": "demo",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/bemowo",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/bemowo"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/lokalizacje",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacje"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/konto/biznes",
+      "status": 200,
+      "final": "/ogloszenia/logowanie"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/reklama",
+      "status": 200,
+      "final": "/ogloszenia/reklama"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/o-portalu",
+      "status": 200,
+      "final": "/ogloszenia/o-portalu"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/",
+      "status": 200,
+      "final": "/ogloszenia/"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/szukaj",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/firmy",
+      "status": 200,
+      "final": "/ogloszenia/firmy"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/kategoria/uslugi",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/uslugi"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/zlecenia",
+      "status": 200,
+      "final": "/ogloszenia/zlecenia"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/cennik",
+      "status": 200,
+      "final": "/ogloszenia/cennik"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/ulubione",
+      "status": 200,
+      "final": "/ogloszenia/ulubione"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/konto/wiadomosci",
+      "status": 200,
+      "final": "/ogloszenia/logowanie"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/konto/powiadomienia",
+      "status": 200,
+      "final": "/ogloszenia/logowanie"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/logowanie",
+      "status": 200,
+      "final": "/ogloszenia/logowanie"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/zlecenia/dodaj",
+      "status": 200,
+      "final": "/ogloszenia/zlecenia/dodaj"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/dodaj",
+      "status": 200,
+      "final": "/ogloszenia/logowanie"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/kategorie",
+      "status": 200,
+      "final": "/ogloszenia/kategorie"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/konto",
+      "status": 200,
+      "final": "/ogloszenia/logowanie"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/o-portalu",
+      "status": 200,
+      "final": "/ogloszenia/o-portalu"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/prywatnosc",
+      "status": 200,
+      "final": "/ogloszenia/prywatnosc"
+    },
+    {
+      "mode": "clean",
+      "label": "nawigacja",
+      "route": "/ogloszenia/o-portalu",
+      "status": 200,
+      "final": "/ogloszenia/o-portalu"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/szukaj?kategoria=elektrycy",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/szukaj?kategoria=budownictwo-i-remonty",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/szukaj?kategoria=mieszkania&lokalizacja=mokotow",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/szukaj?kategoria=motoryzacja",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/szukaj?kategoria=sprzatanie",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/szukaj?q=Klimatyzacja",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/uslugi",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/uslugi"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/budownictwo-i-remonty",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/budownictwo-i-remonty"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/nieruchomosci",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/nieruchomosci"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/motoryzacja",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/motoryzacja"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/praca",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/praca"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/dom-i-ogrod",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/dom-i-ogrod"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/elektronika",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/elektronika"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/zdrowie-i-uroda",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/zdrowie-i-uroda"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/kategoria/firmy-i-przemysl",
+      "status": 200,
+      "final": "/ogloszenia/kategoria/firmy-i-przemysl"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/zlecenia",
+      "status": 200,
+      "final": "/ogloszenia/zlecenia"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/szukaj",
+      "status": 200,
+      "final": "/ogloszenia/szukaj"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/reklama",
+      "status": 200,
+      "final": "/ogloszenia/reklama"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacje",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacje"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/mokotow",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/mokotow"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/srodmiescie",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/srodmiescie"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/wola",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/wola"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/zoliborz",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/zoliborz"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/wilanow",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/wilanow"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/ursynow",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/ursynow"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/praga-poludnie",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/praga-poludnie"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/lokalizacja/bemowo",
+      "status": 200,
+      "final": "/ogloszenia/lokalizacja/bemowo"
+    },
+    {
+      "mode": "clean",
+      "label": "kategorie, skróty, dzielnice i sekcje",
+      "route": "/ogloszenia/firmy",
+      "status": 200,
+      "final": "/ogloszenia/firmy"
+    }
+  ],
+  "interactions": [
+    "390 px · megamenu i powrót fokusu",
+    "1024 px · megamenu i powrót fokusu",
+    "1440 px · megamenu i powrót fokusu",
+    "Wyszukiwanie przekazuje kategorię i lokalizację",
+    "Mobilna · Start",
+    "Mobilna · Szukaj",
+    "Mobilna · Dodaj",
+    "Mobilna · Wiadomości",
+    "Mobilna · Konto",
+    "Zalogowany · /ogloszenia/dodaj",
+    "Zalogowany · /ogloszenia/zlecenia/dodaj",
+    "Czysta instalacja · dodawanie prowadzi do logowania"
+  ],
+  "clean": {
+    "violations": [],
+    "categories": [
+      "0 ofert",
+      "0 ofert",
+      "0 ofert",
+      "0 ofert",
+      "0 ofert",
+      "0 ofert",
+      "0 ofert",
+      "0 ofert",
+      "0 ofert",
+      "0 zleceń"
+    ],
+    "empty": [
+      "szukaj?kategoria=motoryzacja",
+      "firmy",
+      "zlecenia"
+    ]
+  },
+  "demo": {
+    "violations": [],
+    "emptyCategory": "/ogloszenia/kategoria/firmy-i-przemysl"
+  },
+  "resources": {
+    "demo": {
+      "200 font/woff2": 162,
+      "200 text/css": 43,
+      "200 image/webp": 761,
+      "200 image/svg+xml": 129,
+      "200 text/javascript": 49,
+      "304 pamięć podręczna": 8
+    },
+    "clean": {
+      "200 font/woff2": 36,
+      "200 image/webp": 94,
+      "200 text/css": 9,
+      "200 image/svg+xml": 26,
+      "200 text/javascript": 9
+    }
+  },
+  "resourceProblems": []
+}

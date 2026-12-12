@@ -2,7 +2,7 @@
 <!doctype html>
 <html lang="pl">
 <head><x-layouts.head :title="$title" :canonical="$canonical" :description="$description" :image="$image" :noindex="$noindex" /></head>
-<body @class(['public-body', $bodyClass])>
+<body @class(['public-body', 'portal-premium', $bodyClass])>
     <a class="skip" href="#tresc">Przejdź do treści</a>
     <x-site.header />
     <main id="tresc" tabindex="-1">

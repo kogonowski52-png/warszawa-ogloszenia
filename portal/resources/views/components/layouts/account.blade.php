@@ -1,8 +1,8 @@
 @props(['title', 'focusMode' => false])
 <x-layouts.public :title="$title">
-    <div class="wrap page">
+    <div class="wrap page premium-account-page">
         <x-ui.breadcrumb :label="$title" />
-        <h1>{{ $title }}</h1>
+        <div class="account-page-head"><h1>{{ $title }}</h1></div>
         <div @class(['account-layout', 'account-focus' => $focusMode])>
             <aside class="panel account-side">
                 <nav aria-label="Moje konto">

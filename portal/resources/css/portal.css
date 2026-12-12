@@ -2,13 +2,14 @@
 @import "./companies.css";
 @import "./jobs.css";
 @import "./finance.css";
+@import "./premium.css";
 @source "../views";
 @font-face {
   font-family: Manrope;
   src: url("../fonts/manrope-latin-ext.woff2") format("woff2");
   font-style: normal;
   font-weight: 200 800;
-  font-display: swap;
+  font-display: optional;
   unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
 @font-face {
@@ -16,7 +17,7 @@
   src: url("../fonts/manrope-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 200 800;
-  font-display: swap;
+  font-display: optional;
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 :root {
@@ -178,9 +179,15 @@ th { background: var(--soft); text-align: left; }
     .search-layout { grid-template-columns: 205px minmax(0,1fr); }
     .results .listing-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+@media (max-width: 700px) {
+    .public-body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+    .mobile-nav { position: fixed; inset: auto 0 0; z-index: 4; display: flex; background: white; border-top: 1px solid var(--line); min-height: 58px; padding: 2px 6px env(safe-area-inset-bottom); }
+    .mobile-nav a { display: flex; flex: 1 1 0; align-items: center; justify-content: center; flex-direction: column; gap: 3px; min-height: 52px; font-size: .72rem; font-weight: 800; }
+    .mobile-nav a:focus-visible { outline-offset: -3px; }
+    .mobile-nav a[aria-current] { background: var(--soft); color: var(--blue-hover); }
+}
 @media (max-width: 680px) {
     :root { --gutter: 13px; }
-    .public-body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
     .top-line { font-size: .69rem; }
     .header-main { min-height: 58px; gap: 10px; }
     .brand img { width: 132px; }
@@ -189,10 +196,6 @@ th { background: var(--soft); text-align: left; }
     .site-nav { gap: 17px; }
     .site-nav a { font-size: .76rem; min-height: 43px; }
     .site-nav svg { width: 17px; }
-    .mobile-nav { position: fixed; inset: auto 0 0; z-index: 4; display: flex; background: white; border-top: 1px solid var(--line); min-height: 58px; padding: 2px 6px env(safe-area-inset-bottom); }
-    .mobile-nav a { display: flex; flex: 1 1 0; align-items: center; justify-content: center; flex-direction: column; gap: 3px; min-height: 52px; font-size: .72rem; font-weight: 800; }
-    .mobile-nav a:focus-visible { outline-offset: -3px; }
-    .mobile-nav a[aria-current] { background: var(--soft); color: var(--blue-hover); }
     .hero { min-height: 0; padding: 11px; margin-top: 9px; gap: 11px; }
     .hero-copy { padding-right: 33%; }
     .hero-copy h1 { font-size: clamp(1.42rem,6.3vw,2.2rem); }
@@ -921,7 +924,8 @@ th { background: var(--soft); text-align: left; }
 .adsense-admin .table-wrap { overflow-x: auto; }
 .adsense-slot {
     --portal-ad-height: 100px;
-    min-block-size: var(--portal-ad-height);
+    /* Reserve the disclosure, padding and border before the creative becomes visible. */
+    min-block-size: calc(var(--portal-ad-height) + 1.5rem);
     margin-block: 1rem;
     min-inline-size: 0;
 }

@@ -1,0 +1,1805 @@
+{
+  "captures": [
+    {
+      "file": "start-2560.jpg",
+      "label": "Strona główna",
+      "width": 2560,
+      "height": 1440,
+      "heading": "Wszystko, czego szukaszw Warszawie.",
+      "path": "/ogloszenia/",
+      "status": 200,
+      "initial": {
+        "height": 2288,
+        "width": 2560,
+        "encodedBytes": 648238,
+        "cls": 0.0022664291461308795,
+        "lcpMs": 456,
+        "headingFont": "\"Warszawa Serif\", Georgia, serif",
+        "heroWidth": 1920
+      },
+      "images": 32,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/webp": 29,
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 font/woff2": 4,
+          "200 text/javascript": 1
+        }
+      }
+    },
+    {
+      "file": "start-1920.jpg",
+      "label": "Strona główna",
+      "width": 1920,
+      "height": 1080,
+      "heading": "Wszystko, czego szukaszw Warszawie.",
+      "path": "/ogloszenia/",
+      "status": 200,
+      "initial": {
+        "height": 2277,
+        "width": 1920,
+        "encodedBytes": 579248,
+        "cls": 0.0015602826247980562,
+        "lcpMs": 456,
+        "headingFont": "\"Warszawa Serif\", Georgia, serif",
+        "heroWidth": 1920
+      },
+      "images": 32,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/webp": 29,
+          "200 image/svg+xml": 3,
+          "200 text/css": 1,
+          "200 text/javascript": 1,
+          "200 font/woff2": 4
+        }
+      }
+    },
+    {
+      "file": "start-1440.jpg",
+      "label": "Strona główna",
+      "width": 1440,
+      "height": 900,
+      "heading": "Wszystko, czego szukaszw Warszawie.",
+      "path": "/ogloszenia/",
+      "status": 200,
+      "initial": {
+        "height": 2102,
+        "width": 1440,
+        "encodedBytes": 446264,
+        "cls": 0.002214449508101852,
+        "lcpMs": 348,
+        "headingFont": "\"Warszawa Serif\", Georgia, serif",
+        "heroWidth": 1280
+      },
+      "images": 32,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/webp": 29,
+          "200 image/svg+xml": 3,
+          "200 text/css": 1,
+          "200 text/javascript": 1,
+          "200 font/woff2": 4
+        }
+      },
+      "axe": []
+    },
+    {
+      "file": "start-1200.jpg",
+      "label": "Strona główna",
+      "width": 1200,
+      "height": 1312,
+      "heading": "Wszystko, czego szukaszw Warszawie.",
+      "path": "/ogloszenia/",
+      "status": 200,
+      "initial": {
+        "height": 1970,
+        "width": 1200,
+        "encodedBytes": 515254,
+        "cls": 0.0014624342955272158,
+        "lcpMs": 388,
+        "headingFont": "\"Warszawa Serif\", Georgia, serif",
+        "heroWidth": 1280
+      },
+      "images": 32,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/webp": 29,
+          "200 image/svg+xml": 3,
+          "200 text/css": 1,
+          "200 text/javascript": 1,
+          "200 font/woff2": 4
+        }
+      }
+    },
+    {
+      "file": "start-1024.jpg",
+      "label": "Strona główna",
+      "width": 1024,
+      "height": 768,
+      "heading": "Wszystko, czego szukaszw Warszawie.",
+      "path": "/ogloszenia/",
+      "status": 200,
+      "initial": {
+        "height": 2148,
+        "width": 1024,
+        "encodedBytes": 446264,
+        "cls": 0.0018502001961072285,
+        "lcpMs": 388,
+        "headingFont": "\"Warszawa Serif\", Georgia, serif",
+        "heroWidth": 1280
+      },
+      "images": 32,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/webp": 29,
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 font/woff2": 4
+        }
+      }
+    },
+    {
+      "file": "start-768.jpg",
+      "label": "Strona główna",
+      "width": 768,
+      "height": 1024,
+      "heading": "Wszystko, czego szukaszw Warszawie.",
+      "path": "/ogloszenia/",
+      "status": 200,
+      "initial": {
+        "height": 2709,
+        "width": 768,
+        "encodedBytes": 445795,
+        "cls": 0.0017941867311795552,
+        "lcpMs": 380,
+        "headingFont": "\"Warszawa Serif\", Georgia, serif",
+        "heroWidth": 1280
+      },
+      "images": 32,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/webp": 29,
+          "200 image/svg+xml": 3,
+          "200 text/css": 1,
+          "200 text/javascript": 1,
+          "200 font/woff2": 4
+        }
+      }
+    },
+    {
+      "file": "start-390.jpg",
+      "label": "Strona główna",
+      "width": 390,
+      "height": 844,
+      "heading": "Wszystko, czego szukaszw Warszawie.",
+      "path": "/ogloszenia/",
+      "status": 200,
+      "initial": {
+        "height": 3868,
+        "width": 390,
+        "encodedBytes": 342493,
+        "cls": 0.0024217087336593965,
+        "lcpMs": 368,
+        "headingFont": "\"Warszawa Serif\", Georgia, serif",
+        "heroWidth": 660
+      },
+      "images": 31,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/webp": 28,
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 font/woff2": 4
+        }
+      },
+      "axe": []
+    },
+    {
+      "file": "start-320.jpg",
+      "label": "Strona główna",
+      "width": 320,
+      "height": 740,
+      "heading": "Wszystko, czego szukaszw Warszawie.",
+      "path": "/ogloszenia/",
+      "status": 200,
+      "initial": {
+        "height": 4790,
+        "width": 320,
+        "encodedBytes": 278985,
+        "cls": 0.0024469275018261507,
+        "lcpMs": 448,
+        "headingFont": "\"Warszawa Serif\", Georgia, serif",
+        "heroWidth": 660
+      },
+      "images": 31,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/webp": 28,
+          "200 image/svg+xml": 3,
+          "200 text/css": 1,
+          "200 text/javascript": 1,
+          "200 font/woff2": 4
+        }
+      },
+      "axe": []
+    },
+    {
+      "file": "kategorie-1440.jpg",
+      "label": "Kategorie",
+      "width": 1440,
+      "height": 900,
+      "heading": "Kategorie ogłoszeń",
+      "path": "/ogloszenia/kategorie",
+      "status": 200,
+      "initial": {
+        "height": 2418,
+        "width": 1440,
+        "encodedBytes": 101213,
+        "cls": 0.00007694810153034978,
+        "lcpMs": 172,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/svg+xml": 3,
+          "200 text/css": 1,
+          "200 text/javascript": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "kategorie-390.jpg",
+      "label": "Kategorie",
+      "width": 390,
+      "height": 844,
+      "heading": "Kategorie ogłoszeń",
+      "path": "/ogloszenia/kategorie",
+      "status": 200,
+      "initial": {
+        "height": 4942,
+        "width": 390,
+        "encodedBytes": 101213,
+        "cls": 0.00003512999339407102,
+        "lcpMs": 200,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "podkategoria-1440.jpg",
+      "label": "Podkategoria Mieszkania",
+      "width": 1440,
+      "height": 900,
+      "heading": "Mieszkania",
+      "path": "/ogloszenia/kategoria/mieszkania",
+      "status": 200,
+      "initial": {
+        "height": 2688,
+        "width": 1440,
+        "encodedBytes": 318799,
+        "cls": 0.00028804713119695216,
+        "lcpMs": 372,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 17,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/svg+xml": 3,
+          "200 text/css": 1,
+          "200 text/javascript": 1,
+          "200 image/webp": 12,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "podkategoria-390.jpg",
+      "label": "Podkategoria Mieszkania",
+      "width": 390,
+      "height": 844,
+      "heading": "Mieszkania",
+      "path": "/ogloszenia/kategoria/mieszkania",
+      "status": 200,
+      "initial": {
+        "height": 3480,
+        "width": 390,
+        "encodedBytes": 286371,
+        "cls": 0.021568666500348582,
+        "lcpMs": 356,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 17,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 font/woff2": 2,
+          "200 text/javascript": 1,
+          "200 image/webp": 12
+        }
+      }
+    },
+    {
+      "file": "wyniki-1440.jpg",
+      "label": "Wyniki wyszukiwania",
+      "width": 1440,
+      "height": 900,
+      "heading": "Ogłoszenia z Warszawy i okolic",
+      "path": "/ogloszenia/szukaj",
+      "status": 200,
+      "initial": {
+        "height": 2674,
+        "width": 1440,
+        "encodedBytes": 385637,
+        "cls": 0.0001716657557441701,
+        "lcpMs": 456,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 15,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 image/webp": 12,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "wyniki-390.jpg",
+      "label": "Wyniki wyszukiwania",
+      "width": 390,
+      "height": 844,
+      "heading": "Ogłoszenia z Warszawy i okolic",
+      "path": "/ogloszenia/szukaj",
+      "status": 200,
+      "initial": {
+        "height": 3439,
+        "width": 390,
+        "encodedBytes": 319935,
+        "cls": 0,
+        "lcpMs": 340,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 15,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 font/woff2": 2,
+          "200 image/webp": 12
+        }
+      }
+    },
+    {
+      "file": "ogloszenie-1440.jpg",
+      "label": "Szczegóły ogłoszenia",
+      "width": 1440,
+      "height": 900,
+      "heading": "Mieszkanie z balkonem na Powiślu",
+      "path": "/ogloszenia/oferta/01M96G7RF6FF05NYKHPZA9TXRM/mieszkanie-z-balkonem-na-powislu",
+      "status": 200,
+      "initial": {
+        "height": 2508,
+        "width": 1440,
+        "encodedBytes": 568855,
+        "cls": 0.03054509347672325,
+        "lcpMs": 396,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 14,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 image/webp": 11,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "ogloszenie-390.jpg",
+      "label": "Szczegóły ogłoszenia",
+      "width": 390,
+      "height": 844,
+      "heading": "Mieszkanie z balkonem na Powiślu",
+      "path": "/ogloszenia/oferta/01M96G7RF6FF05NYKHPZA9TXRM/mieszkanie-z-balkonem-na-powislu",
+      "status": 200,
+      "initial": {
+        "height": 3350,
+        "width": 390,
+        "encodedBytes": 288013,
+        "cls": 0.00010580258077576758,
+        "lcpMs": 316,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 14,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 image/webp": 11,
+          "200 font/woff2": 2,
+          "200 text/javascript": 1
+        }
+      }
+    },
+    {
+      "file": "firmy-1440.jpg",
+      "label": "Katalog firm",
+      "width": 1440,
+      "height": 900,
+      "heading": "Katalog firm",
+      "path": "/ogloszenia/firmy",
+      "status": 200,
+      "initial": {
+        "height": 2299,
+        "width": 1440,
+        "encodedBytes": 101682,
+        "cls": 0.00007694810153034978,
+        "lcpMs": 228,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "firmy-390.jpg",
+      "label": "Katalog firm",
+      "width": 390,
+      "height": 844,
+      "heading": "Katalog firm",
+      "path": "/ogloszenia/firmy",
+      "status": 200,
+      "initial": {
+        "height": 5268,
+        "width": 390,
+        "encodedBytes": 101213,
+        "cls": 0.00003512999339407102,
+        "lcpMs": 216,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "wizytowka-1440.jpg",
+      "label": "Wizytówka firmy",
+      "width": 1440,
+      "height": 900,
+      "heading": "Pracownia Równa · Ożarów Mazowiecki 13",
+      "path": "/ogloszenia/firmy/pracownia-rowna-ozarow-mazowiecki-13-01M96G7QTNH16E551YF1V1ZNYV",
+      "status": 200,
+      "initial": {
+        "height": 2792,
+        "width": 1440,
+        "encodedBytes": 139927,
+        "cls": 0,
+        "lcpMs": 236,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 5,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/webp": 2,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "wizytowka-390.jpg",
+      "label": "Wizytówka firmy",
+      "width": 390,
+      "height": 844,
+      "heading": "Pracownia Równa · Ożarów Mazowiecki 13",
+      "path": "/ogloszenia/firmy/pracownia-rowna-ozarow-mazowiecki-13-01M96G7QTNH16E551YF1V1ZNYV",
+      "status": 200,
+      "initial": {
+        "height": 3809,
+        "width": 390,
+        "encodedBytes": 139927,
+        "cls": 0.00003512999339407102,
+        "lcpMs": 172,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 5,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/webp": 2,
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "portfolio-1440.jpg",
+      "label": "Portfolio / usługa",
+      "width": 1440,
+      "height": 900,
+      "heading": "Odnowiony stół z dębowym blatem",
+      "path": "/ogloszenia/firmy/pracownia-rowna-ozarow-mazowiecki-13-01M96G7QTNH16E551YF1V1ZNYV/realizacja/01M96G7QTRT1GGRCXZ2Q964V7M",
+      "status": 200,
+      "initial": {
+        "height": 1038,
+        "width": 1440,
+        "encodedBytes": 111948,
+        "cls": 0.00010218634795096021,
+        "lcpMs": 216,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 4,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2,
+          "200 image/webp": 1
+        }
+      }
+    },
+    {
+      "file": "portfolio-390.jpg",
+      "label": "Portfolio / usługa",
+      "width": 390,
+      "height": 844,
+      "heading": "Odnowiony stół z dębowym blatem",
+      "path": "/ogloszenia/firmy/pracownia-rowna-ozarow-mazowiecki-13-01M96G7QTNH16E551YF1V1ZNYV/realizacja/01M96G7QTRT1GGRCXZ2Q964V7M",
+      "status": 200,
+      "initial": {
+        "height": 1390,
+        "width": 390,
+        "encodedBytes": 111948,
+        "cls": 0,
+        "lcpMs": 192,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 4,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2,
+          "200 image/webp": 1
+        }
+      }
+    },
+    {
+      "file": "zlecenia-1440.jpg",
+      "label": "Giełda zleceń",
+      "width": 1440,
+      "height": 900,
+      "heading": "Giełda zleceń",
+      "path": "/ogloszenia/zlecenia",
+      "status": 200,
+      "initial": {
+        "height": 2913,
+        "width": 1440,
+        "encodedBytes": 212719,
+        "cls": 0.0005580702039930554,
+        "lcpMs": 900,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 font/woff2": 2,
+          "200 image/webp": 2
+        }
+      }
+    },
+    {
+      "file": "zlecenia-390.jpg",
+      "label": "Giełda zleceń",
+      "width": 390,
+      "height": 844,
+      "heading": "Giełda zleceń",
+      "path": "/ogloszenia/zlecenia",
+      "status": 200,
+      "initial": {
+        "height": 6624,
+        "width": 390,
+        "encodedBytes": 131571,
+        "cls": 0.041821291213804894,
+        "lcpMs": 576,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/svg+xml": 3,
+          "200 text/css": 1,
+          "200 text/javascript": 1,
+          "200 image/webp": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "zlecenie-1440.jpg",
+      "label": "Szczegóły zlecenia",
+      "width": 1440,
+      "height": 900,
+      "heading": "Montaż oświetlenia w mieszkaniu · Wola",
+      "path": "/ogloszenia/zlecenia/montaz-oswietlenia-w-mieszkaniu-wola-01M96G7V7RBPKN0K73731XAQ8R",
+      "status": 200,
+      "initial": {
+        "height": 1511,
+        "width": 1440,
+        "encodedBytes": 101682,
+        "cls": 0,
+        "lcpMs": 264,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "zlecenie-390.jpg",
+      "label": "Szczegóły zlecenia",
+      "width": 390,
+      "height": 844,
+      "heading": "Montaż oświetlenia w mieszkaniu · Wola",
+      "path": "/ogloszenia/zlecenia/montaz-oswietlenia-w-mieszkaniu-wola-01M96G7V7RBPKN0K73731XAQ8R",
+      "status": 200,
+      "initial": {
+        "height": 2688,
+        "width": 390,
+        "encodedBytes": 101213,
+        "cls": 0.04481031423373239,
+        "lcpMs": 196,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 font/woff2": 2,
+          "200 text/javascript": 1
+        }
+      }
+    },
+    {
+      "file": "cennik-1440.jpg",
+      "label": "Cennik",
+      "width": 1440,
+      "height": 900,
+      "heading": "Cennik Warszawa Usługi",
+      "path": "/ogloszenia/cennik",
+      "status": 200,
+      "initial": {
+        "height": 1633,
+        "width": 1440,
+        "encodedBytes": 101682,
+        "cls": 0.3575365449044603,
+        "lcpMs": 216,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 font/woff2": 2,
+          "200 text/javascript": 1
+        }
+      }
+    },
+    {
+      "file": "cennik-390.jpg",
+      "label": "Cennik",
+      "width": 390,
+      "height": 844,
+      "heading": "Cennik Warszawa Usługi",
+      "path": "/ogloszenia/cennik",
+      "status": 200,
+      "initial": {
+        "height": 2319,
+        "width": 390,
+        "encodedBytes": 101213,
+        "cls": 0.00003512999339407102,
+        "lcpMs": 184,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "reklama-1440.jpg",
+      "label": "Oferta reklamowa",
+      "width": 1440,
+      "height": 900,
+      "heading": "Reklama w Warszawa Usługi",
+      "path": "/ogloszenia/reklama",
+      "status": 200,
+      "initial": {
+        "height": 2748,
+        "width": 1440,
+        "encodedBytes": 212719,
+        "cls": 0.02989173900462963,
+        "lcpMs": 312,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 image/webp": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "reklama-390.jpg",
+      "label": "Oferta reklamowa",
+      "width": 390,
+      "height": 844,
+      "heading": "Reklama w Warszawa Usługi",
+      "path": "/ogloszenia/reklama",
+      "status": 200,
+      "initial": {
+        "height": 5386,
+        "width": 390,
+        "encodedBytes": 131571,
+        "cls": 0.00003512999339407102,
+        "lcpMs": 292,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 image/webp": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "prywatnosc-1440.jpg",
+      "label": "Centrum prywatności",
+      "width": 1440,
+      "height": 900,
+      "heading": "Centrum prywatności",
+      "path": "/ogloszenia/prywatnosc",
+      "status": 200,
+      "initial": {
+        "height": 1176,
+        "width": 1440,
+        "encodedBytes": 118758,
+        "cls": 0.0005040568871099108,
+        "lcpMs": 160,
+        "headingFont": "\"Warszawa Serif\", Georgia, serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 font/woff2": 4
+        }
+      }
+    },
+    {
+      "file": "prywatnosc-390.jpg",
+      "label": "Centrum prywatności",
+      "width": 390,
+      "height": 844,
+      "heading": "Centrum prywatności",
+      "path": "/ogloszenia/prywatnosc",
+      "status": 200,
+      "initial": {
+        "height": 1606,
+        "width": 390,
+        "encodedBytes": 118758,
+        "cls": 0.0002188591929248024,
+        "lcpMs": 172,
+        "headingFont": "\"Warszawa Serif\", Georgia, serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/svg+xml": 3,
+          "200 text/css": 1,
+          "200 font/woff2": 4,
+          "200 text/javascript": 1
+        }
+      }
+    },
+    {
+      "file": "logowanie-1440.jpg",
+      "label": "Logowanie",
+      "width": 1440,
+      "height": 900,
+      "heading": "Zaloguj się",
+      "path": "/ogloszenia/logowanie",
+      "status": 200,
+      "initial": {
+        "height": 950,
+        "width": 1440,
+        "encodedBytes": 213188,
+        "cls": 0,
+        "lcpMs": 244,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 image/webp": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "logowanie-390.jpg",
+      "label": "Logowanie",
+      "width": 390,
+      "height": 844,
+      "heading": "Zaloguj się",
+      "path": "/ogloszenia/logowanie",
+      "status": 200,
+      "initial": {
+        "height": 1254,
+        "width": 390,
+        "encodedBytes": 101682,
+        "cls": 0.00003512999339407102,
+        "lcpMs": 168,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "kreator-zlecenia-1440.jpg",
+      "label": "Kreator zlecenia",
+      "width": 1440,
+      "height": 900,
+      "heading": "Dodaj zlecenie",
+      "path": "/ogloszenia/zlecenia/dodaj",
+      "status": 200,
+      "initial": {
+        "height": 900,
+        "width": 1440,
+        "encodedBytes": 101682,
+        "cls": 0.00008825392232510289,
+        "lcpMs": 204,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 font/woff2": 2,
+          "200 text/javascript": 1
+        }
+      }
+    },
+    {
+      "file": "kreator-zlecenia-390.jpg",
+      "label": "Kreator zlecenia",
+      "width": 390,
+      "height": 844,
+      "heading": "Dodaj zlecenie",
+      "path": "/ogloszenia/zlecenia/dodaj",
+      "status": 200,
+      "initial": {
+        "height": 1181,
+        "width": 390,
+        "encodedBytes": 101682,
+        "cls": 0.00007469330592477535,
+        "lcpMs": 128,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "404-390.jpg",
+      "label": "Strona 404",
+      "width": 390,
+      "height": 844,
+      "heading": "Nie znaleziono strony",
+      "path": "/ogloszenia/brak-tej-strony",
+      "status": 404,
+      "initial": {
+        "height": 983,
+        "width": 390,
+        "encodedBytes": 101682,
+        "cls": 0.00003512999339407102,
+        "lcpMs": 168,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 font/woff2": 2,
+          "200 text/javascript": 1
+        }
+      }
+    },
+    {
+      "file": "panel-konto-1440.jpg",
+      "label": "Panel użytkownika",
+      "width": 1440,
+      "height": 900,
+      "heading": "Moje konto",
+      "path": "/ogloszenia/konto",
+      "status": 200,
+      "initial": {
+        "height": 1541,
+        "width": 1440,
+        "encodedBytes": 106070,
+        "cls": 0,
+        "lcpMs": 208,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "panel-konto-390.jpg",
+      "label": "Panel użytkownika",
+      "width": 390,
+      "height": 844,
+      "heading": "Moje konto",
+      "path": "/ogloszenia/konto",
+      "status": 200,
+      "initial": {
+        "height": 1772,
+        "width": 390,
+        "encodedBytes": 106070,
+        "cls": 0,
+        "lcpMs": 220,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "ulubione-1440.jpg",
+      "label": "Ulubione",
+      "width": 1440,
+      "height": 900,
+      "heading": "Ulubione ogłoszenia (0)",
+      "path": "/ogloszenia/ulubione",
+      "status": 200,
+      "initial": {
+        "height": 940,
+        "width": 1440,
+        "encodedBytes": 106070,
+        "cls": 0.0002259451155799897,
+        "lcpMs": 216,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 font/woff2": 2,
+          "200 text/javascript": 2
+        }
+      }
+    },
+    {
+      "file": "ulubione-390.jpg",
+      "label": "Ulubione",
+      "width": 390,
+      "height": 844,
+      "heading": "Ulubione ogłoszenia (0)",
+      "path": "/ogloszenia/ulubione",
+      "status": 200,
+      "initial": {
+        "height": 1281,
+        "width": 390,
+        "encodedBytes": 106070,
+        "cls": 0,
+        "lcpMs": 224,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "komunikator-1440.jpg",
+      "label": "Komunikator",
+      "width": 1440,
+      "height": 900,
+      "heading": "Wiadomości",
+      "path": "/ogloszenia/konto/wiadomosci/01M96G7V9DFG9MEP56QFPXGHGH",
+      "status": 200,
+      "initial": {
+        "height": 1238,
+        "width": 1440,
+        "encodedBytes": 127578,
+        "cls": 0.0002125265908993484,
+        "lcpMs": 376,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 5,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 image/webp": 1,
+          "200 font/woff2": 2,
+          "200 text/javascript": 2
+        }
+      }
+    },
+    {
+      "file": "komunikator-390.jpg",
+      "label": "Komunikator",
+      "width": 390,
+      "height": 844,
+      "heading": "Wiadomości",
+      "path": "/ogloszenia/konto/wiadomosci/01M96G7V9DFG9MEP56QFPXGHGH",
+      "status": 200,
+      "initial": {
+        "height": 886,
+        "width": 390,
+        "encodedBytes": 127109,
+        "cls": 0,
+        "lcpMs": 160,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 1,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 2,
+          "200 text/javascript": 2,
+          "200 image/webp": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "powiadomienia-1440.jpg",
+      "label": "Powiadomienia",
+      "width": 1440,
+      "height": 900,
+      "heading": "Powiadomienia",
+      "path": "/ogloszenia/konto/powiadomienia",
+      "status": 200,
+      "initial": {
+        "height": 900,
+        "width": 1440,
+        "encodedBytes": 106070,
+        "cls": 0,
+        "lcpMs": 280,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "powiadomienia-390.jpg",
+      "label": "Powiadomienia",
+      "width": 390,
+      "height": 844,
+      "heading": "Powiadomienia",
+      "path": "/ogloszenia/konto/powiadomienia",
+      "status": 200,
+      "initial": {
+        "height": 1334,
+        "width": 390,
+        "encodedBytes": 106070,
+        "cls": 0.00019126669696063918,
+        "lcpMs": 168,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "koszyk-1440.jpg",
+      "label": "Koszyk",
+      "width": 1440,
+      "height": 900,
+      "heading": "Koszyk",
+      "path": "/ogloszenia/konto/koszyk",
+      "status": 200,
+      "initial": {
+        "height": 1541,
+        "width": 1440,
+        "encodedBytes": 106070,
+        "cls": 0.00016369458108281892,
+        "lcpMs": 208,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "koszyk-390.jpg",
+      "label": "Koszyk",
+      "width": 390,
+      "height": 844,
+      "heading": "Koszyk",
+      "path": "/ogloszenia/konto/koszyk",
+      "status": 200,
+      "initial": {
+        "height": 1190,
+        "width": 390,
+        "encodedBytes": 106070,
+        "cls": 0.00003512999339407102,
+        "lcpMs": 204,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "kreator-ogloszenia-1440.jpg",
+      "label": "Kreator ogłoszenia",
+      "width": 1440,
+      "height": 900,
+      "heading": "Dodaj ogłoszenie",
+      "path": "/ogloszenia/dodaj",
+      "status": 200,
+      "initial": {
+        "height": 1541,
+        "width": 1440,
+        "encodedBytes": 106070,
+        "cls": 0.00016369458108281892,
+        "lcpMs": 364,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "kreator-ogloszenia-390.jpg",
+      "label": "Kreator ogłoszenia",
+      "width": 390,
+      "height": 844,
+      "heading": "Dodaj ogłoszenie",
+      "path": "/ogloszenia/dodaj",
+      "status": 200,
+      "initial": {
+        "height": 1554,
+        "width": 390,
+        "encodedBytes": 106070,
+        "cls": 0,
+        "lcpMs": 308,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "panel-firma-1440.jpg",
+      "label": "Panel przedsiębiorcy",
+      "width": 1440,
+      "height": 900,
+      "heading": "Pracownia Równa · Panel biznesowy",
+      "path": "/ogloszenia/konto/biznes/01M96G7376Y3NWYKKG8VDF92B1",
+      "status": 200,
+      "initial": {
+        "height": 1580,
+        "width": 1440,
+        "encodedBytes": 106070,
+        "cls": 0.0003546373322830933,
+        "lcpMs": 312,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 font/woff2": 2,
+          "200 text/javascript": 2
+        }
+      }
+    },
+    {
+      "file": "panel-firma-390.jpg",
+      "label": "Panel przedsiębiorcy",
+      "width": 390,
+      "height": 844,
+      "heading": "Pracownia Równa · Panel biznesowy",
+      "path": "/ogloszenia/konto/biznes/01M96G7376Y3NWYKKG8VDF92B1",
+      "status": 200,
+      "initial": {
+        "height": 1817,
+        "width": 390,
+        "encodedBytes": 106070,
+        "cls": 0,
+        "lcpMs": 688,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "abonament-1440.jpg",
+      "label": "Abonament firmy",
+      "width": 1440,
+      "height": 900,
+      "heading": "Abonament i widoczność firmy",
+      "path": "/ogloszenia/konto/biznes/01M96G7376Y3NWYKKG8VDF92B1/abonament",
+      "status": 200,
+      "initial": {
+        "height": 1580,
+        "width": 1440,
+        "encodedBytes": 106070,
+        "cls": 0.00017411535024969993,
+        "lcpMs": 240,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 font/woff2": 2,
+          "200 text/javascript": 2
+        }
+      }
+    },
+    {
+      "file": "abonament-390.jpg",
+      "label": "Abonament firmy",
+      "width": 390,
+      "height": 844,
+      "heading": "Abonament i widoczność firmy",
+      "path": "/ogloszenia/konto/biznes/01M96G7376Y3NWYKKG8VDF92B1/abonament",
+      "status": 200,
+      "initial": {
+        "height": 1676,
+        "width": 390,
+        "encodedBytes": 106070,
+        "cls": 0.00003512999339407102,
+        "lcpMs": 292,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/svg+xml": 3,
+          "200 text/css": 1,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "panel-reklamodawcy-1440.jpg",
+      "label": "Panel reklamodawcy",
+      "width": 1440,
+      "height": 900,
+      "heading": "Kampanie reklamowe",
+      "path": "/ogloszenia/konto/reklamy",
+      "status": 200,
+      "initial": {
+        "height": 2142,
+        "width": 1440,
+        "encodedBytes": 106070,
+        "cls": 0,
+        "lcpMs": 232,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 text/javascript": 2,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "panel-reklamodawcy-390.jpg",
+      "label": "Panel reklamodawcy",
+      "width": 390,
+      "height": 844,
+      "heading": "Kampanie reklamowe",
+      "path": "/ogloszenia/konto/reklamy",
+      "status": 200,
+      "initial": {
+        "height": 3821,
+        "width": 390,
+        "encodedBytes": 105601,
+        "cls": 0.00003512999339407102,
+        "lcpMs": 212,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 3,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 3,
+          "200 font/woff2": 2,
+          "200 text/javascript": 2
+        }
+      }
+    },
+    {
+      "file": "panel-admin-1440.jpg",
+      "label": "Panel administratora",
+      "width": 1440,
+      "height": 900,
+      "heading": "Pulpit",
+      "path": "/ogloszenia/admin",
+      "status": 200,
+      "initial": {
+        "height": 1434,
+        "width": 1440,
+        "encodedBytes": 100413,
+        "cls": 0,
+        "lcpMs": 168,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 1,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 1,
+          "200 font/woff2": 2,
+          "200 text/javascript": 1
+        }
+      }
+    },
+    {
+      "file": "panel-admin-390.jpg",
+      "label": "Panel administratora",
+      "width": 390,
+      "height": 844,
+      "heading": "Pulpit",
+      "path": "/ogloszenia/admin",
+      "status": 200,
+      "initial": {
+        "height": 980,
+        "width": 390,
+        "encodedBytes": 100413,
+        "cls": 0,
+        "lcpMs": 176,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 1,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 1,
+          "200 font/woff2": 2,
+          "200 text/javascript": 1
+        }
+      }
+    },
+    {
+      "file": "panel-wyglad-1440.jpg",
+      "label": "Ustawienia wyglądu",
+      "width": 1440,
+      "height": 900,
+      "heading": "Wygląd portalu",
+      "path": "/ogloszenia/admin/wyglad",
+      "status": 200,
+      "initial": {
+        "height": 2352,
+        "width": 1440,
+        "encodedBytes": 100413,
+        "cls": 0,
+        "lcpMs": 224,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 1,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 1,
+          "200 text/javascript": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "panel-wyglad-390.jpg",
+      "label": "Ustawienia wyglądu",
+      "width": 390,
+      "height": 844,
+      "heading": "Wygląd portalu",
+      "path": "/ogloszenia/admin/wyglad",
+      "status": 200,
+      "initial": {
+        "height": 3030,
+        "width": 390,
+        "encodedBytes": 100413,
+        "cls": 0,
+        "lcpMs": 152,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 1,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 1,
+          "200 font/woff2": 2,
+          "200 text/javascript": 1
+        }
+      }
+    },
+    {
+      "file": "panel-finanse-1440.jpg",
+      "label": "Panel finansowy",
+      "width": 1440,
+      "height": 900,
+      "heading": "Pulpit finansowy",
+      "path": "/ogloszenia/admin/finanse",
+      "status": 200,
+      "initial": {
+        "height": 1434,
+        "width": 1440,
+        "encodedBytes": 100413,
+        "cls": 0,
+        "lcpMs": 288,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 1,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 1,
+          "200 text/javascript": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "panel-finanse-390.jpg",
+      "label": "Panel finansowy",
+      "width": 390,
+      "height": 844,
+      "heading": "Pulpit finansowy",
+      "path": "/ogloszenia/admin/finanse",
+      "status": 200,
+      "initial": {
+        "height": 2041,
+        "width": 390,
+        "encodedBytes": 100413,
+        "cls": 0.00007185864535837021,
+        "lcpMs": 272,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 1,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 1,
+          "200 font/woff2": 2,
+          "200 text/javascript": 1
+        }
+      }
+    },
+    {
+      "file": "panel-raport-reklam-1440.jpg",
+      "label": "Raport reklamowy",
+      "width": 1440,
+      "height": 900,
+      "heading": "Raport reklamowy",
+      "path": "/ogloszenia/admin/reklamy/raport",
+      "status": 200,
+      "initial": {
+        "height": 2217,
+        "width": 1440,
+        "encodedBytes": 100413,
+        "cls": 0,
+        "lcpMs": 248,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 1,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 text/css": 1,
+          "200 image/svg+xml": 1,
+          "200 text/javascript": 1,
+          "200 font/woff2": 2
+        }
+      }
+    },
+    {
+      "file": "panel-raport-reklam-390.jpg",
+      "label": "Raport reklamowy",
+      "width": 390,
+      "height": 844,
+      "heading": "Raport reklamowy",
+      "path": "/ogloszenia/admin/reklamy/raport",
+      "status": 200,
+      "initial": {
+        "height": 4615,
+        "width": 390,
+        "encodedBytes": 100413,
+        "cls": 0,
+        "lcpMs": 232,
+        "headingFont": "Manrope, system-ui, sans-serif"
+      },
+      "images": 1,
+      "csp": true,
+      "network": {
+        "errors": [],
+        "assets": {
+          "200 image/svg+xml": 1,
+          "200 text/css": 1,
+          "200 text/javascript": 1,
+          "200 font/woff2": 2
+        }
+      }
+    }
+  ],
+  "problems": []
+}

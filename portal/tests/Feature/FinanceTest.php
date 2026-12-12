@@ -453,10 +453,10 @@ final class FinanceTest extends TestCase
         $query = Listing::publicCatalog()->where('status', 'published');
         $this->assertCount(1, PromotionInventory::select($query, 'listings', ['home']));
         $this->assertCount(0, PromotionInventory::select((clone $query)->where('price_grosze', '>', 50000), 'listings', ['home']));
-        $this->get(route('home'))->assertOk()->assertSee('Promowane ogłoszenia');
+        $this->get(route('home'))->assertOk()->assertSee('Polecane ogłoszenia')->assertSee($listing->title)->assertSee('mon-card--promoted');
         $this->travel(25)->hours();
         $this->assertCount(0, PromotionInventory::select($query, 'listings', ['home']));
-        $this->get(route('home'))->assertOk()->assertDontSee('Promowane ogłoszenia');
+        $this->get(route('home'))->assertOk()->assertDontSee('Polecane ogłoszenia')->assertDontSee('mon-card--promoted');
         $this->assertDatabaseHas('mon_promotions', ['state' => 'running']);
         Promotions::tick(hrtime(true) + 1_000_000_000);
         $this->assertDatabaseHas('mon_promotions', ['state' => 'ended']);

@@ -1,9 +1,57 @@
-<footer class="site-footer">
-    <div class="wrap footer-grid">
-        <div><strong>{{ config('app.name') }}</strong><p>Ogłoszenia, usługi i kategorie z Warszawy i okolic.</p></div>
-        <div><h2>Ogłoszenia</h2><a href="{{ route('search') }}">Przeglądaj oferty</a><a href="{{ route('categories') }}">Kategorie</a><a href="{{ route('jobs.index') }}">Giełda zleceń</a><a href="{{ route('monetization.prices') }}">Cennik</a><a href="{{ route('ads.offer') }}">Reklama w portalu</a></div>
-        <div><h2>Warszawa</h2><a href="{{ route('home') }}#lokalizacje">Dzielnice i okolice</a><a href="{{ route('companies.index') }}">Katalog firm</a><a href="{{ route('privacy.center') }}">Centrum prywatności</a>
-            @if(config('portal.contact_email'))<a href="mailto:{{ config('portal.contact_email') }}">Kontakt</a>@endif
+@php($appearance = \App\Modules\Core\Appearance::get())
+<footer class="site-footer premium-footer">
+    <div class="wrap premium-footer-grid">
+        <div class="premium-footer-brand">
+            <a href="{{ rtrim(route('home'), '/') }}/" aria-label="Warszawa Usługi, strona główna"><img src="{{ asset(\App\Modules\Core\Appearance::logo(dark: true)) }}" alt="" width="174" height="50"></a>
+            <p>{{ $appearance['footer'] }}</p>
+            @if(config('portal.contact_email'))<a href="mailto:{{ config('portal.contact_email') }}">{{ config('portal.contact_email') }}</a>@endif
+            @if($appearance['social'])
+                <nav aria-label="Media społecznościowe" class="premium-footer-social">
+                    @foreach($appearance['social'] as $name=>$url)
+                        <a href="{{ $url }}" rel="noreferrer">{{ \App\Modules\Core\Appearance::SOCIAL[$name] }}</a>
+                    @endforeach
+                </nav>
+            @endif
+        </div>
+        <div>
+            <h2>Portal</h2>
+            <a href="{{ route('search') }}">Ogłoszenia</a>
+            <a href="{{ route('companies.index') }}">Firmy</a>
+            <a href="{{ route('catalog.category','uslugi') }}">Usługi</a>
+            <a href="{{ route('jobs.index') }}">Zlecenia</a>
+            <a href="{{ route('categories') }}">Kategorie</a>
+        </div>
+        <div>
+            <h2>Dla użytkowników</h2>
+            <a href="{{ route('account') }}">Moje konto</a>
+            <a href="{{ route('favorites') }}">Ulubione</a>
+            <a href="{{ route('messages.index') }}">Wiadomości</a>
+            <a href="{{ route('notifications.index') }}">Powiadomienia</a>
+            <a href="{{ route('portal.about') }}#pomoc">Pomoc</a>
+        </div>
+        <div>
+            <h2>Dla firm</h2>
+            <a href="{{ route('business.index') }}">Dodaj firmę</a>
+            <a href="{{ route('monetization.prices') }}">Pakiety i cennik</a>
+            <a href="{{ route('ads.offer') }}">Reklama w serwisie</a>
+            <a href="{{ route('business.index') }}">Strefa przedsiębiorcy</a>
+            @if(config('portal.contact_email'))<a href="mailto:{{ config('portal.contact_email') }}">Kontakt biznesowy</a>@endif
+        </div>
+        <div>
+            <h2>Informacje</h2>
+            <a href="{{ route('portal.about') }}">O portalu</a>
+            @if(config('accounts.legal.terms.url'))<a href="{{ config('accounts.legal.terms.url') }}">Regulamin</a>@endif
+            @if(config('accounts.legal.privacy.url'))<a href="{{ config('accounts.legal.privacy.url') }}">Polityka prywatności</a>@endif
+            <a href="{{ route('privacy.center') }}">Centrum prywatności i cookies</a>
+            <a href="{{ route('portal.about') }}#dane">Prawa do danych</a>
+        </div>
+        <div class="premium-footer-city">
+            <img src="{{ asset('assets/premium/skyline.svg') }}" width="145" height="74" alt="" loading="lazy">
+            <div><strong>Warszawa Usługi</strong><p>Ogłoszenia i usługi<br>blisko Ciebie</p></div>
         </div>
     </div>
+    <div class="premium-footer-bottom"><div class="wrap">
+        <p>© {{ now(config('portal.display_timezone'))->year }} Warszawa Usługi</p>
+        <a href="{{ route('catalog.locations') }}">Warszawa i okolice <x-ui.icon name="pin" :size="15" /></a>
+    </div></div>
 </footer>

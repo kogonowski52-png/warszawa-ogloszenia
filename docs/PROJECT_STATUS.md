@@ -96,3 +96,9 @@ Zakres techniczny i stan weryfikacji odnotowano w audycie Etapu 12. Aktywacja pr
 ## Etap 13 · AdSense i CMP
 
 Odtworzenie na bazie PR #11 i commitu 73f8f05 obejmuje kwalifikację 25 powierzchni, centrum prywatności, panel AdSense, raporty i retencję zdarzeń. Podgląd Laravel korzysta z osobnej bazy demonstracyjnej. Stan odbioru i ograniczenia udokumentowano w audycie. [Audyt](AUDYT_ETAPU_13.md) · [AdSense](ADSENSE.md) · [CMP](CMP.md)
+
+## Etap 13.3 · Warszawa Usługi Premium
+
+Zaakceptowana koncepcja została wdrożona w istniejących widokach Laravel na gałęzi `etap-13-3-redesign-final`. Podgląd Cloud pokazuje stronę główną, katalogi, oferty i panele z izolowanymi danymi. Administracja obejmuje audytowaną konfigurację wyglądu. Schemat Etapu 13 obsługuje aktualizację plików do 13.3. [Dokumentacja projektu](DESIGN_PREMIUM_FINAL.md) · [Audyt](AUDYT_ETAPU_13_3.md) · [Galeria](../artifacts/stage13-3/README.md) · [Draft PR #13](https://github.com/kogonowski52-png/warszawa-ogloszenia/pull/13)
+
+12 grudnia 2026. Potwierdzono poprawki zakresów obu biuletynów Packagist i zielony krok Composer na Laravel 13.46.0. Odbiór dopracował czytelność kart firm, odstępy nagłówka i przełączenie nawigacji mobilnej. Sprawdzono liczniki, stany puste oraz czystą instalację aplikacji bez danych demonstracyjnych. [Raport odbioru](AUDYT_ETAPU_13_3.md#kontrola-końcowa-12-grudnia-2026) · [Galeria końcowa](../artifacts/stage13-3/README.md#odbiór-końcowy) · [Kontrole i artefakty PR](https://github.com/kogonowski52-png/warszawa-ogloszenia/pull/13/checks)

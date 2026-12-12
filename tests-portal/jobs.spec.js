@@ -167,7 +167,7 @@ test.describe.serial('Giełda i oferty w rzeczywistym Apache @jobs', () => {
         const page = await open(browser, baseURL);
         const admin = await open(browser, baseURL, 'admin');
         await page.goto('zlecenia/');
-        await page.getByRole('link', { name: 'Dodaj zlecenie', exact: true }).click();
+        await page.getByRole('main').getByRole('link', { name: 'Dodaj zlecenie', exact: true }).click();
         await action(page, 'Wybierz usługę');
         id = page.url().split('/').at(-2);
         await capture(page, '04-kreator-1440');

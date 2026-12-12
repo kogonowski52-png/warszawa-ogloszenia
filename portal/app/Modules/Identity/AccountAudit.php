@@ -35,6 +35,7 @@ final class AccountAudit
             'admin.communications.monitor' => 'Odczyt statystyk komunikacji',
             'admin.communications.settings_read', 'admin.communications.settings' => 'Konfiguracja komunikacji',
             'admin.communications.template' => 'Ustawienia szablonu poczty',
+            'admin.appearance.saved' => 'Zmiana wyglądu portalu',
             'admin.communications.announcements_read', 'admin.communications.announcement_draft', 'admin.communications.announcement_active', 'admin.communications.announcement_cancelled' => 'Komunikaty administracyjne',
             default => 'Zdarzenie konta',
         };
