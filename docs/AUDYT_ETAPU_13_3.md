@@ -29,7 +29,14 @@ Skrypt uruchomienia został sprawdzony z rozpakowanym ZIP-em i nową bazą MySQL
 
 Pierwsze kontrole wykazały przekroczenie limitu 350 kB dla instalacji bez danych przy 1440 px. Odchudzono warianty WebP panoramy, kategorii i dzielnic oraz zastosowano szeryfowy krój z zakresem znaków używanym w interfejsie. Test zachowuje pierwotny limit 350&nbsp;000 bajtów i CLS poniżej 0,1. Audyt Composer doprowadził do aktualizacji Carbon do 3.15.2 oraz Guzzle do 8.6.5 z PSR-7 w wersji 3.6.1. [Wydanie Carbon](https://github.com/briannesbitt/Carbon/releases/tag/3.15.2) · [Wydanie Guzzle](https://github.com/guzzle/guzzle/releases/tag/8.6.5)
 
-Laravel zaktualizowano do oficjalnego wydania 13.46.0 z poprawkami bezpieczeństwa i zweryfikowano identyfikator źródłowy w pliku blokady. Dwa zakresy metadanych Packagist, `PKSA-4hy6-m98j-dz9f` i `PKSA-8qx3-n5y5-vvnd`, są szersze od odpowiadających im zakresów w GitHub Advisory Database. Pierwszy biuletyn podaje poprawkę dla linii 13 od 13.27.0, a drugi dotyczy starszych linii do 12.1.1. Kontrola Composer w GitHub Actions zachowuje swoją bramkę. [Laravel 13.46.0](https://github.com/laravel/framework/releases/tag/v13.46.0) · [GHSA-5wcm-3v2w-8362](https://github.com/advisories/GHSA-5wcm-3v2w-8362) · [GHSA-78fx-h6xr-vch4](https://github.com/advisories/GHSA-78fx-h6xr-vch4)
+Laravel zaktualizowano do oficjalnego wydania 13.46.0 z poprawkami bezpieczeństwa. W pierwotnym przebiegu Composer zgłosił dwa zbyt szerokie zakresy Packagist. Zgłoszenie zamknięto 10 grudnia 2026 r. W dniu odbioru 12 grudnia metadane Packagist zwracały poniższe zakresy. [Laravel 13.46.0](https://github.com/laravel/framework/releases/tag/v13.46.0) · [Zgłoszenie Packagist #2042](https://github.com/composer/packagist/issues/2042) · [Metadane Packagist](https://repo.packagist.org/p2/laravel/framework.json)
+
+| Biuletyn | Poprawiony zakres Packagist |
+| --- | --- |
+| `PKSA-4hy6-m98j-dz9f` | `>=12.45.0,<12.68.0` lub `>=13.0.0,<13.27.0` |
+| `PKSA-8qx3-n5y5-vvnd` | `<10.48.29`, `>=11.0.0,<11.44.1` lub `>=12.0.0,<12.1.1` |
+
+Lokalny Composer wyczyścił cache. Cloud zwrócił 403 na połączeniu do API `packagist.org`. Ponowiony przebieg GitHub Actions wykonał `composer audit --locked` w świeżym kontenerze i zaliczył ten krok na Laravel 13.46.0. Odbiór korzysta z tego samego `composer.lock` oraz obowiązkowego audytu. [Próba 2 kontroli Fundament Laravel](https://github.com/kogonowski52-png/warszawa-ogloszenia/actions/runs/48576986667/attempts/2)
 
 Weryfikacja obejmuje pełny przebieg Etapu 13, instalację i aktualizacje w MySQL 8.0 i 8.4 oraz zrzuty A–D. Dane prezentacyjne, konta testowe i statystyki demonstracyjne pozostają w oddzielnej bazie Cloud. Konfiguracja wyglądu jest przechowywana w katalogu prywatnym. Aktualizacja plików z Etapu 13 do 13.3 korzysta z istniejącego schematu.
 
@@ -43,3 +50,13 @@ Wyniki są pomiarem ścieżki instalacyjnej pod lokalnym Apache TLS. W galerii d
 Miejsce testowej reklamy rezerwuje wysokość kreacji, informacji o reklamie i obramowania przed rozpoczęciem emisji. Test porównuje wysokość przed emisją i po niej przy pięciu szerokościach. Krytyczne fonty są pobierane z wyprzedzeniem. Gdy zasób przychodzi po rozpoczęciu wyświetlania, przeglądarka może zachować krój zastępczy do kolejnej nawigacji, co stabilizuje pozycje treści.
 
 Pomiar bazy na milionie zdarzeń zachował identyczne agregaty po retencji i po odbudowie. Test przeniósł 500&nbsp;000 zdarzeń do archiwum i pozostawił 500&nbsp;000 w warstwie aktywnej.
+
+## Kontrola końcowa 12 grudnia 2026
+
+- Ujednolicono przełączenie nagłówka i nawigacji dolnej przy 700 px. Przy 701–1023 px menu główne zajmuje osobny rząd. Skorygowano odstępy w nagłówku desktopowym i wzmocniono jasną warstwę pod podpisami na zdjęciach firm.
+- Playwright wykonał 24 sprawdzenia szerokości od 320 do 1481 px na instalacji demonstracyjnej i czystej. Układ mieścił się w szerokości okna, a elementy nagłówka mieściły się w jego kontenerze. Dwa testy regresji odtwarzają problemy z nawigacją i szerokością na pierwotnym ZIP-ie.
+- Wykonano 98 sprawdzeń odnośników i 12 prób interakcji. Sprawdzono megamenu i powrót fokusu, formularz wyszukiwania, nawigację mobilną oraz przejścia do kreatorów. Liczniki hero pokazały 500 ogłoszeń, 100 firm i 100 zleceń, a wskaźniki wiadomości i powiadomień odpowiadały wartościom z API konta.
+- Kategoria bez ofert pokazała stan pusty i odnośnik do dodania ogłoszenia. Na świeżej bazie strona pokazała zerowe liczniki kategorii, ukryła panel statystyk hero oraz wyrenderowała stany puste ogłoszeń, firm i zleceń. W tych próbach zasoby załadowały się bez błędów, a axe nie zgłosił naruszeń w skanowanych widokach startowych.
+- Przeszło 17 testów Playwright na czystej instalacji. Przy 390 px zasoby strony głównej zajęły 200&nbsp;577 B, a przy 1440 px 319&nbsp;110 B. W obu pomiarach CLS wyniósł 0,000.
+
+Paczka instalacyjna zawiera wbudowane zasoby Vite, `install.sql` i sumy kontrolne. Próba odtworzenia uruchomiła ZIP z `stage13-3-preview.sh` na odrębnej bazie MySQL 8.4. Po podmianie zasobów podgląd Cloud zwrócił HTTP 200 dla CSS, skryptu, czterech fontów WOFF2, czterech SVG i 22 obrazów WebP odczytanych z zasobów strony głównej. SQL z Etapu 12 służy wyłącznie do aktualizacji bazy z tamtego etapu. Przejście z działającego Etapu 13 na tę wersję obejmuje podmianę plików. [Kontrole i artefakty Draft PR #13](https://github.com/kogonowski52-png/warszawa-ogloszenia/pull/13/checks) · [Galeria końcowa](../artifacts/stage13-3/README.md#odbiór-końcowy)

@@ -1,8 +1,25 @@
 # Galeria Warszawa Usługi Premium
 
-63 pełnostronicowych zrzutów aplikacji Laravel. W chwili wykonania galeria korzystała z izolowanych danych demonstracyjnych.
+63 pełnostronicowe zrzuty aplikacji Laravel na izolowanych danych demonstracyjnych. Poniżej są również zrzuty po poprawkach odbiorowych oraz widoki świeżej instalacji.
 
 [Strona główna w rozmiarze projektu referencyjnego](start-1200.jpg) · [Raport przeglądarkowy](raport.json)
+
+## Odbiór końcowy
+
+[Raport przeglądarkowy po poprawkach](odbior-koncowy/raport.json)
+
+| Widok | Okno | Zrzut |
+| --- | ---: | --- |
+| Strona główna | 1440 × 900 | [Zrzut](odbior-koncowy/demo-1440.jpg) |
+| Strona główna | 1024 × 900 | [Zrzut](odbior-koncowy/demo-1024.jpg) |
+| Strona główna i dolna nawigacja | 690 × 900 | [Zrzut](odbior-koncowy/demo-690.jpg) |
+| Strona główna | 390 × 844 | [Zrzut](odbior-koncowy/demo-390.jpg) |
+| Tekst na kartach firm | 390 × 844 | [Zrzut kart](odbior-koncowy/demo-companies-390.png) |
+| Kategoria bez ofert | 1481 × 900 | [Zrzut](odbior-koncowy/demo-pusta-kategoria.jpg) |
+| Świeża instalacja | 1440 × 900 | [Zrzut](odbior-koncowy/clean-1440.jpg) |
+| Świeża instalacja | 390 × 844 | [Zrzut](odbior-koncowy/clean-390.jpg) |
+
+## Galeria demonstracyjna
 
 | Widok | Okno | Zrzut |
 | --- | ---: | --- |

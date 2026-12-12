@@ -80,7 +80,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 7 -subj '/CN=localhost' \
 
 docker build -t "$image" "$repo/deployment/apache"
 docker network create "$name" >/dev/null
-docker run -d --name "$db" --network "$name" --network-alias mysql --env-file "$work/mysql.env" \
+docker run -d --restart unless-stopped --name "$db" --network "$name" --network-alias mysql --env-file "$work/mysql.env" \
     mysql:8.4 --skip-log-bin --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci >/dev/null
 db_ready=0
 for attempt in {1..60}; do
@@ -96,7 +96,7 @@ docker run --rm --network "$name" --user "$(id -u):$(id -g)" -v "$private:/app" 
     -v "$repo/prototypes:/prototypes:ro" -w /app "$image" php /prototypes/premium-2/demo/seed.php \
     > "$work/konta-testowe.txt" 2> "$work/seed.log"
 
-docker run -d --name "$web" --network "$name" -p "0.0.0.0:$port:80" -v "$work/release:/release:ro" \
+docker run -d --restart unless-stopped --name "$web" --network "$name" -p "0.0.0.0:$port:80" -v "$work/release:/release:ro" \
     -v "$work/tls:/tls:ro" -v "$work/site.conf:/etc/apache2/sites-available/000-default.conf:ro" "$image" >/dev/null
 curl -fsS --retry 8 --retry-all-errors --retry-delay 1 -H 'Host: codex-portals.api.openai.com' -H 'X-Forwarded-Proto: https' \
     "http://127.0.0.1:$port/ogloszenia/" -o "$work/home.html"

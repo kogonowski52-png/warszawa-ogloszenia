@@ -15,7 +15,7 @@ Etap 13.3 wdraża zaakceptowany projekt na gałęzi `etap-13-3-redesign-final` o
 | --- | --- |
 | Kolory | `--navy` `#08182d` dla marki i nawigacji, `--gold-light` `#f0cb82` jako akcent, `--gold-ink` `#82510e` dla cen i tekstu na jasnym tle, `--canvas` `#f7f8fa` dla zawartości |
 | Typografia | Manrope dla UI. Warszawa Serif dla hero i tekstów marketingowych. Warszawa Serif to lekki wariant Playfair Display z polskimi znakami i stałą grubością 760. Oba kroje są lokalne i mają dołączone licencje OFL |
-| Siatka | Kontener do 1600 px, płynne marginesy, pełnoszerokie hero. Pod 700 px formularz i karty zmieniają układ, kategorie przewijają się w swoim rzędzie i dostępna jest dolna nawigacja |
+| Siatka | Kontener do 1600 px, płynne marginesy, pełnoszerokie hero. Przy 701–1023 px menu główne ma osobny rząd. Od 700 px w dół działa dolna nawigacja, formularz i karty zmieniają układ, a kategorie przewijają się w swoim rzędzie |
 | Komponenty | `x-layouts.public`, `x-layouts.account`, `x-layouts.admin`, `x-ui.button`, `x-ui.field`, `x-ui.icon`, `x-ui.empty`, `x-market.card` i istniejące komponenty branżowe |
 | Styl | `portal/resources/css/premium.css` i wspólne style katalogu, wyszukiwania, firm, zleceń, komunikacji i finansów |
 | Interakcje | Blade dla dokumentów i formularzy, Alpine CSP dla szuflad i dialogów, Vite dla lokalnych zasobów. Obrazy pod ekranem są doczytywane wraz z przewijaniem |
@@ -47,6 +47,8 @@ bash scripts/stage13-3-preview.sh /sciezka/do/zweryfikowanej-paczki.zip
 ```
 
 W podglądzie `APP_URL` jest adresem HTTPS zakończonym `/ogloszenia`. Apache ustawia właściwy host i `HTTPS=on` po terminacji TLS w Cloud. `ASSET_URL` korzysta z wartości domyślnej. Publiczny katalog aplikacji to `public_html/ogloszenia`. Vite ładuje produkcyjny manifest z `build/manifest.json`. Zasoby statyczne pozostają dostępne bez przekazywania ich do Laravel. Przy ponownym składaniu podglądu należy usunąć znacznik Vite `public/hot`, wyczyścić cache Laravel i sprawdzić, czy użytkownik Apache może odczytać wszystkie zasoby.
+
+Apache i MySQL uruchamiają się z polityką `unless-stopped`. Skrypt wypisuje nazwy kontenerów i lokalizację pliku kont. Po wznowieniu środowiska użyj tego samego portu i tych kontenerów. Dane MySQL pozostają w wolumenie, a pliki prywatne i media w katalogu roboczym skryptu.
 
 Uruchom Playwright z adresem HTTPS podglądu i prywatną ścieżką pliku kont. Dla lokalnego Apache użyj SPKI jego certyfikatu testowego. Po stronie repozytorium pozostają zrzuty, adresy ścieżek i wyniki pomiarów.
 

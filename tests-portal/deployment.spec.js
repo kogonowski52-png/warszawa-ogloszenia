@@ -81,6 +81,34 @@ test('działające wyszukiwanie, klawiatura i panel filtrów przez Alpine CSP', 
   await expect(page.getByRole('alert')).toContainText('co najmniej 3 znaki');
 });
 
+test('Premium przełącza nagłówek i dolną nawigację przy 700 px', async ({ page }) => {
+  await page.setViewportSize({ width: 701, height: 900 });
+  await page.goto('./');
+  const header = page.getByRole('banner');
+  const navigation = page.getByRole('navigation', { name: 'Nawigacja mobilna' });
+  await expect(header.getByRole('link', { name: 'Dodaj ogłoszenie', exact: true })).toBeVisible();
+  await expect(navigation).toBeHidden();
+
+  await page.setViewportSize({ width: 700, height: 900 });
+  await expect(header.getByRole('link', { name: 'Dodaj ogłoszenie', exact: true })).toBeHidden();
+  await expect(navigation).toBeVisible();
+  await navigation.getByRole('link', { name: 'Dodaj', exact: true }).click();
+  await expect(page).toHaveURL(/\/ogloszenia\/logowanie$/);
+});
+
+test('Premium mieści nagłówek w kontenerze na pośrednich szerokościach', async ({ page }) => {
+  await page.goto('./');
+  const header = page.locator('.premium-main-nav');
+  for (const width of [911, 975, 1024, 1131, 1171, 1200, 1381, 1440, 1481]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => header.evaluate(element => {
+      const bounds = element.getBoundingClientRect();
+      return [...element.children].filter(child => child.getClientRects().length > 0)
+        .every(child => child.getBoundingClientRect().right <= bounds.right + 1);
+    }), { message: `Nagłówek przy ${width} px` }).toBe(true);
+  }
+});
+
 test('budżet strony głównej i stabilność układu', async ({page}) => {
   await page.addInitScript(() => {
     window.portalCLS = 0;
