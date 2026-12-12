@@ -1184,18 +1184,18 @@
   },
   "resources": {
     "demo": {
-      "200 image/webp": 761,
-      "200 font/woff2": 166,
-      "200 image/svg+xml": 129,
+      "200 font/woff2": 162,
       "200 text/css": 43,
+      "200 image/webp": 761,
+      "200 image/svg+xml": 129,
       "200 text/javascript": 49,
-      "304 pamięć podręczna": 4
+      "304 pamięć podręczna": 8
     },
     "clean": {
       "200 font/woff2": 36,
       "200 image/webp": 94,
-      "200 image/svg+xml": 26,
       "200 text/css": 9,
+      "200 image/svg+xml": 26,
       "200 text/javascript": 9
     }
   },

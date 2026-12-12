@@ -70,7 +70,7 @@
 .premium-top-inner a svg { color: var(--gold-light); }
 .premium-top-intro { color: #e5e9f1; padding-inline-start: 1rem; border-inline-start: 1px solid #ffffff36; }
 .premium-top-inner a:focus-visible, .premium-footer a:focus-visible { outline-color: var(--gold-light); }
-.premium-main-nav { display: flex; align-items: center; gap: clamp(14px, 2.05vw, 34px); min-height: clamp(63px, 5.1vw, 76px); }
+.premium-main-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem clamp(14px, 2.05vw, 34px); min-height: clamp(63px, 5.1vw, 76px); }
 .portal-premium .premium-main-nav .brand img { width: clamp(139px, 12.5vw, 180px); }
 .premium-primary-nav, .premium-header-actions { display: flex; align-items: center; gap: clamp(.45rem, 1.12vw, 1.25rem); }
 .premium-primary-nav > a { display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem; font-weight: 810; white-space: nowrap; }
@@ -294,11 +294,11 @@
 
 @media (max-width: 1350px) {
     .premium-header-actions, .premium-primary-nav { gap: .54rem; }
-    .premium-main-nav { gap: 15px; }
+    .premium-main-nav { column-gap: 15px; }
     .portal-premium .premium-main-nav .brand img { width: clamp(131px, 12vw, 157px); }
 }
 @media (min-width: 1024px) and (max-width: 1480px) {
-    .premium-main-nav { gap: .62rem; }
+    .premium-main-nav { column-gap: .62rem; }
     .portal-premium .premium-main-nav .brand img { width: clamp(118px, 10.4vw, 145px); }
     .premium-primary-nav { gap: clamp(.38rem, .69vw, .65rem); }
     .premium-primary-nav > a { font-size: .78rem; }
@@ -309,7 +309,7 @@
     .premium-header-actions .btn svg { width: 14px; }
 }
 @media (max-width: 1170px) {
-    .premium-main-nav { min-height: 66px; gap: .6rem; }
+    .premium-main-nav { min-height: 66px; column-gap: .6rem; }
     .premium-header-actions .premium-add-job { display: none; }
     .premium-top-intro { display: none; }
     .premium-primary-nav > a { font-size: .8rem; }
@@ -321,7 +321,7 @@
     .premium-category { scroll-snap-align: start; }
 }
 @media (max-width: 1023px) {
-    .premium-main-nav { flex-wrap: wrap; gap: .1rem .75rem; padding-block: .55rem .15rem; }
+    .premium-main-nav { gap: .1rem .75rem; padding-block: .55rem .15rem; }
     .premium-primary-nav { order: 2; width: 100%; flex: 1 0 100%; overflow-x: auto; }
     .premium-primary-nav > a, .premium-primary-nav > button { flex-shrink: 0; }
 }
