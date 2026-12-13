@@ -52,6 +52,9 @@ final class PortalServiceProvider extends ServiceProvider
         foreach (['configure', 'moderate', 'reports'] as $permission) {
             Gate::define('adsense.'.$permission, static fn (User $user): bool => $user->hasPermission('adsense.'.$permission));
         }
+        foreach (['portal.appearance', 'portal.media', 'admin.maintenance', 'admin.backups', 'admin.audit.export', 'admin.queue.retry', 'admin.metrics'] as $permission) {
+            Gate::define($permission, static fn (User $user): bool => $user->hasPermission($permission));
+        }
         Gate::define('company.resource', static fn (User $user, \stdClass $site, string $ability): bool => CompanyAccess::permitted($site, $user, $ability));
         Session::extend('portal-database', fn (Container $app) => new PrivateDatabaseSessionHandler(DB::connection('mysql'), 'sessions', (int) config('session.lifetime'), $app));
 

@@ -2,10 +2,14 @@
 
 use App\Modules\Administration\AdminLookupController;
 use App\Modules\Administration\AppearanceController;
+use App\Modules\Administration\AppearanceMenuController;
+use App\Modules\Administration\HomepageController;
+use App\Modules\Administration\PortalMediaController;
 use App\Modules\Administration\SystemController;
 use App\Modules\Administration\UserAdminController;
 use App\Modules\Categories\CategoryController;
 use App\Modules\Core\HomeController;
+use App\Modules\Core\ThemeStyles;
 use App\Modules\Identity\AccountSecurityController;
 use App\Modules\Identity\AccountTokens;
 use App\Modules\Identity\AuthenticationController;
@@ -18,6 +22,9 @@ use App\Modules\Users\PublicProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/motyw.css', ThemeStyles::class)->name('portal.theme');
+Route::get('/grafika/{asset}/{size}', [PortalMediaController::class, 'publicFile'])->whereUlid('asset')
+    ->whereIn('size', ['320', '760', '1600'])->name('portal.media.file');
 Route::view('/o-portalu', 'market.about')->name('portal.about');
 Route::get('/kategorie', CategoryController::class)->name('categories');
 Route::get('/szukaj', SearchController::class)->middleware('throttle:market-search')->name('search');
@@ -108,8 +115,26 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'identity:verified',
     Route::get('/kolejka', [SystemController::class, 'queues'])->middleware('can:admin.queue')->name('queues');
     Route::get('/audyt', [SystemController::class, 'audit'])->middleware('can:admin.audit')->name('audit');
     Route::get('/ustawienia', [SystemController::class, 'settings'])->middleware('can:admin.settings')->name('settings');
-    Route::get('/wyglad', [AppearanceController::class, 'show'])->middleware('can:admin.settings')->name('appearance');
-    Route::post('/wyglad', [AppearanceController::class, 'save'])->middleware(['can:admin.settings', 'identity:confirmed', 'throttle:account-write'])->name('appearance.save');
+    Route::get('/wyglad', [AppearanceController::class, 'show'])->middleware('can:portal.appearance')->name('appearance');
+    Route::get('/wyglad/menu', [AppearanceMenuController::class, 'show'])->middleware('can:portal.appearance')->name('menu');
+    Route::post('/wyglad/menu', [AppearanceMenuController::class, 'save'])->middleware(['can:portal.appearance', 'identity:confirmed', 'throttle:account-write'])->name('menu.save');
+    Route::get('/wyglad/sekcje', [HomepageController::class, 'show'])->middleware('can:portal.appearance')->name('homepage');
+    Route::post('/wyglad/sekcje', [HomepageController::class, 'save'])->middleware(['can:portal.appearance', 'identity:confirmed', 'throttle:account-write'])->name('homepage.save');
+    Route::post('/wyglad', [AppearanceController::class, 'save'])->middleware(['can:portal.appearance', 'identity:confirmed', 'throttle:account-write'])->name('appearance.save');
+    Route::get('/wyglad/podglad/{version}', [AppearanceController::class, 'preview'])->whereNumber('version')->middleware('can:portal.appearance')->name('appearance.preview');
+    Route::post('/wyglad/wersja/{version}', [AppearanceController::class, 'restore'])->whereNumber('version')
+        ->middleware(['can:portal.appearance', 'identity:confirmed', 'throttle:account-write'])->name('appearance.restore');
+    Route::post('/wyglad/domyslny', [AppearanceController::class, 'defaults'])
+        ->middleware(['can:portal.appearance', 'identity:confirmed', 'throttle:account-write'])->name('appearance.defaults');
+    Route::get('/wyglad/kolory/{version}', ThemeStyles::class)->whereNumber('version')->middleware('can:portal.appearance')->name('appearance.colors');
+    Route::get('/media', [PortalMediaController::class, 'index'])->middleware('can:portal.media')->name('media.index');
+    Route::post('/media', [PortalMediaController::class, 'upload'])->middleware(['can:portal.media', 'identity:confirmed', 'throttle:listing-upload'])->name('media.upload');
+    Route::delete('/media/{asset}', [PortalMediaController::class, 'remove'])->whereUlid('asset')
+        ->middleware(['can:portal.media', 'identity:confirmed', 'throttle:account-write'])->name('media.remove');
+    Route::get('/media/{asset}/{size}', [PortalMediaController::class, 'privateFile'])->whereUlid('asset')
+        ->whereIn('size', ['320', '760', '1600'])->middleware('can:portal.media')->name('media.file');
+    Route::get('/wyglad/{version}/grafika/{asset}/{size}', [PortalMediaController::class, 'previewFile'])->whereNumber('version')->whereUlid('asset')
+        ->whereIn('size', ['320', '760', '1600'])->middleware('can:portal.appearance')->name('media.preview');
     Route::prefix('uzytkownicy')->controller(UserAdminController::class)->name('users.')->middleware('can:users.read')->group(function (): void {
         Route::get('/', 'index')->name('index');
         Route::get('/{publicId}', 'show')->whereUlid('publicId')->name('show');

@@ -34,6 +34,7 @@ final class AdminNavigation
         $this->register('Portal', 'Konfiguracja firm', 'admin.companies.settings', 'companies.manage', 'sliders', matches: ['admin.companies.report']);
         $this->register('Portal', 'Raporty wyszukiwania', 'admin.search', 'search.reports', 'chart');
         $this->register('Portal', 'Limity publikacji', 'admin.listings.policy', 'listings.rules', 'sliders');
+        $this->register('Portal', 'Biblioteka mediów', 'admin.media.index', 'portal.media', 'image');
 
         $this->register('Użytkownicy', 'Konta prywatne', 'admin.users.index', 'users.read', 'user', ['type' => 'private'], ['admin.users.show']);
         $this->register('Użytkownicy', 'Konta firmowe', 'admin.users.index', 'users.read', 'building', ['type' => 'company']);
@@ -67,12 +68,15 @@ final class AdminNavigation
         $this->register('Reklamy', 'AdSense i CMP', 'admin.adsense.index', 'adsense.configure|adsense.moderate|adsense.reports', 'shield');
         $this->register('Reklamy', 'Generator ads.txt', 'admin.adsense.ads-txt', 'adsense.configure', 'clipboard');
 
-        $this->register('Wygląd', 'Wygląd portalu', 'admin.appearance', 'admin.settings', 'image');
+        $this->register('Wygląd', 'Wygląd portalu', 'admin.appearance', 'portal.appearance', 'image', matches: ['admin.appearance.preview']);
+        $this->register('Wygląd', 'Sekcje strony głównej', 'admin.homepage', 'portal.appearance', 'home');
+        $this->register('Wygląd', 'Menu i stopka', 'admin.menu', 'portal.appearance', 'list');
+        $this->register('Wygląd', 'Biblioteka mediów', 'admin.media.index', 'portal.media', 'image');
         $this->register('Komunikacja', 'Stan komunikacji', 'admin.communications.index', 'communications.monitor', 'chat');
         $this->register('Komunikacja', 'Komunikaty portalu', 'admin.communications.announcements', 'communications.announce', 'bell');
         $this->register('Komunikacja', 'Ustawienia komunikacji', 'admin.communications.settings', 'communications.configure', 'sliders');
 
-        $this->register('System', 'Ustawienia instalacji', 'admin.settings', 'admin.settings', 'sliders');
+        $this->register('System', 'Ustawienia systemu', 'admin.settings', 'admin.settings', 'sliders');
         $this->register('System', 'Kolejka i CRON', 'admin.queues', 'admin.queue', 'clock');
         $this->register('System', 'Dziennik audytu', 'admin.audit', 'admin.audit', 'clipboard');
     }

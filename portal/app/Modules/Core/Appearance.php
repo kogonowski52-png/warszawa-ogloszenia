@@ -2,7 +2,7 @@
 
 namespace App\Modules\Core;
 
-use Illuminate\Support\Facades\File;
+use App\Modules\Administration\AppearanceVersions;
 use JsonException;
 
 final class Appearance
@@ -55,6 +55,8 @@ final class Appearance
         return [
             'logo' => 'premium',
             'hero' => $warsaw ? 'panorama' : 'river',
+            'brand_name' => $profile->name,
+            'colors' => [],
             'heading' => 'Wszystko, czego szukasz',
             'accent' => $profile->cityLocative,
             'intro' => 'Ogłoszenia, usługi, firmy i zlecenia w jednym miejscu.',
@@ -75,27 +77,42 @@ final class Appearance
     /** @return array<string, mixed> */
     public static function get(): array
     {
-        return once(static function (): array {
-            $contents = @file_get_contents(self::path());
-            if ($contents === false) {
-                return self::defaults();
-            }
+        $attributes = request()->attributes;
+        $preview = $attributes->get('portal.appearance.preview');
+        if (is_array($preview)) {
+            return array_replace(self::defaults(), $preview);
+        }
+        if (! $attributes->has('portal.appearance.published')) {
+            $attributes->set('portal.appearance.published', self::published());
+        }
 
-            try {
-                $saved = json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
-            } catch (JsonException) {
-                return self::defaults();
-            }
-
-            return is_array($saved) ? array_replace(self::defaults(), $saved) : self::defaults();
-        });
+        return $attributes->get('portal.appearance.published');
     }
 
-    /** @param array<string, mixed> $settings */
-    public static function save(array $settings): void
+    /** @return array<string, mixed> */
+    private static function published(): array
     {
-        File::ensureDirectoryExists(dirname(self::path()));
-        File::replace(self::path(), json_encode($settings, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), 0640);
+        $published = AppearanceVersions::current();
+        if ($published !== null) {
+            return array_replace(self::defaults(), $published);
+        }
+        $contents = @file_get_contents(self::path());
+        if ($contents === false) {
+            return self::defaults();
+        }
+
+        try {
+            $saved = json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return self::defaults();
+        }
+
+        return is_array($saved) ? array_replace(self::defaults(), $saved) : self::defaults();
+    }
+
+    public static function brandName(): string
+    {
+        return (string) self::get()['brand_name'];
     }
 
     public static function logo(bool $dark = false): string
@@ -106,6 +123,19 @@ final class Appearance
         }
 
         return $profile->id === 'warszawa' && self::get()['logo'] === 'original' ? 'assets/logo.svg' : $profile->logo;
+    }
+
+    public static function mediaUrl(?string $id, int $size): ?string
+    {
+        if ($id === null) {
+            return null;
+        }
+
+        if (request()->routeIs('admin.appearance.preview')) {
+            return route('admin.media.preview', [request()->route('version'), $id, $size]);
+        }
+
+        return route('portal.media.file', [$id, $size]);
     }
 
     /** @return array<string, string> */

@@ -1,5 +1,5 @@
 <details class="premium-more">
-    <summary><span>Więcej z {{ $installation->genitiveArea }}</span><x-ui.icon name="chevron" :size="18" /></summary>
+    <summary><span>{{ $block['heading'] ?? 'Więcej z '.$installation->genitiveArea }}</span><x-ui.icon name="chevron" :size="18" /></summary>
     @php($remaining = in_array('recommendations', $appearance['sections'], true) ? $listings->skip((int) $appearance['listing_limit'] - $sponsored->count()) : $listings)
     @if($remaining->isNotEmpty())
         <section>
@@ -17,7 +17,7 @@
             @foreach($recentCompanies as $company)<a href="{{ \App\Modules\Companies\CompanyData::url($company) }}">{{ $company->name }} <x-ui.icon name="arrow" :size="16" /></a>@endforeach
         </div></section>
     @endif
-    <section><h2>Miejscowości podwarszawskie</h2><div class="premium-places-links">
+    <section><h2>{{ $installation->id === 'warszawa' ? 'Miejscowości podwarszawskie' : 'Miejscowości w okolicy' }}</h2><div class="premium-places-links">
         @foreach($locations->whereIn('kind',['town','village'])->take(12) as $place)<a href="{{ route('catalog.location',$place->slug) }}">{{ $place->name }} <x-ui.icon name="arrow" :size="16" /></a>@endforeach
         <a href="{{ route('catalog.locations') }}">Wszystkie lokalizacje <x-ui.icon name="arrow" :size="16" /></a>
     </div></section>

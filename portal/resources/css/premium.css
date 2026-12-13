@@ -229,6 +229,8 @@
 .premium-district img[data-district-photo] { visibility: hidden; }
 .premium-more { border-block: 1px solid var(--line); padding-block: .15rem; }
 .premium-more summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: .6rem; color: var(--blue); font-weight: 800; cursor: pointer; }
+.premium-configured-block { margin-block: clamp(.85rem, 2vw, 1.75rem); }
+.premium-configured-block .premium-configured-list { grid-template-columns: minmax(0, 1fr); max-width: 48rem; }
 .premium-more summary::-webkit-details-marker { display: none; }
 .premium-more[open] summary svg { transform: rotate(90deg); }
 .premium-more section { margin-block: 1.2rem; }

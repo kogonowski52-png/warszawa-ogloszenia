@@ -3,7 +3,7 @@
         @if($companies->isNotEmpty())
             <section aria-labelledby="featured-companies">
                 <header class="premium-section-head">
-                    <h2 id="featured-companies"><x-ui.icon name="building" /> Polecane firmy i specjaliści</h2>
+                    <h2 id="featured-companies"><x-ui.icon name="building" /> {{ $block['heading'] ?? 'Polecane firmy i specjaliści' }}</h2>
                     <a class="text-link" href="{{ route('companies.index') }}">Zobacz katalog firm <x-ui.icon name="arrow" :size="16" /></a>
                 </header>
                 <div class="premium-companies">
@@ -43,7 +43,7 @@
         @if($jobs->isNotEmpty())
             <section aria-labelledby="home-jobs">
                 <header class="premium-section-head">
-                    <h2 id="home-jobs"><x-ui.icon name="clipboard" /> Aktualne zlecenia</h2>
+                    <h2 id="home-jobs"><x-ui.icon name="clipboard" /> {{ $block['heading'] ?? 'Aktualne zlecenia' }}</h2>
                     <a class="text-link" href="{{ route('jobs.index') }}">Zobacz wszystkie zlecenia <x-ui.icon name="arrow" :size="16" /></a>
                 </header>
                 <div class="premium-jobs">

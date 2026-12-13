@@ -1,16 +1,17 @@
 @php($hero = $installation->id === 'ostroleka' ? 'assets/ostroleka/river' : 'assets/premium/'.($appearance['hero'] === 'city' ? 'city' : 'panorama'))
+@php($heroMedia = $appearance['hero_media'] ?? null)
 <section class="premium-hero" aria-labelledby="home-title">
     <picture class="premium-hero-photo">
-        <source media="(max-width: 700px)" srcset="{{ asset($hero.'-small.webp') }}">
-        @if($hero === 'assets/premium/panorama')<source media="(max-width: 1540px)" srcset="{{ asset('assets/premium/panorama-mid.webp') }}">@endif
-        <img src="{{ asset($hero.'.webp') }}" width="1920" height="640" fetchpriority="high" alt="">
+        <source media="(max-width: 700px)" srcset="{{ \App\Modules\Core\Appearance::mediaUrl($heroMedia, 760) ?? asset($hero.'-small.webp') }}">
+        @if($heroMedia === null && $hero === 'assets/premium/panorama')<source media="(max-width: 1540px)" srcset="{{ asset('assets/premium/panorama-mid.webp') }}">@endif
+        <img src="{{ \App\Modules\Core\Appearance::mediaUrl($heroMedia, 1600) ?? asset($hero.'.webp') }}" width="1920" height="640" fetchpriority="high" alt="">
     </picture>
     <div class="wrap premium-hero-layout">
         <div class="premium-hero-main">
             <p class="premium-eyebrow">Lokalny portal premium</p>
             <h1 id="home-title">{{ $appearance['heading'] }}<br>w <em>{{ $appearance['accent'] }}</em>.</h1>
             <p class="premium-hero-intro">{{ $appearance['intro'] }}</p>
-            <x-market.search-form :categories="$categories" :locations="$locations" />
+            @unless($standaloneSearch ?? false)<x-market.search-form :categories="$categories" :locations="$locations" />@endunless
             @if($appearance['popular'])
                 <nav aria-label="Popularne wyszukiwania" class="premium-queries">
                     <strong>Popularne wyszukiwania</strong>

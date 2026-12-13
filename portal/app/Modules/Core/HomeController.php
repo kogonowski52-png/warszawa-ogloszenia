@@ -20,11 +20,12 @@ final class HomeController
     public function __invoke(Request $request, CatalogTree $catalog): View
     {
         $appearance = Appearance::get();
+        $preview = $request->attributes->has('portal.appearance.preview');
         $categories = $catalog->roots();
         $locations = $catalog->places();
         $base = Listing::publicCatalog()->withoutEagerLoads();
         $limit = (int) $appearance['listing_limit'];
-        $sponsored = PromotionInventory::select(Listing::publicCatalog()->where('status', 'published'), 'listings', ['home'])->take($limit);
+        $sponsored = $preview ? collect() : PromotionInventory::select(Listing::publicCatalog()->where('status', 'published'), 'listings', ['home'])->take($limit);
         $recent = $request->session()->get('listings.recent', []);
         $listings = (clone $base)->forceIndex('listings_catalog_latest')->whereNotIn('id', $sponsored->pluck('item.id'))
             ->orderByDesc('published_at')->orderByDesc('id')->limit($limit)->get();
@@ -56,24 +57,72 @@ final class HomeController
         foreach ($sections as $section) {
             $items = [...$items, ...$section->all()];
         }
+        $blocks = $this->listingBlocks($appearance['homepage'] ?? [], $catalog, $categories, $locations);
+        foreach ($blocks as $block) {
+            $items = [...$items, ...$block->all()];
+        }
         (new Collection($items))->load(['category:id,name,slug', 'location:id,name,slug', 'coverImage']);
 
-        $sponsoredCompanies = PromotionInventory::select(CompanyData::publicQuery(), 'companies', ['company_home']);
-        $recentCompanies = CompanyData::publicQuery()->orderByDesc('c.published_at')->orderByDesc('c.id')->limit(4)->get();
-        $showcaseCompanies = $sponsoredCompanies->pluck('item')->concat($recentCompanies)->unique('id')->take(4);
-        $companyMedia = $this->companyMedia($showcaseCompanies);
+        $homepage = $appearance['homepage'] ?? [];
+        $companyLimit = max((int) ($homepage['companies']['limit'] ?? 4), (int) ($homepage['local-companies']['limit'] ?? 4));
+        $sponsoredCompanies = $preview ? collect() : PromotionInventory::select(CompanyData::publicQuery(), 'companies', ['company_home']);
+        $recentCompanies = CompanyData::publicQuery()->orderByDesc('c.published_at')->orderByDesc('c.id')->limit($companyLimit)->get();
+        $showcaseCompanies = $sponsoredCompanies->pluck('item')->concat($recentCompanies)->unique('id')->take($companyLimit);
+        $companyMedia = $this->companyMedia($showcaseCompanies->concat($recentCompanies)->unique('id'));
         $jobs = RequestCatalog::listing()->addSelect('c.slug as category_slug')->where('j.state', 'active')
-            ->orderByDesc('j.published_at')->orderByDesc('j.id')->limit(3)->get();
-        $highlighted = PromotionInventory::highlights(array_map(fn (Listing $item): int => $item->id, $items));
+            ->orderByDesc('j.published_at')->orderByDesc('j.id')->limit((int) ($homepage['jobs']['limit'] ?? 3))->get();
+        $highlighted = $preview ? collect() : PromotionInventory::highlights(array_map(fn (Listing $item): int => $item->id, $items));
         $figures = $this->figures($catalog, $categories, $locations);
 
         return view('market.home', [
-            'appearance' => $appearance, 'categories' => $categories->keyBy('slug'), 'locations' => $locations->keyBy('slug'),
+            'appearance' => $appearance, 'preview' => $preview, 'categories' => $categories->keyBy('slug'), 'locations' => $locations->keyBy('slug'),
             'listings' => $listings, 'sponsored' => $sponsored, 'highlighted' => $highlighted, 'sections' => $sections,
             'companies' => $showcaseCompanies, 'companyPromos' => $sponsoredCompanies->keyBy('item.id'),
             'companyMedia' => $companyMedia, 'recentCompanies' => $recentCompanies,
-            'jobs' => $jobs, 'jobTopics' => RequestCatalog::homeTopics(), 'figures' => $figures,
+            'jobs' => $jobs, 'jobTopics' => RequestCatalog::homeTopics(), 'figures' => $figures, 'blocks' => $blocks,
         ]);
+    }
+
+    /**
+     * @param  array<string,mixed>  $blocks
+     * @param  Items<int, \stdClass>  $categories
+     * @param  Items<int, \stdClass>  $locations
+     * @return array<string, Collection<int, Listing>>
+     */
+    private function listingBlocks(array $blocks, CatalogTree $catalog, Items $categories, Items $locations): array
+    {
+        $result = [];
+        foreach (HomepageSections::LISTINGS as $key => [, $defaultCategory]) {
+            $block = $blocks[$key] ?? [];
+            if (! ($block['enabled'] ?? false)) {
+                continue;
+            }
+            $category = $categories->firstWhere('slug', $block['category'] ?? $defaultCategory ?? '');
+            $location = $locations->firstWhere('slug', $block['location'] ?? '');
+            $query = Listing::publicCatalog()->withoutEagerLoads();
+            if ($category !== null) {
+                $query->whereIn('category_id', $catalog->descendants('category', (int) $category->id));
+            } elseif ($defaultCategory !== null || ! empty($block['category'])) {
+                $result[$key] = new Collection;
+
+                continue;
+            }
+            if ($location !== null) {
+                $query->whereIn('location_id', $catalog->descendants('location', (int) $location->id));
+            } elseif (! empty($block['location'])) {
+                $result[$key] = new Collection;
+
+                continue;
+            }
+            match ($block['source'] ?? 'latest') {
+                'popular' => $query->where('popularity', '>', 0)->orderByDesc('popularity'),
+                'company' => $query->where('catalog_company', 1),
+                default => $query,
+            };
+            $result[$key] = $query->orderByDesc('published_at')->orderByDesc('id')->limit((int) ($block['limit'] ?? 4))->get();
+        }
+
+        return $result;
     }
 
     /**

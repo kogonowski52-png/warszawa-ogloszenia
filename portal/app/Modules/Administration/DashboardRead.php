@@ -26,6 +26,9 @@ final class DashboardRead
     public function read(User $actor, AdminPeriod $period): array
     {
         $rights = array_fill_keys(array_filter(self::ABILITIES, $actor->can(...)), true);
+        if ($actor->can('admin.metrics')) {
+            $rights += array_fill_keys(['listings.manage', 'companies.moderate', 'requests.moderate', 'advertising.reports'], true);
+        }
         $key = 'admin.dashboard.v1.'.hash('sha256', implode('|', [
             $period->from->toDateString(), $period->until->toDateString(), implode(',', array_keys($rights)),
         ]));

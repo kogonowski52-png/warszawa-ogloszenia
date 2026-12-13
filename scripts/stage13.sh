@@ -14,18 +14,20 @@ web="${network}-apache"
 mail="${network}-smtp"
 finance_web="${network}-finance"
 sense_web="${network}-adsense"
+root_web="${network}-ostroleka"
 mysql80="${network}-mysql80"
 image=wu-stage03-php:verify
 http_port=${STAGE05_HTTP_PORT:-4180}
 mail_port=${STAGE05_MAIL_PORT:-4280}
 https_port=${STAGE05_HTTPS_PORT:-4443}
+root_port=${STAGE14_OSTROLEKA_PORT:-4444}
 http="http://127.0.0.1:$http_port"
 https="https://127.0.0.1:$https_port"
 root_password=$(openssl rand -hex 18)
 app_password=$(openssl rand -hex 18)
 diagnostics_token=$(openssl rand -hex 24)
 app_key="base64:$(openssl rand -base64 32)"
-package="$work/warszawa-uslugi-etap-13-test.zip"
+package="$work/marketplace-premium-etap-14-test.zip"
 
 cleanup() {
   local result=$?
@@ -33,7 +35,7 @@ cleanup() {
     docker logs --tail 60 "$web" >&2 || true
     docker logs --tail 20 "$db" >&2 || true
   fi
-  docker rm -fv "$web" "$db" "$mail" "$mysql80" "$finance_web" "$sense_web" >/dev/null 2>&1 || true
+  docker rm -fv "$web" "$db" "$mail" "$mysql80" "$finance_web" "$sense_web" "$root_web" >/dev/null 2>&1 || true
   docker network rm "$network" >/dev/null 2>&1 || true
   rm -rf -- "$work"
 }
@@ -59,6 +61,8 @@ db_admin <<'SQL'
 CREATE DATABASE wu_foundation_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu_upgrade CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu_install CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE wu_ostroleka CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE wu_ostroleka_reference CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu06_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu07_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu09_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
@@ -78,6 +82,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON wu_finance_ui.* TO 'portal'@'%';
 GRANT ALL ON wu09_benchmark.* TO 'portal'@'%';
 GRANT ALL ON wu08_benchmark.* TO 'portal'@'%';
 GRANT SELECT, INSERT, UPDATE, DELETE ON wu_install.* TO 'portal'@'%';
+GRANT ALL ON wu_ostroleka_reference.* TO 'portal'@'%';
 SQL
 
 php_in() {
@@ -114,6 +119,7 @@ docker run --rm -v "$repo/deployment:/files:ro" -w /files "$image" \
   sh -ec 'find public diagnostics -type f -name "*.php" -print0 | xargs -0 -n 1 php -l'
 php_in "$repo/portal" wu_reference composer lint
 php_in "$repo/portal" wu_reference php artisan migrate --seed --force
+php_in "$repo/portal" wu_ostroleka_reference env PORTAL_PROFILE=ostroleka APP_URL="https://127.0.0.1:$root_port" php artisan migrate --seed --force
 php_in "$repo/portal" wu_reference sh -ec 'php artisan view:cache
   find storage/framework/views -type f -name "*.php" -print0 | xargs -0 -n 1 php -l >/dev/null
   php artisan view:clear'
@@ -144,6 +150,8 @@ cp docs/INSTALLATION_AZ_PL.md "$stage/INSTALACJA.md"
 cp docs/DESIGN_PREMIUM_FINAL.md "$stage/WYGLAD_PORTALU.md"
 cp docs/HOSTING_DIAGNOSTICS.md "$stage/DIAGNOSTYKA.md"
 cp docs/UPGRADE_STAGE_12_TO_13.md "$stage/AKTUALIZACJA.md"
+cp docs/ROOT_AND_SUBDIRECTORY_DEPLOYMENT.md "$stage/PROFILE_I_INSTALACJA.md"
+cp docs/UPGRADE_STAGE_13_TO_14.md "$stage/AKTUALIZACJA_ETAP_14.md"
 cp docs/GOOGLE_OAUTH.md "$stage/GOOGLE_OAUTH.md"
 cp docs/SMTP_CONFIGURATION.md "$stage/SMTP.md"
 cp docs/ACCOUNT_SECURITY.md "$stage/BEZPIECZENSTWO_KONT.md"
@@ -178,11 +186,28 @@ dump() {
     --single-transaction --skip-lock-tables --set-gtid-purged=OFF --no-tablespaces \
     --skip-add-drop-table --skip-comments "$@"
 }
+reference_tables=(migrations categories locations roles permissions permission_role identity_installations category_listing_rules \
+    catalog_settings catalog_dictionaries catalog_dictionary_entries catalog_attributes catalog_category_attributes catalog_vocabulary search_synonyms communication_settings company_settings company_tiers request_market_settings request_form_sets request_category_forms lead_products finance_settings finance_products mon_settings ad_settings ad_formats ad_placements ad_rollup_state adsense_settings adsense_routes adsense_placements
+    portal_installation)
 {
   dump --no-data wu_reference
-  dump --no-create-info wu_reference migrations categories locations roles permissions permission_role identity_installations category_listing_rules \
-    catalog_settings catalog_dictionaries catalog_dictionary_entries catalog_attributes catalog_category_attributes catalog_vocabulary search_synonyms communication_settings company_settings company_tiers request_market_settings request_form_sets request_category_forms lead_products finance_settings finance_products mon_settings ad_settings ad_formats ad_placements ad_rollup_state adsense_settings adsense_routes adsense_placements
+  dump --no-create-info wu_reference "${reference_tables[@]}"
 } > "$stage/sql/install.sql"
+{
+  dump --no-data wu_ostroleka_reference
+  dump --no-create-info wu_ostroleka_reference "${reference_tables[@]}"
+} > "$stage/sql/install-ostroleka.sql"
+{
+  cat portal/database/sql/14-admin-schema.sql
+  printf '\nSTART TRANSACTION;\n'
+  cat portal/database/sql/14-admin-seed.sql
+  cat <<'SQL'
+INSERT INTO portal_installation (id,profile_key) VALUES (1,'warszawa');
+INSERT INTO migrations (migration,batch)
+SELECT '2026_12_02_000014_create_portal_administration', COALESCE(MAX(batch),0)+1 FROM migrations;
+COMMIT;
+SQL
+} > "$stage/sql/upgrade-13-to-14.sql"
 {
   cat portal/database/sql/05-listings-schema.sql
   printf '\nSTART TRANSACTION;\n'
@@ -521,6 +546,18 @@ verify_adsense_upgrade() {
   [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.lead_grants WHERE source='purchase' AND available=7")" == 1 ]]
 }
 verify_adsense_upgrade db_admin
+verify_administration_upgrade() {
+  local client=$1
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.migrations')" == 14 ]]
+  [[ "$("$client" -Nse 'SELECT profile_key FROM wu_upgrade.portal_installation WHERE id=1')" == warszawa ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.portal_appearance_versions')" == 0 ]]
+  [[ "$("$client" -Nse "SELECT SUM(gross) FROM wu_upgrade.finance_documents WHERE number IN ('TEST-FV-10','TEST-KOR-10')")" == 1107 ]]
+  [[ "$("$client" -Nse 'SELECT SUM(cost_milli_grosze) FROM wu_upgrade.ad_events')" == 315 ]]
+  [[ "$("$client" -Nse 'SELECT SUM(units) FROM wu_upgrade.ad_daily')" == 1 ]]
+}
+echo '=== Upgrade from the Stage 13.3 schema on MySQL 8.4 ==='
+db_admin wu_upgrade < "$stage/sql/upgrade-13-to-14.sql"
+verify_administration_upgrade db_admin
 
 
 echo '=== Clean import and upgrade on MySQL 8.0 ==='
@@ -532,11 +569,14 @@ for attempt in {1..60}; do
   sleep 1
 done
 [[ "$ready" == 1 ]]
-db_80 -e 'CREATE DATABASE wu_clean CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci; CREATE DATABASE wu_upgrade CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
+db_80 -e 'CREATE DATABASE wu_clean CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci; CREATE DATABASE wu_upgrade CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci; CREATE DATABASE wu_ostroleka CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
 db_80 wu_clean < "$stage/sql/install.sql"
+db_80 wu_ostroleka < "$stage/sql/install-ostroleka.sql"
+[[ "$(db_80 -Nse 'SELECT profile_key FROM wu_ostroleka.portal_installation WHERE id=1')" == ostroleka ]]
+[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_ostroleka.users')" == 0 ]]
 db_80 wu_upgrade < "$work/pre-upgrade.sql"
 db_80 wu_upgrade < "$stage/sql/upgrade-04-to-05.sql"
-[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 13 ]]
+[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 14 ]]
 verify_upgrade db_80
 db_80 -e 'CREATE DATABASE wu_upgrade05 CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
 db_80 wu_upgrade05 < "$work/pre-upgrade-05.sql"
@@ -578,6 +618,8 @@ db_80 wu_upgrade12 < "$work/pre-upgrade-12.sql"
 db_80 wu_upgrade12 < "$stage/sql/upgrade-12-to-13.sql"
 verify_mysql80_stage12() { db_80 "$1" "${2//wu_upgrade./wu_upgrade12.}"; }
 verify_adsense_upgrade verify_mysql80_stage12
+db_80 wu_upgrade12 < "$stage/sql/upgrade-13-to-14.sql"
+verify_administration_upgrade verify_mysql80_stage12
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.adsense_placements WHERE enabled=0')" == 25 ]]
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.ad_placements')" == 29 ]]
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.ad_events')" == 0 ]]
@@ -628,9 +670,9 @@ unzip -q "$package" -d "$release"
 [[ -z "$(find "$release/warszawa-private" -perm /007 -print -quit)" ]]
 archive=$(basename "$package")
 (cd "$work" && sha256sum "$archive" > "$archive.sha256")
-cp "$package" "$package.sha256" "$stage/sql/upgrade-08-to-09.sql" "$stage/sql/upgrade-09-to-10.sql" "$stage/sql/upgrade-10-to-11.sql" "$stage/sql/upgrade-11-to-12.sql" "$stage/sql/upgrade-12-to-13.sql" "$stage/sql/install.sql" "$output/"
+cp "$package" "$package.sha256" "$stage/sql/upgrade-08-to-09.sql" "$stage/sql/upgrade-09-to-10.sql" "$stage/sql/upgrade-10-to-11.sql" "$stage/sql/upgrade-11-to-12.sql" "$stage/sql/upgrade-12-to-13.sql" "$stage/sql/upgrade-13-to-14.sql" "$stage/sql/install.sql" "$stage/sql/install-ostroleka.sql" "$output/"
 db_admin wu_install < "$release/sql/install.sql"
-[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 13 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 14 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.users')" == 0 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.listings')" == 0 ]]
 for table in company_sites company_entries company_reviews company_assets company_daily_metrics company_metric_events company_reply_templates service_requests request_offers request_awards request_images request_matches lead_access lead_ledger finance_orders finance_payments finance_documents finance_sellers finance_buyers finance_refunds finance_ksef_jobs ad_advertisers ad_campaigns ad_creatives ad_bookings ad_events ad_daily ad_sponsored_briefs ad_daily_archive adsense_daily adsense_categories adsense_reviews; do
@@ -688,6 +730,57 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' \
 chmod 755 "$work/tls"
 chmod 644 "$work/tls/localhost.crt"
 spki=$(openssl x509 -in "$work/tls/localhost.crt" -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256 -binary | openssl base64 -A)
+echo '=== Independent Ostrołęka installation from the archive ==='
+root_release="$work/hosting-ostroleka"
+root_url="https://127.0.0.1:$root_port"
+root_password_app=$(openssl rand -hex 18)
+root_key="base64:$(openssl rand -base64 32)"
+db_admin wu_ostroleka < "$release/sql/install-ostroleka.sql"
+db_admin <<SQL
+CREATE USER 'portal_ostroleka'@'%' IDENTIFIED BY '$root_password_app';
+GRANT SELECT, INSERT, UPDATE, DELETE ON wu_ostroleka.* TO 'portal_ostroleka'@'%';
+SQL
+mkdir -p "$root_release/public_html"
+cp -a "$release/warszawa-private" "$root_release/"
+cp -a "$release/public_html/ogloszenia/." "$root_release/public_html/"
+rm -f -- "$root_release/public_html/hosting-check.php" "$root_release/warszawa-private/hosting-check.local.php"
+cat > "$root_release/warszawa-private/.env" <<ENV
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=$root_key
+APP_URL=$root_url
+PORTAL_PROFILE=ostroleka
+DB_HOST=mysql
+DB_DATABASE=wu_ostroleka
+DB_USERNAME=portal_ostroleka
+DB_PASSWORD=$root_password_app
+SESSION_SECURE_COOKIE=true
+ENV
+chmod 600 "$root_release/warszawa-private/.env"
+docker run -d --name "$root_web" --network "$network" -p "127.0.0.1:$root_port:443" \
+  -v "$root_release:/release:ro" -v "$work/tls:/tls:ro" "$image" >/dev/null
+ready=0
+for attempt in {1..30}; do
+  if curl -fsS --cacert "$work/tls/localhost.crt" -D "$work/root-headers" "$root_url/" -o "$work/root.html" 2>/dev/null; then ready=1; break; fi
+  sleep 1
+done
+[[ "$ready" == 1 ]]
+grep -q 'Ostrołęce' "$work/root.html"
+grep -Fq "$root_url/build/assets/" "$work/root.html"
+! grep -Eq 'Warszawa Usługi|/ogloszenia/build/|localhost:' "$work/root.html"
+grep -Ei '^set-cookie: xostroleka_session=.*path=/;.*secure.*httponly.*samesite=lax' "$work/root-headers" >/dev/null
+curl -fsSI --cacert "$work/tls/localhost.crt" "$root_url/assets/ostroleka/logo.svg" | grep -iq '^content-type: image/svg+xml'
+curl -fsSI --cacert "$work/tls/localhost.crt" "$root_url/assets/ostroleka/river.webp" | grep -iq '^content-type: image/webp'
+for path in .env vendor/autoload.php database/migrations storage/logs/portal.log cron-5min.php; do
+  status=$(curl -sS --cacert "$work/tls/localhost.crt" -o /dev/null -w '%{http_code}' "$root_url/$path")
+  [[ "$status" == 403 || "$status" == 404 ]]
+done
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_ostroleka.users')" == 0 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_ostroleka.listings')" == 0 ]]
+[[ "$(db_admin -Nse 'SELECT profile_key FROM wu_ostroleka.portal_installation WHERE id=1')" == ostroleka ]]
+[[ "$(db_admin -Nse 'SELECT profile_key FROM wu_install.portal_installation WHERE id=1')" == warszawa ]]
+docker rm -fv "$root_web" >/dev/null
+
 docker run -d --name "$mail" --network "$network" --network-alias smtp \
   -p "127.0.0.1:$mail_port:8025" axllent/mailpit:v1.30 >/dev/null
 docker run -d --name "$web" --network "$network" -p "127.0.0.1:$http_port:80" -p "127.0.0.1:$https_port:443" \

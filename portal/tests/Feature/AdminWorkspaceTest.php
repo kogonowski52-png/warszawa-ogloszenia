@@ -38,6 +38,43 @@ final class AdminWorkspaceTest extends TestCase
             ->assertDontSee('Faktury i dokumenty');
     }
 
+    public function test_appearance_draft_can_be_previewed_published_and_restored(): void
+    {
+        $this->asAdmin('superadministrator');
+        $this->get(route('admin.appearance'))->assertOk()->assertSee('Historia konfiguracji');
+        $this->get(route('admin.homepage'))->assertOk()->assertSee('Budownictwo');
+        $this->get(route('admin.media.index'))->assertOk()->assertSee('Biblioteka mediów');
+        $this->post(route('admin.menu.save'), [
+            'area' => 'main', 'version' => 0, 'intent' => 'save',
+            'rows' => [['label' => 'Sprawdź aktualne oferty', 'target' => 'search', 'visible' => 'all', 'order' => 1]],
+        ])->assertRedirect(route('admin.menu', ['area' => 'main']));
+        $draft = DB::table('portal_installation')->value('appearance_draft');
+        $this->get(route('home'))->assertOk()->assertDontSee('Sprawdź aktualne oferty');
+        $this->get(route('admin.appearance.preview', $draft))->assertOk()->assertSee('Sprawdź aktualne oferty')
+            ->assertSee('noindex')->assertHeader('Cache-Control', 'no-store, private');
+        $this->post(route('admin.appearance.restore', $draft), ['version' => 0])->assertSessionHasErrors('version');
+        $this->post(route('admin.appearance.restore', $draft), ['version' => $draft])->assertRedirect(route('admin.appearance'));
+        $published = DB::table('portal_installation')->value('appearance_version');
+        $this->get(route('home'))->assertOk()->assertSee('Sprawdź aktualne oferty');
+        $this->post(route('admin.appearance.defaults'), ['version' => $published])->assertRedirect(route('admin.appearance'));
+        $this->get(route('home'))->assertOk()->assertDontSee('Sprawdź aktualne oferty');
+        $this->assertDatabaseHas('admin_audit_events', ['operation' => 'appearance.restore']);
+    }
+
+    public function test_homepage_configured_sections_render_only_selected_real_sources(): void
+    {
+        $this->asAdmin('redaktor');
+        $sections = [
+            'search' => ['enabled' => '1', 'order' => '1'],
+            'properties' => ['enabled' => '1', 'order' => '2', 'heading' => 'Oferty mieszkaniowe', 'layout' => 'list', 'limit' => '3'],
+        ];
+        $this->post(route('admin.homepage.save'), ['version' => 0, 'intent' => 'save', 'sections' => $sections])->assertRedirect(route('admin.homepage'));
+        $draft = DB::table('portal_installation')->value('appearance_draft');
+        $this->get(route('admin.appearance.preview', $draft))->assertOk()->assertSee('Oferty mieszkaniowe')->assertDontSee('premium-hero-photo');
+        $this->get(route('admin.queues'))->assertForbidden();
+        $this->withSession(['identity.factor' => false])->get(route('admin.appearance.preview', $draft))->assertRedirect(route('login'));
+    }
+
     private function asAdmin(string $role): User
     {
         $actor = $this->account('Operator testu', 'operator-panel@example.test');
