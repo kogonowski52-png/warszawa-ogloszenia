@@ -71,6 +71,7 @@ CREATE DATABASE wu10_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu_adsense_ui CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu_finance_ui CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu08_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE wu14_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 GRANT ALL ON wu_upgrade.* TO 'portal'@'%';
 GRANT ALL ON wu_foundation_test.* TO 'portal'@'%';
 GRANT ALL ON wu06_benchmark.* TO 'portal'@'%';
@@ -81,6 +82,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON wu_adsense_ui.* TO 'portal'@'%';
 GRANT SELECT, INSERT, UPDATE, DELETE ON wu_finance_ui.* TO 'portal'@'%';
 GRANT ALL ON wu09_benchmark.* TO 'portal'@'%';
 GRANT ALL ON wu08_benchmark.* TO 'portal'@'%';
+GRANT ALL ON wu14_benchmark.* TO 'portal'@'%';
 GRANT SELECT, INSERT, UPDATE, DELETE ON wu_install.* TO 'portal'@'%';
 GRANT ALL ON wu_ostroleka_reference.* TO 'portal'@'%';
 SQL
@@ -88,7 +90,7 @@ SQL
 php_in() {
   local folder=$1 database=$2
   local runtime=local base_url="$http/ogloszenia"
-  if [[ "$database" == wu_foundation_test || "$database" == wu06_benchmark || "$database" == wu07_benchmark || "$database" == wu08_benchmark || "$database" == wu09_benchmark || "$database" == wu10_benchmark || "$database" == wu12_benchmark ]]; then
+  if [[ "$database" == wu_foundation_test || "$database" == wu*_benchmark ]]; then
     runtime=testing
     base_url=http://localhost
   fi
@@ -1084,3 +1086,9 @@ php_in "$repo" wu10_benchmark php scripts/measure-monetization.php > "$output/mo
 echo '=== Advertising performance up to one million events ==='
 php_in "$repo/portal" wu12_benchmark php artisan migrate --seed --force
 php_in "$repo" wu12_benchmark php scripts/measure-advertising.php > "$output/advertising-benchmark.json"
+
+echo '=== Central dashboard benchmark with both existing rollups ==='
+php_in "$repo/portal" wu14_benchmark php artisan migrate --seed --force
+php_in "$repo" wu14_benchmark php scripts/measure-admin.php > "$output/admin-benchmark.json"
+
+source "$repo/scripts/stage14-ci-gallery.sh"

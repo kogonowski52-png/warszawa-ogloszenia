@@ -214,8 +214,8 @@ test.describe('Aplikacja z izolowanymi danymi @fixture', () => {
       await expect(page.getByRole('contentinfo')).toHaveCount(0);
       await checkAndCapture(page, 'admin', width);
       const navigation = page.getByRole('navigation', { name: 'Panel administracyjny' });
-      const settings = navigation.getByRole('link', { name: 'Ustawienia systemu', includeHidden: true });
-      const group = navigation.locator('details').filter({ has: settings });
+      const settings = navigation.getByRole('link', { name: 'Ustawienia systemu' });
+      const group = navigation.locator('details').filter({ has: page.getByText('Ustawienia systemu', { exact: true }) });
       if (await group.getAttribute('open') === null) await group.locator('summary').click();
       await expect(settings).toBeVisible();
       await settings.click();

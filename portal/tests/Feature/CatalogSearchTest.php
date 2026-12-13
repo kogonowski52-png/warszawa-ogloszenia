@@ -100,9 +100,11 @@ final class CatalogSearchTest extends TestCase
         $leaf = $this->id('categories', 'probny-lisc');
         $this->post($path, array_replace($values, ['id' => $root, 'parent_id' => $leaf]))->assertSessionHasErrors('parent_id');
         $item = $this->listing($owner, 'probny-lisc', 'mokotow');
-        $this->post($path, array_replace($values, ['id' => $root, 'slug' => 'nowa-galaz']))->assertRedirect();
+        $preview = $this->post($path, array_replace($values, ['id' => $root, 'slug' => 'nowa-galaz']))->assertOk()->assertSee('Podgląd zmiany kategorii');
+        $this->post($path, ['apply' => '1', 'plan' => $preview->viewData('plan')])->assertRedirect();
         $this->get(route('catalog.category', 'probna-galaz'))->assertStatus(301)->assertRedirect(route('catalog.category', 'nowa-galaz'));
-        $this->post($path, array_replace($values, ['id' => $root, 'slug' => 'nowa-galaz', 'state' => 'archived']))->assertRedirect();
+        $preview = $this->post($path, array_replace($values, ['id' => $root, 'slug' => 'nowa-galaz', 'state' => 'archived']))->assertOk();
+        $this->post($path, ['apply' => '1', 'plan' => $preview->viewData('plan')])->assertRedirect();
         $this->get($item->url())->assertNotFound();
         $this->assertDatabaseHas('listings', ['id' => $item->id, 'category_id' => $leaf]);
         $this->assertDatabaseHas('categories', ['id' => $leaf, 'is_active' => 0]);
@@ -145,6 +147,11 @@ final class CatalogSearchTest extends TestCase
         $this->assertDatabaseHas('locations', ['slug' => $row['slug']]);
         $this->post($endpoint, ['mode' => 'apply', 'confirm' => '1', 'contents' => json_encode([$row])])->assertSessionHasErrors('contents');
         $this->post($endpoint, ['mode' => 'preview', 'contents' => json_encode([array_replace($row, ['reference_latitude' => 150])])])->assertSessionHasErrors('reference_latitude');
+        $csv = "name;slug;kind;state;sort_order\nOsiedle kontrolne;osiedle-kontrolne;area;active;50";
+        $this->post($endpoint, ['mode' => 'apply', 'format' => 'csv', 'confirm' => '1', 'contents' => $csv])->assertSessionHasErrors('contents');
+        $this->post($endpoint, ['mode' => 'preview', 'format' => 'csv', 'contents' => $csv])->assertOk()->assertSee('Osiedle kontrolne');
+        $this->post($endpoint, ['mode' => 'apply', 'format' => 'csv', 'confirm' => '1', 'contents' => $csv])->assertRedirect();
+        $this->assertDatabaseHas('locations', ['slug' => 'osiedle-kontrolne']);
         $this->post(route('admin.catalog.dictionaries'), ['mode' => 'apply', 'confirm' => '1', 'key' => 'material-test',
             'name' => 'Materiały kontrolne', 'source' => 'Własny zestaw testowy', 'contents' => '[{"key":"oak","label":"Dąb"}]'])->assertRedirect();
         $this->assertDatabaseHas('catalog_dictionary_entries', ['dictionary_key' => 'material-test', 'search_label' => 'dab']);

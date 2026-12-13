@@ -16,7 +16,7 @@ INSERT IGNORE INTO permissions (slug,name) VALUES
 
 INSERT IGNORE INTO permission_role (permission_id,role_id)
 SELECT p.id,r.id FROM permissions p CROSS JOIN roles r
-WHERE (r.slug='superadministrator' AND p.slug IN ('portal.appearance','portal.media','admin.maintenance','admin.backups','admin.audit.export','admin.queue.retry'))
+WHERE (r.slug='superadministrator' AND p.slug IN ('portal.appearance','portal.media','admin.maintenance','admin.backups','admin.audit.export','admin.queue.retry','adsense.configure','adsense.moderate','adsense.reports'))
     OR (r.slug='administrator' AND p.slug IN ('portal.appearance','portal.media','admin.backups','admin.audit.export'))
     OR (r.slug='redaktor' AND p.slug IN ('portal.appearance','portal.media'))
     OR (r.slug='administrator-techniczny' AND p.slug IN ('portal-admin','admin.audit','admin.queue','admin.settings','admin.maintenance','admin.backups','admin.queue.retry'))

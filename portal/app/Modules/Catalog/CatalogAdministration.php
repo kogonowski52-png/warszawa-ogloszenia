@@ -2,8 +2,10 @@
 
 namespace App\Modules\Catalog;
 
+use App\Modules\Administration\AdminAudit;
 use App\Modules\Search\SearchText;
 use App\Modules\Users\ProfileImages;
+use App\Modules\Users\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,6 +13,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -41,15 +44,37 @@ final class CatalogAdministration
         return view('admin.catalog.tree', compact('surface', 'nodes', 'parent', 'matches', 'item', 'related', 'trail', 'children', 'data'));
     }
 
-    public function store(Request $request, string $surface, ProfileImages $images): RedirectResponse
+    public function store(Request $request, string $surface, ProfileImages $images): RedirectResponse|View
     {
         $table = $this->authorize($surface);
-        $values = $this->validated($request->all(), $surface, $table);
+        $apply = $request->boolean('apply');
+        $confirmation = $request->session()->get('catalog.category.plan');
+        if ($apply && ($surface !== 'category' || ! is_array($confirmation) || $confirmation['id'] !== $request->input('plan')
+            || $confirmation['expires'] < now()->timestamp)) {
+            throw ValidationException::withMessages(['category' => 'Podgląd zmienił się lub wygasł. Sprawdź skutki ponownie.']);
+        }
+        $values = $this->validated($apply ? $confirmation['values'] + ['image' => $request->file('image')] : $request->all(), $surface, $table);
+        $category = $surface === 'category' && isset($values['id'])
+            ? DB::table('categories')->where('id', (int) $values['id'])->first() : null;
+        if ($category !== null && ! $apply) {
+            $branch = $this->tree->descendants('category', $category->id, active: false);
+            $numberOfListings = DB::table('listings')->whereIn('category_id', $branch)->count();
+            if ($numberOfListings > 0) {
+                $plan = (string) Str::uuid();
+                $requested = array_diff_key($values, ['image' => true]);
+                $request->session()->put('catalog.category.plan', [
+                    'id' => $plan, 'values' => $requested, 'current' => hash('sha256', json_encode($category, JSON_THROW_ON_ERROR)),
+                    'expires' => now()->addMinutes(10)->timestamp,
+                ]);
+
+                return view('admin.catalog.impact', compact('category', 'requested', 'numberOfListings', 'plan'));
+            }
+        }
         $file = $request->file('image');
         $new = $file instanceof UploadedFile && $surface === 'category' ? $images->store($file) : null;
         $previous = isset($values['id']) && $surface === 'category' ? DB::table('categories')->where('id', $values['id'])->value('image_key') : null;
         try {
-            $id = $this->editor->save($surface, $values, $request->user(), $new);
+            $id = $this->editor->save($surface, $values, $request->user(), $new, $apply ? $confirmation['current'] : null);
         } catch (\Throwable $error) {
             $images->remove($new);
             throw $error;
@@ -57,6 +82,7 @@ final class CatalogAdministration
         if ($new !== null) {
             $images->remove($previous);
         }
+        $request->session()->forget('catalog.category.plan');
 
         return to_route('admin.catalog.tree', ['surface' => $surface, 'parent' => $values['parent_id'] ?? null, 'edit' => $id])
             ->with('notice', 'Węzeł katalogu zapisany.');
@@ -110,38 +136,97 @@ final class CatalogAdministration
     public function import(Request $request): View|RedirectResponse
     {
         Gate::authorize('catalog.locations');
-        $data = $request->validate(['contents' => ['required', 'string', 'json', 'max:65000'], 'mode' => ['required', 'in:preview,apply']]);
-        $list = json_decode($data['contents'], true, flags: JSON_THROW_ON_ERROR);
+        $data = $request->validate(['contents' => ['required', 'string', 'max:65000'], 'mode' => ['required', 'in:preview,apply'],
+            'format' => 'nullable|in:json,csv']);
+        $format = $data['format'] ?? 'json';
+        $list = $format === 'csv' ? $this->csvRows($data['contents']) : json_decode($data['contents'], true);
         if (! is_array($list) || ! array_is_list($list) || $list === [] || count($list) > 40) {
             throw ValidationException::withMessages(['contents' => 'Prześlij tablicę od 1 do 40 lokalizacji.']);
         }
         $rows = $seen = [];
-        foreach ($list as $record) {
+        foreach ($list as $index => $record) {
             if (! is_array($record)) {
                 throw ValidationException::withMessages(['contents' => 'Wiersz importu musi mieć postać obiektu JSON.']);
             }
-            $row = $this->validated($record, 'location', 'locations');
+            try {
+                $row = $this->validated($record, 'location', 'locations');
+            } catch (ValidationException $error) {
+                throw ValidationException::withMessages($error->errors() + ['contents' => 'Sprawdź pozycję '.($index + 1).' pliku.']);
+            }
             if (isset($seen[$row['slug']])) {
                 throw ValidationException::withMessages(['contents' => 'Powtarzający się slug w partii: '.$row['slug']]);
             }
             $seen[$row['slug']] = true;
+            $id = DB::table('locations')->where('slug', $row['slug'])->value('id');
+            if ($id && (int) $id !== (int) ($row['id'] ?? 0)) {
+                throw ValidationException::withMessages(['contents' => 'Podaj właściwe ID istniejącej lokalizacji w pozycji '.($index + 1).'.']);
+            }
             $rows[] = $row;
         }
+        $digest = hash('sha256', $format.'|'.$data['contents']);
         if ($data['mode'] === 'preview') {
-            return view('admin.catalog.exchange', ['rows' => $rows, 'contents' => $data['contents']]);
+            $request->session()->put('catalog.location.import', ['digest' => $digest, 'expires' => now()->addMinutes(10)->timestamp]);
+
+            return view('admin.catalog.exchange', ['rows' => $rows, 'contents' => $data['contents'], 'format' => $format]);
         }
         $request->validate(['confirm' => ['accepted']]);
-        DB::transaction(function () use ($rows, $request): void {
+        $plan = $request->session()->get('catalog.location.import');
+        if (($plan['digest'] ?? null) !== $digest || ($plan['expires'] ?? 0) < now()->timestamp) {
+            throw ValidationException::withMessages(['contents' => 'Sprawdź aktualną partię w podglądzie przed zapisem.']);
+        }
+        /** @var User $actor */
+        $actor = $request->user();
+        DB::transaction(function () use ($rows, $actor): void {
             foreach ($rows as $row) {
                 $id = DB::table('locations')->where('slug', $row['slug'])->value('id');
                 if ($id && ! isset($row['id'])) {
                     throw ValidationException::withMessages(['contents' => 'Podaj ID istniejącej lokalizacji, aby jawnie ją zaktualizować.']);
                 }
-                $this->editor->save('location', $row, $request->user());
+                $this->editor->save('location', $row, $actor);
             }
+            AdminAudit::record($actor, 'catalog.location.import', 'location', 'batch', ['count' => count($rows)]);
         });
+        $request->session()->forget('catalog.location.import');
 
         return to_route('admin.catalog.tree', ['surface' => 'location'])->with('notice', 'Partia lokalizacji zapisana.');
+    }
+
+    /** @return list<array<string,mixed>> */
+    private function csvRows(string $contents): array
+    {
+        $stream = fopen('php://temp', 'w+b');
+        throw_if($stream === false, \RuntimeException::class, 'Nie otwarto danych importu.');
+        try {
+            fwrite($stream, str_starts_with($contents, "\xef\xbb\xbf") ? substr($contents, 3) : $contents);
+            rewind($stream);
+            $headers = fgetcsv($stream, separator: ';', escape: '') ?: [];
+            $required = ['name', 'slug', 'kind', 'state', 'sort_order'];
+            $allowed = [...$required, 'id', 'parent_id', 'seo_title', 'seo_description', 'seo_indexable', 'popular',
+                'reference_latitude', 'reference_longitude', 'registry_id', 'source', 'aliases', 'postal_codes'];
+            if (array_diff($required, $headers) !== [] || array_diff($headers, $allowed) !== [] || count(array_unique($headers)) !== count($headers)) {
+                throw ValidationException::withMessages(['contents' => 'CSV z separatorem średnikowym musi zawierać poprawne, niepowtarzające się nazwy kolumn.']);
+            }
+            $rows = [];
+            while (($fields = fgetcsv($stream, separator: ';', escape: '')) !== false) {
+                if ($fields === [null]) {
+                    continue;
+                }
+                if (count($fields) !== count($headers) || count($rows) >= 40) {
+                    throw ValidationException::withMessages(['contents' => 'Nieprawidłowa długość wiersza lub zbyt duża partia w pozycji '.(count($rows) + 1).'.']);
+                }
+                $row = array_combine($headers, array_map(static fn (?string $value): ?string => trim($value ?? '') === '' ? null : trim($value), $fields));
+                foreach (['aliases', 'postal_codes'] as $name) {
+                    if (isset($row[$name])) {
+                        $row[$name] = array_map(trim(...), explode('|', $row[$name]));
+                    }
+                }
+                $rows[] = $row;
+            }
+
+            return $rows;
+        } finally {
+            fclose($stream);
+        }
     }
 
     private function authorize(string $surface): string

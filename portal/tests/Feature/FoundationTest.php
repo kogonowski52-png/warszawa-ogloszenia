@@ -55,7 +55,7 @@ final class FoundationTest extends TestCase
         self::assertSame('+00:00', DB::selectOne('SELECT @@session.time_zone AS tz')->tz);
         self::assertSame('InnoDB', DB::selectOne("SELECT ENGINE AS engine FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'listings'")->engine);
         self::assertSame('utf8mb4_0900_ai_ci', DB::selectOne('SELECT @@collation_connection AS collation')->collation);
-        $this->assertDatabaseCount('roles', 14)->assertDatabaseCount('permission_role', 157)
+        $this->assertDatabaseCount('roles', 14)->assertDatabaseCount('permission_role', 160)
             ->assertDatabaseCount('users', 0)->assertDatabaseCount('listings', 0)
             ->assertDatabaseCount('finance_orders', 0)->assertDatabaseCount('finance_documents', 0);
         self::assertSame(101, DB::table('permission_role as pr')->join('permissions as p', 'p.id', '=', 'pr.permission_id')

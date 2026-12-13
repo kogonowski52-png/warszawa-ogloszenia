@@ -137,6 +137,25 @@ final class AdminWorkspaceTest extends TestCase
         $this->assertSame('awaiting_moderation', $listing->refresh()->status);
     }
 
+    public function test_bulk_moderation_requires_an_actor_bound_current_preview(): void
+    {
+        $this->asAdmin('moderator');
+        $owner = $this->account('Właściciel oferty', 'oferta-operacja@example.test');
+        $listing = Listing::forceCreate([
+            'public_id' => (string) Str::ulid(), 'owner_id' => $owner->id, 'title' => 'Zgłoszona oferta',
+            'description' => 'Treść robocza do potwierdzenia.', 'category_id' => DB::table('categories')->value('id'),
+            'status' => 'awaiting_moderation', 'moderation_status' => 'pending',
+        ]);
+        $input = ['listing_ids' => [$listing->public_id], 'action' => 'approve', 'reason' => 'Zweryfikowano treść ogłoszenia.'];
+        $this->post(route('admin.listings.bulk'), $input + ['confirm' => '1'])->assertSessionHasErrors('approval');
+        $preview = $this->post(route('admin.listings.bulk.preview'), $input)->assertOk()->assertSee('Zgłoszona oferta');
+        $this->assertSame('awaiting_moderation', $listing->refresh()->status);
+        $this->post(route('admin.listings.bulk'), ['approval' => $preview->viewData('approval'), 'confirm' => '1'])->assertRedirect(route('admin.listings.index'));
+        $this->assertSame('approved', $listing->refresh()->status);
+        $this->post(route('admin.listings.bulk'), ['approval' => $preview->viewData('approval'), 'confirm' => '1'])->assertSessionHasErrors('decision');
+        $this->assertDatabaseHas('admin_audit_events', ['operation' => 'listing.bulk.approve']);
+    }
+
     private function asAdmin(string $role): User
     {
         $actor = $this->account('Operator testu', 'operator-panel@example.test');

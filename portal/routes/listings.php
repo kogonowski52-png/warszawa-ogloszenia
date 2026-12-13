@@ -65,7 +65,8 @@ Route::prefix('admin/ogloszenia')->name('admin.listings.')->middleware(['auth', 
     ->controller(ListingModerationController::class)->group(function (): void {
         Route::get('/', 'index')->middleware('can:listings.manage')->name('index');
         Route::get('/eksport', 'export')->middleware(['can:listings.manage', 'throttle:listing-report'])->name('export');
-        Route::post('/zbiorczo', 'bulk')->middleware(['can:listings.review', 'throttle:listings'])->name('bulk');
+        Route::post('/zbiorczo/podglad', 'bulkPreview')->middleware(['can:listings.review', 'can:listings.manage', 'throttle:listings'])->name('bulk.preview');
+        Route::post('/zbiorczo', 'bulk')->middleware(['can:listings.review', 'can:listings.manage', 'identity:confirmed', 'throttle:listings'])->name('bulk');
         Route::get('/polityka', 'policyForm')->middleware('can:listings.rules')->name('policy');
         Route::post('/polityka', 'policy')->middleware(['can:listings.rules', 'identity:confirmed', 'throttle:listings'])->name('policy.save');
         Route::get('/zgloszenia', 'reports')->middleware('can:listings.reports')->name('reports');

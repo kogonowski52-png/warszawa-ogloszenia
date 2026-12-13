@@ -27,17 +27,33 @@
             <div class="field"><label for="admin_listing_sort">Sortowanie</label><select id="admin_listing_sort" name="sort">
                 @foreach(['new'=>'Najnowsze','old'=>'Najstarsze','expires'=>'Termin wygaśnięcia'] as $value=>$label)<option value="{{ $value }}" @selected(($filters['sort'] ?? 'new') === $value)>{{ $label }}</option>@endforeach
             </select></div>
+            <details class="admin-editor-row">
+                <summary>Więcej filtrów</summary>
+                <div class="admin-editor-fields">
+                    <label>Lokalizacja <select name="location"><option value="">Wszystkie</option>
+                        @foreach(app(\App\Modules\Catalog\CatalogTree::class)->places()->take(500) as $place)<option value="{{ $place->id }}" @selected((int) ($filters['location'] ?? 0) === $place->id)>{{ $place->name }}</option>@endforeach
+                    </select></label>
+                    <x-ui.field name="owner" label="Identyfikator użytkownika" :value="$filters['owner'] ?? ''" maxlength="26" />
+                    <x-ui.field name="company" label="Identyfikator firmy" :value="$filters['company'] ?? ''" maxlength="26" />
+                    <x-ui.field name="since" label="Dodane od" type="date" :value="$filters['since'] ?? ''" />
+                    <x-ui.field name="until" label="Dodane do" type="date" :value="$filters['until'] ?? ''" />
+                    <x-ui.field name="min_price" label="Cena od (zł)" type="number" min="0" :value="$filters['min_price'] ?? ''" />
+                    <x-ui.field name="max_price" label="Cena do (zł)" type="number" min="0" :value="$filters['max_price'] ?? ''" />
+                    <x-ui.field name="reports" label="Minimalna liczba otwartych zgłoszeń" type="number" min="1" max="20" :value="$filters['reports'] ?? ''" />
+                    <label><input type="checkbox" name="promoted" value="1" @checked($filters['promoted'] ?? false)> Z aktywnym promowaniem</label>
+                </div>
+            </details>
             <x-ui.button type="submit">Filtruj</x-ui.button>
         </form>
         @if($items->isEmpty())
             <x-ui.empty title="Brak pasujących ogłoszeń" description="Zmodyfikuj filtry lub wróć do wszystkich ogłoszeń." />
         @else
             @can('listings.review')
-                <form id="admin-listing-bulk" class="listing-bulk" action="{{ route('admin.listings.bulk') }}" method="post">
+                <form id="admin-listing-bulk" class="listing-bulk" action="{{ route('admin.listings.bulk.preview') }}" method="post">
                     @csrf
-                    <x-ui.field name="reason" label="Powód zbiorczego wstrzymania" required minlength="8" maxlength="500" />
-                    <label class="operation-confirm"><input type="checkbox" name="confirm" value="1" required> Potwierdzam.</label>
-                    <x-ui.button type="submit" secondary>Wstrzymaj zaznaczone</x-ui.button>
+                    <label>Operacja <select name="action">@foreach(\App\Modules\Listings\ListingModerationController::BULK_ACTIONS as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></label>
+                    <x-ui.field name="reason" label="Uzasadnienie decyzji" required minlength="8" maxlength="500" />
+                    <x-ui.button type="submit" secondary>Sprawdź zakres operacji</x-ui.button>
                 </form>
             @endcan
             <div class="table-scroll" tabindex="0" role="region" aria-label="Wyniki ogłoszeń">
@@ -49,7 +65,7 @@
                             @php($listingData=$item->working())
                             <tr>
                                 @can('listings.review')
-                                    <td><input type="checkbox" form="admin-listing-bulk" name="listing_ids[]" value="{{ $item->public_id }}" aria-label="Zaznacz {{ $listingData['title'] ?? 'szkic' }}" @disabled(!in_array($item->status,[...\App\Modules\Listings\Listing::ACTIVE,'approved'],true))></td>
+                                    <td><input type="checkbox" form="admin-listing-bulk" name="listing_ids[]" value="{{ $item->public_id }}" aria-label="Zaznacz {{ $listingData['title'] ?? 'szkic' }}" @disabled(!in_array($item->status,[...\App\Modules\Listings\Listing::ACTIVE,'approved','awaiting_moderation','expired','completed','rejected'],true) || $item->owner_id === auth()->id())></td>
                                 @endcan
                                 <th scope="row"><a class="text-link" href="{{ route('admin.listings.show',$item->public_id) }}">{{ $listingData['title'] ?? 'Nowe ogłoszenie' }}</a><small>{{ $item->category?->name }}</small></th>
                                 <td>{{ $item->owner?->name }}</td><td><span class="status-tag">{{ \App\Modules\Listings\Listing::STATUSES[$item->status] }}</span></td>

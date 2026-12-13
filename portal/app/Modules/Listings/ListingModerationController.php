@@ -2,12 +2,17 @@
 
 namespace App\Modules\Listings;
 
+use App\Modules\Administration\AdminAudit;
 use App\Modules\Categories\Category;
 use App\Modules\Identity\AccountAudit;
+use App\Modules\Users\User;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -15,6 +20,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class ListingModerationController
 {
+    public const BULK_ACTIONS = ['suspend' => 'Wstrzymaj', 'approve' => 'Zatwierdź moderację', 'reject' => 'Odrzuć',
+        'changes' => 'Zwróć do poprawy', 'archive' => 'Archiwizuj zakończone oferty'];
+
     public function __construct(private ListingLifecycle $lifecycle, private CategoryRules $rules) {}
 
     public function index(Request $request): View
@@ -51,19 +59,53 @@ final class ListingModerationController
         return to_route('admin.listings.show', $listing->public_id)->with('notice', 'Zapisano decyzję moderacji.');
     }
 
-    public function bulk(Request $request): RedirectResponse
+    public function bulkPreview(Request $request): View
     {
         $data = $request->validate(['listing_ids' => ['required', 'array', 'min:1', 'max:20'], 'listing_ids.*' => ['required', 'ulid', 'distinct'],
-            'reason' => ['required', 'string', 'min:8', 'max:500'], 'confirm' => ['accepted']]);
+            'reason' => ['required', 'string', 'min:8', 'max:500'], 'action' => ['required', Rule::in(array_keys(self::BULK_ACTIONS))]]);
+        /** @var User $actor */
+        $actor = $request->user();
         $items = Listing::query()->whereIn('public_id', $data['listing_ids'])->orderBy('owner_id')->orderBy('id')->get();
         abort_unless($items->count() === count($data['listing_ids']), 404);
-        DB::transaction(function () use ($items, $request, $data): void {
-            foreach ($items as $item) {
-                $this->lifecycle->review($item, $request->user(), 'suspend', $data['reason'], null);
+        $snapshots = [];
+        foreach ($items as $item) {
+            abort_if($item->owner_id === $actor->id, 403);
+            if (! ListingLifecycle::canReviewStatus($data['action'], $item->status)) {
+                throw ValidationException::withMessages(['listing_ids' => 'Usuń ogłoszenia, których stan nie pasuje do decyzji.']);
             }
+            $snapshots[$item->public_id] = ListingLifecycle::reviewVersion($item);
+        }
+        $approval = Crypt::encryptString(json_encode([
+            'actor' => $actor->id, 'auth' => $actor->auth_version, 'expires' => now()->addMinutes(10)->timestamp,
+            'action' => $data['action'], 'reason' => $data['reason'], 'items' => $snapshots,
+        ], JSON_THROW_ON_ERROR));
+
+        return view('admin.listings.preview-bulk', compact('items', 'data', 'approval'));
+    }
+
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['approval' => 'required|string|max:14000', 'confirm' => 'accepted']);
+        try {
+            $change = json_decode(Crypt::decryptString($data['approval']), true, flags: JSON_THROW_ON_ERROR);
+        } catch (DecryptException|\JsonException) {
+            abort(422, 'Ponownie otwórz podgląd operacji.');
+        }
+        /** @var User $actor */
+        $actor = $request->user();
+        abort_unless(($change['actor'] ?? null) === $actor->id && ($change['auth'] ?? null) === $actor->auth_version
+            && ($change['expires'] ?? 0) >= now()->timestamp && isset(self::BULK_ACTIONS[$change['action'] ?? ''])
+            && is_array($change['items'] ?? null) && count($change['items']) >= 1 && count($change['items']) <= 20, 422);
+        $items = Listing::query()->whereIn('public_id', array_keys($change['items']))->orderBy('owner_id')->orderBy('id')->get();
+        abort_unless($items->count() === count($change['items']), 404);
+        DB::transaction(function () use ($items, $actor, $change): void {
+            foreach ($items as $item) {
+                $this->lifecycle->review($item, $actor, $change['action'], $change['reason'], null, $change['items'][$item->public_id]);
+            }
+            AdminAudit::record($actor, 'listing.bulk.'.$change['action'], 'listing', 'batch', ['count' => $items->count()], $change['reason']);
         }, 3);
 
-        return back()->with('notice', 'Wstrzymano wybrane ogłoszenia.');
+        return to_route('admin.listings.index')->with('notice', 'Zapisano operację dla '.$items->count().' ogłoszeń.');
     }
 
     public function policyForm(Request $request): View
@@ -201,6 +243,10 @@ final class ListingModerationController
     {
         return $request->validate(['status' => ['nullable', Rule::in(array_keys(Listing::STATUSES))], 'q' => ['nullable', 'string', 'max:80'],
             'kind' => ['nullable', Rule::in(array_keys(config('listings.types')))], 'category' => ['nullable', 'integer', 'exists:categories,id'],
+            'location' => 'nullable|integer|exists:locations,id', 'owner' => 'nullable|ulid', 'company' => 'nullable|ulid',
+            'since' => 'nullable|date_format:Y-m-d', 'until' => 'nullable|date_format:Y-m-d',
+            'min_price' => 'nullable|integer|min:0|max:100000000', 'max_price' => 'nullable|integer|min:0|max:100000000',
+            'promoted' => 'nullable|boolean', 'reports' => 'nullable|integer|between:1,20',
             'sort' => ['nullable', Rule::in(['new', 'old', 'expires'])], 'page' => ['nullable', 'integer', 'between:1,2000']]);
     }
 
@@ -212,7 +258,18 @@ final class ListingModerationController
         $query = Listing::query()
             ->when($filters['status'] ?? null, fn ($query, $value) => $query->where('status', $value))
             ->when($filters['kind'] ?? null, fn ($query, $value) => $query->whereRaw("COALESCE(JSON_UNQUOTE(JSON_EXTRACT(draft_data, '$.kind')), kind) = ?", [$value]))
-            ->when($filters['category'] ?? null, fn ($query, $value) => $query->whereRaw("COALESCE(JSON_UNQUOTE(JSON_EXTRACT(draft_data, '$.category_id')), category_id) = ?", [$value]));
+            ->when($filters['category'] ?? null, fn ($query, $value) => $query->whereRaw("COALESCE(JSON_UNQUOTE(JSON_EXTRACT(draft_data, '$.category_id')), category_id) = ?", [$value]))
+            ->when($filters['location'] ?? null, fn ($query, $value) => $query->where('location_id', $value))
+            ->when($filters['owner'] ?? null, fn ($query, $value) => $query->whereIn('owner_id', DB::table('users')->where('public_id', $value)->select('id')))
+            ->when($filters['company'] ?? null, fn ($query, $value) => $query->whereIn('company_site_id', DB::table('company_sites')->where('public_id', $value)->select('id')))
+            ->when($filters['since'] ?? null, fn ($query, $value) => $query->where('created_at', '>=', Carbon::parse($value, 'Europe/Warsaw')->utc()))
+            ->when($filters['until'] ?? null, fn ($query, $value) => $query->where('created_at', '<', Carbon::parse($value, 'Europe/Warsaw')->addDay()->utc()))
+            ->when(isset($filters['min_price']), fn ($query) => $query->where('price_grosze', '>=', (int) $filters['min_price'] * 100))
+            ->when(isset($filters['max_price']), fn ($query) => $query->where('price_grosze', '<=', (int) $filters['max_price'] * 100))
+            ->when($filters['promoted'] ?? null, fn ($query) => $query->whereIn('id', DB::table('mon_promotions')->where('state', 'running')
+                ->whereNotNull('listing_id')->where('starts_at', '<=', now())->where('ends_at', '>', now())->select('listing_id')))
+            ->when($filters['reports'] ?? null, fn ($query, $value) => $query->whereIn('id', DB::table('listing_reports')->whereIn('status', ['open', 'appealed'])
+                ->groupBy('listing_id')->havingRaw('COUNT(*) >= ?', [(int) $value])->select('listing_id')));
         if (filled($filters['q'] ?? null)) {
             $term = '%'.addcslashes($filters['q'], '\\%_').'%';
             $query->where(fn ($query) => $query->where('title', 'like', $term)->orWhere('public_id', $filters['q'])
