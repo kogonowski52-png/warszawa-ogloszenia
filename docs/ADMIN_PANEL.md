@@ -1,6 +1,6 @@
 # Panel administracyjny
 
-Oddzielna przestrzeń `/ogloszenia/admin` z własną nawigacją, 2FA, krótszą sesją i kontrolą każdej operacji. Dashboard pokazuje okres, źródło, aktualność i górny limit odczytu. Pusty zakres to „Brak danych”. Panel korzysta z tych samych usług domenowych co interfejs publiczny i nie pomija reguł moderacji ani sprzedaży.
+Panel działa pod ścieżką `admin` wewnątrz instalacji, z własnym layoutem, 2FA i krótszą sesją. Pulpit pokazuje moment odczytu i zakres danych, a nawigacja grupuje trasy istniejących modułów zgodnie z uprawnieniami. [Pulpit](ADMIN_DASHBOARD.md) · [Nawigacja](ADMIN_NAVIGATION.md)
 
 | Moduły interfejsu | Operacje | Dostęp i dowód |
 |---|---|---|

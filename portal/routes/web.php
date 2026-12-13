@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Administration\AdminLookupController;
 use App\Modules\Administration\AppearanceController;
 use App\Modules\Administration\SystemController;
 use App\Modules\Administration\UserAdminController;
@@ -102,6 +103,8 @@ Route::prefix('konto')->middleware(['auth', 'identity:verified'])->group(functio
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'identity:verified', 'can:portal-admin', 'identity:admin'])->group(function (): void {
     Route::get('/', [SystemController::class, 'dashboard'])->name('home');
+    Route::get('/szukaj', AdminLookupController::class)->name('lookup');
+    Route::post('/szukaj', AdminLookupController::class)->middleware('throttle:account-write')->name('lookup.submit');
     Route::get('/kolejka', [SystemController::class, 'queues'])->middleware('can:admin.queue')->name('queues');
     Route::get('/audyt', [SystemController::class, 'audit'])->middleware('can:admin.audit')->name('audit');
     Route::get('/ustawienia', [SystemController::class, 'settings'])->middleware('can:admin.settings')->name('settings');

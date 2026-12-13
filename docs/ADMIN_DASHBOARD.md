@@ -1,0 +1,7 @@
+# Pulpit administracyjny
+
+Pulpit pokazuje bieżący stan portalu i zdarzenia w wybranym okresie. Użytkownik może wybrać dzień, tydzień, ostatnie 30 dni, miesiąc kalendarzowy albo własny zakres do 93 dni. Wskaźniki okresowe porównują zakres z poprzednim zakresem o tej samej długości.
+
+Odczyt liczy aktywne rekordy zgodnie z regułami modułów. Trendy rejestracji, publikacji, firm i zleceń korzystają z czasów UTC pogrupowanych na dni lokalne z uwzględnieniem zmiany czasu. Dane finansowe używają gotowych agregatów Etapu 11. W podglądzie są to agregaty testowe. Raport emisji pobiera widoczność i kliknięcia własnych reklam z bieżącej generacji agregatów. Wykresy mają tabelę wartości i stan pusty.
+
+Wyniki są buforowane przez dwie minuty osobno dla zakresu i zestawu uprawnień. Zmiana ról wpływa na dostęp w kolejnym żądaniu. Podsumowania nie pobierają prywatnych rozmów ani danych klientów. [Nawigacja](ADMIN_NAVIGATION.md) · [Uprawnienia kont](ACCOUNT_SECURITY.md)

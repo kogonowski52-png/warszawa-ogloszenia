@@ -2,19 +2,21 @@
 
 namespace App\Modules\Administration;
 
-use App\Modules\Listings\Listing;
+use App\Modules\Users\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 final class SystemController
 {
-    public function dashboard(): View
+    public function dashboard(Request $request, DashboardRead $dashboard): View
     {
+        $period = AdminPeriod::fromRequest($request);
+        /** @var User $actor */
+        $actor = $request->user();
+
         return view('admin.dashboard', [
-            'activeUsers' => DB::table('users')->where('status', 'active')->count(),
-            'publishedCount' => Listing::publicCatalog()->count(),
-            'queueCount' => DB::table('jobs')->count(),
-            'auditCount' => DB::table('audit_events')->count() + DB::table('account_events')->count(),
+            'period' => $period, 'snapshot' => $dashboard->read($actor, $period),
         ]);
     }
 

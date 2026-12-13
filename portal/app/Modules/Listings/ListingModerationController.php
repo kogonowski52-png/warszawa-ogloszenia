@@ -162,10 +162,13 @@ final class ListingModerationController
 
     public function reports(Request $request): View
     {
-        $status = $request->validate(['status' => ['nullable', Rule::in(['open', 'resolved', 'dismissed', 'appealed'])]])['status'] ?? null;
+        $filters = $request->validate(['status' => ['nullable', Rule::in(['open', 'resolved', 'dismissed', 'appealed'])],
+            'sprawa' => ['nullable', 'ulid']]);
+        $status = $filters['status'] ?? null;
         $reports = DB::table('listing_reports as reports')->join('listings', 'listings.id', '=', 'reports.listing_id')
             ->select('reports.*', 'listings.public_id as listing_public_id', 'listings.title as listing_title')
             ->when($status, fn ($query) => $query->where('reports.status', $status))
+            ->when($filters['sprawa'] ?? null, fn ($query, $id) => $query->where('reports.public_id', $id))
             ->orderByRaw("FIELD(reports.status,'appealed','open','resolved','dismissed')")->orderByDesc('reports.id')
             ->simplePaginate(15)->withQueryString();
 

@@ -3,6 +3,7 @@
 namespace App\Modules\Core;
 
 use App\Modules\Administration\AccountPolicy;
+use App\Modules\Administration\AdminNavigation;
 use App\Modules\Companies\CompanyAccess;
 use App\Modules\Finance\Finance;
 use App\Modules\Identity\PrivateDatabaseSessionHandler;
@@ -26,6 +27,7 @@ final class PortalServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(InstallationProfile::class, InstallationProfile::configured(...));
+        $this->app->singleton(AdminNavigation::class);
     }
 
     public function boot(): void
