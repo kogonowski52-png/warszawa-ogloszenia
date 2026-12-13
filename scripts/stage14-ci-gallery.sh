@@ -17,6 +17,7 @@ demo_php() {
 }
 demo_php "$release/warszawa-private" wu14_warszawa /prototypes/premium-2/demo/seed.php > "$work/accounts-warsaw"
 demo_php "$release/warszawa-private" wu14_warszawa /prototypes/premium-2/demo/stage14.php >> "$work/accounts-warsaw"
+demo_php "$release/warszawa-private" wu14_warszawa /prototypes/premium-2/demo/finance-stage14.php
 demo_php "$root_release/warszawa-private" wu14_ostroleka /prototypes/premium-2/demo/stage14.php > "$work/accounts-ostroleka"
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu14_warszawa.listings WHERE status="published"')" == 500 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu14_ostroleka.listings WHERE status="published"')" == 4 ]]

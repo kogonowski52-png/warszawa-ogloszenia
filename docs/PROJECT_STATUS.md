@@ -1,4 +1,12 @@
-# Raport Etapu 01
+# Status projektu
+
+## Etap 14 · Centralny panel Premium
+
+Praca bazuje na commicie `9e37451052613771130af9d70237974278594cfa` Etapu 13.3 i jest w przeglądzie w Draft PR #14. Oba profile działają w niezależnych instalacjach Apache i MySQL. Zmiany obejmują centralny pulpit, operacje i wyszukiwanie, wersjonowanie wyglądu, menu, media, kontrolowane operacje zbiorcze oraz diagnostykę, konserwację, kolejkę, kopie i audyt. Benchmark pełnego zbioru dał p95 137,50 ms dla 30 dni przy zimnym cache aplikacji i gotowych agregatach.
+
+[Audyt Etapu 14](AUDYT_ETAPU_14.md) · [Instalacja](ROOT_AND_SUBDIRECTORY_DEPLOYMENT.md) · [Aktualizacja](UPGRADE_STAGE_13_TO_14.md) · [Draft PR #14](https://github.com/kogonowski52-png/warszawa-ogloszenia/pull/14)
+
+## Raport Etapu 01
 
 2 grudnia 2026. Dokumentacja i koncepcje gotowe do przeglądu właściciela. Stan początkowy to pusty checkout w `warszawa-ogloszenia`. Zakres wykonania objął projekt architektury i samodzielny podgląd prototypów. Fundament Laravel przewidziano w Etapie 03.
 

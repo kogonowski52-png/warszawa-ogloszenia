@@ -1,5 +1,7 @@
 # Harmonogram wdrożenia
 
+Kolejność wdrożeń przewiduje Xostroleka.pl w katalogu głównym po potwierdzeniu prób Etapu 14 i przygotowaniu migracji istniejących danych. Warszawa pozostaje odrębnym wdrożeniem w podkatalogu. [Plan Ostrołęki](XOSTROLEKA_ADAPTATION_PLAN.md)
+
 Kolejność poniżej jest planem produktu. Zależności oznaczają wcześniejsze etapy, których kontrakty są potrzebne. Po każdej pozycji zebrać wynik testów, zmiany dokumentacji, zrzuty lub logi i akceptację zakresu. Bramka AZ.pl obowiązuje od projektu po wydanie. Płatne i zewnętrzne integracje pozostają wyłączone do testów sandbox i decyzji właściciela. [Wymagania](REQUIREMENTS.md) · [Bramki jakości](ACCEPTANCE_CRITERIA.md)
 
 | Etap | Zakres | Zależności i testy | Kryterium odbioru |

@@ -85,6 +85,17 @@ CREATE TABLE admin_cron_runs (
     INDEX admin_cron_status (status, finished_at, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE admin_dashboard_totals (
+    surface enum('listings','companies','requests') PRIMARY KEY,
+    ceiling bigint unsigned NULL,
+    cursor_id bigint unsigned NOT NULL DEFAULT 0,
+    pending_count bigint unsigned NOT NULL DEFAULT 0,
+    pending_expiring bigint unsigned NOT NULL DEFAULT 0,
+    public_count bigint unsigned NULL,
+    expiring_count bigint unsigned NULL,
+    measured_at datetime(6) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE admin_backup_records (
     id bigint unsigned AUTO_INCREMENT PRIMARY KEY,
     actor_id bigint unsigned NULL,

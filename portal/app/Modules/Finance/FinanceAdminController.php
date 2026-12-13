@@ -158,7 +158,7 @@ final class FinanceAdminController
             'month' => ['nullable', 'regex:/\A20[2-9][0-9]-(0[1-9]|1[0-2])\z/D']]);
         $start = Carbon::parse(($values['month'] ?? now('Europe/Warsaw')->format('Y-m')).'-01', 'Europe/Warsaw');
         $end = $start->copy()->addMonth();
-        $mode = $values['mode'] ?? (Finance::mode() === 'DISABLED' ? 'LIVE' : Finance::mode());
+        $mode = $values['mode'] ?? (config('portal.demo') ? 'AUTOMATED_TEST' : (Finance::mode() === 'DISABLED' ? 'LIVE' : Finance::mode()));
 
         return [$mode, $start->format('Y-m'), $start->utc()->toDateTimeString(), $end->utc()->toDateTimeString()];
     }

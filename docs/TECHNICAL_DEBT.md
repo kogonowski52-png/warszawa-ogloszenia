@@ -1,5 +1,11 @@
 # Rejestr długu technicznego
 
+## Odbiór instalacji Etapu 14
+
+Przed publikacją Xostroleka.pl pozostają do potwierdzenia aktualny pakiet AZ.pl, limity MySQL i zasoby konta, rzeczywisty harmonogram CRON, poczta SMTP i DNS oraz migracja starej witryny. Otwarte integracje obejmują Sandbox Przelewy24 i PayU, KSeF TEST, XAdES i tryby offline, Google OAuth, certyfikowane CMP i weryfikację AdSense. Wymagane są aktualizacja danych lokalizacyjnych, dalsza optymalizacja wyszukiwania pełnotekstowego, przegląd prawny i zatwierdzenie konfiguracji podatkowej.
+
+W administracji pozostają do rozbudowy operacje zmiany kategorii i widoczności już opłaconych ofert po ponownej kwalifikacji, obsługa zgłoszeń pomocy i podejrzanych rejestracji, dziennik wszystkich zakończonych zadań oraz ujednolicenie starszych dzienników domenowych. Nowy audyt i agregaty nie zastępują danych historycznych modułów.
+
 | Priorytet | Stan | Plan rozwiązania i warunek odbioru |
 | --- | --- | --- |
 | P0 | Zgodność faktycznego pakietu AZ.pl pozostaje do potwierdzenia. | Przed planowaniem publikacji przeprowadzić diagnostykę przy PHP 8.4, MySQL 8.0+, Apache, prywatnym katalogu, limitach transferu i wykonania, CRON i SMTP. Udokumentować próbę instalacji i aktualizacji przez FTPS i phpMyAdmin. |

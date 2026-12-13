@@ -12,9 +12,9 @@ Panel działa pod ścieżką `admin` wewnątrz instalacji, z własnym layoutem, 
 | Abonamenty, pakiety, rabaty | Aktualne plany, cenniki, warunki limitów, okresy, kody, polecenia, wersje | Finanse konfigurują, operator zatwierdza na podstawie podglądu. |
 | Kampanie reklamowe i AdSense | Inwentarz, kalendarz, kreacje, decyzje, target, reguły wyłączeń, pomiar i rozliczenie | Operator reklam oraz moderator. Wyłączenie awaryjne audytowane. |
 | Zarządzanie SEO | Publikacja stron lokalnych, metadane, sitemap, noindex i przekierowania | Redakcja SEO, kontrola ścieżki, statusu i konfliktów. |
-| CMS, poradniki, menu i wygląd | Rewizje, podgląd, publikacja, nawigacja, sloty, przełączniki dozwolonych tokenów | Redakcja odrębna od administracji technicznej, dozwolony HTML. |
-| Newsletter, powiadomienia i szablony | Zgody, rezygnacja, treść, podgląd i weryfikacja wysyłki, stan błędu dostawcy | Redakcja komunikacji i operator, bez bulk niezgodnego ze zgodą. |
-| Ustawienia systemowe i integracje | Nastawy CRON, kanały SMTP, AI, dostawców, flagi, limity, test konfiguracji | Administrator techniczny i wyspecjalizowana rola, wyświetlanie stanów kluczy bez ich wartości. |
+| Menu, portal, sekcje i wygląd | Rewizje, podgląd, publikacja, nawigacja, pozycje i widoczność | Redakcja odrębna od administracji technicznej, walidowane dane i pliki. |
+| Powiadomienia i szablony | Komunikaty portalu, pola szablonów, kolejka i stan błędu dostawcy | Redakcja i operator komunikacji. |
+| Ustawienia systemowe i integracje | Diagnostyka CRON i SMTP, stan integracji, limity i konserwacja | Administrator techniczny i role modułowe. |
 | Role i uprawnienia | Przydziel, odbierz, rewizja uprawnień, lista skutecznych ról | Zasada najmniejszego dostępu, MFA, kontrola eskalacji i podwójna akceptacja kluczowych zmian. |
 | Dzienniki działań administratorów | Wyszukiwanie po akcji, obiekcie, aktorze i identyfikatorze korelacji | Bez modyfikacji z UI, dostęp bezpieczeństwa, szyfrowane kopie i retencja. |
 | Kopie zapasowe, diagnostyka i historia błędów | Stan zapasów, identyfikatory prób, użycie zasobów, ostatni CRON, kolejki, problemy połączeń | Operator techniczny, bez publicznych logów, PII, sekretów i pełnych payloadów. |

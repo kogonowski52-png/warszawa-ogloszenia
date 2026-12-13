@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Administration\DashboardTotals;
 use App\Modules\Advertising\AdReports;
 use App\Modules\Finance\Finance;
 use App\Modules\Identity\Totp;
@@ -18,72 +19,82 @@ use Illuminate\Support\Str;
 require __DIR__.'/../portal/vendor/autoload.php';
 $app = require __DIR__.'/../portal/bootstrap/app.php';
 $app->make(ConsoleKernel::class)->bootstrap();
+$reuse = in_array('--reuse', $argv, true);
 if (! $app->environment('testing') || config('database.connections.mysql.database') !== 'wu14_benchmark'
-    || DB::table('users')->exists() || DB::table('ad_events')->exists()) {
+    || (! $reuse && (DB::table('users')->exists() || DB::table('ad_events')->exists()))) {
     throw new RuntimeException('Benchmark administracji wymaga pustej bazy wu14_benchmark.');
 }
 config(['cache.default' => 'array', 'portal.demo' => true]);
 DB::statement("SET SESSION time_zone = '+00:00'");
-$actor = User::forceCreate([
+$actor = $reuse ? User::query()->where('email', 'benchmark-panel@example.test')->firstOrFail() : User::forceCreate([
     'name' => 'Operator pomiaru', 'email' => 'benchmark-panel@example.test',
     'email_verified_at' => now(), 'two_factor_secret' => app(Totp::class)->secret(),
 ]);
-$actor->roles()->attach(DB::table('roles')->where('slug', 'superadministrator')->value('id'));
-$category = DB::table('categories')->where('slug', 'uslugi')->value('id');
-$location = DB::table('locations')->where('slug', 'mokotow')->value('id');
-$sealed = Finance::seal(['synthetic' => true]);
-$template = '{"title":"Dane syntetyczne","description":"Dane tylko do pomiaru"}';
-$began = hrtime(true);
-$digits = implode(' UNION ALL ', array_map(static fn (int $n): string => 'SELECT '.$n.' AS n', range(0, 9)));
-DB::unprepared("CREATE TEMPORARY TABLE admin_bench_n (n int PRIMARY KEY) ENGINE=InnoDB");
-DB::unprepared("INSERT INTO admin_bench_n WITH digits AS ($digits)
-    SELECT 1+a.n+10*b.n+100*c.n+1000*d.n FROM digits a CROSS JOIN digits b CROSS JOIN digits c CROSS JOIN digits d");
+if (! $reuse) {
+    $actor->roles()->attach(DB::table('roles')->where('slug', 'superadministrator')->value('id'));
+    $category = DB::table('categories')->where('slug', 'uslugi')->value('id');
+    $location = DB::table('locations')->where('slug', 'mokotow')->value('id');
+    $sealed = Finance::seal(['synthetic' => true]);
+    $template = '{"title":"Dane syntetyczne","description":"Dane tylko do pomiaru"}';
+    $began = hrtime(true);
+    $digits = implode(' UNION ALL ', array_map(static fn (int $n): string => 'SELECT '.$n.' AS n', range(0, 9)));
+    DB::unprepared("CREATE TEMPORARY TABLE admin_bench_n (n int PRIMARY KEY) ENGINE=InnoDB");
+    DB::unprepared("INSERT INTO admin_bench_n WITH digits AS ($digits)
+        SELECT 1+a.n+10*b.n+100*c.n+1000*d.n FROM digits a CROSS JOIN digits b CROSS JOIN digits c CROSS JOIN digits d");
 
-for ($offset = 0; $offset < 100_000; $offset += 10_000) {
-    DB::insert("INSERT INTO users (id,public_id,name,email,email_verified_at,created_at)
-        SELECT 1+n+?,CONCAT('0A',LPAD(n+?,24,'0')),CONCAT('Konto ',n+?),CONCAT('bench-admin-',n+?,'@example.test'),
-        UTC_TIMESTAMP(),UTC_TIMESTAMP()-INTERVAL MOD(n+?,365) DAY FROM admin_bench_n ORDER BY n",
-        array_fill(0, 5, $offset));
-    DB::insert("INSERT INTO company_sites (public_id,owner_id,nip,registry,slug,name,state,draft_data,public_data,category_id,location_id,
-        published_version,published_at,search_text,created_at,updated_at)
-        SELECT CONCAT('0B',LPAD(n+?,24,'0')),1+n+?,LPAD(n+?,10,'0'),'{}',CONCAT('firma-',n+?),CONCAT('Firma ',n+?),'published',?,?,
-        ?,?,1,UTC_TIMESTAMP()-INTERVAL MOD(n+?,365) DAY,'Firma syntetyczna',UTC_TIMESTAMP(),UTC_TIMESTAMP()
-        FROM admin_bench_n ORDER BY n", [$offset, $offset, $offset, $offset, $offset, $template, $template, $category, $location, $offset]);
+    for ($offset = 0; $offset < 100_000; $offset += 10_000) {
+        DB::insert("INSERT INTO users (id,public_id,name,email,email_verified_at,created_at)
+            SELECT 1+n+?,CONCAT('0A',LPAD(n+?,24,'0')),CONCAT('Konto ',n+?),CONCAT('bench-admin-',n+?,'@example.test'),
+            UTC_TIMESTAMP(),UTC_TIMESTAMP()-INTERVAL MOD(n+?,365) DAY FROM admin_bench_n ORDER BY n",
+            array_fill(0, 5, $offset));
+        DB::insert("INSERT INTO company_sites (public_id,owner_id,nip,registry,slug,name,state,draft_data,public_data,category_id,location_id,
+            published_version,published_at,search_text,created_at,updated_at)
+            SELECT CONCAT('0B',LPAD(n+?,24,'0')),1+n+?,LPAD(n+?,10,'0'),'{}',CONCAT('firma-',n+?),CONCAT('Firma ',n+?),'published',?,?,
+            ?,?,1,UTC_TIMESTAMP()-INTERVAL MOD(n+?,365) DAY,'Firma syntetyczna',UTC_TIMESTAMP(),UTC_TIMESTAMP()
+            FROM admin_bench_n ORDER BY n", [$offset, $offset, $offset, $offset, $offset, $template, $template, $category, $location, $offset]);
+    }
+    for ($offset = 0; $offset < 500_000; $offset += 10_000) {
+        DB::insert("INSERT INTO listings (public_id,owner_id,category_id,location_id,title,description,status,moderation_status,published_at,expires_at,created_at,updated_at)
+            SELECT CONCAT('0C',LPAD(n+?,24,'0')),2+MOD(n+?,100000),?,?,'Oferta syntetyczna','Dane do pomiaru',
+            IF(MOD(n,100)=0,'awaiting_moderation','published'),'approved',UTC_TIMESTAMP()-INTERVAL MOD(n+?,365) DAY,
+            UTC_TIMESTAMP()+INTERVAL MOD(n,60) DAY,UTC_TIMESTAMP(),UTC_TIMESTAMP() FROM admin_bench_n ORDER BY n",
+            [$offset, $offset, $category, $location, $offset]);
+        DB::insert("INSERT INTO service_requests (public_id,owner_id,creation_key,state,published_version,draft_data,public_data,title,slug,category_id,location_id,
+            search_text,published_at,closes_at,created_at,updated_at)
+            SELECT CONCAT('0D',LPAD(n+?,24,'0')),2+MOD(n+?,100000),UUID(),'active',1,?,?,'Zlecenie syntetyczne',CONCAT('zlecenie-',n+?),?,?,
+            'Zlecenie syntetyczne',UTC_TIMESTAMP()-INTERVAL MOD(n+?,365) DAY,UTC_TIMESTAMP()+INTERVAL 30 DAY,UTC_TIMESTAMP(),UTC_TIMESTAMP()
+            FROM admin_bench_n ORDER BY n", [$offset, $offset, $template, $template, $offset, $category, $location, $offset]);
+        DB::insert("INSERT INTO finance_orders (public_id,number,user_id,checkout_key,checkout_hash,mode,status,delivery_status,
+            net,tax,gross,discount,buyer_cipher,seller_cipher,terms,created_at,expires_at,paid_at)
+            SELECT CONCAT('0E',LPAD(n+?,24,'0')),CONCAT('BENCH-ADMIN-',n+?),2+MOD(n+?,100000),UUID(),REPEAT('b',64),
+            'AUTOMATED_TEST','fulfilled','done',1000,230,1230,0,?,?,'{}',
+            UTC_TIMESTAMP()-INTERVAL MOD(n+?,90) DAY,UTC_TIMESTAMP()+INTERVAL 1 DAY,UTC_TIMESTAMP()-INTERVAL MOD(n+?,90) DAY
+            FROM admin_bench_n ORDER BY n", [$offset, $offset, $offset, $sealed, $sealed, $offset, $offset]);
+    }
+    $placement = DB::table('ad_placements')->where('code', 'home')->value('id');
+    for ($offset = 0; $offset < 1_000_000; $offset += 10_000) {
+        DB::insert("INSERT INTO ad_events (token_id,campaign_id,placement_id,creative_id,day,device,kind,units,cost_milli_grosze,created_at)
+            SELECT CONCAT('0F',LPAD(n+?,24,'0')),1,?,1,CURRENT_DATE-INTERVAL MOD(n+?,90) DAY,
+            'desktop',IF(MOD(n,10)=0,'click','visible'),MOD(n,10)<>0,0,UTC_TIMESTAMP()
+            FROM admin_bench_n ORDER BY n", [$offset, $placement, $offset]);
+    }
+    $load = round((hrtime(true) - $began) / 1e9, 2);
+    $began = hrtime(true);
+    FinancialRollups::rebuild('AUTOMATED_TEST');
+    $finance = app(FinancialRollups::class);
+    while ($finance->step('AUTOMATED_TEST')) {
+    }
+    while (AdReports::step(1000)) {
+    }
+    $aggregates = round((hrtime(true) - $began) / 1e9, 2);
 }
-for ($offset = 0; $offset < 500_000; $offset += 10_000) {
-    DB::insert("INSERT INTO listings (public_id,owner_id,category_id,location_id,title,description,status,moderation_status,published_at,expires_at,created_at,updated_at)
-        SELECT CONCAT('0C',LPAD(n+?,24,'0')),2+MOD(n+?,100000),?,?,'Oferta syntetyczna','Dane do pomiaru',
-        IF(MOD(n,100)=0,'awaiting_moderation','published'),'approved',UTC_TIMESTAMP()-INTERVAL MOD(n+?,365) DAY,
-        UTC_TIMESTAMP()+INTERVAL MOD(n,60) DAY,UTC_TIMESTAMP(),UTC_TIMESTAMP() FROM admin_bench_n ORDER BY n",
-        [$offset, $offset, $category, $location, $offset]);
-    DB::insert("INSERT INTO service_requests (public_id,owner_id,creation_key,state,published_version,draft_data,public_data,title,slug,category_id,location_id,
-        search_text,published_at,closes_at,created_at,updated_at)
-        SELECT CONCAT('0D',LPAD(n+?,24,'0')),2+MOD(n+?,100000),UUID(),'active',1,?,?,'Zlecenie syntetyczne',CONCAT('zlecenie-',n+?),?,?,
-        'Zlecenie syntetyczne',UTC_TIMESTAMP()-INTERVAL MOD(n+?,365) DAY,UTC_TIMESTAMP()+INTERVAL 30 DAY,UTC_TIMESTAMP(),UTC_TIMESTAMP()
-        FROM admin_bench_n ORDER BY n", [$offset, $offset, $template, $template, $offset, $category, $location, $offset]);
-    DB::insert("INSERT INTO finance_orders (public_id,number,user_id,checkout_key,checkout_hash,mode,status,delivery_status,
-        net,tax,gross,discount,buyer_cipher,seller_cipher,terms,created_at,expires_at,paid_at)
-        SELECT CONCAT('0E',LPAD(n+?,24,'0')),CONCAT('BENCH-ADMIN-',n+?),2+MOD(n+?,100000),UUID(),REPEAT('b',64),
-        'AUTOMATED_TEST','fulfilled','done',1000,230,1230,0,?,?,'{}',
-        UTC_TIMESTAMP()-INTERVAL MOD(n+?,90) DAY,UTC_TIMESTAMP()+INTERVAL 1 DAY,UTC_TIMESTAMP()-INTERVAL MOD(n+?,90) DAY
-        FROM admin_bench_n ORDER BY n", [$offset, $offset, $offset, $sealed, $sealed, $offset, $offset]);
+$totalsBuild = hrtime(true);
+$totals = app(DashboardTotals::class);
+foreach (['listings', 'companies', 'requests'] as $surface) {
+    while ($totals->advance($surface)) {
+    }
 }
-$placement = DB::table('ad_placements')->where('code', 'home')->value('id');
-for ($offset = 0; $offset < 1_000_000; $offset += 10_000) {
-    DB::insert("INSERT INTO ad_events (token_id,campaign_id,placement_id,creative_id,day,device,kind,units,cost_milli_grosze,created_at)
-        SELECT CONCAT('0F',LPAD(n+?,24,'0')),1,?,1,CURRENT_DATE-INTERVAL MOD(n+?,90) DAY,
-        'desktop',IF(MOD(n,10)=0,'click','visible'),MOD(n,10)<>0,0,UTC_TIMESTAMP()
-        FROM admin_bench_n ORDER BY n", [$offset, $placement, $offset]);
-}
-$load = round((hrtime(true) - $began) / 1e9, 2);
-$began = hrtime(true);
-FinancialRollups::rebuild('AUTOMATED_TEST');
-$finance = app(FinancialRollups::class);
-while ($finance->step('AUTOMATED_TEST')) {
-}
-while (AdReports::step(1000)) {
-}
-$aggregates = round((hrtime(true) - $began) / 1e9, 2);
+$totalsSeconds = round((hrtime(true) - $totalsBuild) / 1e9, 2);
 
 $session = $app->make('session')->driver();
 $session->start();
@@ -145,5 +156,6 @@ foreach (['users', 'listings', 'company_sites', 'service_requests', 'finance_ord
 $counts['users']--;
 echo json_encode([
     'php' => PHP_VERSION, 'mysql' => DB::selectOne('SELECT VERSION() AS version')->version,
-    'rows' => $counts, 'seed_seconds' => $load, 'aggregate_seconds' => $aggregates, 'dashboard' => $results,
+    'rows' => $counts, 'seed_seconds' => $load ?? null, 'aggregate_seconds' => $aggregates ?? null,
+    'dashboard_totals_seconds' => $totalsSeconds, 'dashboard' => $results,
 ], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT)."\n";

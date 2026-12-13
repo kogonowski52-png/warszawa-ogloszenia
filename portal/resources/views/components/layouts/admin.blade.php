@@ -17,6 +17,8 @@ $groups = $navigation->for(auth()->user());
                 <img src="{{ asset(\App\Modules\Core\Appearance::logo(dark: true)) }}" alt="{{ $installation->name }}" width="167" height="46">
             </a>
             <p class="admin-caption">{{ config('portal.demo') ? 'Administracja · podgląd demonstracyjny' : 'Centrum administracji' }}</p>
+            <details class="admin-menu-disclosure" data-admin-disclosure open>
+                <summary>Menu administracji</summary>
             <nav aria-label="Panel administracyjny" class="admin-nav-groups">
                 @foreach($groups as $section => $entries)
                     @php($open = $section === 'Przegląd' || collect($entries)->contains(fn ($entry) => $navigation->active($entry, request())))
@@ -30,6 +32,7 @@ $groups = $navigation->for(auth()->user());
                     </details>
                 @endforeach
             </nav>
+            </details>
             <a class="admin-return" href="{{ rtrim(route('home'), '/') }}/">Przejdź do portalu <x-ui.icon name="arrow" /></a>
             <form method="post" action="{{ route('logout') }}">@csrf <x-ui.button type="submit" secondary>Wyloguj się</x-ui.button></form>
         </aside>

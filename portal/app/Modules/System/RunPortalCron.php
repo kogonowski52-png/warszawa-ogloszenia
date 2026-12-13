@@ -2,6 +2,7 @@
 
 namespace App\Modules\System;
 
+use App\Modules\Administration\DashboardTotals;
 use App\Modules\Advertising\AdReports;
 use App\Modules\Companies\CompanyMaintenance;
 use App\Modules\Core\PortalInstallation;
@@ -97,6 +98,9 @@ final class RunPortalCron extends Command
             }
             if (hrtime(true) < $deadline) {
                 app(RequestMaintenance::class)->tick($deadline);
+            }
+            if (hrtime(true) < $deadline) {
+                app(DashboardTotals::class)->tick(min($deadline, hrtime(true) + 850_000_000));
             }
             DB::table('sessions')->where('last_activity', '<', now()->subMinutes((int) config('session.lifetime'))->timestamp)->limit(200)->delete();
             DB::table('account_tokens')->where('expires_at', '<', now())->limit(200)->delete();

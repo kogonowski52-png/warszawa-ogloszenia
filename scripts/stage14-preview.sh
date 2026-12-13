@@ -8,10 +8,15 @@ network=${STAGE14_NETWORK:-wu14-lab}
 image=${STAGE14_IMAGE:-wu-stage03-php:verify}
 publish_origin=${STAGE14_ORIGIN:-}
 public_network=${STAGE14_GATEWAY_NETWORK:-wu-cloud-preview-net}
+database_host=${STAGE14_DB_HOST:-}
 seed=${STAGE14_SEED:-0}
 
 if [[ -n "$publish_origin" && ! "$publish_origin" =~ ^https://[a-z0-9-]+--preview\.chatgpt\.site$ ]]; then
     printf '%s\n' 'Użyj adresu HTTPS skonfigurowanego w podglądzie właściciela.' >&2
+    exit 2
+fi
+if [[ -n "$publish_origin" && ! "$database_host" =~ ^[a-zA-Z0-9-]+$ ]]; then
+    printf '%s\n' 'Ustaw STAGE14_DB_HOST na nazwę serwera bazy unikatową w obu sieciach Dockera.' >&2
     exit 2
 fi
 
@@ -50,6 +55,9 @@ for profile in warszawa ostroleka; do
     find "$release/public_html" -type f -exec chmod 644 {} +
     rm -f -- "$private/bootstrap/cache/"*.php "$public/hot"
     install -m 600 "$config" "$private/.env"
+    if [[ -n "$database_host" ]]; then
+        sed -i "s/^DB_HOST=.*/DB_HOST=$database_host/" "$private/.env"
+    fi
     cat >> "$private/.env" <<'ENV'
 
 APP_DEBUG=false
@@ -76,6 +84,9 @@ ENV
             php_release /prototypes/premium-2/demo/seed.php > "$credentials"
         fi
         php_release /prototypes/premium-2/demo/stage14.php >> "$credentials"
+        if [[ "$profile" = warszawa ]]; then
+            php_release /prototypes/premium-2/demo/finance-stage14.php
+        fi
         mv "$credentials" "$lab/konta-$profile.txt"
         php_release artisan portal:cron --probe
     fi
@@ -114,7 +125,7 @@ ENV
         else
             docker restart "$backend" >/dev/null
         fi
-        docker exec "$smoke" curl -fsS --retry 5 --retry-all-errors --retry-delay 1 "http://$backend$path/" -o /tmp/wu14-preview.html
+        docker exec "$smoke" curl -fsS --noproxy "$backend" --retry 5 --retry-all-errors --retry-delay 1 "http://$backend$path/" -o /tmp/wu14-preview.html
         docker exec "$smoke" grep -Fq "$publish_origin$path/build/assets/" /tmp/wu14-preview.html
     fi
 done

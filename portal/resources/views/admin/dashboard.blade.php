@@ -24,7 +24,10 @@
             @foreach($snapshot['metrics'] as $metric)
                 <div class="panel">
                     <dt><x-ui.icon :name="$metric['icon']" :size="19" /> {{ $metric['label'] }}</dt>
-                    <dd>{{ $metric['money'] ? number_format($metric['value'] / 100, 2, ',', ' ').' zł' : number_format($metric['value'], 0, ',', ' ') }}</dd>
+                    <dd>{{ $metric['value'] === null ? '—' : ($metric['money'] ? number_format($metric['value'] / 100, 2, ',', ' ').' zł' : number_format($metric['value'], 0, ',', ' ')) }}</dd>
+                    @if($metric['measured'] || $metric['value'] === null)
+                        <dd class="admin-comparison">{{ $metric['measured'] ? 'Pomiar '.\Illuminate\Support\Carbon::parse($metric['measured'], 'UTC')->timezone('Europe/Warsaw')->format('d.m H:i') : 'Oczekuje na pomiar CRON' }}</dd>
+                    @endif
                     @if($metric['delta'] !== null)
                         <dd class="admin-comparison">
                             {{ $metric['delta'] > 0 ? '+' : '' }}{{ $metric['money'] ? number_format($metric['delta'] / 100, 2, ',', ' ').' zł' : number_format($metric['delta'], 0, ',', ' ') }}

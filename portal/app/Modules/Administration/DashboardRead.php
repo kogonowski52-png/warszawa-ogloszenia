@@ -3,9 +3,6 @@
 namespace App\Modules\Administration;
 
 use App\Modules\Advertising\AdReports;
-use App\Modules\Companies\CompanyData;
-use App\Modules\Listings\Listing;
-use App\Modules\ServiceRequests\RequestData;
 use App\Modules\Users\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Cache;
@@ -13,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * @phpstan-type Metric array{label:string,value:int,icon:string,delta:?int,money:bool}
+ * @phpstan-type Metric array{label:string,value:?int,icon:string,delta:?int,money:bool,measured:?string}
  * @phpstan-type Series array{label:string,values:array<string,int>,money:bool}
  * @phpstan-type Snapshot array{metrics:list<Metric>,series:list<Series>,updated:string,lastCron:?string}
  */
@@ -22,6 +19,8 @@ final class DashboardRead
     private const ABILITIES = ['users.read', 'listings.manage', 'listings.reports', 'companies.moderate',
         'companies.verify', 'requests.moderate', 'monetization.reports', 'advertising.reports', 'finance.orders', 'admin.queue'];
 
+    public function __construct(private DashboardTotals $totals) {}
+
     /** @return Snapshot */
     public function read(User $actor, AdminPeriod $period): array
     {
@@ -29,7 +28,7 @@ final class DashboardRead
         if ($actor->can('admin.metrics')) {
             $rights += array_fill_keys(['listings.manage', 'companies.moderate', 'requests.moderate', 'advertising.reports'], true);
         }
-        $key = 'admin.dashboard.v1.'.hash('sha256', implode('|', [
+        $key = 'admin.dashboard.v2.'.hash('sha256', implode('|', [
             $period->from->toDateString(), $period->until->toDateString(), implode(',', array_keys($rights)),
         ]));
 
@@ -46,9 +45,10 @@ final class DashboardRead
             $this->activity($metrics, $series, $period, 'Rejestracje', 'user', 'users', 'created_at');
         }
         if (isset($rights['listings.manage'])) {
-            $metrics[] = $this->metric('Widoczne ogłoszenia', Listing::publicCatalog()->count(), 'list');
+            $listing = $this->totals->read('listings');
+            $metrics[] = $this->metric('Widoczne ogłoszenia', $listing['count'], 'list', measured: $listing['measured']);
             $metrics[] = $this->metric('Ogłoszenia do moderacji', DB::table('listings')->where('status', 'awaiting_moderation')->count(), 'clipboard');
-            $metrics[] = $this->metric('Wygasają w ciągu 7 dni', Listing::publicCatalog()->whereBetween('expires_at', [now(), now()->addDays(7)])->count(), 'clock');
+            $metrics[] = $this->metric('Wygasają w ciągu 7 dni', $listing['expiring'], 'clock', measured: $listing['measured']);
             $this->activity($metrics, $series, $period, 'Publikacje ogłoszeń', 'list', 'listings', 'published_at');
             $categories = DB::table('listings as l')->join('categories as c', 'c.id', '=', 'l.category_id')
                 ->where('l.published_at', '>=', $period->from->utc())
@@ -60,14 +60,16 @@ final class DashboardRead
             $metrics[] = $this->metric('Otwarte zgłoszenia ogłoszeń', DB::table('listing_reports')->whereIn('status', ['open', 'appealed'])->count(), 'shield');
         }
         if (isset($rights['companies.moderate'])) {
-            $metrics[] = $this->metric('Opublikowane firmy', CompanyData::publicQuery()->count(), 'building');
+            $companies = $this->totals->read('companies');
+            $metrics[] = $this->metric('Opublikowane firmy', $companies['count'], 'building', measured: $companies['measured']);
             $this->activity($metrics, $series, $period, 'Publikacje firm', 'building', 'company_sites', 'published_at');
         }
         if (isset($rights['companies.verify'])) {
             $metrics[] = $this->metric('Firmy do weryfikacji', DB::table('company_cases')->where('kind', 'verify')->whereIn('state', ['pending', 'details'])->count(), 'check');
         }
         if (isset($rights['requests.moderate'])) {
-            $metrics[] = $this->metric('Aktywne zlecenia', RequestData::publicQuery()->where('j.state', 'active')->count(), 'briefcase');
+            $requests = $this->totals->read('requests');
+            $metrics[] = $this->metric('Aktywne zlecenia', $requests['count'], 'briefcase', measured: $requests['measured']);
             $this->activity($metrics, $series, $period, 'Publikacje zleceń', 'briefcase', 'service_requests', 'published_at');
         }
         if (isset($rights['monetization.reports'])) {
@@ -175,9 +177,9 @@ final class DashboardRead
     }
 
     /** @return Metric */
-    private function metric(string $label, int $value, string $icon, ?int $delta = null, bool $money = false): array
+    private function metric(string $label, ?int $value, string $icon, ?int $delta = null, bool $money = false, ?string $measured = null): array
     {
-        return compact('label', 'value', 'icon', 'delta', 'money');
+        return compact('label', 'value', 'icon', 'delta', 'money', 'measured');
     }
 
     /** @param array<string,int> $values @return Series */

@@ -6,6 +6,7 @@
 .admin-nav-groups summary { padding: .62rem .5rem; color: #f0cb82; font-weight: 850; font-size: .79rem; cursor: pointer; }
 .admin-nav-groups a svg { flex: 0 0 auto; }
 .admin-nav-groups a { overflow-wrap: anywhere; }
+.admin-menu-disclosure > summary { display: none; }
 .admin-body .admin-main { min-width: 0; }
 .admin-topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
 .admin-topbar nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: .55rem; font-size: .83rem; color: var(--muted); }
@@ -22,7 +23,9 @@
 @media (max-width: 840px) {
     .admin-body .admin-shell { grid-template-columns: minmax(0, 1fr); }
     .admin-body .admin-side { position: static; height: auto; }
-    .admin-body .admin-side > nav { max-height: 46vh; overflow-y: auto; }
+    .admin-menu-disclosure { grid-column: 1 / -1; }
+    .admin-menu-disclosure > summary { display: list-item; padding: .62rem .5rem; border-block: 1px solid #ffffff24; color: #f0cb82; font-weight: 850; cursor: pointer; }
+    .admin-body .admin-side .admin-nav-groups { max-height: 46vh; overflow-y: auto; }
 }
 .admin-dashboard-filter { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .8rem; margin-bottom: .95rem; }
 .admin-period { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }

@@ -1,5 +1,22 @@
 # Model danych
 
+## Tabele administracji Etapu 14
+
+```mermaid
+erDiagram
+    USERS ||--o{ ADMIN_AUDIT_EVENTS : wykonuje
+    USERS ||--o{ ADMIN_OPERATIONS : prowadzi
+    USERS ||--o{ ADMIN_BACKUP_RECORDS : potwierdza
+    USERS ||--o{ PORTAL_APPEARANCE_VERSIONS : zapisuje
+    USERS ||--o{ PORTAL_MEDIA : przesyla
+    PORTAL_INSTALLATION ||--o| PORTAL_APPEARANCE_VERSIONS : publikuje
+    PORTAL_INSTALLATION ||--o| PORTAL_APPEARANCE_VERSIONS : edytuje
+    PORTAL_APPEARANCE_VERSIONS o|--o{ PORTAL_APPEARANCE_VERSIONS : wywodzi
+    PORTAL_MEDIA o|--o{ PORTAL_MEDIA : wersja
+```
+
+`admin_cron_runs` przechowuje przebiegi harmonogramu, a `admin_dashboard_totals` kursory i ostatnie zakończone liczniki. `admin_operations` łączy typ i identyfikator sprawy z przynależnym modułem. Finanse, zamówienia, reklamy i dowody zachowują własne tabele oraz historię. [Migracja](UPGRADE_STAGE_13_TO_14.md)
+
 Model logiczny dla MySQL/InnoDB. Nazwy tabel i kluczy ustalają kontrakt Etapu 03. Migracje i weryfikowany plik SQL będą jednym łańcuchem wersji. Identyfikator wewnętrzny `BIGINT UNSIGNED`, stabilne publiczne `ULID` z unikalnym indeksem, FK jawne, `DATETIME(6)` w UTC. Tekst `utf8mb4`, uporządkowana normalizacja polskich nazw, pola kodów, identyfikatorów i hashy z binarną kolacją. Kwoty w groszach jako liczby całkowite, `currency CHAR(3)`, plany ceny z VAT, netto, brutto i walutą jako niezmienny snapshot. Podpisy i dokładne dane finansowe korzystają z kontraktu operatora.
 
 ## Relacje

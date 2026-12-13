@@ -213,6 +213,7 @@ test.describe('Aplikacja z izolowanymi danymi @fixture', () => {
       await expect(page.getByRole('banner')).toHaveCount(0);
       await expect(page.getByRole('contentinfo')).toHaveCount(0);
       await checkAndCapture(page, 'admin', width);
+      if (width <= 840) await page.getByText('Menu administracji', { exact: true }).click();
       const navigation = page.getByRole('navigation', { name: 'Panel administracyjny' });
       const settings = navigation.getByRole('link', { name: 'Ustawienia systemu' });
       const group = navigation.locator('details').filter({ has: page.getByText('Ustawienia systemu', { exact: true }) });

@@ -1,5 +1,9 @@
 # Architektura aplikacji
 
+## Administracja i profil lokalny
+
+`InstallationProfile` wiąże oznaczenia, adresy i lokalizacje referencyjne z niezależnym środowiskiem. `AdminNavigation` rejestruje trasy z bramkami, `DashboardRead` korzysta z agregatów i indeksów, a centrum operacyjne kieruje do oryginalnych obiegów. Historia wyglądu i biblioteka mediów należą do konkretnej instalacji. Model rejestru jest przygotowany na rejestrację menu przyszłych modułów. [Architektura wdrożeń](MULTI_INSTALLATION_ARCHITECTURE.md)
+
 ## Stos i warunek startu
 
 | Warstwa | Wybór do implementacji |

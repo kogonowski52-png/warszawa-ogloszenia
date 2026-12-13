@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Modules\Administration\DashboardTotals;
 use App\Modules\Identity\Role;
 use App\Modules\Identity\Totp;
 use App\Modules\Listings\Listing;
@@ -25,6 +26,27 @@ final class AdminWorkspaceTest extends TestCase
             ->assertSee('Aktywne konta')
             ->assertSee('Wyszukaj w administracji')
             ->assertSee('Faktury i dokumenty');
+    }
+
+    public function test_dashboard_uses_the_completed_catalog_totals_until_the_next_sweep(): void
+    {
+        $owner = $this->account('Właściciel oferty', 'licznik-pulpitu@example.test');
+        $listing = Listing::forceCreate([
+            'public_id' => (string) Str::ulid(), 'owner_id' => $owner->id, 'title' => 'Ogłoszenie widoczne',
+            'description' => 'Przykładowa treść oferty.', 'category_id' => DB::table('categories')->where('slug', 'uslugi')->value('id'),
+            'location_id' => DB::table('locations')->where('slug', 'mokotow')->value('id'), 'status' => 'published',
+            'published_at' => now()->subMinute(), 'expires_at' => now()->addDay(),
+        ]);
+        $totals = app(DashboardTotals::class);
+        $this->assertTrue($totals->advance('listings'));
+        $this->assertSame(1, $totals->read('listings')['count']);
+        $this->assertSame(1, $totals->read('listings')['expiring']);
+        $listing->forceFill(['status' => 'paused'])->save();
+        $this->assertFalse($totals->advance('listings'));
+        $this->assertSame(1, $totals->read('listings')['count']);
+        DB::table('admin_dashboard_totals')->where('surface', 'listings')->update(['measured_at' => now()->subMinutes(16)]);
+        $this->assertTrue($totals->advance('listings'));
+        $this->assertSame(0, $totals->read('listings')['count']);
     }
 
     public function test_lookup_checks_email_permission_and_has_no_query_parameter(): void

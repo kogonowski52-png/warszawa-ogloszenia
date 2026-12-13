@@ -1,5 +1,7 @@
 # Diagnostyka pakietu AZ.pl
 
+Panel **System → Diagnostyka hostingu** pokazuje bieżącą wersję PHP HTTP, odczytaną wersję CLI, MySQL, migracje, rozszerzenia, konfigurację PHP, rozmiary w MySQL, media, stan wysyłek i używane tryby integracji. Brak danych o limitach konta jest oznaczony jako stan nieznany. Pomiary metadanych weryfikujące adres, TLS, DocumentRoot i uprawnienia przed instalacją pozostają dostępne przez krótkotrwałą diagnostykę pakietu. [Katalog główny i podkatalog](ROOT_AND_SUBDIRECTORY_DEPLOYMENT.md)
+
 `deployment/diagnostics/hosting-check.php` działa samodzielnie w PHP i zwraca ograniczony raport JSON. W ZIP pliki narzędzia znajdują się w `diagnostics/`. Uruchomienie wymaga HTTPS i krótkotrwałego hasła HTTP Basic. Rzeczywista ocena dotyczy pakietu, domeny testowej i interpretatora, który będzie obsługiwać portal.
 
 1. Przygotuj na swoim urządzeniu losowy token o co najmniej 32 znakach. Wstaw go do kopii `hosting-check.local.example.php` zapisanej jako `hosting-check.local.php`. W `portal_url` wpisz adres HTTPS testowego portalu, z końcówką `/ogloszenia` bez ukośnika. Do sprawdzenia MySQL podaj dane wydzielonej testowej bazy.

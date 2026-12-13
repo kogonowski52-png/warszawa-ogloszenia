@@ -2,6 +2,10 @@
 
 Silnik lokalnych ogłoszeń, katalogu firm i giełdy zleceń. Pierwsze planowane wdrożenie to `https://xostroleka.pl/`. Warszawa Usługi będzie osobną instalacją pod `https://warszawa-uslugi.pl/ogloszenia/`. Repozytorium obejmuje wspólną aplikację Laravel w `portal/` i prototypy A–D. [Profile portalu](docs/PORTAL_PROFILES.md) · [Konfiguracja instalacji](docs/PORTAL_CONFIGURATION.md)
 
+## Administracja i dwa profile · Etap 14
+
+Panel centralny łączy rzeczywisty pulpit, wyszukiwanie administracyjne, kolejki moderacji, wersjonowany wygląd, konfigurator sekcji i menu, bibliotekę mediów oraz stan techniczny instalacji. Panel korzysta z uprawnień, dzienników i reguł działania istniejących modułów. [Panel](docs/ADMIN_PANEL.md) · [Architektura instalacji](docs/MULTI_INSTALLATION_ARCHITECTURE.md) · [Procedura podglądu](docs/STAGE14_PREVIEW.md) · [Odbiór techniczny](docs/AUDYT_ETAPU_14.md)
+
 ## Katalog firm, wizytówki i opinie · Etap 08
 
 Pod `/ogloszenia/firmy` portal udostępnia katalog z wyszukiwaniem, wizytówkami i opiniami klientów. Panel biznesowy korzysta z istniejących kont przedsiębiorców oraz komunikatora. Uprawniony administrator moderuje treść i przyznaje czasowe pakiety.

@@ -4,7 +4,7 @@ Warszawa Usługi łączy lokalne ogłoszenia, katalog przedsiębiorców i giełd
 
 | Decyzja | Ustalenie |
 |---|---|
-| Rynek | 18 dzielnic Warszawy i miejscowości podwarszawskie, polski, PLN, prezentacja dat w Europe/Warsaw |
+| Rynek | Ostrołęka i okolice oraz osobno 18 dzielnic Warszawy i miejscowości podwarszawskie, polski, PLN, prezentacja dat w Europe/Warsaw |
 | Produkcja | Najpierw `https://xostroleka.pl/`, później Warszawa Usługi pod `https://warszawa-uslugi.pl/ogloszenia/`. Obie instalacje mają osobne bazy, media, klucze oraz konfiguracje integracji. |
 | Wydanie | ZIP z zależnościami i skompilowanymi assetami, SQL i instrukcja, instalacja oraz aktualizacja FTP/FTPS i phpMyAdmin |
 | Zespół operacyjny | Wsparcie, moderacja, redakcja, finanse, sprzedaż reklam i administrator techniczny z oddzielnymi uprawnieniami |
