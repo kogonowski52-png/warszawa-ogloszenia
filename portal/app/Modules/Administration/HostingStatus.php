@@ -53,7 +53,7 @@ final class HostingStatus
             'finance_rollup' => DB::table('mon_finance_state')->max('updated_at'),
             'advertising_rollup' => DB::table('ad_rollup_state')->where('id', 1)->value('updated_at'),
             'cron' => $cron, 'queue' => DB::table('jobs')->count(), 'failed' => DB::table('failed_jobs')->count(),
-            'mail' => $mail, 'smtp' => (bool) config('mail.mailers.smtp.host') && (bool) config('mail.from.address'),
+            'mail' => $mail, 'smtp' => config('mail.default') === 'smtp' && (bool) config('mail.mailers.smtp.host') && (bool) config('mail.from.address'),
             'finance_mode' => Finance::mode(), 'ad_mode' => Settings::get()->mode,
             'cmp' => (bool) config('adsense.cmp_origin'), 'google' => GoogleController::enabled(),
             'checked_at' => now()->toIso8601String(),

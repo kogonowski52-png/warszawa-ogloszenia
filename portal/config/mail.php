@@ -1,10 +1,12 @@
 <?php
 
 $installation = require __DIR__.'/installation.php';
+$demo = env('APP_ENV') === 'local' && (bool) env('PORTAL_DEMO', false);
 
 return [
-    'default' => 'smtp',
+    'default' => $demo ? 'array' : 'smtp',
     'mailers' => [
+        'array' => ['transport' => 'array'],
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME', 'smtps'),
@@ -15,5 +17,5 @@ return [
             'timeout' => 8,
         ],
     ],
-    'from' => ['address' => env('MAIL_FROM_ADDRESS'), 'name' => env('MAIL_FROM_NAME', $installation['name'])],
+    'from' => ['address' => env('MAIL_FROM_ADDRESS', $demo ? 'portal@preview.example.test' : null), 'name' => env('MAIL_FROM_NAME', $installation['name'])],
 ];

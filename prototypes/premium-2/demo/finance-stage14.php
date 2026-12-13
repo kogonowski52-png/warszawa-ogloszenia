@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Finance\Finance;
+use App\Modules\Finance\Reports;
 use App\Modules\Monetization\FinancialRollups;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +33,7 @@ try {
                 'public_id' => (string) Str::ulid(), 'number' => $number, 'user_id' => $user->id,
                 'checkout_key' => (string) Str::uuid(), 'checkout_hash' => hash('sha256', $number),
                 'mode' => 'AUTOMATED_TEST', 'status' => 'fulfilled', 'delivery_status' => 'done',
-                'net' => 1000 * $index, 'tax' => 230 * $index, 'gross' => $gross, 'buyer_cipher' => $metadata,
+                'net' => 1000 * $index, 'tax' => 230 * $index, 'gross' => $gross, 'discount' => 0, 'buyer_cipher' => $metadata,
                 'seller_cipher' => $metadata, 'terms' => '{}', 'created_at' => $paid,
                 'expires_at' => $paid->copy()->addHour(), 'paid_at' => $paid,
             ]);
@@ -42,6 +43,7 @@ try {
                 'currency' => 'PLN', 'created_at' => $paid, 'captured_at' => $paid,
             ]);
             DB::table('finance_orders')->where('id', $order)->update(['captured_payment_id' => $payment]);
+            FinancialRollups::mark('AUTOMATED_TEST', Reports::localDate($paid));
         }
     });
     FinancialRollups::rebuild('AUTOMATED_TEST');
