@@ -46,7 +46,7 @@ $groups = $navigation->for(auth()->user());
                     @csrf
                     <label class="sr-only" for="admin-lookup">Wyszukaj w administracji</label>
                     <input id="admin-lookup" type="search" name="q" minlength="3" maxlength="80" required placeholder="Szukaj w administracji">
-                    <button class="btn secondary" type="submit" aria-label="Szukaj"><x-ui.icon name="search" :size="17" /></button>
+                    <button class="btn secondary" type="submit" aria-label="Uruchom wyszukiwanie administracyjne"><x-ui.icon name="search" :size="17" /></button>
                 </form>
             </div>
             <header><span>{{ $installation->name }}</span><h1>{{ $title }}</h1></header>
