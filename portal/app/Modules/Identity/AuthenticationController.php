@@ -57,7 +57,7 @@ final class AuthenticationController
         $request->session()->forget('identity.google_registration');
 
         if ($user !== null && $google !== null) {
-            AccountTokens::notify($user->email, 'Witaj w Warszawa Usługi', 'Twoje konto jest aktywne.');
+            AccountTokens::notify($user->email, 'Witaj w '.config('app.name'), 'Twoje konto jest aktywne.');
 
             return $this->sessions->authenticated($request, $user);
         }
@@ -107,7 +107,7 @@ final class AuthenticationController
         $tokenUsed = $this->tokens->consume($publicId, $purpose, $data['token'], function (User $user, ?string $email) use ($purpose, $data): void {
             if ($purpose === 'aktywacja') {
                 $user->forceFill(['email_verified_at' => now()])->save();
-                AccountTokens::notify($user->email, 'Witaj w Warszawa Usługi', 'Twój adres e-mail jest potwierdzony. Możesz korzystać z konta.');
+                AccountTokens::notify($user->email, 'Witaj w '.config('app.name'), 'Twój adres e-mail jest potwierdzony. Możesz korzystać z konta.');
                 AccountAudit::record('email.verified', $user, $user);
 
                 return;

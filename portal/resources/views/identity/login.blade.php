@@ -1,4 +1,4 @@
-<x-identity.shell title="Zaloguj się" intro="Otwórz swoje konto w Warszawa Usługi.">
+<x-identity.shell title="Zaloguj się" :intro="'Otwórz swoje konto w '.$installation->name.'.'">
     <form class="account-form" method="post" action="{{ route('login.attempt') }}" data-account-form>
         @csrf
         <x-ui.field name="email" label="Adres e-mail" type="email" autocomplete="username" required maxlength="254" />

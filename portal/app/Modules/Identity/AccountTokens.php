@@ -16,7 +16,7 @@ final class AccountTokens
     {
         $token = Str::random(48);
         [$subject, $body, $minutes] = match ($purpose) {
-            'aktywacja' => ['Potwierdź adres e-mail', 'Potwierdź adres, aby uzyskać dostęp do swojego konta Warszawa Usługi.', 1440],
+            'aktywacja' => ['Potwierdź adres e-mail', 'Potwierdź adres, aby uzyskać dostęp do swojego konta w '.config('app.name').'.', 1440],
             'odzyskanie' => ['Ustaw nowe hasło', 'Otrzymaliśmy prośbę o odzyskanie hasła. Link jest ważny 30 minut.', 30],
             'zmiana-email' => ['Potwierdź nowy adres e-mail', 'Potwierdź ten adres, aby stał się adresem do logowania. Link jest ważny 30 minut.', 30],
             default => throw new \InvalidArgumentException('Nieznane przeznaczenie kodu konta.'),

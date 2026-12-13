@@ -47,7 +47,7 @@ final class HomeController
         foreach ($industry + [
             'Popularne ogłoszenia' => (clone $base)->forceIndex('listings_popular')->where('popularity', '>', 0)->orderByDesc('popularity'),
             'Oferty firmowe' => (clone $base)->forceIndex('listings_catalog_company')->where('catalog_company', 1),
-            'Oferty z okolic Warszawy' => (clone $base)->forceIndex('listings_catalog_location')->whereIn('location_id', $locations->whereIn('kind', ['town', 'village'])->pluck('id')),
+            'Oferty z okolic '.InstallationProfile::current()->cityGenitive => (clone $base)->forceIndex('listings_catalog_location')->whereIn('location_id', $locations->whereIn('kind', ['town', 'village'])->pluck('id')),
         ] as $title => $query) {
             $sections[$title] = $query->whereNotIn('id', $used)->orderByDesc('published_at')->orderByDesc('id')->limit(4)->get();
             $used = [...$used, ...$sections[$title]->pluck('id')->all()];
@@ -95,7 +95,7 @@ final class HomeController
                 ));
             }
             $districtCounts = [];
-            foreach ($locations->whereIn('slug', array_keys(Appearance::DISTRICTS)) as $location) {
+            foreach ($locations->whereIn('slug', array_keys(Appearance::localAreas())) as $location) {
                 $districtCounts[$location->slug] = array_sum(array_map(
                     static fn (int $id): int => (int) $byPlace->get($id),
                     $catalog->descendants('location', (int) $location->id),

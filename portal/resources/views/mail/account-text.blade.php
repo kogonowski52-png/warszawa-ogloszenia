@@ -1,4 +1,4 @@
-Warszawa Usługi
+{{ $installation->name }}
 
 {{ $heading }}
 

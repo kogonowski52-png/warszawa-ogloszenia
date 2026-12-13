@@ -1,7 +1,7 @@
-<x-layouts.public title="Warszawa i okolice" :canonical="route('catalog.locations')">
+<x-layouts.public :title="$installation->area" :canonical="route('catalog.locations')">
     <div class="wrap page">
         <x-ui.breadcrumb label="Lokalizacje" />
-        <h1>Warszawa i okolice</h1>
+        <h1>{{ $installation->area }}</h1>
         <p class="meta">Przeglądaj oferty według dzielnicy lub miejscowości.</p>
         <form class="panel location-lookup" action="{{ route('search') }}" method="get" data-search-autocomplete="{{ route('search.suggest') }}" data-scope="location">
             <label for="market-query">Wyszukaj lokalizację</label><input id="market-query" name="q" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="market-suggestions" aria-autocomplete="list" maxlength="60">

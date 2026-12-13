@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog;
 
+use App\Modules\Core\InstallationProfile;
 use App\Modules\Listings\Listing;
 use App\Modules\Monetization\PromotionInventory;
 use App\Modules\Search\SearchController;
@@ -39,7 +40,7 @@ final class CatalogLanding
 
     public function places(): View
     {
-        $places = $this->tree->places()->groupBy(static fn ($node) => $node->kind === 'district' ? 'Dzielnice Warszawy' : ($node->kind === 'area' ? 'Obszary Warszawy' : 'Miasta i miejscowości'));
+        $places = $this->tree->places()->groupBy(static fn ($node) => $node->kind === 'district' ? 'Dzielnice '.InstallationProfile::current()->cityGenitive : ($node->kind === 'area' ? 'Obszary '.InstallationProfile::current()->cityGenitive : 'Miasta i miejscowości'));
 
         return view('search.places', ['places' => $places]);
     }

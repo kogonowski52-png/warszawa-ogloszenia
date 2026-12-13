@@ -1,5 +1,5 @@
 <details class="premium-more">
-    <summary><span>Więcej z Warszawy i okolic</span><x-ui.icon name="chevron" :size="18" /></summary>
+    <summary><span>Więcej z {{ $installation->genitiveArea }}</span><x-ui.icon name="chevron" :size="18" /></summary>
     @php($remaining = in_array('recommendations', $appearance['sections'], true) ? $listings->skip((int) $appearance['listing_limit'] - $sponsored->count()) : $listings)
     @if($remaining->isNotEmpty())
         <section>

@@ -15,13 +15,13 @@
                 @endforeach
             </div>
         @else
-            <x-ui.empty title="Czekamy na pierwsze ogłoszenia" description="Opublikowane oferty z Warszawy i okolic pojawią się w tym miejscu." :href="route('listings.start')" action="Dodaj ogłoszenie" />
+            <x-ui.empty title="Czekamy na pierwsze ogłoszenia" :description="'Opublikowane oferty z '.$installation->genitiveArea.' pojawią się w tym miejscu.'" :href="route('listings.start')" action="Dodaj ogłoszenie" />
         @endif
     </section>
     <x-ui.ad-slot placement="home-side">
         @if($appearance['marketing'])
             <aside class="premium-marketing" aria-labelledby="promote-title">
-                <img src="{{ asset('assets/premium/marketing.webp') }}" width="480" height="370" alt="" loading="lazy">
+                <img src="{{ asset($installation->id === 'warszawa' ? 'assets/premium/marketing.webp' : 'assets/ostroleka/river-small.webp') }}" width="480" height="370" alt="" loading="lazy">
                 <div>
                     <h2 id="promote-title">{{ $appearance['marketing_title'] }}</h2>
                     <ul>

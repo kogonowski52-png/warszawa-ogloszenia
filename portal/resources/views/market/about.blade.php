@@ -1,7 +1,7 @@
 <x-layouts.public title="O portalu">
     <div class="wrap page">
         <x-ui.breadcrumb label="O portalu" />
-        <header class="page-hero"><h1>Warszawa Usługi</h1><p>Lokalny portal ogłoszeń, usług, firm i zleceń z Warszawy i okolic.</p></header>
+        <header class="page-hero"><h1>{{ $installation->name }}</h1><p>Lokalny portal ogłoszeń, usług, firm i zleceń z {{ $installation->genitiveArea }}.</p></header>
         <div class="premium-support">
             <section class="panel" id="pomoc">
                 <h2>Pomoc i kontakt</h2>

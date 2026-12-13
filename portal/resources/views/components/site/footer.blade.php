@@ -2,7 +2,7 @@
 <footer class="site-footer premium-footer">
     <div class="wrap premium-footer-grid">
         <div class="premium-footer-brand">
-            <a href="{{ rtrim(route('home'), '/') }}/" aria-label="Warszawa Usługi, strona główna"><img src="{{ asset(\App\Modules\Core\Appearance::logo(dark: true)) }}" alt="" width="174" height="50"></a>
+            <a href="{{ rtrim(route('home'), '/') }}/" aria-label="{{ $installation->name }}, strona główna"><img src="{{ asset(\App\Modules\Core\Appearance::logo(dark: true)) }}" alt="" width="174" height="50"></a>
             <p>{{ $appearance['footer'] }}</p>
             @if(config('portal.contact_email'))<a href="mailto:{{ config('portal.contact_email') }}">{{ config('portal.contact_email') }}</a>@endif
             @if($appearance['social'])
@@ -46,12 +46,12 @@
             <a href="{{ route('portal.about') }}#dane">Prawa do danych</a>
         </div>
         <div class="premium-footer-city">
-            <img src="{{ asset('assets/premium/skyline.svg') }}" width="145" height="74" alt="" loading="lazy">
-            <div><strong>Warszawa Usługi</strong><p>Ogłoszenia i usługi<br>blisko Ciebie</p></div>
+            <img src="{{ asset($installation->id === 'warszawa' ? 'assets/premium/skyline.svg' : $installation->favicon) }}" width="145" height="74" alt="" loading="lazy">
+            <div><strong>{{ $installation->name }}</strong><p>Ogłoszenia i usługi<br>blisko Ciebie</p></div>
         </div>
     </div>
     <div class="premium-footer-bottom"><div class="wrap">
-        <p>© {{ now(config('portal.display_timezone'))->year }} Warszawa Usługi</p>
-        <a href="{{ route('catalog.locations') }}">Warszawa i okolice <x-ui.icon name="pin" :size="15" /></a>
+        <p>© {{ now(config('portal.display_timezone'))->year }} {{ $installation->name }}</p>
+        <a href="{{ route('catalog.locations') }}">{{ $installation->area }} <x-ui.icon name="pin" :size="15" /></a>
     </div></div>
 </footer>

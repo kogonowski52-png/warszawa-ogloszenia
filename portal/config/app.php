@@ -1,12 +1,14 @@
 <?php
 
+$installation = require __DIR__.'/installation.php';
+
 return [
-    'name' => env('APP_NAME', 'Warszawa Usługi'),
+    'name' => $installation['name'],
     'env' => env('APP_ENV', 'production'),
     'debug' => (bool) env('APP_DEBUG', false),
-    'url' => env('APP_URL', 'https://warszawa-uslugi.pl/ogloszenia'),
+    'url' => $installation['url'],
     'timezone' => 'UTC',
-    'locale' => 'pl',
+    'locale' => $installation['locale'],
     'fallback_locale' => 'pl',
     'faker_locale' => 'pl_PL',
     'cipher' => 'AES-256-CBC',

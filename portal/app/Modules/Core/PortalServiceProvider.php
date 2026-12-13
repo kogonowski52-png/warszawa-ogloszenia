@@ -18,12 +18,21 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 final class PortalServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->scoped(InstallationProfile::class, InstallationProfile::configured(...));
+    }
+
     public function boot(): void
     {
+        View::composer('*', static function (\Illuminate\View\View $view): void {
+            $view->with('installation', InstallationProfile::current());
+        });
         Gate::policy(Listing::class, ListingPolicy::class);
         Gate::policy(User::class, AccountPolicy::class);
         foreach (['portal-admin', 'users.read', 'users.private', 'users.status', 'users.roles', 'users.permissions', 'users.sessions', 'admin.audit', 'admin.queue', 'admin.settings', 'listings.manage', 'listings.review', 'listings.rules', 'listings.reports', 'listings.transfer', 'catalog.categories', 'catalog.attributes', 'catalog.locations', 'search.reports', 'messages.moderate', 'communications.configure', 'communications.announce', 'communications.monitor', 'companies.moderate', 'companies.verify', 'companies.manage', 'companies.grants', 'requests.moderate', 'requests.configure', 'requests.evidence', 'requests.credits'] as $permission) {

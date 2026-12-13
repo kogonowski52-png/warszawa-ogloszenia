@@ -73,10 +73,10 @@ enum NotificationType: string
             self::RequestCustomer => 'Nowa aktywność w Twoim zleceniu',
             self::RequestCompany => 'Zmiana dotycząca oferty wykonawcy',
             self::RequestMatch => 'Nowe dopasowane zlecenie',
-            self::FinanceUpdate => 'Rozliczenia Warszawa Usługi',
+            self::FinanceUpdate => 'Rozliczenia '.config('app.name'),
             self::MonetizationPlan => 'Okres dostępu firmy',
-            self::MonetizationPromotion => 'Promocja Warszawa Usługi',
-            self::MonetizationCredits => 'Pakiety Warszawa Usługi',
+            self::MonetizationPromotion => 'Promocja '.config('app.name'),
+            self::MonetizationCredits => 'Pakiety '.config('app.name'),
             self::AdvertisingCampaign => 'Kampania reklamowa',
         };
     }

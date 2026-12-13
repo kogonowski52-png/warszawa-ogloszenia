@@ -25,7 +25,7 @@ final class Finance
             $mode === 'AUTOMATED_TEST' && app()->environment('testing') && strlen((string) config('finance.test_key')) >= 32 => $mode,
             $mode === 'SANDBOX' && app()->environment(['local', 'staging']) && self::secureUrl() => $mode,
             $mode === 'LIVE' && app()->environment('production') && config('finance.live_approved') === true && self::secureUrl()
-                && parse_url((string) config('app.url'), PHP_URL_HOST) === 'warszawa-uslugi.pl' => $mode,
+                && parse_url((string) config('app.url'), PHP_URL_HOST) === config('installation.production_host') => $mode,
             default => 'DISABLED',
         };
     }

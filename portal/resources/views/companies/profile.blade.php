@@ -9,7 +9,7 @@
     $visible = ['opis'=>!empty($data['description']),'uslugi'=>$services->isNotEmpty(),'cennik'=>$entries->has('price'),'portfolio'=>$projects->isNotEmpty(),
         'galeria'=>$gallery->isNotEmpty(),'oddzialy'=>$entries->has('branch'),'oferty'=>$listings->isNotEmpty(),'opinie'=>true,'kontakt'=>true];
 @endphp
-<x-layouts.public :title="$site->name.' · '.($locations[$site->location_id] ?? 'Warszawa')" :canonical="$companyUrl"
+<x-layouts.public :title="$site->name.' · '.($locations[$site->location_id] ?? $installation->city)" :canonical="$companyUrl"
         :description="\Illuminate\Support\Str::limit($data['description'] ?? '',155)" :image="$brandImage" :noindex="request()->hasAny(['opinie','projekt'])">
     <div class="wrap page company-profile">
         <x-ui.breadcrumb :label="$site->name" :parents="['Firmy'=>route('companies.index')]" />
@@ -20,7 +20,7 @@
                 @else<span class="company-monogram company-logo" aria-hidden="true">{{ mb_substr($site->name,0,1) }}</span>@endif
                 <div class="company-title"><h1>{{ $site->name }}</h1>@if(!empty($data['tagline']))<p>{{ $data['tagline'] }}</p>@endif
                     <div class="company-identity-tags">
-                        <span>{{ $locations[$site->location_id] ?? 'Warszawa' }}</span>
+                        <span>{{ $locations[$site->location_id] ?? $installation->city }}</span>
                         @if(isset($categoryNames[$site->category_id]))<span>{{ $categoryNames[$site->category_id] }}</span>@endif
                         <a href="#opinie" class="company-score"><x-ui.icon name="star" :size="17" />{{ $avg ? $avg.' · '.$site->rating_count.' opinii' : 'Bez ocen' }}</a>
                         @if($verified)<span class="company-verified">Zweryfikowana firma</span>@endif

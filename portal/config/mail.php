@@ -1,5 +1,7 @@
 <?php
 
+$installation = require __DIR__.'/installation.php';
+
 return [
     'default' => 'smtp',
     'mailers' => [
@@ -13,5 +15,5 @@ return [
             'timeout' => 8,
         ],
     ],
-    'from' => ['address' => env('MAIL_FROM_ADDRESS'), 'name' => env('APP_NAME', 'Warszawa Usługi')],
+    'from' => ['address' => env('MAIL_FROM_ADDRESS'), 'name' => env('MAIL_FROM_NAME', $installation['name'])],
 ];

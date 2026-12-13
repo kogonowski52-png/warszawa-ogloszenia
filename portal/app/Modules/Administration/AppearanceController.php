@@ -22,8 +22,8 @@ final class AppearanceController
     {
         $allowedSections = array_keys(Appearance::SECTIONS);
         $values = $request->validate([
-            'logo' => ['required', Rule::in(array_keys(Appearance::LOGOS))],
-            'hero' => ['required', Rule::in(array_keys(Appearance::HEROES))],
+            'logo' => ['required', Rule::in(array_keys(Appearance::logos()))],
+            'hero' => ['required', Rule::in(array_keys(Appearance::heroes()))],
             'heading' => 'required|string|max:85',
             'accent' => 'required|string|max:32',
             'intro' => 'required|string|max:155',
@@ -31,7 +31,7 @@ final class AppearanceController
             'categories' => 'nullable|array|max:10',
             'categories.*' => ['string', 'distinct', Rule::in(array_keys(Appearance::CATEGORIES))],
             'districts' => 'nullable|array|max:8',
-            'districts.*' => ['string', 'distinct', Rule::in(array_keys(Appearance::DISTRICTS))],
+            'districts.*' => ['string', 'distinct', Rule::in(array_keys(Appearance::localAreas()))],
             'sections' => 'nullable|array|max:6',
             'sections.*' => ['string', 'distinct', Rule::in($allowedSections)],
             'order' => 'required|array:'.implode(',', $allowedSections),
@@ -55,7 +55,7 @@ final class AppearanceController
         Appearance::save(array_replace($values, [
             'popular' => $popular,
             'categories' => array_values(array_intersect(array_keys(Appearance::CATEGORIES), $values['categories'] ?? [])),
-            'districts' => array_values(array_intersect(array_keys(Appearance::DISTRICTS), $values['districts'] ?? [])),
+            'districts' => array_values(array_intersect(array_keys(Appearance::localAreas()), $values['districts'] ?? [])),
             'sections' => $sections,
             'marketing' => $request->boolean('marketing'),
             'social' => array_filter($values['social'] ?? []),

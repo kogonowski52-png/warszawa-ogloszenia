@@ -1,9 +1,9 @@
-@php($hero = $appearance['hero'] === 'city' ? 'city' : 'panorama')
+@php($hero = $installation->id === 'ostroleka' ? 'assets/ostroleka/river' : 'assets/premium/'.($appearance['hero'] === 'city' ? 'city' : 'panorama'))
 <section class="premium-hero" aria-labelledby="home-title">
     <picture class="premium-hero-photo">
-        <source media="(max-width: 700px)" srcset="{{ asset('assets/premium/'.$hero.'-small.webp') }}">
-        @if($hero === 'panorama')<source media="(max-width: 1540px)" srcset="{{ asset('assets/premium/panorama-mid.webp') }}">@endif
-        <img src="{{ asset('assets/premium/'.$hero.'.webp') }}" width="1920" height="640" fetchpriority="high" alt="">
+        <source media="(max-width: 700px)" srcset="{{ asset($hero.'-small.webp') }}">
+        @if($hero === 'assets/premium/panorama')<source media="(max-width: 1540px)" srcset="{{ asset('assets/premium/panorama-mid.webp') }}">@endif
+        <img src="{{ asset($hero.'.webp') }}" width="1920" height="640" fetchpriority="high" alt="">
     </picture>
     <div class="wrap premium-hero-layout">
         <div class="premium-hero-main">

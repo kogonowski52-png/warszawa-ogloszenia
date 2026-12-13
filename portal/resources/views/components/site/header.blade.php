@@ -5,8 +5,8 @@
 <header class="site-header premium-header">
     <div class="top-line premium-top">
         <div class="wrap premium-top-inner">
-            <a class="premium-top-location" href="{{ route('catalog.locations') }}"><x-ui.icon name="pin" :size="15" /> Warszawa i okolice <span aria-hidden="true">⌄</span></a>
-            <span class="premium-top-intro">{{ config('portal.demo') ? 'Podgląd demonstracyjny' : 'Portal ogłoszeń, usług, firm i zleceń dla Warszawy' }}</span>
+            <a class="premium-top-location" href="{{ route('catalog.locations') }}"><x-ui.icon name="pin" :size="15" /> {{ $installation->area }} <span aria-hidden="true">⌄</span></a>
+            <span class="premium-top-intro">{{ config('portal.demo') ? 'Podgląd demonstracyjny' : 'Portal ogłoszeń, usług, firm i zleceń dla '.$installation->cityGenitive }}</span>
             <nav aria-label="Informacje o portalu">
                 <a href="{{ route('business.index') }}"><x-ui.icon name="crown" :size="14" /> Dla przedsiębiorców</a>
                 <a href="{{ route('ads.offer') }}">Reklama w serwisie</a>
@@ -15,7 +15,7 @@
         </div>
     </div>
     <div class="wrap premium-main-nav">
-        <a class="brand" href="{{ rtrim(route('home'), '/') }}/" aria-label="Warszawa Usługi, strona główna">
+        <a class="brand" href="{{ rtrim(route('home'), '/') }}/" aria-label="{{ $installation->name }}, strona główna">
             <img src="{{ asset(\App\Modules\Core\Appearance::logo()) }}" alt="" width="174" height="50">
         </a>
         <nav class="premium-primary-nav" aria-label="Menu główne">

@@ -49,21 +49,25 @@ final class Appearance
     /** @return array<string, mixed> */
     public static function defaults(): array
     {
+        $profile = InstallationProfile::current();
+        $warsaw = $profile->id === 'warszawa';
+
         return [
             'logo' => 'premium',
-            'hero' => 'panorama',
+            'hero' => $warsaw ? 'panorama' : 'river',
             'heading' => 'Wszystko, czego szukasz',
-            'accent' => 'Warszawie',
+            'accent' => $profile->cityLocative,
             'intro' => 'Ogłoszenia, usługi, firmy i zlecenia w jednym miejscu.',
-            'popular' => ['Elektryk', 'Remonty', 'Mieszkanie na Mokotowie', 'Samochody', 'Sprzątanie', 'Klimatyzacja'],
+            'popular' => $warsaw ? ['Elektryk', 'Remonty', 'Mieszkanie na Mokotowie', 'Samochody', 'Sprzątanie', 'Klimatyzacja']
+                : ['Elektryk', 'Remonty', 'Samochody', 'Sprzątanie', 'Klimatyzacja'],
             'categories' => array_keys(self::CATEGORIES),
-            'districts' => array_keys(self::DISTRICTS),
+            'districts' => array_keys(self::localAreas()),
             'sections' => array_keys(self::SECTIONS),
             'listing_limit' => 4,
             'marketing' => true,
-            'marketing_title' => 'Promuj swoją firmę w Warszawie',
+            'marketing_title' => 'Promuj swoją firmę w '.$profile->cityLocative,
             'marketing_action' => 'Sprawdź możliwości',
-            'footer' => 'Ogłoszenia, usługi, firmy i zlecenia z Warszawy i okolic.',
+            'footer' => 'Ogłoszenia, usługi, firmy i zlecenia z '.$profile->genitiveArea.'.',
             'social' => [],
         ];
     }
@@ -96,11 +100,32 @@ final class Appearance
 
     public static function logo(bool $dark = false): string
     {
+        $profile = InstallationProfile::current();
         if ($dark) {
-            return 'assets/premium/logo-light.svg';
+            return $profile->lightLogo;
         }
 
-        return self::get()['logo'] === 'original' ? 'assets/logo.svg' : 'assets/premium/logo.svg';
+        return $profile->id === 'warszawa' && self::get()['logo'] === 'original' ? 'assets/logo.svg' : $profile->logo;
+    }
+
+    /** @return array<string, string> */
+    public static function localAreas(): array
+    {
+        return InstallationProfile::current()->id === 'warszawa' ? self::DISTRICTS : [
+            'ostroleka' => 'Ostrołęka', 'rzekun' => 'Rzekuń', 'lelis' => 'Lelis', 'olszewo-borki' => 'Olszewo-Borki',
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function heroes(): array
+    {
+        return InstallationProfile::current()->id === 'warszawa' ? self::HEROES : ['river' => 'Narew o zmierzchu'];
+    }
+
+    /** @return array<string, string> */
+    public static function logos(): array
+    {
+        return InstallationProfile::current()->id === 'warszawa' ? self::LOGOS : ['premium' => 'Znak Xostroleka.pl'];
     }
 
     /** @return array<string, string> */
@@ -109,7 +134,8 @@ final class Appearance
         return match ($label) {
             'Elektryk' => ['kategoria' => 'elektrycy'],
             'Remonty' => ['kategoria' => 'budownictwo-i-remonty'],
-            'Mieszkanie na Mokotowie' => ['kategoria' => 'mieszkania', 'lokalizacja' => 'mokotow'],
+            'Mieszkanie na Mokotowie' => InstallationProfile::current()->id === 'warszawa'
+                ? ['kategoria' => 'mieszkania', 'lokalizacja' => 'mokotow'] : ['q' => $label],
             'Samochody' => ['kategoria' => 'motoryzacja'],
             'Sprzątanie' => ['kategoria' => 'sprzatanie'],
             default => ['q' => $label],

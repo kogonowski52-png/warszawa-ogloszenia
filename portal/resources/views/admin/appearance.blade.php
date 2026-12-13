@@ -5,10 +5,10 @@
         <section class="panel">
             <h2>Logo i strona główna</h2>
             <label>Logo
-                <select name="logo">@foreach($appearanceClass::LOGOS as $value=>$label)<option value="{{ $value }}" @selected(old('logo',$appearance['logo'])===$value)>{{ $label }}</option>@endforeach</select>
+                <select name="logo">@foreach($appearanceClass::logos() as $value=>$label)<option value="{{ $value }}" @selected(old('logo',$appearance['logo'])===$value)>{{ $label }}</option>@endforeach</select>
             </label>
             <label>Panorama
-                <select name="hero">@foreach($appearanceClass::HEROES as $value=>$label)<option value="{{ $value }}" @selected(old('hero',$appearance['hero'])===$value)>{{ $label }}</option>@endforeach</select>
+                <select name="hero">@foreach($appearanceClass::heroes() as $value=>$label)<option value="{{ $value }}" @selected(old('hero',$appearance['hero'])===$value)>{{ $label }}</option>@endforeach</select>
             </label>
             <x-ui.field name="heading" label="Nagłówek" :value="$appearance['heading']" maxlength="85" required />
             <x-ui.field name="accent" label="Wyróżniona część nagłówka" :value="$appearance['accent']" maxlength="32" required />
@@ -37,7 +37,7 @@
                     @endforeach
                 </fieldset>
                 <fieldset><legend>Dzielnice</legend>
-                    @foreach($appearanceClass::DISTRICTS as $value=>$label)
+                    @foreach($appearanceClass::localAreas() as $value=>$label)
                         <label><input type="checkbox" name="districts[]" value="{{ $value }}" @checked(in_array($value,old('districts',$appearance['districts']),true))> {{ $label }}</label>
                     @endforeach
                 </fieldset>

@@ -2,13 +2,17 @@
 
 ini_set('display_errors', '0');
 
-// This path is relative to the portal directory inside the hosting DOCROOT.
-$private = dirname(__DIR__, 2).'/warszawa-private';
+$configuredRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
+$documentRoot = $configuredRoot !== '' ? realpath($configuredRoot) : false;
+$portalRoot = realpath(__DIR__);
+$insideDocumentRoot = $documentRoot !== false && $portalRoot !== false
+    && ($portalRoot === $documentRoot || str_starts_with($portalRoot, $documentRoot.DIRECTORY_SEPARATOR));
+$private = $insideDocumentRoot ? dirname($documentRoot).'/warszawa-private' : null;
 
-if (! is_readable($private.'/bootstrap/http.php')) {
+if ($private === null || ! is_readable($private.'/bootstrap/http.php')) {
     http_response_code(503);
     header('Content-Type: text/plain; charset=UTF-8');
-    echo 'Warszawa Usługi jest chwilowo niedostępna.';
+    echo 'Portal jest chwilowo niedostępny.';
 
     return;
 }

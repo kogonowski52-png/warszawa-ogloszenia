@@ -14,7 +14,7 @@
 <x-layouts.public title="Szukaj ogłoszeń" :canonical="route('search')" :noindex="true">
     <div class="wrap page">
         <x-ui.breadcrumb label="Szukaj ogłoszeń" />
-        <h1>Ogłoszenia z Warszawy i okolic</h1>
+        <h1>Ogłoszenia z {{ $installation->genitiveArea }}</h1>
         @if($errors->any())
             <x-ui.notice type="alert">
                 <p><strong>Sprawdź kryteria wyszukiwania</strong></p>

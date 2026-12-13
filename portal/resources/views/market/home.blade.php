@@ -1,4 +1,4 @@
-<x-layouts.public title="Ogłoszenia z Warszawy" :canonical="rtrim(route('home'), '/').'/'" body-class="premium-home">
+<x-layouts.public :title="'Ogłoszenia z '.$installation->cityGenitive" :canonical="rtrim(route('home'), '/').'/'" body-class="premium-home">
     @include('market.premium.hero')
     <div class="wrap premium-market">
         <x-ui.form-feedback />

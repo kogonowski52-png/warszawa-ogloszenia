@@ -1,9 +1,9 @@
 <x-layouts.public title="Cennik ogłoszeń, promocji i abonamentów" :canonical="rtrim(route('monetization.prices'), '/').'/'"
-    :noindex="request()->query() !== []" description="Ceny publikacji, promocji, pakietów ogłoszeń i abonamentów firmowych w Warszawa Usługi.">
+    :noindex="request()->query() !== []" :description="'Ceny publikacji, promocji, pakietów i abonamentów w '.$installation->name.'.'">
     <div class="wrap page mon-prices">
         <x-ui.breadcrumb label="Cennik" />
         <section class="mon-hero">
-            <div><h1>Cennik Warszawa Usługi</h1><p>Sprawdź koszt publikacji, dobierz zasięg promocji lub wybierz pakiet dla swojej firmy.</p></div>
+            <div><h1>Cennik {{ $installation->name }}</h1><p>Sprawdź koszt publikacji, dobierz zasięg promocji lub wybierz pakiet dla swojej firmy.</p></div>
             @auth
                 <div class="finance-actions"><x-ui.button :href="route('finance.cart')" secondary>Koszyk</x-ui.button><x-ui.button :href="route('monetization.wallet')" secondary>Moje pakiety</x-ui.button></div>
             @else

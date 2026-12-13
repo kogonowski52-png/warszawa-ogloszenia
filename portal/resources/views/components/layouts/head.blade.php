@@ -13,7 +13,7 @@
     <meta property="og:description" content="{{ $description ?? config('portal.seo.description') }}">
     @if($image)<meta property="og:image" content="{{ $image }}">@endif
 @endif
-<link rel="icon" href="{{ asset('assets/premium/mark.svg') }}" type="image/svg+xml">
+<link rel="icon" href="{{ asset($installation->favicon) }}" type="image/svg+xml">
 <link rel="preload" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/fonts/manrope-latin.woff2') }}" as="font" type="font/woff2" crossorigin="anonymous">
 <link rel="preload" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/fonts/manrope-latin-ext.woff2') }}" as="font" type="font/woff2" crossorigin="anonymous">
 @if(request()->routeIs('home'))

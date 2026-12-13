@@ -9,8 +9,8 @@
                 <x-ui.form-feedback />
                 {{ $slot }}
             </section>
-            <aside class="auth-aside" aria-label="Warszawa Usługi">
-                <div><p>Warszawa i okolice</p><p>Ogłoszenia blisko Ciebie</p></div>
+            <aside class="auth-aside" aria-label="{{ $installation->name }}">
+                <div><p>{{ $installation->area }}</p><p>Ogłoszenia blisko Ciebie</p></div>
             </aside>
         </div>
     </div>

@@ -5,8 +5,8 @@
             <label>Produkt <select name="product_id" required>@foreach($products as $product)<option value="{{ $product->id }}">{{ $product->name }}</option>@endforeach</select></label>
             <label>Wersja stawki VAT <select name="tax_id" required>@foreach($taxes as $tax)<option value="{{ $tax->id }}">{{ $tax->code }} · {{ $tax->effective_at }}</option>@endforeach</select></label>
             <x-ui.field name="gross" label="Brutto w groszach" type="number" min="1" max="10000000" required />
-            <x-ui.field name="starts_at" label="Obowiązuje od, czas Warszawy" type="datetime-local" required />
-            <x-ui.field name="ends_at" label="Obowiązuje do, czas Warszawy" type="datetime-local" />
+            <x-ui.field name="starts_at" label="Obowiązuje od, czas polski" type="datetime-local" required />
+            <x-ui.field name="ends_at" label="Obowiązuje do, czas polski" type="datetime-local" />
             <x-ui.field name="category_id" label="Identyfikator kategorii" type="number" min="1" />
             <label>Rodzaj konta <select name="account_type"><option value="">Wszystkie</option><option value="private">Prywatne</option><option value="company">Firmowe</option></select></label>
             <label>Pakiet firmy <select name="company_tier"><option value="">Wszystkie</option>@foreach(['free','premium','business','pro'] as $tier)<option>{{ $tier }}</option>@endforeach</select></label>
@@ -25,8 +25,8 @@
             <x-ui.field name="per_user" type="number" label="Limit na konto" min="1" value="1" required />
             <x-ui.field name="min_gross" type="number" label="Minimalne zamówienie w groszach" min="0" value="0" required />
             <x-ui.field name="max_discount" type="number" label="Maksymalny rabat w groszach" min="1" />
-            <x-ui.field name="starts_at" label="Początek, czas Warszawy" type="datetime-local" required />
-            <x-ui.field name="ends_at" label="Koniec, czas Warszawy" type="datetime-local" required />
+            <x-ui.field name="starts_at" label="Początek, czas polski" type="datetime-local" required />
+            <x-ui.field name="ends_at" label="Koniec, czas polski" type="datetime-local" required />
             <label>Produkty objęte kuponem <select name="scope[skus][]" multiple>@foreach($products as $product)<option value="{{ $product->sku }}">{{ $product->name }}</option>@endforeach</select></label>
             <label>Produkty wyłączone <select name="scope[exclude][]" multiple>@foreach($products as $product)<option value="{{ $product->sku }}">{{ $product->name }}</option>@endforeach</select></label>
             <label>Rodzaje kont <select name="scope[accounts][]" multiple><option value="private">Prywatne</option><option value="company">Firmowe</option></select></label>
@@ -43,7 +43,7 @@
     <form method="post" class="account-form" action="{{ route('admin.finance.mutate','seller') }}">@csrf
         <div class="finance-fields">
             <label>Środowisko <select name="seller[environment]"><option value="SANDBOX">Sandbox</option><option value="LIVE">Produkcja</option>@if(app()->environment('testing'))<option value="AUTOMATED_TEST">Test automatyczny</option>@endif</select></label>
-            <x-ui.field name="effective_at" label="Obowiązuje od, czas Warszawy" type="datetime-local" required />
+            <x-ui.field name="effective_at" label="Obowiązuje od, czas polski" type="datetime-local" required />
             <label>Nazwa <input name="seller[name]" maxlength="160" required></label><label>NIP <input name="seller[nip]" inputmode="numeric" pattern="[0-9]{10}" required></label>
             <label>Ulica i numer <input name="seller[line]" maxlength="160" required></label><label>Kod pocztowy <input name="seller[postal]" pattern="[0-9]{2}-[0-9]{3}" required></label>
             <label>Miejscowość <input name="seller[city]" maxlength="100" required></label><label>Kontakt <input name="seller[contact]" type="email" required></label>
@@ -64,7 +64,7 @@
     <form method="post" class="account-form" action="{{ route('admin.finance.mutate','tax') }}">@csrf
         <div class="finance-fields">
             <label>Stawka <select name="code">@foreach(array_keys(\App\Modules\Finance\InvoiceXml::RATES) as $rate)<option value="{{ $rate }}">{{ $rate }}</option>@endforeach</select></label>
-            <x-ui.field name="effective_at" label="Obowiązuje od, czas Warszawy" type="datetime-local" required />
+            <x-ui.field name="effective_at" label="Obowiązuje od, czas polski" type="datetime-local" required />
             <x-ui.field name="exemption" label="Podstawa zwolnienia" maxlength="250" />
         </div>
         <x-ui.button type="submit">Dodaj wersję stawki</x-ui.button>
