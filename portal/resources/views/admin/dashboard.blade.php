@@ -3,6 +3,7 @@
         <div>
             <h2>Przegląd portalu</h2>
             <p class="meta">Stan bieżący i aktywność w okresie {{ $period->from->format('d.m.Y') }}–{{ $period->until->subDay()->format('d.m.Y') }}. Odczyt {{ $snapshot['updated'] }}.</p>
+            @can('admin.queue')<p class="meta">Ostatni poprawny CRON · {{ $snapshot['lastCron'] ? \Illuminate\Support\Carbon::parse($snapshot['lastCron'], 'UTC')->timezone('Europe/Warsaw')->format('d.m.Y H:i') : 'Brak pomiaru' }}.</p>@endcan
             @if(config('portal.demo'))<p class="meta">Finanse pochodzą z bazy demonstracyjnej.</p>@endif
         </div>
         <form class="admin-period" method="get" action="{{ route('admin.home') }}">

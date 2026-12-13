@@ -15,7 +15,7 @@ use stdClass;
 /**
  * @phpstan-type Metric array{label:string,value:int,icon:string,delta:?int,money:bool}
  * @phpstan-type Series array{label:string,values:array<string,int>,money:bool}
- * @phpstan-type Snapshot array{metrics:list<Metric>,series:list<Series>,updated:string}
+ * @phpstan-type Snapshot array{metrics:list<Metric>,series:list<Series>,updated:string,lastCron:?string}
  */
 final class DashboardRead
 {
@@ -90,11 +90,13 @@ final class DashboardRead
         if (isset($rights['finance.orders'])) {
             $this->finance($metrics, $series, $period);
         }
+        $lastCron = null;
         if (isset($rights['admin.queue'])) {
             $metrics[] = $this->metric('Nieudane zadania kolejki', DB::table('failed_jobs')->count(), 'clock');
+            $lastCron = DB::table('admin_cron_runs')->where('status', 'success')->latest('finished_at')->value('finished_at');
         }
 
-        return ['metrics' => $metrics, 'series' => $series, 'updated' => now(config('portal.display_timezone'))->format('d.m.Y H:i:s')];
+        return ['metrics' => $metrics, 'series' => $series, 'updated' => now(config('portal.display_timezone'))->format('d.m.Y H:i:s'), 'lastCron' => $lastCron];
     }
 
     /** @param list<Metric> $metrics @param list<Series> $series */

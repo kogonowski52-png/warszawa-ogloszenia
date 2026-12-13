@@ -4,9 +4,12 @@ namespace Tests\Feature;
 
 use App\Modules\Identity\Role;
 use App\Modules\Identity\Totp;
+use App\Modules\Listings\Listing;
+use App\Modules\System\RecordQueueProbe;
 use App\Modules\Users\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class AdminWorkspaceTest extends TestCase
@@ -73,6 +76,65 @@ final class AdminWorkspaceTest extends TestCase
         $this->get(route('admin.appearance.preview', $draft))->assertOk()->assertSee('Oferty mieszkaniowe')->assertDontSee('premium-hero-photo');
         $this->get(route('admin.queues'))->assertForbidden();
         $this->withSession(['identity.factor' => false])->get(route('admin.appearance.preview', $draft))->assertRedirect(route('login'));
+    }
+
+    public function test_system_status_maintenance_and_backups_remain_gated(): void
+    {
+        $this->asAdmin('superadministrator');
+        $this->get(route('admin.diagnostics'))->assertOk()->assertSee('PHP HTTP')->assertSee('Nieznany')->assertDontSee('APP_KEY');
+        $this->get(route('admin.queues'))->assertOk()->assertSee('Ostatni poprawny CRON');
+        $this->post(route('admin.backups.store'), [
+            'scope' => 'full', 'date' => now('Europe/Warsaw')->subDay()->format('Y-m-d\TH:i'), 'bytes' => 377,
+            'sha256' => str_repeat('d', 64), 'checked' => 1,
+        ])->assertRedirect(route('admin.backups'));
+        $this->get(route('admin.backups'))->assertOk()->assertSee(str_repeat('d', 64));
+        $this->post(route('admin.maintenance.save'), ['enabled' => 1, 'message' => 'Aktualizacja środowiska próby.'])
+            ->assertRedirect(route('admin.maintenance'));
+        $this->get(route('home'))->assertStatus(503)->assertSee('Aktualizacja środowiska próby.')->assertHeader('Retry-After', '300');
+        $this->get(route('admin.home'))->assertOk();
+        $this->post(route('admin.maintenance.save'), ['enabled' => 0])->assertRedirect(route('admin.maintenance'));
+        $this->get(route('home'))->assertOk();
+        $this->get(route('admin.audit', ['operation' => 'backup.register']))->assertOk()->assertSee('backup.register');
+        $this->assertDatabaseHas('admin_audit_events', ['operation' => 'installation.maintenance']);
+    }
+
+    public function test_queue_will_only_recreate_a_known_idempotent_probe_once(): void
+    {
+        $this->asAdmin('administrator-techniczny');
+        $probe = (string) Str::uuid();
+        $other = (string) Str::uuid();
+        foreach ([$probe => RecordQueueProbe::class, $other => 'FinanceWorker'] as $uuid => $class) {
+            DB::table('failed_jobs')->insert([
+                'uuid' => $uuid, 'connection' => 'database', 'queue' => 'portal-system', 'exception' => 'Próba testowa',
+                'payload' => json_encode(['displayName' => $class, 'data' => ['commandName' => $class]], JSON_THROW_ON_ERROR), 'failed_at' => now(),
+            ]);
+        }
+        $this->get(route('admin.queues'))->assertOk()->assertSee('Ponów próbę kontrolną')->assertDontSee('FinanceWorker');
+        $this->post(route('admin.queues.probe', $other))->assertUnprocessable();
+        $this->post(route('admin.queues.probe', $probe))->assertRedirect(route('admin.queues'));
+        $this->post(route('admin.queues.probe', $probe))->assertConflict();
+        $this->assertDatabaseCount('jobs', 1);
+        $this->get(route('admin.audit.export'))->assertForbidden();
+    }
+
+    public function test_operation_tracks_reviewer_without_publishing_a_listing(): void
+    {
+        $operator = $this->asAdmin('moderator');
+        $owner = $this->account('Właściciel oferty', 'oferta-centrum@example.test');
+        $listing = Listing::forceCreate([
+            'public_id' => (string) Str::ulid(),
+            'owner_id' => $owner->id, 'title' => 'Ogłoszenie do sprawdzenia', 'description' => 'Treść robocza do potwierdzenia.',
+            'category_id' => DB::table('categories')->value('id'), 'location_id' => DB::table('locations')->value('id'),
+            'status' => 'awaiting_moderation', 'moderation_status' => 'pending',
+        ]);
+        $this->get(route('admin.operations', ['source' => 'listing']))->assertOk()->assertSee('Ogłoszenie do sprawdzenia');
+        $this->get(route('admin.operations', ['source' => 'finance-claim']))->assertForbidden();
+        $this->get(route('admin.operations.show', ['listing', $listing->public_id]))->assertOk()->assertSee('Otwórz sprawę w module');
+        $this->post(route('admin.operations.update', ['listing', $listing->public_id]), [
+            'assignee' => $operator->public_id, 'stage' => 'working', 'priority' => 'high', 'note' => 'Sprawdzam zgodność kategorii.',
+        ])->assertRedirect();
+        $this->assertDatabaseHas('admin_operations', ['source_key' => $listing->public_id, 'priority' => 'high', 'assignee_id' => $operator->id]);
+        $this->assertSame('awaiting_moderation', $listing->refresh()->status);
     }
 
     private function asAdmin(string $role): User

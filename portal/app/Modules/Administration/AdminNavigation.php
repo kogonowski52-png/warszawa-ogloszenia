@@ -20,7 +20,7 @@ final class AdminNavigation
     public function __construct()
     {
         $this->register('Przegląd', 'Pulpit', 'admin.home', 'portal-admin', 'grid');
-        $this->register('Przegląd', 'Centrum operacyjne', 'admin.operations', 'portal-admin', 'clipboard');
+        $this->register('Przegląd', 'Centrum operacyjne', 'admin.operations', 'portal-admin', 'clipboard', matches: ['admin.operations.show']);
         $this->register('Przegląd', 'Wyszukiwarka', 'admin.lookup', 'portal-admin', 'search', matches: ['admin.lookup.submit']);
 
         $this->register('Portal', 'Ogłoszenia', 'admin.listings.index', 'listings.manage', 'list', matches: ['admin.listings.show']);
@@ -34,7 +34,6 @@ final class AdminNavigation
         $this->register('Portal', 'Konfiguracja firm', 'admin.companies.settings', 'companies.manage', 'sliders', matches: ['admin.companies.report']);
         $this->register('Portal', 'Raporty wyszukiwania', 'admin.search', 'search.reports', 'chart');
         $this->register('Portal', 'Limity publikacji', 'admin.listings.policy', 'listings.rules', 'sliders');
-        $this->register('Portal', 'Biblioteka mediów', 'admin.media.index', 'portal.media', 'image');
 
         $this->register('Użytkownicy', 'Konta prywatne', 'admin.users.index', 'users.read', 'user', ['type' => 'private'], ['admin.users.show']);
         $this->register('Użytkownicy', 'Konta firmowe', 'admin.users.index', 'users.read', 'building', ['type' => 'company']);
@@ -77,8 +76,11 @@ final class AdminNavigation
         $this->register('Komunikacja', 'Ustawienia komunikacji', 'admin.communications.settings', 'communications.configure', 'sliders');
 
         $this->register('System', 'Ustawienia systemu', 'admin.settings', 'admin.settings', 'sliders');
+        $this->register('System', 'Diagnostyka hostingu', 'admin.diagnostics', 'admin.settings', 'sliders');
         $this->register('System', 'Kolejka i CRON', 'admin.queues', 'admin.queue', 'clock');
+        $this->register('System', 'Kopie zapasowe', 'admin.backups', 'admin.backups', 'shield');
         $this->register('System', 'Dziennik audytu', 'admin.audit', 'admin.audit', 'clipboard');
+        $this->register('System', 'Tryb konserwacji', 'admin.maintenance', 'admin.maintenance', 'clock');
     }
 
     /**

@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Core\InstallationAvailability;
 use App\Modules\Identity\IdentityAccess;
 use App\Modules\Identity\ProtectAccountSession;
 use App\Modules\Security\DocumentSession;
@@ -26,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             return is_string($host) ? ['^'.preg_quote($host, '/').'$'] : [];
         });
         $middleware->alias(['identity' => IdentityAccess::class]);
-        $middleware->web(append: [ProtectAccountSession::class], replace: [StartSession::class => DocumentSession::class, PreventRequestForgery::class => VerifyFormOrigin::class]);
+        $middleware->web(append: [ProtectAccountSession::class, InstallationAvailability::class], replace: [StartSession::class => DocumentSession::class, PreventRequestForgery::class => VerifyFormOrigin::class]);
         $middleware->append(PortalHeaders::class);
         $middleware->redirectGuestsTo(static fn () => route('login'));
         $middleware->redirectUsersTo(static fn () => route('account'));

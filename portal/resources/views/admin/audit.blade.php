@@ -1,4 +1,36 @@
 <x-layouts.admin title="Dziennik audytu">
+    <section class="panel">
+        <h2>Operacje centralnej administracji</h2>
+        <form class="admin-filters" method="get" action="{{ route('admin.audit') }}">
+            <x-ui.field name="operation" label="Operacja" :value="request('operation')" maxlength="64" />
+            <x-ui.field name="object" label="Typ obiektu" :value="request('object')" maxlength="48" />
+            <x-ui.field name="operator" type="number" label="ID operatora" :value="request('operator')" min="1" />
+            <x-ui.field name="correlation" label="Korelacja" :value="request('correlation')" maxlength="26" />
+            <x-ui.field name="since" label="Od dnia" type="date" :value="request('since')" />
+            <x-ui.button type="submit" secondary>Filtruj</x-ui.button>
+        </form>
+        @can('admin.audit.export')
+            <p><a class="text-link" href="{{ route('admin.audit.export', request()->only(['operation', 'object', 'operator', 'correlation', 'since'])) }}">Eksportuj do 10 000 pasujących zdarzeń CSV</a></p>
+        @endcan
+        <ul class="admin-rows">
+            @forelse($administrative as $row)
+                <li>
+                    <strong>{{ $row->operation }}</strong>
+                    <span>{{ $row->object_type }} · {{ $row->object_key }}</span>
+                    <span>{{ $row->operator ?? 'Nieaktywne konto' }} · {{ \Illuminate\Support\Carbon::parse($row->occurred_at, 'UTC')->timezone('Europe/Warsaw')->format('d.m.Y H:i:s') }}</span>
+                    <details>
+                        <summary>{{ $row->correlation }}</summary>
+                        <p>Wynik · {{ $row->result === 'success' ? 'Zapisano' : $row->result }}</p>
+                        <code class="admin-break">{{ $row->fields }}</code>
+                        @if($row->reason)<p>{{ $row->reason }}</p>@endif
+                    </details>
+                </li>
+            @empty
+                <li>Brak zdarzeń spełniających filtry.</li>
+            @endforelse
+        </ul>
+        {{ $administrative->links('components.ui.pagination') }}
+    </section>
     <section class="panel account-panel">
         <h2>Konta i działania administracyjne</h2>
         @if($accountEvents->isEmpty())

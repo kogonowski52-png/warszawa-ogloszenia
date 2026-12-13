@@ -4,7 +4,11 @@ use App\Modules\Administration\AdminLookupController;
 use App\Modules\Administration\AppearanceController;
 use App\Modules\Administration\AppearanceMenuController;
 use App\Modules\Administration\HomepageController;
+use App\Modules\Administration\HostingStatus;
+use App\Modules\Administration\InstallationController;
+use App\Modules\Administration\OperationsController;
 use App\Modules\Administration\PortalMediaController;
+use App\Modules\Administration\QueueAdminController;
 use App\Modules\Administration\SystemController;
 use App\Modules\Administration\UserAdminController;
 use App\Modules\Categories\CategoryController;
@@ -110,11 +114,26 @@ Route::prefix('konto')->middleware(['auth', 'identity:verified'])->group(functio
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'identity:verified', 'can:portal-admin', 'identity:admin'])->group(function (): void {
     Route::get('/', [SystemController::class, 'dashboard'])->name('home');
+    Route::get('/operacje', [OperationsController::class, 'index'])->name('operations');
+    Route::get('/operacje/{source}/{key}', [OperationsController::class, 'show'])->where(['source' => '[a-z-]+', 'key' => '[0-9A-HJKMNP-TV-Z]{1,26}'])->name('operations.show');
+    Route::post('/operacje/{source}/{key}', [OperationsController::class, 'update'])->where(['source' => '[a-z-]+', 'key' => '[0-9A-HJKMNP-TV-Z]{1,26}'])
+        ->middleware(['identity:confirmed', 'throttle:account-write'])->name('operations.update');
     Route::get('/szukaj', AdminLookupController::class)->name('lookup');
     Route::post('/szukaj', AdminLookupController::class)->middleware('throttle:account-write')->name('lookup.submit');
-    Route::get('/kolejka', [SystemController::class, 'queues'])->middleware('can:admin.queue')->name('queues');
+    Route::get('/kolejka', [QueueAdminController::class, 'show'])->middleware('can:admin.queue')->name('queues');
+    Route::post('/kolejka/{uuid}/proba', [QueueAdminController::class, 'retryProbe'])->whereUuid('uuid')
+        ->middleware(['can:admin.queue', 'can:admin.queue.retry', 'identity:confirmed', 'throttle:account-write'])->name('queues.probe');
     Route::get('/audyt', [SystemController::class, 'audit'])->middleware('can:admin.audit')->name('audit');
+    Route::get('/audyt/eksport', [SystemController::class, 'auditExport'])
+        ->middleware(['can:admin.audit', 'can:admin.audit.export', 'identity:confirmed', 'throttle:10,1'])->name('audit.export');
     Route::get('/ustawienia', [SystemController::class, 'settings'])->middleware('can:admin.settings')->name('settings');
+    Route::get('/diagnostyka', HostingStatus::class)->middleware('can:admin.settings')->name('diagnostics');
+    Route::get('/konserwacja', [InstallationController::class, 'show'])->middleware('can:admin.maintenance')->name('maintenance');
+    Route::post('/konserwacja', [InstallationController::class, 'save'])
+        ->middleware(['can:admin.maintenance', 'identity:confirmed', 'throttle:account-write'])->name('maintenance.save');
+    Route::get('/kopie', [InstallationController::class, 'backups'])->middleware('can:admin.backups')->name('backups');
+    Route::post('/kopie', [InstallationController::class, 'registerBackup'])
+        ->middleware(['can:admin.backups', 'identity:confirmed', 'throttle:account-write'])->name('backups.store');
     Route::get('/wyglad', [AppearanceController::class, 'show'])->middleware('can:portal.appearance')->name('appearance');
     Route::get('/wyglad/menu', [AppearanceMenuController::class, 'show'])->middleware('can:portal.appearance')->name('menu');
     Route::post('/wyglad/menu', [AppearanceMenuController::class, 'save'])->middleware(['can:portal.appearance', 'identity:confirmed', 'throttle:account-write'])->name('menu.save');

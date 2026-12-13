@@ -50,3 +50,5 @@
 .admin-editor-fields { margin-top: .65rem; }
 .admin-filters label { display: grid; gap: .2rem; }
 .admin-filters :is(select,input) { min-height: 2.45rem; padding: .3rem .48rem; border: 1px solid var(--line); border-radius: .4rem; background: #fff; }
+.admin-break { overflow-wrap: anywhere; }
+.admin-filters .operation-checkbox { display: flex; align-items: center; gap: .35rem; }
