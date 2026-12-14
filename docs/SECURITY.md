@@ -1,5 +1,9 @@
 # Bezpieczeństwo, prywatność i zgodność
 
+## Panel Etapu 14
+
+Sesja administratora wymaga 2FA, aktywnego konta i zweryfikowanego e-maila. Operacje zbiorcze są związane z autorem i wersją rekordów, a operacje techniczne i eksport wymagają świeżego potwierdzenia tożsamości. Profil jest weryfikowany z metadanymi bazy. Szkice i grafiki prywatne korzystają z odrębnych tras, a wybrane obrazy są kodowane do WebP i publikowane tylko z aktywnym wyglądem. Tryb konserwacji zwraca 503 i zachowuje weryfikację webhooków. [Uprawnienia](ADMIN_PERMISSIONS.md) · [Audyt](ADMIN_AUDIT.md)
+
 ## Model zagrożeń
 
 Chronione zasoby obejmują konta i sesje, wiadomości, dokumenty weryfikacji, dane płatności i faktur, klucze integracji, oryginały zdjęć, dane administracyjne i kopie. Granice to klient, kontroler Laravel, prywatna część hostingu, baza MySQL, CRON i dostawcy. Granice dostępu są egzekwowane na każdym zasobie i dla każdego konta organizacji. [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity;
 
+use App\Modules\Security\AbuseSignals;
 use App\Modules\Users\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -49,15 +50,26 @@ final class AuthenticationController
         return view('identity.register', ['google' => $this->pendingGoogle($request)]);
     }
 
-    public function register(Request $request, Registration $registration): RedirectResponse
+    public function register(Request $request, Registration $registration, AbuseSignals $signals): RedirectResponse
     {
         abort_unless(Registration::available(), 404);
         $google = $this->pendingGoogle($request);
-        $user = $registration->create($registration->validate($request, $google !== null), $google);
+        $ip = (string) $request->ip();
+        $signals->observe('register-volume', $ip);
+        if ($request->filled('website')) {
+            $signals->observe('register-trap', $ip);
+        }
+        $data = $registration->validate($request, $google !== null);
+        $user = $registration->create($data, $google);
+        if ($user === null) {
+            $signals->observe('register-duplicate', Registration::email($google['email'] ?? $data['email']));
+        } elseif ($google === null) {
+            $signals->observe('register-pending', $ip);
+        }
         $request->session()->forget('identity.google_registration');
 
         if ($user !== null && $google !== null) {
-            AccountTokens::notify($user->email, 'Witaj w Warszawa Usługi', 'Twoje konto jest aktywne.');
+            AccountTokens::notify($user->email, 'Witaj w '.config('app.name'), 'Twoje konto jest aktywne.');
 
             return $this->sessions->authenticated($request, $user);
         }
@@ -107,7 +119,7 @@ final class AuthenticationController
         $tokenUsed = $this->tokens->consume($publicId, $purpose, $data['token'], function (User $user, ?string $email) use ($purpose, $data): void {
             if ($purpose === 'aktywacja') {
                 $user->forceFill(['email_verified_at' => now()])->save();
-                AccountTokens::notify($user->email, 'Witaj w Warszawa Usługi', 'Twój adres e-mail jest potwierdzony. Możesz korzystać z konta.');
+                AccountTokens::notify($user->email, 'Witaj w '.config('app.name'), 'Twój adres e-mail jest potwierdzony. Możesz korzystać z konta.');
                 AccountAudit::record('email.verified', $user, $user);
 
                 return;
@@ -139,6 +151,11 @@ final class AuthenticationController
         });
 
         if (! $tokenUsed) {
+            if ($purpose === 'aktywacja') {
+                $subject = User::query()->where('public_id', $publicId)->whereNull('email_verified_at')->value('id');
+                app(AbuseSignals::class)->observe('verification-failure', $publicId, $subject);
+            }
+
             return back()->withErrors(['token' => 'Link jest nieważny, wygasł lub został wcześniej użyty. Zamów nową wiadomość.']);
         }
 

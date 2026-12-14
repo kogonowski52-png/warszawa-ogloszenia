@@ -2,9 +2,12 @@
 
 namespace App\Modules\System;
 
+use App\Modules\Administration\DashboardTotals;
 use App\Modules\Advertising\AdReports;
 use App\Modules\Companies\CompanyMaintenance;
+use App\Modules\Core\PortalInstallation;
 use App\Modules\Finance\FinanceWork;
+use App\Modules\Listings\AdminListingChanges;
 use App\Modules\Listings\ListingMaintenance;
 use App\Modules\Messaging\CommunicationRetention;
 use App\Modules\Monetization\FinancialRollups;
@@ -18,7 +21,9 @@ use App\Modules\Notifications\PortalAnnouncements;
 use App\Modules\Search\SavedSearchAlerts;
 use App\Modules\Search\SearchIndex;
 use App\Modules\Search\SearchMetrics;
+use App\Modules\Security\AbuseSignals;
 use App\Modules\ServiceRequests\RequestMaintenance;
+use App\Modules\Support\Tickets;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Support\Facades\Cache;
@@ -40,6 +45,7 @@ final class RunPortalCron extends Command
 
             return self::FAILURE;
         }
+        PortalInstallation::state();
 
         $store = Cache::store('database')->getStore();
         if (! $store instanceof LockProvider) {
@@ -56,8 +62,18 @@ final class RunPortalCron extends Command
 
         $supportsSignals = function_exists('pcntl_alarm') && function_exists('pcntl_signal') && function_exists('pcntl_async_signals');
         $deadline = hrtime(true) + 15_000_000_000;
+        $run = null;
+        $result = self::FAILURE;
         try {
             DB::statement('SET SESSION innodb_lock_wait_timeout = 3');
+            DB::table('admin_cron_runs')->where('status', 'running')->where('started_at', '<', now()->subMinutes(2))
+                ->limit(20)->update(['status' => 'failed']);
+            DB::table('admin_cron_runs')->where('started_at', '<', now()->subDays(30))->orderBy('id')->limit(288)->delete();
+            $run = DB::table('admin_cron_runs')->insertGetId(['started_at' => now(), 'status' => 'running', 'php_version' => PHP_VERSION]);
+            app(QueueHistory::class)->maintenance(min($deadline, hrtime(true) + 850_000_000));
+            app(AbuseSignals::class)->prune();
+            Tickets::prunePending();
+            AdminListingChanges::prune();
             $listings->tick($deadline);
             if (hrtime(true) < $deadline) {
                 app(FinanceWork::class)->tick($deadline, 4);
@@ -90,6 +106,9 @@ final class RunPortalCron extends Command
             if (hrtime(true) < $deadline) {
                 app(RequestMaintenance::class)->tick($deadline);
             }
+            if (hrtime(true) < $deadline) {
+                app(DashboardTotals::class)->tick(min($deadline, hrtime(true) + 850_000_000));
+            }
             DB::table('sessions')->where('last_activity', '<', now()->subMinutes((int) config('session.lifetime'))->timestamp)->limit(200)->delete();
             DB::table('account_tokens')->where('expires_at', '<', now())->limit(200)->delete();
             DB::table('account_events')->where('occurred_at', '<', now()->subDays((int) config('accounts.security_retention_days')))->limit(200)->delete();
@@ -98,17 +117,17 @@ final class RunPortalCron extends Command
             }
 
             if (hrtime(true) >= $deadline && ! $this->option('probe')) {
-                return self::SUCCESS;
+                return $result = self::SUCCESS;
             }
 
             if (! $supportsSignals) {
                 // Without PCNTL the individual transport supplies its I/O timeout.
                 set_time_limit(10);
 
-                return $this->call('queue:work', ['connection' => 'database', '--queue' => 'portal-system,default', '--once' => true, '--timeout' => 8, '--sleep' => 0, '--tries' => 2]);
+                return $result = $this->call('queue:work', ['connection' => 'database', '--queue' => 'portal-system,default', '--once' => true, '--timeout' => 8, '--sleep' => 0, '--tries' => 2]);
             }
 
-            return $this->call('queue:work', [
+            return $result = $this->call('queue:work', [
                 'connection' => 'database',
                 '--queue' => 'portal-system,default',
                 '--stop-when-empty' => true,
@@ -119,7 +138,15 @@ final class RunPortalCron extends Command
                 '--tries' => 2,
             ]);
         } finally {
-            $lock->release();
+            try {
+                if ($run !== null) {
+                    DB::table('admin_cron_runs')->where('id', $run)->update([
+                        'status' => $result === self::SUCCESS ? 'success' : 'failed', 'finished_at' => now(),
+                    ]);
+                }
+            } finally {
+                $lock->release();
+            }
         }
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Modules\Companies;
 
 use App\Modules\Catalog\CatalogTree;
+use App\Modules\Core\InstallationProfile;
 use App\Modules\Listings\Listing;
 use App\Modules\Monetization\PromotionAnalytics;
 use App\Modules\Monetization\PromotionInventory;
@@ -57,7 +58,7 @@ final class CompanyPublic
         $mode = $filters['widok'] ?? 'grid';
         $origin = isset($criteria['location']->reference_latitude, $criteria['location']->reference_longitude)
             ? [(float) $criteria['location']->reference_latitude, (float) $criteria['location']->reference_longitude]
-            : [52.22968, 21.01223];
+            : InstallationProfile::current()->center();
         $mapOptions = MapSettings::client();
         $noindex = $rows->isEmpty() || $request->has('page') || Arr::except($filters, ['kategoria', 'lokalizacja']) !== []
             || (($category === null && $location === null) && $filters !== [])
@@ -83,7 +84,7 @@ final class CompanyPublic
         $bounds = $request->validate(['south' => ['required', 'numeric', 'between:50,55'], 'north' => ['required', 'numeric', 'between:50,55', 'gt:south'],
             'west' => ['required', 'numeric', 'between:17,25'], 'east' => ['required', 'numeric', 'between:17,25', 'gt:west']]);
         if ((float) $bounds['north'] - (float) $bounds['south'] > 1.8 || (float) $bounds['east'] - (float) $bounds['west'] > 2.8) {
-            throw ValidationException::withMessages(['north' => 'Przybliż mapę do Warszawy i okolic.']);
+            throw ValidationException::withMessages(['north' => 'Przybliż mapę do obszaru portalu.']);
         }
         $query = $this->catalog->matching($this->catalog->criteria($request), sorted: false)
             ->when($company !== null, static fn ($q) => $q->where('c.public_id', $company))->whereBetween('c.lat', [$bounds['south'], $bounds['north']])->whereBetween('c.lng', [$bounds['west'], $bounds['east']])

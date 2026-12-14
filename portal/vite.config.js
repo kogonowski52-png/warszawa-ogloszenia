@@ -5,7 +5,7 @@ import tailwind from '@tailwindcss/vite';
 export default defineConfig({
   base: './',
   plugins: [
-    laravel({ input: ['resources/css/portal.css', 'resources/js/portal.js'] }),
+    laravel({ input: ['resources/css/portal.css', 'resources/css/admin.css', 'resources/js/portal.js'] }),
     tailwind(),
   ],
 });

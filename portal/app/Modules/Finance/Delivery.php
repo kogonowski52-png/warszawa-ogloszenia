@@ -5,6 +5,7 @@ namespace App\Modules\Finance;
 use App\Modules\Advertising\AdOrders;
 use App\Modules\Finance\Providers\ProviderFailure;
 use App\Modules\Listings\Listing;
+use App\Modules\Listings\PaidListingControl;
 use App\Modules\Monetization\BenefitDelivery;
 use App\Modules\Monetization\Referrals;
 use Illuminate\Support\Carbon;
@@ -51,7 +52,8 @@ final class Delivery
     {
         $listing = Listing::query()->whereKey($data['listing_id'])->lockForUpdate()->first();
         if (! $listing || $listing->owner_id !== $order->user_id || (int) $listing->working()['category_id'] !== (int) $data['category_id']
-            || $listing->working()['kind'] !== $data['listing_kind'] || in_array($listing->status, ['deleted', 'archived'], true)) {
+            || $listing->working()['kind'] !== $data['listing_kind'] || $listing->status === 'deleted'
+            || ($listing->status === 'archived' && PaidListingControl::state($listing->id) === null)) {
             throw new ProviderFailure('listing_changed');
         }
 

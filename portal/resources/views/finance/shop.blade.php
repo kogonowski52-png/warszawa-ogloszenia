@@ -1,8 +1,8 @@
-<x-layouts.public title="Sklep Warszawa Usługi">
+<x-layouts.public :title="'Sklep '.$installation->name">
     <div class="wrap page">
         <x-ui.breadcrumb label="Sklep" />
         <section class="finance-hero">
-            <h1>Sklep Warszawa Usługi</h1>
+            <h1>Sklep {{ $installation->name }}</h1>
             <p>Opłać publikację ogłoszenia, rozszerz wizytówkę firmy lub kup kredyty na giełdzie zleceń.</p>
             <p><a class="text-link" href="{{ route('monetization.prices') }}">Cennik pakietów, promocji i abonamentów</a></p>
             @auth

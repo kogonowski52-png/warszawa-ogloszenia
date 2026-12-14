@@ -42,6 +42,7 @@ final class ListingLifecycle
     public function submit(Listing $listing, User $actor, int $version): Listing
     {
         return ListingLocks::change($listing, $actor, function (Listing $current, User $owner) use ($version): Listing {
+            PaidListingControl::guard($current);
             if (in_array($current->status, ['awaiting_moderation', 'approved', ...Listing::ACTIVE], true)) {
                 return $current;
             }
@@ -57,6 +58,7 @@ final class ListingLifecycle
     public function ownerAction(Listing $listing, User $actor, string $action): Listing
     {
         return ListingLocks::change($listing, $actor, function (Listing $current, User $owner) use ($action): Listing {
+            PaidListingControl::guard($current);
             if (! in_array($action, self::actions($current), true)) {
                 throw ValidationException::withMessages(['action' => 'Operacja jest niedostępna przy bieżącym statusie.']);
             }
@@ -119,24 +121,57 @@ final class ListingLifecycle
         }, 3);
     }
 
-    public function review(Listing $listing, User $actor, string $decision, string $reason, ?string $note): Listing
+    public static function canReviewStatus(string $decision, string $status): bool
     {
-        return ListingLocks::change($listing, null, function (Listing $current, User $owner) use ($actor, $decision, $reason, $note): Listing {
+        $allowed = match ($decision) {
+            'suspend' => [...Listing::ACTIVE, 'approved'],
+            'archive' => ['completed', 'expired', 'rejected'],
+            default => ['awaiting_moderation'],
+        };
+
+        return in_array($status, $allowed, true);
+    }
+
+    public static function reviewVersion(Listing $listing): string
+    {
+        return $listing->status.'|'.$listing->edit_version.'|'.$listing->getRawOriginal('updated_at');
+    }
+
+    public function review(Listing $listing, User $actor, string $decision, string $reason, ?string $note, ?string $expectedVersion = null): Listing
+    {
+        return ListingLocks::change($listing, null, function (Listing $current, User $owner) use ($actor, $decision, $reason, $note, $expectedVersion): Listing {
             $reviewer = User::query()->findOrFail($actor->id);
             abort_unless($reviewer->id !== $owner->id && $reviewer->isAvailable()
                 && $reviewer->auth_version === $actor->auth_version && $reviewer->hasPermission('listings.review'), 403);
             $target = match ($decision) {
-                'approve' => 'approved', 'changes' => 'needs_changes', 'reject' => 'rejected', 'suspend' => 'paused',
+                'approve' => 'approved', 'changes' => 'needs_changes', 'reject' => 'rejected', 'suspend' => 'paused', 'archive' => 'archived',
                 default => throw new \LogicException('Nieznana decyzja.'),
             };
-            $allowed = $decision === 'suspend' ? [...Listing::ACTIVE, 'approved'] : ['awaiting_moderation'];
-            if (! in_array($current->status, $allowed, true)) {
+            if (! self::canReviewStatus($decision, $current->status) || ($expectedVersion !== null && $expectedVersion !== self::reviewVersion($current))) {
                 throw ValidationException::withMessages(['decision' => 'Status zmienił się przed zapisem decyzji.']);
             }
-            $current->moderation_status = match ($decision) {
-                'approve' => 'approved', 'changes' => 'changes', 'reject', 'suspend' => 'rejected',
-            };
-            $current->decision_reason = $reason;
+            $control = PaidListingControl::state($current->id);
+            if ($control?->review_required && $decision === 'approve') {
+                $target = 'paused';
+                DB::table('listing_admin_controls')->where('listing_id', $current->id)->update([
+                    'review_required' => false, 'changed_by' => $reviewer->id, 'updated_at' => now(),
+                ]);
+            }
+            if ($decision === 'suspend' && $current->published_at !== null) {
+                PaidListingControl::hold($current, $reviewer, 'suspended', $reason);
+                $current->edit_version++;
+                self::event($current, 'paused', 'review.suspend', $reviewer->id, $reason, $note);
+
+                return $current;
+            }
+            if ($decision === 'archive') {
+                $current->archive_reason = $reason;
+            } else {
+                $current->moderation_status = match ($decision) {
+                    'approve' => 'approved', 'changes' => 'changes', 'reject', 'suspend' => 'rejected',
+                };
+                $current->decision_reason = $reason;
+            }
             self::event($current, $target, 'review.'.$decision, $reviewer->id, $reason, $note);
 
             return $current;
@@ -181,6 +216,7 @@ final class ListingLifecycle
 
     private function publish(Listing $listing, User $owner, int $actor): void
     {
+        PaidListingControl::guard($listing);
         $quote = $this->rules->evaluate($listing, $owner, true);
         if (! in_array($quote['result'], ['free', 'grant'], true)) {
             throw ValidationException::withMessages(['publication' => PublicationRules::label($quote['result'])]);
@@ -214,13 +250,13 @@ final class ListingLifecycle
     }
 
     /** @param array<string, mixed> $policy */
-    private function validateForPublication(Listing $listing, User $owner, array $policy): void
+    public function validateForPublication(Listing $listing, User $owner, array $policy, bool $fresh = false): void
     {
         $data = $listing->working();
-        $input = $this->input->toForm($data);
-        $input['parameters'] = array_intersect_key($input['parameters'] ?? [], app(CategoryRules::class)->definitions((int) $data['category_id']));
+        $input = $this->input->toForm($data, $fresh);
+        $input['parameters'] = array_intersect_key($input['parameters'] ?? [], app(CategoryRules::class)->definitions((int) $data['category_id'], fresh: $fresh));
         foreach ([1, 2, 3, 5, 6] as $step) {
-            $this->input->validate($step, $input, $data, $owner);
+            $this->input->validate($step, $input, $data, $owner, $fresh);
         }
         $photos = $listing->images()->count();
         if ($photos < $policy['min_photos'] || $photos > $policy['photos'] || $listing->images()->sum('bytes') > $policy['max_bytes']) {

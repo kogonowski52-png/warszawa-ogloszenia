@@ -1,6 +1,10 @@
-# Warszawa Usługi
+# Marketplace Premium Engine
 
-Projekt komercyjnego portalu z ogłoszeniami, katalogiem firm i giełdą zleceń z Warszawy i okolic. Planowany adres to `https://warszawa-uslugi.pl/ogloszenia/` na współdzielonym AZ.pl. Repozytorium obejmuje aplikację Laravel w `portal/` z kontami, ogłoszeniami, moderacją i panelem SaaS oraz osobne prototypy A–D. Dane demonstracyjne służą podglądowi prototypów i testom integracyjnym.
+Silnik lokalnych ogłoszeń, katalogu firm i giełdy zleceń. Pierwsze planowane wdrożenie to `https://xostroleka.pl/`. Warszawa Usługi będzie osobną instalacją pod `https://warszawa-uslugi.pl/ogloszenia/`. Repozytorium obejmuje wspólną aplikację Laravel w `portal/` i prototypy A–D. [Profile portalu](docs/PORTAL_PROFILES.md) · [Konfiguracja instalacji](docs/PORTAL_CONFIGURATION.md)
+
+## Administracja i dwa profile · Etap 14
+
+Panel centralny łączy rzeczywisty pulpit, wyszukiwanie administracyjne, kolejki moderacji, wersjonowany wygląd, konfigurator sekcji i menu, bibliotekę mediów oraz stan techniczny instalacji. Panel korzysta z uprawnień, dzienników i reguł działania istniejących modułów. [Panel](docs/ADMIN_PANEL.md) · [Architektura instalacji](docs/MULTI_INSTALLATION_ARCHITECTURE.md) · [Procedura podglądu](docs/STAGE14_PREVIEW.md) · [Odbiór techniczny](docs/AUDYT_ETAPU_14.md)
 
 ## Katalog firm, wizytówki i opinie · Etap 08
 

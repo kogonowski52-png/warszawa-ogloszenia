@@ -15,7 +15,7 @@ table.items { width: 100%; border-collapse: collapse; } .items th { background: 
 footer { border-top: 1px solid #dfe7ef; margin-top: 28px; padding-top: 10px; color: #425675; }
 </style></head>
 <body>
-<div class="brand">@if($logo)<img src="{{ $logo }}" alt="" width="42" height="42">@endif Warszawa Usługi</div>
+<div class="brand">@if($logo)<img src="{{ $logo }}" alt="" width="42" height="42">@endif {{ $installation->name }}</div>
 <h1>{{ \App\Modules\Finance\Documents::LABELS[$document->kind] }}</h1>
 <div class="meta">{{ $document->number }}<br>Data wystawienia {{ $document->issued_on }}
 @if($document->sold_on) · Data sprzedaży {{ $document->sold_on }}@endif</div>

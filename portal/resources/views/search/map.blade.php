@@ -1,5 +1,5 @@
 @php
-    $initial = $criteria->origin ?? [52.22977,21.01178];
+    $initial = $criteria->origin ?? $installation->center();
     $mapFilters = \Illuminate\Support\Arr::except($filter,['page','widok']);
     $referencePoints = $locations->filter(fn($point) => $point->reference_latitude !== null)->take(32)->map(fn($point) => [
         'name'=>$point->name,'lat'=>(float) $point->reference_latitude,'lon'=>(float) $point->reference_longitude

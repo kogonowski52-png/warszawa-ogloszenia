@@ -1,11 +1,11 @@
-<x-layouts.public title="Reklama w portalu" :canonical="route('ads.offer')" description="Zobacz lokalne powierzchnie reklamowe, formaty i dostępne modele emisji w Warszawa Usługi.">
+<x-layouts.public title="Reklama w portalu" :canonical="route('ads.offer')" :description="'Zobacz lokalne powierzchnie reklamowe, formaty i modele emisji w '.$installation->name.'.'">
     <div class="wrap page ads-page">
         <x-ui.breadcrumb label="Reklama w portalu" />
         <section class="ads-hero">
             <div class="ads-hero-copy">
                 <p class="ads-kicker">Oferta reklamowa</p>
-                <h1>Reklama w Warszawa Usługi</h1>
-                <p>Dotrzyj do osób szukających usług w Warszawie. Wybierz powierzchnię, kategorię lub dzielnicę, a wyniki sprawdzisz w panelu kampanii.</p>
+                <h1>Reklama w {{ $installation->name }}</h1>
+                <p>Dotrzyj do osób szukających usług w {{ $installation->cityLocative }}. Wybierz powierzchnię, kategorię lub dzielnicę, a wyniki sprawdzisz w panelu kampanii.</p>
                 <div class="wizard-actions">
                     <x-ui.button :href="auth()->check() ? route('ads.index') : route('register')">Utwórz kampanię</x-ui.button>
                     @if(config('portal.contact_email'))<a class="ads-hero-link" href="mailto:{{ config('portal.contact_email') }}">Zapytaj o reklamę</a>@endif

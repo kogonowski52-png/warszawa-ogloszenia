@@ -20,7 +20,7 @@
     </label>
     <label><x-ui.icon name="pin" /><span class="sr-only">Lokalizacja</span>
         <select name="lokalizacja">
-            <option value="">Warszawa i okolice</option>
+            <option value="">{{ $installation->area }}</option>
             @foreach($locations as $location)
                 <option value="{{ $location->slug }}" @selected(($filter['lokalizacja'] ?? '') === $location->slug)>{{ $location->name }}</option>
             @endforeach

@@ -3,6 +3,7 @@
 namespace App\Modules\ServiceRequests;
 
 use App\Modules\Catalog\CatalogTree;
+use App\Modules\Core\InstallationProfile;
 use App\Modules\Search\MapSettings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -58,7 +59,7 @@ final class RequestPublic
         $title = $category || $place ? implode(' · ', array_filter([$category?->name, $place?->name])) : 'Giełda zleceń';
         $mode = $request->query('view', 'grid');
         $mapOptions = MapSettings::client();
-        $origin = [(float) ($place->reference_latitude ?? 52.22968), (float) ($place->reference_longitude ?? 21.01223)];
+        $origin = [(float) ($place->reference_latitude ?? InstallationProfile::current()->latitude), (float) ($place->reference_longitude ?? InstallationProfile::current()->longitude)];
         $mapUrl = route('jobs.map', array_filter(['category' => $category?->id, 'place' => $place?->id]) + $request->query());
         $noindex = $rows->isEmpty() || $request->query() !== [] || ($category && ! $category->seo_indexable) || ($place && ! $place->seo_indexable);
 

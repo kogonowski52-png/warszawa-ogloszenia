@@ -28,7 +28,7 @@ final class InvoiceXml
         $xml->text('FA');
         $xml->endElement();
         $this->fields($xml, ['WariantFormularza' => '3', 'DataWytworzeniaFa' => $document->issued_on.'T00:00:00Z',
-            'SystemInfo' => 'Warszawa Usługi']);
+            'SystemInfo' => config('app.name')]);
         $xml->endElement();
         $this->party($xml, 'Podmiot1', $data['seller']);
         $this->party($xml, 'Podmiot2', $data['buyer']);

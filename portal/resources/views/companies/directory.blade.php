@@ -2,7 +2,7 @@
     <div class="wrap page companies-directory">
         <x-ui.breadcrumb label="Firmy" />
         <div class="company-directory-head">
-            <div><h1>{{ $title }}</h1><p class="meta">Usługi, realizacje i opinie o firmach z Warszawy i okolic.</p></div>
+            <div><h1>{{ $title }}</h1><p class="meta">Usługi, realizacje i opinie o firmach z {{ $installation->genitiveArea }}.</p></div>
             <x-ui.button :href="route('business.index')" secondary>Panel firmy</x-ui.button>
         </div>
         <form class="panel company-filters" action="{{ route('companies.index') }}" method="get">
@@ -11,7 +11,7 @@
                 <label>Kategoria działalności<select name="kategoria"><option value="">Wszystkie kategorie</option>
                     @foreach($categories as $node)<option value="{{ $node->slug }}" @selected(($filters['kategoria'] ?? '') === $node->slug)>{{ $node->name }}</option>@endforeach
                 </select></label>
-                <label>Lokalizacja<select name="lokalizacja"><option value="">Warszawa i okolice</option>
+                <label>Lokalizacja<select name="lokalizacja"><option value="">{{ $installation->area }}</option>
                     @foreach($places as $place)<option value="{{ $place->slug }}" @selected(($filters['lokalizacja'] ?? '') === $place->slug)>{{ $place->name }}</option>@endforeach
                 </select></label>
                 <x-ui.button type="submit"><x-ui.icon name="search" /> Szukaj firm</x-ui.button>

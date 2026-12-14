@@ -12,7 +12,7 @@
         <header class="jobs-section-head jobs-detail-head">
             <div><div class="jobs-actions"><span class="jobs-badge">{{ \App\Modules\ServiceRequests\RequestData::STATES[$job->state] }}</span>@if($job->schedule==='urgent')<span class="jobs-badge urgent">Pilne</span>@endif</div>
             <h1>{{ $job->title }}</h1>
-            <p class="jobs-card-place"><x-ui.icon name="pin" :size="17" />{{ $job->remote_work ? 'Zlecenie zdalne' : ($place->name ?? 'Warszawa i okolice') }}@if(!empty($data['area_note'])) · {{ $data['area_note'] }}@endif</p></div>
+            <p class="jobs-card-place"><x-ui.icon name="pin" :size="17" />{{ $job->remote_work ? 'Zlecenie zdalne' : ($place->name ?? $installation->area) }}@if(!empty($data['area_note'])) · {{ $data['area_note'] }}@endif</p></div>
             <button class="btn secondary" type="button" data-job-share="{{ $url }}" hidden><x-ui.icon name="link" :size="17" /> Udostępnij</button><span class="sr-only" data-share-status role="status"></span>
         </header>
         <div class="jobs-detail">

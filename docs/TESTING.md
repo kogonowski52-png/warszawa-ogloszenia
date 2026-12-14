@@ -1,5 +1,9 @@
 # Strategia testów
 
+## Etap 14
+
+`bash scripts/stage13.sh` zachowuje wcześniejszy zestaw i uruchamia instalację obu profili, migrację z Etapu 13.3, próby MySQL 8.0 i 8.4, benchmark i galerię. Dwa profile galerii korzystają z niezależnych kont i prawdziwego logowania 2FA. Galeria sprawdza CSS, JavaScript, obrazy, fonty, ścieżki i widoki mobilne. PHPUnit obejmuje szkic, publikację i przywracanie, operacje, odmowę eksportu, powtórzenie wyłącznie zadania kontrolnego, konserwację, filtrowanie i import. [Pomiar](ADMIN_BENCHMARK.md) · [Podgląd](STAGE14_PREVIEW.md)
+
 ## Etap 01
 
 `npm ci`, `npx playwright install chromium` i `npm test` w katalogu repozytorium. Playwright uruchamia własny serwer Node na `127.0.0.1:4174` pod `/ogloszenia/`. Port testów można zmienić przez `PROTOTYPE_TEST_PORT`. Ustawienie `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` wybiera kompatybilny Chromium z systemu. Testy pobierają treść i zasoby przez HTTP, sprawdzają DOM, kontrakty dostępności i wykonują PNG. Zrzuty domyślnie w `artifacts/screenshots/`, w CI pod `test-results/screenshots/`. Wyjściowy wynik runu i przegląd wizualny opisano w [raporcie](PROJECT_STATUS.md).

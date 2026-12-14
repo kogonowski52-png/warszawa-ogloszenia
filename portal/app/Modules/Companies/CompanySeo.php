@@ -2,6 +2,7 @@
 
 namespace App\Modules\Companies;
 
+use App\Modules\Core\InstallationProfile;
 use Illuminate\Support\Collection;
 use stdClass;
 
@@ -16,7 +17,7 @@ final class CompanySeo
     {
         $url = CompanyData::url($site);
         $business = ['@type' => ! empty($data['address']) ? 'LocalBusiness' : 'Organization', '@id' => $url.'#firma', 'name' => $site->name,
-            'description' => $data['description'] ?? '', 'url' => $url, 'areaServed' => $locations[$site->location_id] ?? 'Warszawa',
+            'description' => $data['description'] ?? '', 'url' => $url, 'areaServed' => $locations[$site->location_id] ?? InstallationProfile::current()->city,
             'telephone' => $data['phone'] ?? null, 'email' => $data['email'] ?? null, 'sameAs' => array_values(array_filter([$data['website'] ?? null, $data['social'] ?? null]))];
         if (! empty($data['address'])) {
             $business['address'] = ['@type' => 'PostalAddress', 'streetAddress' => $data['address'],

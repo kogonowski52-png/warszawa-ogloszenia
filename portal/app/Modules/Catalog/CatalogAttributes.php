@@ -12,14 +12,14 @@ final class CatalogAttributes
     /** @param list<int> $path
      * @return array<int, list<array<string, mixed>>>
      */
-    public function assigned(array $path, bool $historical = false): array
+    public function assigned(array $path, bool $historical = false, bool $fresh = false): array
     {
         if ($path === []) {
             return [];
         }
         $key = 'catalog.attributes:'.Cache::get('listing-rules-version', 'initial').':'.implode('-', $path).':'.(int) $historical;
 
-        return Cache::remember($key, 180, static function () use ($path, $historical): array {
+        $load = static function () use ($path, $historical): array {
             $links = DB::table('catalog_category_attributes as link')->join('catalog_attributes as attribute', 'attribute.attribute_key', '=', 'link.attribute_key')
                 ->whereIn('link.category_id', $path)->when(! $historical, fn ($query) => $query->whereNull('attribute.archived_at'))
                 ->where(fn ($query) => $query->where('link.inherit', true)->orWhere('link.category_id', end($path)))
@@ -45,7 +45,9 @@ final class CatalogAttributes
             }
 
             return $data;
-        });
+        };
+
+        return $fresh ? $load() : Cache::remember($key, 180, $load);
     }
 
     /** @param array<string, mixed> $field

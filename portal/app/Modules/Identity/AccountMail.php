@@ -13,6 +13,10 @@ final class AccountMail extends Mailable implements ShouldBeEncrypted, ShouldQue
 {
     use Queueable;
 
+    public int $tries = 1;
+
+    public int $timeout = 8;
+
     public function __construct(public string $heading, public string $messageBody, public ?string $actionUrl = null, public ?string $code = null)
     {
         $this->afterCommit();

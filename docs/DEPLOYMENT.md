@@ -1,5 +1,7 @@
 # Wydania, instalacja i aktualizacja
 
+Testowa paczka Etapu 14 obsługuje czystą instalację w katalogu głównym i podkatalogu oraz aktualizację Warszawy z Etapu 13.3. Instrukcje obejmują dwa niezależne zestawy SQL, prywatne ścieżki, HTTPS, rolę MySQL, CRON i weryfikację kopii. Xostroleka.pl jest pierwszym planowanym wdrożeniem produkcyjnym. [Profile i pliki](ROOT_AND_SUBDIRECTORY_DEPLOYMENT.md) · [Aktualizacja](UPGRADE_STAGE_13_TO_14.md)
+
 Ta procedura jest projektem wykonania w Etapie 22. Bramka docelowego środowiska to instalacja tylko przez FTP/FTPS i phpMyAdmin na testowym koncie odpowiadającym pakietowi AZ.pl, w podkatalogu izolowanym od obecnej strony. Kryteria wersji, zasobów, `.htaccess`, SMTP i prywatnego `cron-5min.php` opisuje [profil AZ.pl](HOSTING_AZ_PL.md).
 
 ## Kontrakt paczki z GitHub Actions

@@ -152,7 +152,7 @@ test.describe('Konta pod /ogloszenia/ @accounts', () => {
     await capture(page, 'administracja');
     await page.setViewportSize({ width: 320, height: 740 });
     await capture(page, 'administracja');
-    await page.getByLabel('Szukaj').fill('Ewa');
+    await page.getByRole('textbox', { name: 'Szukaj', exact: true }).fill('Ewa');
     await page.getByRole('button', { name: 'Zastosuj' }).click();
     await page.getByRole('link', { name: 'Ewa z Warszawy' }).click();
     await expect(page.getByRole('heading', { name: 'Profil użytkownika' })).toBeVisible();

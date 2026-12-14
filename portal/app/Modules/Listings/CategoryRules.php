@@ -49,11 +49,11 @@ final class CategoryRules
     }
 
     /** @return array<string, array<string, mixed>> */
-    public function definitions(int $category, bool $historical = false): array
+    public function definitions(int $category, bool $historical = false, bool $fresh = false): array
     {
         $definitions = [];
-        $chain = $this->chain($category);
-        $assigned = app(CatalogAttributes::class)->assigned(array_column($chain, 'id'), $historical);
+        $chain = $this->chain($category, $fresh);
+        $assigned = app(CatalogAttributes::class)->assigned(array_column($chain, 'id'), $historical, $fresh);
         foreach ($chain as $entry) {
             foreach ([...$entry['definitions'], ...($assigned[$entry['id']] ?? [])] as $field) {
                 $definitions[$field['id']] = $field;

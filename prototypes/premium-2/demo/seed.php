@@ -24,10 +24,12 @@ require $private.'/vendor/autoload.php';
 $app = require $private.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-if (! $app->environment('local') || config('database.connections.mysql.database') !== 'wu_premium_review'
+$stage14 = config('database.connections.mysql.database') === 'wu14_warszawa';
+if (! $app->environment('local') || ! in_array(config('database.connections.mysql.database'), ['wu_premium_review', 'wu14_warszawa'], true)
     || Finance::mode() !== 'DISABLED' || config('adsense.live_approved') || config('adsense.test_enabled')
-    || DB::table('users')->exists() || DB::table('listings')->exists()) {
-    throw new RuntimeException('Katalog demonstracyjny wymaga pustej bazy wu_premium_review z wyłączonymi integracjami.');
+    || DB::table('users')->when($stage14, fn ($query) => $query->where('email', 'not like', '%@warszawa.preview.test'))->exists()
+    || DB::table('listings')->when($stage14, fn ($query) => $query->where('status', '<>', 'awaiting_moderation'))->exists()) {
+    throw new RuntimeException('Katalog demonstracyjny wymaga pustej, izolowanej bazy podglądu z wyłączonymi integracjami.');
 }
 
 function photo(string $source, string $bucket, array $sizes): array
@@ -114,7 +116,7 @@ $previous = dirname(__DIR__, 2).'/concept-d/cards/';
 $sample = static fn (int $number): string => $photoRoot.sprintf('studio-%02d.webp', $number);
 $listMedia = config('listings.media.sizes');
 
-DB::transaction(static function () use ($catalog, $categories, $places, $districts, $date, $photoRoot, $previous, $sample, $listMedia): void {
+$populate = static function () use ($catalog, $categories, $places, $districts, $date, $photoRoot, $previous, $sample, $listMedia): void {
     echo "# Konta demonstracyjne Warszawa Usługi Premium\n\n";
     $admin = createAccount('Administrator podglądu', 'admin@premium.example.test', 'administrator', true);
     $consumer = createAccount('Alicja z Warszawy', 'alicja@premium.example.test', 'prywatny', true);
@@ -269,4 +271,10 @@ DB::transaction(static function () use ($catalog, $categories, $places, $distric
         'reviews' => DB::table('company_reviews')->count(),
         'detail' => [$firstOffer->public_id, $firstOffer->slug],
     ], JSON_THROW_ON_ERROR).PHP_EOL);
-});
+};
+try {
+    DB::transaction($populate);
+} catch (Throwable $error) {
+    fwrite(STDERR, 'Nie udało się utworzyć katalogu demonstracyjnego · '.$error::class.PHP_EOL);
+    exit(1);
+}

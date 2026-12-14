@@ -50,6 +50,11 @@ final class FinanceAdminController
         $title = self::TITLES[$section];
         $runtime = Finance::mode();
         $settings = Finance::settings();
+        $caseFilter = match ($section) {
+            'reklamacje' => $request->validate(['sprawa' => 'nullable|ulid'])['sprawa'] ?? null,
+            'uzgadnianie' => $request->validate(['sprawa' => 'nullable|integer|min:1'])['sprawa'] ?? null,
+            default => null,
+        };
         $data = match ($section) {
             'zamowienia' => DB::table('finance_orders')->where('mode', $mode)->where('created_at', '>=', $from)->where('created_at', '<', $until)->latest('id')->simplePaginate(25),
             'platnosci' => DB::table('finance_payments')->where('mode', $mode)->latest('id')->simplePaginate(25),
@@ -59,6 +64,7 @@ final class FinanceAdminController
             'zwroty' => DB::table('finance_refunds as r')->join('finance_payments as p', 'p.id', '=', 'r.payment_id')->where('p.mode', $mode)
                 ->latest('r.id')->select('r.*')->simplePaginate(25),
             'reklamacje' => DB::table('finance_claims as c')->join('finance_orders as o', 'o.id', '=', 'c.order_id')->where('o.mode', $mode)
+                ->when($caseFilter, fn ($query, $id) => $query->where('c.public_id', $id))
                 ->latest('c.id')->select('c.*', 'o.public_id as order_public')->simplePaginate(25),
             'produkty' => DB::table('finance_products')->orderBy('id')->simplePaginate(25),
             'ceny' => DB::table('finance_prices as p')->join('finance_products as f', 'f.id', '=', 'p.product_id')
@@ -70,6 +76,7 @@ final class FinanceAdminController
                 ->latest('k.updated_at')->select('k.*', 'd.number', 'd.public_id')->simplePaginate(25),
             'uzgadnianie' => DB::table('finance_issues as i')->leftJoin('finance_orders as o', 'o.id', '=', 'i.order_id')
                 ->where(fn ($query) => $query->where('o.mode', $mode)->orWhereNull('i.order_id'))->latest('i.id')
+                ->when($caseFilter, fn ($query, $id) => $query->where('i.id', $id))
                 ->select('i.*', 'o.public_id as order_public')->simplePaginate(25),
             'audyt' => DB::table('finance_audit as a')->leftJoin('finance_orders as o', 'o.id', '=', 'a.order_id')
                 ->where(fn ($query) => $query->where('o.mode', $mode)->orWhereNull('a.order_id'))->latest('a.id')
@@ -151,7 +158,7 @@ final class FinanceAdminController
             'month' => ['nullable', 'regex:/\A20[2-9][0-9]-(0[1-9]|1[0-2])\z/D']]);
         $start = Carbon::parse(($values['month'] ?? now('Europe/Warsaw')->format('Y-m')).'-01', 'Europe/Warsaw');
         $end = $start->copy()->addMonth();
-        $mode = $values['mode'] ?? (Finance::mode() === 'DISABLED' ? 'LIVE' : Finance::mode());
+        $mode = $values['mode'] ?? (config('portal.demo') ? 'AUTOMATED_TEST' : (Finance::mode() === 'DISABLED' ? 'LIVE' : Finance::mode()));
 
         return [$mode, $start->format('Y-m'), $start->utc()->toDateTimeString(), $end->utc()->toDateTimeString()];
     }

@@ -31,7 +31,7 @@ final class AdAdmin
         'house' => 'moderate', 'sponsored' => 'moderate', 'rebuild' => 'reports', 'correct' => 'reports',
     ];
 
-    public function index(?string $tab = null): View|RedirectResponse
+    public function index(Request $request, ?string $tab = null): View|RedirectResponse
     {
         $tabs = array_filter(self::TABS, fn (array $data): bool => Gate::allows('advertising.'.$data[1]));
         if ($tab === null) {
@@ -40,13 +40,15 @@ final class AdAdmin
             return redirect()->route('admin.ads.index', array_key_first($tabs));
         }
         abort_unless(isset($tabs[$tab]), 403);
+        $campaign = $tab === 'moderacja' ? ($request->validate(['kampania' => ['nullable', 'ulid']])['kampania'] ?? null) : null;
         $placements = DB::table('ad_placements')->orderBy('id')->get();
         $formats = DB::table('ad_formats')->orderBy('code')->get();
         $settings = Ads::settings();
         $rows = match ($tab) {
             'moderacja' => DB::table('ad_campaigns as c')->join('ad_advertisers as a', 'a.id', '=', 'c.advertiser_id')
+                ->when($campaign, fn ($query) => $query->where('c.public_id', $campaign))
                 ->select('c.*', 'a.public_name', 'a.payer_name')->orderByRaw("FIELD(c.state,'submitted','changes','rejected','draft','approved','paused','ended','blocked')")
-                ->orderByDesc('c.id')->simplePaginate(15),
+                ->orderByDesc('c.id')->simplePaginate(15)->withQueryString(),
             'cennik' => DB::table('finance_products as p')->join('finance_prices as v', 'p.id', '=', 'v.product_id')
                 ->where('p.kind', 'ad_campaign')->orderByDesc('v.id')->simplePaginate(20, ['p.*', 'v.gross', 'v.starts_at', 'v.ends_at', 'v.ad_placement_id', 'v.ad_location_id', 'v.ad_device', 'v.category_id']),
             'rezerwacje' => DB::table('ad_bookings as b')->join('ad_campaigns as c', 'c.id', '=', 'b.campaign_id')

@@ -15,10 +15,23 @@ Alpine.data('drawer', () => ({
 }));
 Alpine.start();
 
+const adminDisclosure = document.querySelector('[data-admin-disclosure]');
+if (adminDisclosure) {
+    const mobileAdmin = window.matchMedia('(max-width: 840px)');
+    const adaptAdminMenu = () => { adminDisclosure.open = !mobileAdmin.matches; };
+    adaptAdminMenu();
+    mobileAdmin.addEventListener('change', adaptAdminMenu);
+}
+
 const emailToken = document.querySelector('[data-email-token]');
-if (emailToken && /^#[a-zA-Z0-9]{48}$/.test(window.location.hash)) {
-    emailToken.value = window.location.hash.slice(1);
-    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+if (emailToken) {
+    const readEmailToken = () => {
+        if (!/^#[a-zA-Z0-9]{48}$/.test(window.location.hash)) return;
+        emailToken.value = window.location.hash.slice(1);
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    };
+    readEmailToken();
+    window.addEventListener('hashchange', readEmailToken);
 }
 
 const accountForms = document.querySelectorAll('[data-account-form]');

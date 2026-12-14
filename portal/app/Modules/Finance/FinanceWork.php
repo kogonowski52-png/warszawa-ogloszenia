@@ -5,6 +5,7 @@ namespace App\Modules\Finance;
 use App\Modules\Finance\Providers\ProviderFailure;
 use App\Modules\Notifications\NotificationType;
 use App\Modules\Notifications\Notify;
+use App\Modules\System\QueueHistory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use stdClass;
@@ -41,6 +42,11 @@ final class FinanceWork
                 'status' => DB::raw("IF(status = 'running', 'running', 'queued')"),
             ]);
         }
+        if ($inserted || $repeat) {
+            $row = DB::table('finance_work')->where($key)->firstOrFail(['id', 'generation', 'attempts']);
+            app(QueueHistory::class)->finance($row->id, $row->generation, $kind, $inserted ? 'pending' : 'retried', $row->attempts,
+                $inserted ? 'queued' : 'released');
+        }
     }
 
     public function __construct(private PaymentFlow $payments, private Delivery $delivery, private Refunds $refunds) {}
@@ -49,8 +55,14 @@ final class FinanceWork
     {
         $this->payments->expire();
         $this->payments->scheduleChecks();
-        DB::table('finance_work')->where('status', 'running')->where('lease_until', '<', now())->limit(20)
-            ->update(['status' => 'queued', 'lease_key' => null, 'lease_until' => null]);
+        DB::transaction(static function (): void {
+            $stale = DB::table('finance_work')->where('status', 'running')->where('lease_until', '<', now())
+                ->limit(20)->lockForUpdate()->get(['id', 'generation', 'kind', 'attempts']);
+            DB::table('finance_work')->whereIn('id', $stale->pluck('id'))->update(['status' => 'queued', 'lease_key' => null, 'lease_until' => null]);
+            foreach ($stale as $row) {
+                app(QueueHistory::class)->finance($row->id, $row->generation, $row->kind, 'retried', $row->attempts, 'timeout');
+            }
+        }, 3);
         for ($count = 0; $count < $limit && hrtime(true) + 2_000_000_000 < $deadline; $count++) {
             $work = DB::transaction(function (): ?stdClass {
                 $row = DB::table('finance_work')->where('status', 'queued')->where('run_at', '<=', now())
@@ -67,6 +79,8 @@ final class FinanceWork
             if (! $work) {
                 return;
             }
+            $history = app(QueueHistory::class);
+            $history->finance($work->id, $work->generation, $work->kind, 'running', $work->attempts, 'started');
             $failure = null;
             try {
                 $this->handle($work);
@@ -115,6 +129,9 @@ final class FinanceWork
             'run_at' => $retry ? now()->addSeconds(min(14400, 30 * (2 ** $work->attempts))) : now(),
             'lease_key' => null, 'lease_until' => null, 'last_code' => $failure?->reason,
         ]);
+        app(QueueHistory::class)->finance($work->id, $work->generation, $work->kind,
+            $failure ? ($retry && $updated ? 'retried' : 'failed') : 'completed',
+            $work->attempts, $failure ? ($retry && $updated ? 'released' : 'failed') : 'finished');
         if (! $updated) {
             $query->update(['status' => 'queued', 'run_at' => now(), 'attempts' => 0, 'lease_key' => null, 'lease_until' => null]);
 

@@ -59,7 +59,7 @@
                         </select>
                     @endif
                     @if($promo)
-                        <label for="mon-start-{{ $product->id }}">Preferowany start w Warszawie <span class="meta">(opcjonalnie)</span></label>
+                        <label for="mon-start-{{ $product->id }}">Preferowany start w {{ $installation->cityLocative }} <span class="meta">(opcjonalnie)</span></label>
                         <input id="mon-start-{{ $product->id }}" type="datetime-local" name="start">
                     @endif
                     <x-ui.button type="submit">{{ $product->kind === 'subscription' ? 'Wybierz okres' : 'Dodaj do koszyka' }}</x-ui.button>

@@ -213,7 +213,13 @@ test.describe('Aplikacja z izolowanymi danymi @fixture', () => {
       await expect(page.getByRole('banner')).toHaveCount(0);
       await expect(page.getByRole('contentinfo')).toHaveCount(0);
       await checkAndCapture(page, 'admin', width);
-      await page.getByRole('navigation', { name: 'Panel administracyjny' }).getByRole('link', { name: 'Ustawienia systemu' }).click();
+      if (width <= 840) await page.getByText('Menu administracji', { exact: true }).click();
+      const navigation = page.getByRole('navigation', { name: 'Panel administracyjny' });
+      const settings = navigation.getByRole('link', { name: 'Ustawienia systemu' });
+      const group = navigation.locator('details').filter({ has: page.getByText('Ustawienia systemu', { exact: true }) });
+      if (await group.getAttribute('open') === null) await group.locator('summary').click();
+      await expect(settings).toBeVisible();
+      await settings.click();
       await expect(page.getByRole('heading', { level: 1, name: 'Ustawienia systemu' })).toBeVisible();
     });
   }

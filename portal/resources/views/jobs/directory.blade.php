@@ -1,10 +1,10 @@
-<x-layouts.public :title="$title" :canonical="$canonical" :noindex="$noindex" description="Zlecenia usług w Warszawie i okolicach. Sprawdź zakres prac, lokalizację i preferowany termin albo opublikuj własne zlecenie.">
+<x-layouts.public :title="$title" :canonical="$canonical" :noindex="$noindex" :description="'Zlecenia usług w '.$installation->locativeArea.'. Sprawdź lokalizację i termin albo opublikuj własne zlecenie.'">
     <div class="wrap jobs-page">
         <x-ui.breadcrumb :label="$title" :parents="$category || $place ? ['Giełda zleceń'=>route('jobs.index')] : []" />
         @if(!$category && !$place && request()->query() === [])
             <header class="jobs-hero">
                 <div class="jobs-hero-copy">
-                    <p class="jobs-location"><x-ui.icon name="pin" :size="16" /> Warszawa i okolice</p>
+                    <p class="jobs-location"><x-ui.icon name="pin" :size="16" /> {{ $installation->area }}</p>
                     <h1>Giełda zleceń</h1>
                     <p>Opisz usługę, której potrzebujesz. Porównaj oferty lokalnych firm i wybierz wykonawcę.</p>
                     <div class="jobs-actions"><x-ui.button :href="route('jobs.start')"><x-ui.icon name="plus" /> Dodaj zlecenie</x-ui.button>
@@ -19,7 +19,7 @@
             </nav>
         @else
             <header class="jobs-section-head">
-                <div><h1>{{ $title }}</h1><p class="meta">Zlecenia usług w Warszawie i okolicach</p></div>
+                <div><h1>{{ $title }}</h1><p class="meta">Zlecenia usług w {{ $installation->locativeArea }}</p></div>
                 <x-ui.button :href="route('jobs.start')"><x-ui.icon name="plus" /> Dodaj zlecenie</x-ui.button>
             </header>
         @endif
@@ -29,7 +29,7 @@
                 <label class="jobs-field">Kategoria lub specjalizacja<select name="category"><option value="">Wszystkie kategorie</option>
                     @foreach($categories as $item)<option value="{{ $item->id }}" @selected((string)($category->id ?? request('category'))===(string)$item->id)>{{ $item->name }}</option>@endforeach
                 </select></label>
-                <label class="jobs-field">Lokalizacja<select name="place"><option value="">Warszawa i okolice</option>
+                <label class="jobs-field">Lokalizacja<select name="place"><option value="">{{ $installation->area }}</option>
                     @foreach($places as $item)<option value="{{ $item->id }}" @selected((string)($place->id ?? request('place'))===(string)$item->id)>{{ $item->name }}</option>@endforeach
                 </select></label>
                 <x-ui.button type="submit"><x-ui.icon name="search" /> Szukaj zleceń</x-ui.button>

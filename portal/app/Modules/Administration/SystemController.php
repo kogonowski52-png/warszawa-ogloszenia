@@ -2,44 +2,72 @@
 
 namespace App\Modules\Administration;
 
-use App\Modules\Listings\Listing;
+use App\Modules\Core\PortalInstallation;
+use App\Modules\Listings\ListingTransfer;
+use App\Modules\Users\User;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class SystemController
 {
-    public function dashboard(): View
+    public function dashboard(Request $request, DashboardRead $dashboard): View
     {
+        $period = AdminPeriod::fromRequest($request);
+        /** @var User $actor */
+        $actor = $request->user();
+
         return view('admin.dashboard', [
-            'activeUsers' => DB::table('users')->where('status', 'active')->count(),
-            'publishedCount' => Listing::publicCatalog()->count(),
-            'queueCount' => DB::table('jobs')->count(),
-            'auditCount' => DB::table('audit_events')->count() + DB::table('account_events')->count(),
+            'period' => $period, 'snapshot' => $dashboard->read($actor, $period),
         ]);
     }
 
-    public function queues(): View
+    public function audit(Request $request, AuditProjection $audit): View
     {
-        return view('admin.queues', [
-            'queueCount' => DB::table('jobs')->count(),
-            'failedCount' => DB::table('failed_jobs')->count(),
-        ]);
-    }
+        $filters = $audit->filters($request);
+        /** @var User $actor */
+        $actor = $request->user();
+        $rows = $audit->page($actor, $filters);
+        $next = count($rows) > 25;
+        $rows = array_slice($rows, 0, 25);
+        $cursor = $next ? AuditProjection::cursor($rows[24]) : [];
+        $filters = array_diff_key($filters, array_flip(['cursor_time', 'cursor_source', 'cursor_id']));
 
-    public function audit(): View
-    {
-        return view('admin.audit', [
-            'events' => DB::table('audit_events')->select(['kind', 'occurred_at'])->orderByDesc('id')->simplePaginate(25),
-            'accountEvents' => DB::table('account_events')
-                ->leftJoin('users as actor', 'actor.id', '=', 'account_events.actor_id')
-                ->leftJoin('users as subject', 'subject.id', '=', 'account_events.subject_id')
-                ->select('account_events.kind', 'account_events.details', 'account_events.occurred_at', 'actor.name as operator', 'subject.name as account')
-                ->orderByDesc('account_events.id')->simplePaginate(25, pageName: 'konta'),
-        ]);
+        return view('admin.audit', compact('rows', 'cursor', 'filters'));
     }
 
     public function settings(): View
     {
-        return view('admin.settings');
+        return view('admin.settings', ['state' => PortalInstallation::state()]);
+    }
+
+    public function auditExport(Request $request, AuditProjection $audit): StreamedResponse
+    {
+        $filters = array_diff_key($audit->filters($request), array_flip(['cursor_time', 'cursor_source', 'cursor_id']));
+        /** @var User $actor */
+        $actor = $request->user();
+        AdminAudit::record($actor, 'audit.export', 'audit', 'local', ['max_rows' => 10000, 'module' => $filters['module'] ?? null]);
+
+        return response()->streamDownload(static function () use ($audit, $actor, $filters): void {
+            $stream = fopen('php://output', 'wb');
+            if ($stream === false) {
+                return;
+            }
+            fputcsv($stream, ['Czas UTC', 'Moduł', 'Źródło', 'ID zdarzenia', 'Korelacja', 'Operator ID', 'Operacja', 'Typ', 'Rekord', 'Pola', 'Uzasadnienie', 'Wynik'], ';', escape: '');
+            $filters['snapshot_until'] = now()->addMicrosecond();
+            for ($offset = 0, $cursor = []; $offset < 10_000; $offset += 200) {
+                $page = $audit->page($actor, $filters + $cursor, 200);
+                foreach ($page as $row) {
+                    $fields = [$row->occurred_at, $row->module, $row->source, $row->event_id, $row->correlation,
+                        $row->actor_id, $row->operation, $row->object_type, $row->object_key, $row->fields, $row->reason, $row->result];
+                    fputcsv($stream, array_map(ListingTransfer::csvCell(...), $fields), ';', escape: '');
+                }
+                if (count($page) < 200) {
+                    break;
+                }
+                $cursor = AuditProjection::cursor($page[199]);
+            }
+            fclose($stream);
+        }, 'audyt-panelu.csv', ['Content-Type' => 'text/csv; charset=utf-8']);
     }
 }

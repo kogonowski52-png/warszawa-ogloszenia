@@ -18,14 +18,17 @@ final class CatalogEditor
     public function __construct(private CatalogTree $tree) {}
 
     /** @param array<string,mixed> $input */
-    public function save(string $surface, array $input, User $actor, ?string $image = null): int
+    public function save(string $surface, array $input, User $actor, ?string $image = null, ?string $expected = null): int
     {
-        $id = DB::transaction(function () use ($surface, $input, $actor, $image): int {
+        $id = DB::transaction(function () use ($surface, $input, $actor, $image, $expected): int {
             DB::table('catalog_settings')->where('id', 1)->lockForUpdate()->first();
             $table = CatalogTree::table($surface);
             $nodes = DB::table($table)->get()->keyBy('id');
             $item = isset($input['id']) ? $nodes->get((int) $input['id']) : null;
             abort_if(isset($input['id']) && ! $item, 404);
+            if ($expected !== null && $expected !== hash('sha256', json_encode($item, JSON_THROW_ON_ERROR))) {
+                throw ValidationException::withMessages(['category' => 'Kategoria została zmieniona po wyświetleniu podglądu.']);
+            }
             $parentId = isset($input['parent_id']) ? (int) $input['parent_id'] : null;
             $parent = $nodes->get($parentId);
             if ($parentId && (! $parent || ($input['state'] === 'active' && ! $parent->is_active))) {

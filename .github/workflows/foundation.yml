@@ -83,6 +83,24 @@ jobs:
           }
           JS
           exit 1
+      - name: Podsumuj benchmark pulpitu i nowych modułów
+        if: always() && hashFiles('test-results-stage13/admin-benchmark.json') != ''
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          const result = JSON.parse(readFileSync('test-results-stage13/admin-benchmark.json', 'utf8'));
+          const entries = [
+            ['Pulpit 30 dni, zimny cache', result.dashboard.month_cold],
+            ...Object.entries(result.admin_fix ?? {}),
+          ];
+          const rows = entries.map(([name, data]) => `| ${name} | ${data.http_ms.median} ms | ${data.http_ms.p95} ms | ${data.queries.p95} |`);
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
+            '### Benchmark administracji', '', '| Widok | Mediana HTTP | p95 HTTP | p95 zapytań |', '|---|---:|---:|---:|', ...rows, '',
+          ].join('\n'));
+          for (const [name, data] of entries) {
+            console.log(`::notice title=Benchmark Etapu 14 FIX::${name} · p95 ${data.http_ms.p95} ms · ${data.samples} prób`);
+          }
+          JS
       - name: Zachowaj paczkę i dowody testów
         if: always()
         uses: actions/upload-artifact@v6
@@ -105,5 +123,37 @@ jobs:
         with:
           name: galeria-etap-13
           path: test-results-stage13/adsense-gallery/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Zachowaj paczkę AZ.pl, SQL i raport pulpitu Etapu 14
+        if: always() && hashFiles('test-results-stage13/marketplace-premium-etap-14-fix-az.zip') != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: marketplace-premium-etap-14-fix
+          path: |
+            test-results-stage13/marketplace-premium-etap-14-fix-az.zip
+            test-results-stage13/marketplace-premium-etap-14-fix-az.zip.sha256
+            test-results-stage13/install.sql
+            test-results-stage13/install-ostroleka.sql
+            test-results-stage13/upgrade-13-to-14.sql
+            test-results-stage13/upgrade-13-3-to-14-fix.sql
+            test-results-stage13/upgrade-14-to-14-fix.sql
+            test-results-stage13/admin-benchmark.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Zachowaj galerię administracji Etapu 14
+        if: always() && hashFiles('test-results-stage13/stage14-gallery/index.html') != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: galeria-etap-14
+          path: test-results-stage13/stage14-gallery/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Zachowaj scenariusze i galerię Etapu 14 FIX
+        if: always() && hashFiles('test-results-stage13/stage14-fix-gallery/index.html') != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: galeria-etap-14-fix
+          path: test-results-stage13/stage14-fix-gallery/
           if-no-files-found: error
           retention-days: 30

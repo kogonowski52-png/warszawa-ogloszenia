@@ -46,7 +46,12 @@ final class Policy
             }
             $images = DB::table('listing_images')->where('listing_id', $row->id)->whereNull('deleted_at')->orderBy('id')->pluck('digest');
             $edition = DB::table('listing_publications')->where('listing_id', $row->id)->orderByDesc('id')->value('revision_id');
+            $revision = DB::table('listing_events')->where('listing_id', $row->id)
+                ->whereIn('action', ['admin.category', 'admin.location', 'admin.review'])->latest('id')->value('id');
             $row = $row->getAttributes() + ['images' => $images->all(), 'edition' => $edition];
+            if ($revision !== null) {
+                $row['administrative_revision'] = $revision;
+            }
         } else {
             $subject = match ($type) {
                 'company' => CompanyData::publicQuery()->where('c.public_id', $publicId)->where('c.published_version', '>', 0)

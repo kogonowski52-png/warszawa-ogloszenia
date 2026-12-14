@@ -93,7 +93,7 @@ final class SearchController
             'west' => ['required', 'numeric', 'between:17,25'], 'east' => ['required', 'numeric', 'between:17,25', 'gt:west'],
         ]);
         if ((float) $bounds['north'] - (float) $bounds['south'] > 1.8 || (float) $bounds['east'] - (float) $bounds['west'] > 2.8) {
-            throw ValidationException::withMessages(['north' => 'Przybliż mapę do Warszawy i okolic.']);
+            throw ValidationException::withMessages(['north' => 'Przybliż mapę do obszaru portalu.']);
         }
         $criteria = SearchCriteria::parse($request->query());
         $geo = $this->query->matching($criteria)->withoutEagerLoads()

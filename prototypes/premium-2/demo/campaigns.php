@@ -14,6 +14,10 @@ $advertiser = DB::table('ad_advertisers')->insertGetId([
 DB::table('ad_settings')->where('id', 1)->update(['enabled' => true, 'sales_enabled' => false]);
 $generation = DB::table('ad_rollup_state')->where('id', 1)->value('generation');
 $starts = $date->copy()->subDays(10);
+$destination = route('companies.index');
+if (! AdMedia::safeUrl($destination) && config('portal.demo')) {
+    $destination = 'https://example.com/';
+}
 foreach ([
     ['Lokalna stolarka na wymiar', 'approved', 'home-between'],
     ['Postaw na lokalną pracownię', 'approved', 'listing-search-native'],
@@ -33,7 +37,7 @@ foreach ([
     $creative = AdMedia::upload($campaign, $business, [
         'title' => $headline, 'format' => 'native', 'device' => 'all',
         'description' => 'Zobacz, jak działa katalog warszawskich wykonawców. Materiał demonstracyjny.',
-        'destination' => route('companies.index'), 'cta' => 'Zobacz firmy', 'alt' => 'Wnętrze demonstracyjnego mieszkania',
+        'destination' => $destination, 'cta' => 'Zobacz firmy', 'alt' => 'Wnętrze demonstracyjnego mieszkania',
     ], $slot === 'home-between' ? new UploadedFile(__DIR__.'/photos/powisle-salon.webp', 'pracownia.webp', 'image/webp', UPLOAD_ERR_OK, true) : null);
     DB::table('ad_creatives')->where('public_id', $creative)->update(['state' => 'approved']);
     DB::table('ad_campaigns')->where('id', $id)->update(['state' => $state]);

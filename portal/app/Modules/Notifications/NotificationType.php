@@ -17,6 +17,7 @@ enum NotificationType: string
     case Favorite = 'favorite.status';
     case SavedSearch = 'search.match';
     case Security = 'account.security';
+    case SupportUpdate = 'support.update';
     case Announcement = 'portal.announcement';
     case SecurityAnnouncement = 'portal.security';
     case CompanyProfile = 'company.profile';
@@ -44,7 +45,7 @@ enum NotificationType: string
             self::RequestMatch, self::RequestCustomer, self::RequestCompany => 'jobs',
             self::Announcement => 'portal',
             self::AdvertisingCampaign => 'advertising',
-            self::Security, self::SecurityAnnouncement => 'security',
+            self::Security, self::SecurityAnnouncement, self::SupportUpdate => 'security',
             self::FinanceUpdate, self::MonetizationPlan, self::MonetizationPromotion, self::MonetizationCredits => 'finance',
             default => 'listings',
         };
@@ -64,6 +65,7 @@ enum NotificationType: string
             self::Favorite => 'Zmienił się status obserwowanego ogłoszenia',
             self::SavedSearch => 'Nowe ogłoszenia pasują do wyszukiwania',
             self::Security => 'Zmiana ustawień bezpieczeństwa',
+            self::SupportUpdate => 'Nowa aktywność w zgłoszeniu pomocy',
             self::Announcement => 'Komunikat portalu',
             self::SecurityAnnouncement => 'Komunikat bezpieczeństwa',
             self::CompanyProfile => 'Zmiana dotycząca firmy',
@@ -73,16 +75,19 @@ enum NotificationType: string
             self::RequestCustomer => 'Nowa aktywność w Twoim zleceniu',
             self::RequestCompany => 'Zmiana dotycząca oferty wykonawcy',
             self::RequestMatch => 'Nowe dopasowane zlecenie',
-            self::FinanceUpdate => 'Rozliczenia Warszawa Usługi',
+            self::FinanceUpdate => 'Rozliczenia '.config('app.name'),
             self::MonetizationPlan => 'Okres dostępu firmy',
-            self::MonetizationPromotion => 'Promocja Warszawa Usługi',
-            self::MonetizationCredits => 'Pakiety Warszawa Usługi',
+            self::MonetizationPromotion => 'Promocja '.config('app.name'),
+            self::MonetizationCredits => 'Pakiety '.config('app.name'),
             self::AdvertisingCampaign => 'Kampania reklamowa',
         };
     }
 
     public function url(?string $reference): string
     {
+        if ($this === self::SupportUpdate) {
+            return $reference ? route('support.show', $reference) : route('support.index');
+        }
         if (in_array($this, [self::MonetizationPlan, self::MonetizationCredits], true) && $reference !== null) {
             return route('monetization.company', $reference);
         }
