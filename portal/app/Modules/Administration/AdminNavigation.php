@@ -79,7 +79,7 @@ final class AdminNavigation
 
         $this->register('System', 'Ustawienia systemu', 'admin.settings', 'admin.settings', 'sliders');
         $this->register('System', 'Diagnostyka hostingu', 'admin.diagnostics', 'admin.settings', 'sliders');
-        $this->register('System', 'Kolejka i CRON', 'admin.queues', 'admin.queue', 'clock');
+        $this->register('System', 'Kolejka i CRON', 'admin.queues', 'admin.queue', 'clock', matches: ['admin.queues.detail']);
         $this->register('System', 'Kopie zapasowe', 'admin.backups', 'admin.backups', 'shield');
         $this->register('System', 'Dziennik audytu', 'admin.audit', 'admin.audit', 'clipboard');
         $this->register('System', 'Tryb konserwacji', 'admin.maintenance', 'admin.maintenance', 'clock');

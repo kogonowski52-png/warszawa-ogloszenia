@@ -5,6 +5,7 @@ namespace App\Modules\Finance;
 use App\Modules\Finance\Providers\ProviderFailure;
 use App\Modules\Notifications\NotificationType;
 use App\Modules\Notifications\Notify;
+use App\Modules\System\QueueHistory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use stdClass;
@@ -41,6 +42,11 @@ final class FinanceWork
                 'status' => DB::raw("IF(status = 'running', 'running', 'queued')"),
             ]);
         }
+        if ($inserted || $repeat) {
+            $row = DB::table('finance_work')->where($key)->firstOrFail(['id', 'generation', 'attempts']);
+            app(QueueHistory::class)->finance($row->id, $row->generation, $kind, $inserted ? 'pending' : 'retried', $row->attempts,
+                $inserted ? 'queued' : 'released');
+        }
     }
 
     public function __construct(private PaymentFlow $payments, private Delivery $delivery, private Refunds $refunds) {}
@@ -67,6 +73,8 @@ final class FinanceWork
             if (! $work) {
                 return;
             }
+            $history = app(QueueHistory::class);
+            $history->finance($work->id, $work->generation, $work->kind, 'running', $work->attempts, 'started');
             $failure = null;
             try {
                 $this->handle($work);
@@ -115,6 +123,9 @@ final class FinanceWork
             'run_at' => $retry ? now()->addSeconds(min(14400, 30 * (2 ** $work->attempts))) : now(),
             'lease_key' => null, 'lease_until' => null, 'last_code' => $failure?->reason,
         ]);
+        app(QueueHistory::class)->finance($work->id, $work->generation, $work->kind,
+            $failure ? ($retry && $updated ? 'retried' : 'failed') : 'completed',
+            $work->attempts, $failure ? ($retry && $updated ? 'released' : 'failed') : 'finished');
         if (! $updated) {
             $query->update(['status' => 'queued', 'run_at' => now(), 'attempts' => 0, 'lease_key' => null, 'lease_until' => null]);
 

@@ -37,6 +37,7 @@ final class ListingDrafts
     public function save(Listing $listing, User $actor, int $step, int $version, array $fields): Listing
     {
         return ListingLocks::change($listing, $actor, function (Listing $current, User $owner) use ($step, $version, $fields): Listing {
+            PaidListingControl::guard($current);
             $this->assertEditable($current);
             if ($current->edit_version !== $version || $step > $this->progress($current)) {
                 throw ValidationException::withMessages(['version' => 'Szkic zmienił się w innym widoku. Odśwież formularz i zachowaj najnowsze dane.']);
@@ -81,6 +82,7 @@ final class ListingDrafts
 
     public function prepareEdit(Listing $listing): void
     {
+        PaidListingControl::guard($listing);
         $this->assertEditable($listing);
         if (in_array($listing->status, Listing::ACTIVE, true)) {
             ListingLifecycle::event($listing, 'paused', 'edit', (int) $listing->owner_id, 'Wstrzymano widoczność na czas edycji.');

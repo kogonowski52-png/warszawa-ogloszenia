@@ -12,11 +12,18 @@ use App\Modules\Listings\Listing;
 use App\Modules\Listings\ListingPolicy;
 use App\Modules\Monetization\Monetization;
 use App\Modules\Security\AbuseSignals;
+use App\Modules\System\QueueHistory;
 use App\Modules\Users\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Events\JobFailed;
+use Illuminate\Queue\Events\JobProcessed;
+use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Queue\Events\JobQueued;
+use Illuminate\Queue\Events\JobReleasedAfterException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
@@ -34,6 +41,8 @@ final class PortalServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Event::listen(JobQueued::class, [QueueHistory::class, 'queued']);
+        Event::listen([JobProcessing::class, JobProcessed::class, JobFailed::class, JobReleasedAfterException::class], [QueueHistory::class, 'worked']);
         View::composer('*', static function (\Illuminate\View\View $view): void {
             $view->with('installation', InstallationProfile::current());
         });

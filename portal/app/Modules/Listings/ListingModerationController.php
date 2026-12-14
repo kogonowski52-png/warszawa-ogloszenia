@@ -33,7 +33,10 @@ final class ListingModerationController
             ->groupBy('status')->selectRaw('status, COUNT(*) AS aggregate')->pluck('aggregate', 'status');
         $categories = Category::query()->orderBy('name')->limit(350)->get(['id', 'name']);
 
-        return view('admin.listings.index', compact('items', 'counts', 'filters', 'categories'));
+        $destinations = $request->user()->can('listings.control')
+            ? Category::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug']) : collect();
+
+        return view('admin.listings.index', compact('items', 'counts', 'filters', 'categories', 'destinations'));
     }
 
     public function show(Listing $listing): View
@@ -46,7 +49,14 @@ final class ListingModerationController
         $previousPhotos = ListingImage::query()->where('listing_id', $listing->id)->whereIn('id', $priorImages)->limit(30)->get();
         $ownerHistory = DB::table('listings')->where('owner_id', $listing->owner_id)->groupBy('status')->selectRaw('status, COUNT(*) AS aggregate')->pluck('aggregate', 'status');
 
-        return view('admin.listings.show', ['listing' => $listing, 'data' => $listing->working(), 'previous' => $revisions->get(1),
+        $control = auth()->user()?->can('listings.control') && $listing->published_at !== null
+            ? ['state' => PaidListingControl::state($listing->id), 'version' => PaidListingControl::version($listing),
+                'cycle' => PaidListingControl::cycle($listing),
+                'promotions' => DB::table('mon_promotions')->where('listing_id', $listing->id)
+                    ->latest('id')->limit(8)->get(['variant', 'state', 'starts_at', 'ends_at'])]
+            : null;
+
+        return view('admin.listings.show', ['control' => $control, 'listing' => $listing, 'data' => $listing->working(), 'previous' => $revisions->get(1),
             'history' => $history, 'previousPhotos' => $previousPhotos, 'ownerHistory' => $ownerHistory]);
     }
 
@@ -145,6 +155,7 @@ final class ListingModerationController
         }
         DB::transaction(function () use ($category, $fields, $fee, $renewalFee, $request): void {
             Category::query()->lockForUpdate()->findOrFail($category);
+            DB::table('catalog_settings')->where('id', 1)->lockForUpdate()->firstOrFail(['id']);
             $previous = DB::table('category_listing_rules')->where('category_id', $category)->first();
             $change = $previous ? json_decode($previous->policy, true, flags: JSON_THROW_ON_ERROR) : [];
             foreach (['active_limit', 'free_per_month', 'duration', 'renewals', 'photos', 'min_photos'] as $setting) {

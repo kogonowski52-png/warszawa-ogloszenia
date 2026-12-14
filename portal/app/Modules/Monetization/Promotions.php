@@ -5,6 +5,7 @@ namespace App\Modules\Monetization;
 use App\Modules\Companies\CompanyData;
 use App\Modules\Finance\Finance;
 use App\Modules\Listings\Listing;
+use App\Modules\Listings\PaidListingControl;
 use App\Modules\Notifications\NotificationType;
 use App\Modules\Notifications\Notify;
 use Illuminate\Support\Carbon;
@@ -58,6 +59,18 @@ final class Promotions
 
             return;
         }
+        $hold = $row->listing_id ? PaidListingControl::state($row->listing_id) : null;
+        if ($hold !== null) {
+            DB::table('mon_promotion_slots')->where('promotion_id', $row->id)->delete();
+            if ($row->ends_at && Carbon::parse($row->ends_at)->lte($now)) {
+                self::transition($row, 'ended');
+            } elseif (! ($row->state === 'paused' && $row->next_check_at === null)) {
+                // Administrative restrictions interrupt delivery without stopping the purchased calendar.
+                DB::table('mon_promotions')->where('id', $row->id)->update(['next_check_at' => $row->ends_at ?? $now->copy()->addMinutes(10)]);
+            }
+
+            return;
+        }
         $target = self::target($row);
         if (! $target) {
             $state = $row->listing_id ? Listing::query()->whereKey($row->listing_id)->value('status')
@@ -89,6 +102,7 @@ final class Promotions
         if ($row->starts_at && $row->ends_at && $row->state === 'running') {
             DB::table('mon_promotions')->where('id', $row->id)->update([
                 'next_check_at' => min(Carbon::parse($row->ends_at), $now->copy()->addMinutes(15)),
+                'category_id' => $target->category_id, 'location_id' => $target->location_id,
             ]);
             self::emit($row, $target);
 

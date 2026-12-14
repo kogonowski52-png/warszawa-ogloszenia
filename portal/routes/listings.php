@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Listings\AdminListingChanges;
 use App\Modules\Listings\ListingController;
 use App\Modules\Listings\ListingInteractions;
 use App\Modules\Listings\ListingMediaController;
@@ -67,6 +68,15 @@ Route::prefix('admin/ogloszenia')->name('admin.listings.')->middleware(['auth', 
         Route::get('/eksport', 'export')->middleware(['can:listings.manage', 'throttle:listing-report'])->name('export');
         Route::post('/zbiorczo/podglad', 'bulkPreview')->middleware(['can:listings.review', 'can:listings.manage', 'throttle:listings'])->name('bulk.preview');
         Route::post('/zbiorczo', 'bulk')->middleware(['can:listings.review', 'can:listings.manage', 'identity:confirmed', 'throttle:listings'])->name('bulk');
+        Route::prefix('przeniesienie')->name('category.')->controller(AdminListingChanges::class)
+            ->middleware(['can:listings.manage', 'can:listings.control'])->group(function (): void {
+                Route::post('/podglad', 'preview')->middleware('throttle:listing-report')->name('preview');
+                Route::get('/{batch}', 'show')->whereUlid('batch')->name('show');
+                Route::post('/{batch}', 'run')->whereUlid('batch')->middleware(['identity:confirmed', 'throttle:listings'])->name('run');
+                Route::get('/{batch}/raport', 'export')->whereUlid('batch')->middleware('throttle:listing-report')->name('export');
+            });
+        Route::post('/{listing:public_id}/widocznosc', [AdminListingChanges::class, 'visibility'])->whereUlid('listing')
+            ->middleware(['can:listings.manage', 'can:listings.control', 'identity:confirmed', 'throttle:listings'])->name('visibility');
         Route::get('/polityka', 'policyForm')->middleware('can:listings.rules')->name('policy');
         Route::post('/polityka', 'policy')->middleware(['can:listings.rules', 'identity:confirmed', 'throttle:listings'])->name('policy.save');
         Route::get('/zgloszenia', 'reports')->middleware('can:listings.reports')->name('reports');

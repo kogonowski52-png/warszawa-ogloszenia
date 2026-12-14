@@ -22,7 +22,7 @@ final class ListingInput
     /** @param array<string, mixed> $data
      * @return array<string, mixed>
      */
-    public function rules(int $step, array $data, User $owner): array
+    public function rules(int $step, array $data, User $owner, bool $fresh = false): array
     {
         $category = (int) ($data['category_id'] ?? 0);
         $kind = (string) ($data['kind'] ?? 'other');
@@ -37,7 +37,7 @@ final class ListingInput
                 'description' => ['required', 'string', 'min:40', 'max:10000'],
                 'product_condition' => ['nullable', Rule::in(array_keys(config('listings.conditions')))],
             ],
-            3 => $this->parameterRules($this->categories->definitions($category)),
+            3 => $this->parameterRules($this->categories->definitions($category, fresh: $fresh)),
             4, 7 => [],
             5 => [
                 'price_mode' => ['required', 'string', Rule::in(self::priceModes($kind))],
@@ -76,12 +76,12 @@ final class ListingInput
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    public function normalize(int $step, array $validated, array $data, User $owner): array
+    public function normalize(int $step, array $validated, array $data, User $owner, bool $fresh = false): array
     {
         if ($step === 1) {
             $id = (int) $validated['category_id'];
             $kind = $validated['kind'];
-            $policy = $this->categories->policy($id, $kind, $owner->account_type);
+            $policy = $this->categories->policy($id, $kind, $owner->account_type, $fresh);
             if (! in_array($kind, $policy['allowed'], true)) {
                 throw ValidationException::withMessages(['kind' => 'Ten rodzaj ogłoszenia jest niedostępny w wybranej kategorii.']);
             }
@@ -89,7 +89,7 @@ final class ListingInput
             return ['category_id' => $id, 'kind' => $kind];
         }
         if ($step === 2) {
-            $policy = $this->categories->policy((int) $data['category_id'], $data['kind'], $owner->account_type);
+            $policy = $this->categories->policy((int) $data['category_id'], $data['kind'], $owner->account_type, $fresh);
 
             return [
                 'title' => trim($validated['title']), 'description' => trim($validated['description']),
@@ -97,9 +97,9 @@ final class ListingInput
             ];
         }
         if ($step === 3) {
-            $definitions = $this->categories->definitions((int) $data['category_id']);
+            $definitions = $this->categories->definitions((int) $data['category_id'], fresh: $fresh);
             $parameters = array_intersect_key(array_diff_key($data['parameters'] ?? [], $definitions),
-                $this->categories->definitions((int) $data['category_id'], historical: true));
+                $this->categories->definitions((int) $data['category_id'], historical: true, fresh: $fresh));
             $supplied = $validated['parameters'] ?? [];
             foreach ($definitions as $key => $field) {
                 $value = $supplied[$key] ?? null;
@@ -157,7 +157,7 @@ final class ListingInput
     /** @param array<string, mixed> $data
      * @return array<string, mixed>
      */
-    public function toForm(array $data): array
+    public function toForm(array $data, bool $fresh = false): array
     {
         $data['phone'] = ! empty($data['phone_cipher']) ? Crypt::decryptString($data['phone_cipher']) : '';
         $data['phone_public'] = $data['phone'] !== '' ? '1' : null;
@@ -181,11 +181,11 @@ final class ListingInput
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    public function validate(int $step, array $input, array $data, User $owner): array
+    public function validate(int $step, array $input, array $data, User $owner, bool $fresh = false): array
     {
-        $validated = Validator::make($input, $this->rules($step, $data, $owner))->validate();
+        $validated = Validator::make($input, $this->rules($step, $data, $owner, $fresh))->validate();
 
-        return $this->normalize($step, $validated, $data, $owner);
+        return $this->normalize($step, $validated, $data, $owner, $fresh);
     }
 
     /** @param array<string, array<string, mixed>> $fields

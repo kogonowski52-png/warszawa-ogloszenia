@@ -122,6 +122,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'identity:verified',
     Route::get('/szukaj', AdminLookupController::class)->name('lookup');
     Route::post('/szukaj', AdminLookupController::class)->middleware('throttle:account-write')->name('lookup.submit');
     Route::get('/kolejka', [QueueAdminController::class, 'show'])->middleware('can:admin.queue')->name('queues');
+    Route::get('/kolejka/{uuid}', [QueueAdminController::class, 'detail'])->whereUuid('uuid')->middleware('can:admin.queue')->name('queues.detail');
+    Route::post('/kolejka/{uuid}/anuluj', [QueueAdminController::class, 'cancel'])->whereUuid('uuid')
+        ->middleware(['can:admin.queue', 'can:admin.queue.retry', 'identity:confirmed', 'throttle:account-write'])->name('queues.cancel');
     Route::post('/kolejka/{uuid}/proba', [QueueAdminController::class, 'retryProbe'])->whereUuid('uuid')
         ->middleware(['can:admin.queue', 'can:admin.queue.retry', 'identity:confirmed', 'throttle:account-write'])->name('queues.probe');
     Route::get('/audyt', [SystemController::class, 'audit'])->middleware('can:admin.audit')->name('audit');

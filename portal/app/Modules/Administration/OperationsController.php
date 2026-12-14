@@ -39,10 +39,10 @@ final class OperationsController
 
     public const STAGES = ['open' => 'Nowa', 'working' => 'W toku', 'waiting' => 'Wstrzymana', 'done' => 'Opracowana'];
 
-    /** @return list<string> */
-    public static function hiddenAuditTypes(User $actor): array
+    /** @return array<string,string> */
+    public static function auditTypes(): array
     {
-        return array_keys(array_filter(self::SOURCES, static fn (array $source): bool => ! $actor->can($source[1])));
+        return array_map(static fn (array $source): string => $source[1], self::SOURCES);
     }
 
     public function index(Request $request): View

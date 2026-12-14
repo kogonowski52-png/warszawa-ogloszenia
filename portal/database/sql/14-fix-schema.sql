@@ -163,3 +163,22 @@ CREATE TABLE listing_admin_batch_rows (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 ALTER TABLE admin_audit_events ADD INDEX admin_audit_date (occurred_at DESC,id DESC);
+
+CREATE TABLE listing_admin_quota_moves (
+    listing_id bigint unsigned NOT NULL,
+    user_id bigint unsigned NOT NULL,
+    policy_category_id bigint unsigned NOT NULL,
+    expires_at datetime(6) NOT NULL,
+    created_at datetime(6) NOT NULL,
+    PRIMARY KEY (listing_id,policy_category_id,expires_at),
+    INDEX listing_admin_move_quota (user_id,policy_category_id,created_at),
+    FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (policy_category_id) REFERENCES categories(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+ALTER TABLE listing_events ADD INDEX listing_audit_date (created_at DESC,id DESC);
+ALTER TABLE request_events ADD INDEX request_audit_date (created_at DESC,id DESC);
+ALTER TABLE finance_audit ADD INDEX finance_audit_date (created_at DESC,id DESC);
+ALTER TABLE ad_audit ADD INDEX ad_audit_date (created_at DESC,id DESC);
+ALTER TABLE mon_audit ADD INDEX mon_audit_date (created_at DESC,id DESC);

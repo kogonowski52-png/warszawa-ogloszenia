@@ -7,6 +7,7 @@ use App\Modules\Advertising\AdReports;
 use App\Modules\Companies\CompanyMaintenance;
 use App\Modules\Core\PortalInstallation;
 use App\Modules\Finance\FinanceWork;
+use App\Modules\Listings\AdminListingChanges;
 use App\Modules\Listings\ListingMaintenance;
 use App\Modules\Messaging\CommunicationRetention;
 use App\Modules\Monetization\FinancialRollups;
@@ -20,7 +21,9 @@ use App\Modules\Notifications\PortalAnnouncements;
 use App\Modules\Search\SavedSearchAlerts;
 use App\Modules\Search\SearchIndex;
 use App\Modules\Search\SearchMetrics;
+use App\Modules\Security\AbuseSignals;
 use App\Modules\ServiceRequests\RequestMaintenance;
+use App\Modules\Support\Tickets;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Support\Facades\Cache;
@@ -67,6 +70,10 @@ final class RunPortalCron extends Command
                 ->limit(20)->update(['status' => 'failed']);
             DB::table('admin_cron_runs')->where('started_at', '<', now()->subDays(30))->orderBy('id')->limit(288)->delete();
             $run = DB::table('admin_cron_runs')->insertGetId(['started_at' => now(), 'status' => 'running', 'php_version' => PHP_VERSION]);
+            app(QueueHistory::class)->maintenance(min($deadline, hrtime(true) + 850_000_000));
+            app(AbuseSignals::class)->prune();
+            Tickets::prunePending();
+            AdminListingChanges::prune();
             $listings->tick($deadline);
             if (hrtime(true) < $deadline) {
                 app(FinanceWork::class)->tick($deadline, 4);

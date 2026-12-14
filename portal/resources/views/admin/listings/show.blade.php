@@ -27,6 +27,9 @@
             @endif
         </section>
         <aside>
+            @if($control && $listing->status !== 'deleted')
+                @include('admin.listings.visibility')
+            @endif
             @can('listings.review')
                 @if(in_array($listing->status,['awaiting_moderation','approved',...\App\Modules\Listings\Listing::ACTIVE],true))
                     <section class="panel account-panel">
