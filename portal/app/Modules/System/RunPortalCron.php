@@ -4,6 +4,10 @@ namespace App\Modules\System;
 
 use App\Modules\Administration\DashboardTotals;
 use App\Modules\Advertising\AdReports;
+use App\Modules\Cms\CmsComments;
+use App\Modules\Cms\CmsFeeds;
+use App\Modules\Cms\CmsNewsletterWork;
+use App\Modules\Cms\CmsWorkflow;
 use App\Modules\Companies\CompanyMaintenance;
 use App\Modules\Core\PortalInstallation;
 use App\Modules\Finance\FinanceWork;
@@ -113,6 +117,15 @@ final class RunPortalCron extends Command
             if (hrtime(true) < $deadline) {
                 app(DashboardTotals::class)->tick(min($deadline, hrtime(true) + 850_000_000));
             }
+            if (hrtime(true) < $deadline) {
+                app(CmsWorkflow::class)->tick(min($deadline, hrtime(true) + 1_000_000_000));
+                app(CmsNewsletterWork::class)->tick($deadline);
+            }
+            if (hrtime(true) < $deadline) {
+                app(CmsNewsletterWork::class)->prune();
+                app(CmsComments::class)->prune();
+                app(CmsFeeds::class)->tick($deadline);
+            }
             DB::table('sessions')->where('last_activity', '<', now()->subMinutes((int) config('session.lifetime'))->timestamp)->limit(200)->delete();
             DB::table('account_tokens')->where('expires_at', '<', now())->limit(200)->delete();
             DB::table('account_events')->where('occurred_at', '<', now()->subDays((int) config('accounts.security_retention_days')))->limit(200)->delete();
@@ -128,12 +141,12 @@ final class RunPortalCron extends Command
                 // Without PCNTL the individual transport supplies its I/O timeout.
                 set_time_limit(10);
 
-                return $result = $this->call('queue:work', ['connection' => 'database', '--queue' => 'portal-system,default', '--once' => true, '--timeout' => 8, '--sleep' => 0, '--tries' => 2]);
+                return $result = $this->call('queue:work', ['connection' => 'database', '--queue' => 'portal-system,default,portal-newsletter', '--once' => true, '--timeout' => 8, '--sleep' => 0, '--tries' => 2]);
             }
 
             return $result = $this->call('queue:work', [
                 'connection' => 'database',
-                '--queue' => 'portal-system,default',
+                '--queue' => 'portal-system,default,portal-newsletter',
                 '--stop-when-empty' => true,
                 '--max-jobs' => 12,
                 '--max-time' => 25,

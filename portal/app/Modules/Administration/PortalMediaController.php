@@ -2,6 +2,7 @@
 
 namespace App\Modules\Administration;
 
+use App\Modules\Cms\Cms;
 use App\Modules\Core\Appearance;
 use App\Modules\Core\PortalInstallation;
 use App\Modules\Security\SafeImageEncoder;
@@ -44,16 +45,30 @@ final class PortalMediaController
             'image' => 'required|file|max:6144', 'kind' => ['required', Rule::in(array_keys(self::KINDS))],
             'label' => 'required|string|max:120', 'alt_text' => 'nullable|string|max:160',
             'licence' => 'required|string|max:250', 'previous' => 'nullable|ulid',
+            'caption' => 'nullable|string|max:240', 'credit' => 'nullable|string|max:150',
+            'source_url' => 'nullable|string|max:500', 'acquired_on' => 'nullable|date_format:Y-m-d',
         ]);
         /** @var UploadedFile $file */
         $file = $payload['image'];
+        /** @var User $actor */
+        $actor = $request->user();
+        $this->storeImage($actor, $file, $payload, $encoder);
+
+        return to_route('admin.media.index')->with('notice', 'Zapisano warianty WebP.');
+    }
+
+    public function storeImage(User $actor, UploadedFile $file, array $payload, SafeImageEncoder $encoder, ?callable $attach = null): void
+    {
+        if (isset($payload['source_url']) && Cms::url($payload['source_url']) === null) {
+            throw ValidationException::withMessages(['source_url' => 'Podaj adres źródła HTTPS.']);
+        }
         $path = $file->getRealPath();
         abort_unless($file->isValid() && is_string($path), 422);
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
         $asset = $encoder->encode($path, $mime ?: null, self::directory(), self::SIZES, 4600, 8_000_000, 82);
 
         try {
-            DB::transaction(function () use ($request, $payload, $asset): void {
+            DB::transaction(function () use ($actor, $payload, $asset, $attach): void {
                 PortalInstallation::lock();
                 $previous = isset($payload['previous']) ? $this->asset($payload['previous']) : null;
                 if ($previous && $previous->kind !== $payload['kind']) {
@@ -62,13 +77,16 @@ final class PortalMediaController
                 $digest = hash_file('sha256', self::path($asset['file_key'], max(self::SIZES)));
                 throw_if($digest === false, \RuntimeException::class, 'Nie można odczytać zapisanego obrazu.');
                 $id = (string) Str::ulid();
-                /** @var User $actor */
-                $actor = $request->user();
-                DB::table('portal_media')->insert($asset + [
+                $rowId = DB::table('portal_media')->insertGetId($asset + [
                     'public_id' => $id, 'previous_id' => $previous?->id, 'uploaded_by' => $actor->id,
                     'kind' => $payload['kind'], 'label' => $payload['label'], 'alt_text' => $payload['alt_text'] ?? '',
+                    'caption' => $payload['caption'] ?? '', 'credit' => $payload['credit'] ?? '',
+                    'source_url' => $payload['source_url'] ?? null, 'acquired_on' => $payload['acquired_on'] ?? null,
                     'licence' => $payload['licence'], 'digest' => $digest, 'created_at' => now(),
                 ]);
+                if ($attach !== null) {
+                    $attach((int) $rowId);
+                }
                 AdminAudit::record($actor, 'media.upload', 'portal_media', $id, ['kind' => $payload['kind'], 'previous' => $previous?->public_id]);
             }, 3);
         } catch (Throwable $error) {
@@ -76,16 +94,21 @@ final class PortalMediaController
             throw $error;
         }
 
-        return to_route('admin.media.index')->with('notice', 'Zapisano warianty WebP.');
     }
 
     public function remove(Request $request, string $asset): RedirectResponse
     {
         $key = DB::transaction(function () use ($request, $asset): string {
             PortalInstallation::lock();
-            $row = $this->asset($asset);
+            $row = $this->asset($asset, lock: true);
             if (DB::table('portal_appearance_versions')->whereJsonContains('media_refs', $asset)->exists()) {
                 throw ValidationException::withMessages(['image' => 'Grafika jest używana w konfiguracji lub jej historii.']);
+            }
+            if (DB::table('cms_version_media')->where('media_id', $row->id)->exists()
+                || DB::table('cms_sponsor_media')->where('media_id', $row->id)->exists()
+                || DB::table('cms_categories')->where('media_id', $row->id)->exists()
+                || DB::table('cms_authors')->where('avatar_id', $row->id)->exists()) {
+                throw ValidationException::withMessages(['image' => 'Grafika jest przypisana do treści, kategorii lub profilu autora.']);
             }
             DB::table('portal_media')->where('id', $row->id)->update(['removed_at' => now()]);
             /** @var User $actor */
@@ -111,6 +134,11 @@ final class PortalMediaController
         return $this->file($asset, $size, public: false);
     }
 
+    public function editorialFile(string $asset, int $size): BinaryFileResponse
+    {
+        return $this->file($asset, $size, public: true);
+    }
+
     public function previewFile(int $version, string $asset, int $size): BinaryFileResponse
     {
         abort_unless(in_array($asset, AppearanceVersions::mediaReferences(AppearanceVersions::decode(AppearanceVersions::find($version))), true), 404);
@@ -118,9 +146,10 @@ final class PortalMediaController
         return $this->privateFile($asset, $size);
     }
 
-    private function asset(string $id): stdClass
+    private function asset(string $id, bool $lock = false): stdClass
     {
-        $row = DB::table('portal_media')->where('public_id', $id)->whereNull('removed_at')->first();
+        $row = DB::table('portal_media')->where('public_id', $id)->whereNull('removed_at')
+            ->when($lock, fn ($query) => $query->lockForUpdate())->first();
         abort_if($row === null, 404);
 
         return $row;

@@ -4,6 +4,9 @@ namespace App\Modules\Core;
 
 use App\Modules\Administration\AccountPolicy;
 use App\Modules\Administration\AdminNavigation;
+use App\Modules\Cms\Cms;
+use App\Modules\Cms\CmsFeedFetcher;
+use App\Modules\Cms\CmsHttpsFeed;
 use App\Modules\Companies\CompanyAccess;
 use App\Modules\Finance\Finance;
 use App\Modules\Identity\PrivateDatabaseSessionHandler;
@@ -38,6 +41,7 @@ final class PortalServiceProvider extends ServiceProvider
     {
         $this->app->scoped(InstallationProfile::class, InstallationProfile::configured(...));
         $this->app->singleton(AdminNavigation::class);
+        $this->app->bind(CmsFeedFetcher::class, CmsHttpsFeed::class);
     }
 
     public function boot(): void
@@ -54,6 +58,9 @@ final class PortalServiceProvider extends ServiceProvider
         }
         foreach (Finance::PERMISSIONS as $finance) {
             Gate::define('finance.'.$finance, static fn (User $user): bool => $user->hasPermission('finance.'.$finance));
+        }
+        foreach (Cms::PERMISSIONS as $permission) {
+            Gate::define('cms.'.$permission, static fn (User $user): bool => $user->hasPermission('cms.'.$permission));
         }
         foreach (Monetization::PERMISSIONS as $permission) {
             Gate::define('monetization.'.$permission, static fn (User $user): bool => $user->hasPermission('monetization.'.$permission));
@@ -119,6 +126,10 @@ final class PortalServiceProvider extends ServiceProvider
         ]);
         RateLimiter::for('guest-verify', static fn (Request $request): Limit => Limit::perMinute(12)
             ->by(AbuseSignals::key('guest-verify', (string) $request->ip())));
+        RateLimiter::for('cms-api', static fn (Request $request): array => [
+            Limit::perMinute(40)->by('origin:'.$request->ip()),
+            Limit::perMinute(24)->by('key:'.hash('sha256', substr((string) $request->bearerToken(), 0, 100))),
+        ]);
         RateLimiter::for('account-write', static fn (Request $request): Limit => Limit::perMinute(30)->by((string) ($request->user()->id ?? $request->ip())));
     }
 }

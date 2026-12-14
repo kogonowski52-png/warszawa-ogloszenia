@@ -86,3 +86,7 @@ CI przygotowuje paczkę z produkcyjnym vendor i assetami. Do aktualizacji służ
 ## Etap 12 · konfiguracja reklam
 
 Zachowaj oddzielenie docroot, prywatnego katalogu materialów i ścieżki CRON. Skompilowane zasoby i vendor znajdziesz w ZIP. Przełączniki PORTAL_ADVERTISING i PORTAL_AD_SALES mają wartość false w przykładowym środowisku. Przełącznik globalny w bazie oraz własne ceny testowe wymagają decyzji operatora. [Aktualizacja](UPGRADE_STAGE_11_TO_12.md)
+
+## Odbiór CMS
+
+Paczka Etapu 15 zawiera zbudowany frontend, zależności produkcyjne, instalatory obu profili i migrację z 14.1. Sprawdź sumę archiwum, ochronę katalogu prywatnego, pracę CRON i niezależność konfiguracji każdego profilu. Próby newslettera używają wydzielonego SMTP oraz aktywowanego trybu testowego. Import wymaga jawnego włączenia i rejestracji źródła. [Instrukcja aktualizacji](UPGRADE_STAGE_14_1_TO_15.md)

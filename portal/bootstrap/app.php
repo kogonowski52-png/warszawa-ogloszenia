@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
-    ->withRouting(web: __DIR__.'/../routes/web.php')
+    ->withRouting(web: __DIR__.'/../routes/web.php', api: __DIR__.'/../routes/cms-api.php')
     ->withCommands([RunPortalCron::class])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustHosts(subdomains: false, at: static function (): array {
@@ -33,7 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(static fn () => route('account'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['token', 'secret', 'code', 'cf-turnstile-response', 'phone', 'contact', 'body', 'note', 'resolution', 'buyer', 'seller', 'reason', 'decision', 'statement', 'subject']);
+        $exceptions->dontFlash(['token', 'secret', 'code', 'cf-turnstile-response', 'phone', 'contact', 'body', 'note', 'resolution', 'buyer', 'seller', 'reason', 'decision', 'statement', 'subject', 'message']);
         $exceptions->report(static function (QueryException $error): bool {
             Log::error('Błąd operacji bazy danych.', ['code' => $error->getCode()]);
 

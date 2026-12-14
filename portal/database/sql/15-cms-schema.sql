@@ -16,7 +16,12 @@ CREATE TABLE cms_settings (
     CHECK (id=1)
 );
 
-INSERT INTO cms_settings VALUES (1,'{"comments":false,"newsletter":true,"api":false,"import":false}');
+INSERT INTO cms_settings VALUES (1,'{"comments":false,"newsletter":true,"api":false,"import":false,"legal":false}');
+
+ALTER TABLE adsense_reviews MODIFY resource_type enum('listing','company','job','cms') NOT NULL;
+INSERT IGNORE INTO adsense_routes (route,enabled) VALUES ('cms.show',false);
+INSERT IGNORE INTO adsense_placements (placement_id,enabled)
+SELECT id,false FROM ad_placements WHERE surface='cms';
 
 CREATE TABLE cms_categories (
     id bigint unsigned AUTO_INCREMENT PRIMARY KEY,
@@ -124,6 +129,8 @@ CREATE TABLE cms_publications (
     search_text text NOT NULL,
     content_digest char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     featured boolean NOT NULL DEFAULT false,
+    featured_until datetime(6) NULL,
+    is_demo boolean NOT NULL DEFAULT false,
     is_indexable boolean NOT NULL DEFAULT true,
     ads_allowed boolean NOT NULL DEFAULT false,
     event_state varchar(16) CHARACTER SET ascii COLLATE ascii_bin NULL,
@@ -286,6 +293,16 @@ CREATE TABLE cms_newsletter_links (
     INDEX cms_newsletter_link_recent (subscriber_id,purpose,created_at)
 );
 
+CREATE TABLE cms_newsletter_consents (
+    id bigint unsigned AUTO_INCREMENT PRIMARY KEY,
+    subscriber_id bigint unsigned NOT NULL,
+    version_label varchar(40) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    action varchar(18) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    recorded_at datetime(6) NOT NULL,
+    FOREIGN KEY (subscriber_id) REFERENCES cms_subscribers(id) ON DELETE CASCADE,
+    INDEX cms_newsletter_consents_history (subscriber_id,id DESC)
+);
+
 CREATE TABLE cms_newsletters (
     id bigint unsigned AUTO_INCREMENT PRIMARY KEY,
     public_id char(26) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
@@ -363,12 +380,28 @@ ALTER TABLE ad_sponsored_briefs
     ADD entry_id bigint unsigned NULL UNIQUE,
     ADD granted_item_id bigint unsigned NULL UNIQUE,
     ADD preferred_at datetime(6) NULL,
+    ADD material json NULL,
     ADD campaign_id bigint unsigned NULL,
     ADD FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT,
     ADD FOREIGN KEY (entry_id) REFERENCES cms_entries(id) ON DELETE RESTRICT,
     ADD FOREIGN KEY (granted_item_id) REFERENCES finance_items(id) ON DELETE RESTRICT,
     ADD FOREIGN KEY (campaign_id) REFERENCES ad_campaigns(id) ON DELETE RESTRICT,
     ADD INDEX cms_sponsor_owner (created_by,id DESC);
+
+CREATE TABLE cms_sponsor_media (
+    brief_id bigint unsigned NOT NULL,
+    media_id bigint unsigned NOT NULL,
+    PRIMARY KEY (brief_id,media_id),
+    FOREIGN KEY (brief_id) REFERENCES ad_sponsored_briefs(id) ON DELETE RESTRICT,
+    FOREIGN KEY (media_id) REFERENCES portal_media(id) ON DELETE RESTRICT
+);
+
+INSERT IGNORE INTO finance_products (public_id,sku,name,description,kind,state,delivery,period_days) VALUES
+('01KCMS1500STANDARDA0000001','cms-sponsored-standard','Artykuł sponsorowany Standard','Robocza propozycja 99 zł.','sponsored_article','draft','{"photos":4,"featured_days":0,"banner":false,"places":4,"terms":"cms-15"}',30),
+('01KCMS1500STANDARDA0000002','cms-sponsored-premium','Artykuł sponsorowany Premium','Robocza propozycja 199 zł.','sponsored_article','draft','{"photos":8,"featured_days":7,"banner":false,"places":4,"terms":"cms-15"}',30),
+('01KCMS1500STANDARDA0000003','cms-sponsored-front','Artykuł z ekspozycją główną','Robocza propozycja 299 zł.','sponsored_article','draft','{"photos":10,"featured_days":14,"banner":false,"places":2,"terms":"cms-15"}',30),
+('01KCMS1500STANDARDA0000004','cms-sponsored-banner','Artykuł z banerem','Robocza propozycja od 399 zł.','sponsored_article','draft','{"photos":10,"featured_days":14,"banner":true,"places":2,"terms":"cms-15"}',30),
+('01KCMS1500STANDARDA0000005','cms-sponsored-company','Prezentacja lokalnej firmy','Robocza propozycja od 149 zł.','sponsored_article','draft','{"photos":6,"featured_days":3,"banner":false,"places":4,"terms":"cms-15"}',30);
 
 INSERT IGNORE INTO permissions (slug,name) VALUES
  ('cms.access','Dostęp do redakcji'),('cms.author','Tworzenie materiałów'),('cms.edit','Redagowanie materiałów'),

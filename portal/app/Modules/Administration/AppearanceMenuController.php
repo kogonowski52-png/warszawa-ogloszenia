@@ -53,7 +53,7 @@ final class AppearanceMenuController
                 }
                 $rows[] = [
                     'label' => $row['label'], 'target' => $row['target'], 'visible' => $row['visible'],
-                    'argument' => in_array($row['target'], ['category', 'location', 'external'], true) ? $row['argument'] : null,
+                    'argument' => in_array($row['target'], ['category', 'location', 'external', 'cms-page'], true) ? $row['argument'] : null,
                     'order' => (int) $row['order'],
                 ];
             }

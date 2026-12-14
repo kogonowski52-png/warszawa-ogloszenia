@@ -1,4 +1,4 @@
-@props(['title', 'canonical' => null, 'private' => false, 'description' => null, 'image' => null, 'noindex' => false])
+@props(['title', 'canonical' => null, 'private' => false, 'description' => null, 'image' => null, 'noindex' => false, 'ogTitle' => null, 'ogDescription' => null])
 @php
     $visual = \App\Modules\Core\Appearance::get();
     $brand = $visual['brand_name'];
@@ -15,14 +15,14 @@
 @if ($canonical)
     <link rel="canonical" href="{{ $canonical }}">
     <meta property="og:url" content="{{ $canonical }}">
-    <meta property="og:title" content="{{ $title }} · {{ $brand }}">
-    <meta property="og:description" content="{{ $description ?? $fallbackDescription }}">
+    <meta property="og:title" content="{{ $ogTitle ?? $title }} · {{ $brand }}">
+    <meta property="og:description" content="{{ $ogDescription ?? $description ?? $fallbackDescription }}">
     @if($image)<meta property="og:image" content="{{ $image }}">@endif
 @endif
 <link rel="icon" href="{{ $favicon ?? asset($installation->favicon) }}" type="{{ $favicon ? 'image/webp' : 'image/svg+xml' }}">
 <link rel="preload" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/fonts/manrope-latin.woff2') }}" as="font" type="font/woff2" crossorigin="anonymous">
 <link rel="preload" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/fonts/manrope-latin-ext.woff2') }}" as="font" type="font/woff2" crossorigin="anonymous">
-@if(request()->routeIs('home'))
+@if(request()->routeIs('home','cms.index','cms.show'))
     <link rel="preload" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/fonts/warszawa-serif-latin.woff2') }}" as="font" type="font/woff2" crossorigin="anonymous">
     <link rel="preload" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/fonts/warszawa-serif-latin-ext.woff2') }}" as="font" type="font/woff2" crossorigin="anonymous">
 @endif

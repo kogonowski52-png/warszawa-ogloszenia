@@ -20,6 +20,7 @@
 /portal/.phpunit.result.cache
 /.stage03/
 /portal/storage/framework/cache/phpstan/
+/portal/storage/framework/cache/wu15-*/
 /test-results-stage03/
 deployment/diagnostics/hosting-check.local.php
 

@@ -85,7 +85,7 @@ final class ShopController
         $actor = $this->user($request);
         $quote = $this->checkout->quote($actor, array_values($cart['lines']), $cart['codes'], requireAdHold: false);
         $delivery = Finance::decode($quote['items'][0]['delivery']);
-        if ($delivery['delivery_type'] === 'ad_campaign') {
+        if ($delivery['delivery_type'] === 'ad_campaign' || ($delivery['delivery_type'] === 'sponsored_article' && ! empty($delivery['campaign_id']))) {
             AdBookings::hold($delivery['campaign_id'], $actor->id);
         }
         $request->session()->put('finance.cart', $cart);

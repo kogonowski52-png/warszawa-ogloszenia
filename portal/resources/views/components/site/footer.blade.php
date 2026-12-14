@@ -58,9 +58,12 @@
             @else
                 <a href="{{ route('portal.about') }}">O portalu</a>
             @endif
-            @if(config('accounts.legal.terms.url'))<a href="{{ config('accounts.legal.terms.url') }}">Regulamin</a>@endif
-            @if(config('accounts.legal.privacy.url'))<a href="{{ config('accounts.legal.privacy.url') }}">Polityka prywatności</a>@endif
+            @php($legalDocs=\App\Modules\Cms\CmsLegal::account())
+            @if(!empty($legalDocs['terms']['url']))<a href="{{ $legalDocs['terms']['url'] }}">Regulamin</a>@endif
+            @if(!empty($legalDocs['privacy']['url']))<a href="{{ $legalDocs['privacy']['url'] }}">Polityka prywatności</a>@endif
+            <a href="{{ route('cms.index','aktualnosci') }}">Aktualności</a>
             <a href="{{ route('privacy.center') }}">Centrum prywatności i cookies</a>
+            @can('cms.access')<a href="{{ route('admin.cms.index') }}">Panel redakcyjny</a>@endcan
             @if($links === null)<a href="{{ route('portal.about') }}#dane">Prawa do danych</a>@endif
         </div>
         <div class="premium-footer-city">

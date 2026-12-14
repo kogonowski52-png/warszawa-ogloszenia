@@ -61,3 +61,7 @@ Wymagane są próby konkretnego certyfikowanego CMP i Google Privacy & Messaging
 - Zmierz operacje oraz CRON na rzeczywistym przydziale AZ.pl. Liczby z kontenera i CI opisują środowiska pomiarowe.
 - Zatwierdź regulamin, podstawy wysyłki i retencję potwierdzonych publikacji, rozmów oraz rozliczeń.
 - Dodatkowa weryfikacja SMS zależy od wyboru operatora, oceny prywatności i sprawdzenia transportu w osobnym trybie testowym.
+
+## Warunki wdrożenia redakcji
+
+Rzeczywista próba AZ.pl obejmuje bezpieczny odczyt publicznych źródeł, opóźnienia DNS, limity SMTP, retencję, przepustowość CRON i obciążenie bazy. Przed wykorzystaniem źródeł produkcyjnych potrzebne są zatwierdzone zasady licencji, a przed obowiązywaniem dokumentów potwierdzenie ich przeglądu prawnego. Niepewne odpowiedzi SMTP wymagają uzgodnienia z dostawcą. [Pomiary](CMS_BENCHMARK.md)

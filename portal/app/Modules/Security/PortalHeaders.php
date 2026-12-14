@@ -27,8 +27,10 @@ final class PortalHeaders
         $cmp = is_string($cmpUrl) ? ' https://'.parse_url($cmpUrl, PHP_URL_HOST) : '';
         $provider = $live ? ' '.AdSenseSettings::GOOGLE_SCRIPT.' https://*.g.doubleclick.net https://*.googlesyndication.com' : '';
         $captcha = $request->attributes->getBoolean('guest.captcha') ? ' '.GuestCaptcha::ORIGIN : '';
-        $integrations = $cmp !== '' || $live || $captcha !== ''
-            ? "; script-src 'self'$cmp$provider$captcha; connect-src 'self'$cmp$provider$captcha; frame-src 'self'$cmp$provider$captcha"
+        $video = $request->routeIs('cms.show') && $request->attributes->getBoolean('cms.video')
+            ? ' https://www.youtube-nocookie.com https://player.vimeo.com' : '';
+        $integrations = $cmp !== '' || $live || $captcha !== '' || $video !== ''
+            ? "; script-src 'self'$cmp$provider$captcha; connect-src 'self'$cmp$provider$captcha; frame-src 'self'$cmp$provider$captcha$video"
             : '';
         $response->headers->set('Content-Security-Policy', "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action $destinations; object-src 'none'; img-src 'self' data:".($mapOrigin ? " $mapOrigin" : '').$cmp.$provider.$integrations);
         $response->headers->set('X-Content-Type-Options', 'nosniff');
@@ -37,12 +39,13 @@ final class PortalHeaders
         if (AdDelivery::hasSurface($request->route()?->getName() ?? '') || $request->routeIs('privacy.*', 'adsense.permit')) {
             $response->headers->set('Cache-Control', 'private, no-store');
         }
-        if ($request->routeIs('guest.*', 'support.*', 'search.history', 'catalog.menu', 'messages.*', 'notifications.*', 'companies.inquiry', 'companies.contact', 'companies.review*', 'companies.report*', 'companies.invite*', 'companies.favorite', 'companies.map', 'jobs.map', 'jobs.start', 'jobs.begin', 'jobs.editor', 'jobs.save',
+        if ($request->routeIs('guest.*', 'support.*', 'cms.newsletter.*', 'cms.api.*', 'cms.comments.*', 'search.history', 'catalog.menu', 'messages.*', 'notifications.*', 'companies.inquiry', 'companies.contact', 'companies.review*', 'companies.report*', 'companies.invite*', 'companies.favorite', 'companies.map', 'jobs.map', 'jobs.start', 'jobs.begin', 'jobs.editor', 'jobs.save',
             'finance.webhook.*', 'jobs.image', 'jobs.draft.*', 'jobs.upload', 'jobs.photo.*', 'jobs.submit', 'jobs.bookmark', 'jobs.report') || ($request->routeIs('search') && $request->has('edycja')) || $request->is('konto', 'konto/*', 'admin', 'admin/*', 'logowanie', 'logowanie/*', 'rejestracja', 'odzyskaj-haslo', 'potwierdz-email', 'potwierdzenie/*', 'instalacja/*', 'wylogowanie', 'dodaj', 'ulubione', 'ulubione/*', 'kontakt/*', 'zgloszenie/*')) {
             $response->headers->set('Cache-Control', 'private, no-store');
             $response->headers->set('Referrer-Policy', 'no-referrer');
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
-        } elseif (! config('portal.seo.index') || $request->routeIs('search', 'search.*', 'catalog.combination') || $response->isClientError()) {
+        } elseif (! config('portal.seo.index') || $request->routeIs('search', 'search.*', 'cms.search', 'catalog.combination') || $response->isClientError()
+            || ($request->routeIs('cms.show') && ! $request->attributes->get('cms.presentation')?->is_indexable)) {
             $response->headers->set('X-Robots-Tag', 'noindex, follow');
         }
 

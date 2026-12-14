@@ -33,7 +33,9 @@ final class AdSenseTest extends TestCase
 
     public function test_default_off_and_authorized_admin_with_inactive_live_gate(): void
     {
-        $this->assertDatabaseCount('adsense_placements', 25)->assertDatabaseCount('adsense_daily', 0);
+        $this->assertDatabaseCount('adsense_placements', 29)->assertDatabaseCount('adsense_daily', 0);
+        $this->assertSame(4, DB::table('adsense_placements as a')->join('ad_placements as p', 'p.id', '=', 'a.placement_id')
+            ->where('p.surface', 'cms')->where('a.enabled', false)->count());
         $this->get(route('home'))->assertOk()->assertHeader('Cache-Control', 'no-store, private')
             ->assertDontSee('data-adsense-ticket', false)->assertDontSee('googlesyndication.com', false);
         $this->get(route('admin.adsense.index'))->assertRedirect();

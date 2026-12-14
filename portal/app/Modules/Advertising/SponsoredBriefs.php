@@ -19,7 +19,7 @@ final class SponsoredBriefs
             'creative' => 'nullable|ulid', 'editor' => 'nullable|ulid', 'planned_at' => 'nullable|date_format:Y-m-d\TH:i',
             'state' => 'required_with:id|in:commissioned,review,approved,rejected']);
         $id = $data['id'] ?? null;
-        $query = DB::table('ad_sponsored_briefs')->where('public_id', $id);
+        $query = DB::table('ad_sponsored_briefs')->where('public_id', $id)->whereNull('created_by');
         $current = $id ? (clone $query)->lockForUpdate()->firstOrFail() : null;
         $advertiser = $current->advertiser_id ?? (int) $data['advertiser'];
         $material = isset($data['creative']) ? DB::table('ad_creatives')->where('public_id', $data['creative'])

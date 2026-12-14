@@ -27,7 +27,7 @@ root_password=$(openssl rand -hex 18)
 app_password=$(openssl rand -hex 18)
 diagnostics_token=$(openssl rand -hex 24)
 app_key="base64:$(openssl rand -base64 32)"
-package="$work/marketplace-premium-etap-14-1-az.zip"
+package="$work/marketplace-premium-etap-15-az.zip"
 
 cleanup() {
   local result=$?
@@ -73,6 +73,7 @@ CREATE DATABASE wu_finance_ui CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu08_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu14_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu14_1_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE wu15_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 GRANT ALL ON wu_upgrade.* TO 'portal'@'%';
 GRANT ALL ON wu_foundation_test.* TO 'portal'@'%';
 GRANT ALL ON wu06_benchmark.* TO 'portal'@'%';
@@ -85,6 +86,7 @@ GRANT ALL ON wu09_benchmark.* TO 'portal'@'%';
 GRANT ALL ON wu08_benchmark.* TO 'portal'@'%';
 GRANT ALL ON wu14_benchmark.* TO 'portal'@'%';
 GRANT ALL ON wu14_1_benchmark.* TO 'portal'@'%';
+GRANT ALL ON wu15_benchmark.* TO 'portal'@'%';
 GRANT SELECT, INSERT, UPDATE, DELETE ON wu_install.* TO 'portal'@'%';
 GRANT ALL ON wu_ostroleka_reference.* TO 'portal'@'%';
 SQL
@@ -158,6 +160,8 @@ cp docs/ROOT_AND_SUBDIRECTORY_DEPLOYMENT.md "$stage/PROFILE_I_INSTALACJA.md"
 cp docs/UPGRADE_STAGE_13_TO_14.md "$stage/AKTUALIZACJA_ETAP_14.md"
 cp docs/UPGRADE_STAGE_14_FIX.md "$stage/AKTUALIZACJA_ETAP_14_FIX.md"
 cp docs/UPGRADE_STAGE_14_TO_14_1.md "$stage/AKTUALIZACJA_ETAP_14_1.md"
+cp docs/UPGRADE_STAGE_14_1_TO_15.md "$stage/AKTUALIZACJA_ETAP_15.md"
+cp docs/{CMS_*,EDITORIAL_WORKFLOW,EDITORIAL_CALENDAR,LOCAL_EVENTS,SPONSORED_ARTICLES,RSS_IMPORT,NEWSLETTER,STAGE_15_ACCEPTANCE_MATRIX,AUDYT_ETAPU_15}.md "$stage/"
 cp docs/BACKUP_AND_RECOVERY.md "$stage/KOPIE_I_ODTWORZENIE.md"
 cp docs/{SUPPORT_TICKETS,SUSPICIOUS_REGISTRATIONS,QUEUE_HISTORY,ADMIN_PAID_LISTINGS}.md "$stage/"
 cp docs/{GUEST_PUBLICATION_ARCHITECTURE,GUEST_LISTINGS,GUEST_SERVICE_REQUESTS,GUEST_MESSAGING,GUEST_CHECKOUT,GUEST_SECURITY,GUEST_ACCOUNT_MERGE}.md "$stage/"
@@ -198,7 +202,7 @@ dump() {
 }
 reference_tables=(migrations categories locations roles permissions permission_role identity_installations category_listing_rules \
     catalog_settings catalog_dictionaries catalog_dictionary_entries catalog_attributes catalog_category_attributes catalog_vocabulary search_synonyms communication_settings company_settings company_tiers request_market_settings request_form_sets request_category_forms lead_products finance_settings finance_products mon_settings ad_settings ad_formats ad_placements ad_rollup_state adsense_settings adsense_routes adsense_placements
-    portal_installation guest_publication_settings)
+    portal_installation guest_publication_settings cms_settings)
 {
   dump --no-data wu_reference
   dump --no-create-info wu_reference "${reference_tables[@]}"
@@ -236,6 +240,13 @@ INSERT INTO migrations (migration,batch)
 SELECT '2026_12_14_000016_enable_guest_publications', COALESCE(MAX(batch),0)+1 FROM migrations;
 SQL
 } > "$stage/sql/upgrade-14-fix-to-14-1.sql"
+{
+  cat portal/database/sql/15-cms-schema.sql
+  cat <<'SQL'
+INSERT INTO migrations (migration,batch)
+SELECT '2026_12_14_000017_create_editorial_cms', COALESCE(MAX(batch),0)+1 FROM migrations;
+SQL
+} > "$stage/sql/upgrade-14-1-to-15.sql"
 {
   cat portal/database/sql/05-listings-schema.sql
   printf '\nSTART TRANSACTION;\n'
@@ -623,6 +634,19 @@ echo '=== Upgrade from the Stage 14 FIX schema on MySQL 8.4 ==='
 prepare_guest_upgrade db_admin wu_upgrade
 db_admin wu_upgrade < "$stage/sql/upgrade-14-fix-to-14-1.sql"
 verify_guest_upgrade db_admin
+verify_cms_upgrade() {
+  local client=$1
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.migrations')" == 17 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.cms_entries')" == 0 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.cms_settings')" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.finance_products WHERE kind='sponsored_article' AND state='draft' AND sku LIKE 'cms-sponsored-%'")" == 5 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.service_requests WHERE title='Zachowane zlecenie Etapu 09' AND owner_id IS NOT NULL")" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.finance_orders WHERE number='UPG-ETAP-10' AND gross=1230 AND refunded=123 AND captured_payment_id IS NOT NULL")" == 1 ]]
+  [[ "$("$client" -Nse 'SELECT SUM(cost_milli_grosze) FROM wu_upgrade.ad_events')" == 315 ]]
+}
+echo '=== Upgrade from the Stage 14.1 schema on MySQL 8.4 ==='
+db_admin wu_upgrade < "$stage/sql/upgrade-14-1-to-15.sql"
+verify_cms_upgrade db_admin
 verify_direct_fix_upgrade() {
   local client=$1
   [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_fix_direct.migrations')" == 15 ]]
@@ -653,7 +677,7 @@ db_80 wu_ostroleka < "$stage/sql/install-ostroleka.sql"
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_ostroleka.users')" == 0 ]]
 db_80 wu_upgrade < "$work/pre-upgrade.sql"
 db_80 wu_upgrade < "$stage/sql/upgrade-04-to-05.sql"
-[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 16 ]]
+[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 17 ]]
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.guest_publication_owners')" == 0 ]]
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_ostroleka.guest_publication_settings')" == 1 ]]
 verify_upgrade db_80
@@ -706,11 +730,14 @@ echo '=== Upgrade from the Stage 14 FIX schema on MySQL 8.0 ==='
 prepare_guest_upgrade db_80 wu_upgrade12
 db_80 wu_upgrade12 < "$stage/sql/upgrade-14-fix-to-14-1.sql"
 verify_guest_upgrade verify_mysql80_stage12
+echo '=== Upgrade from the Stage 14.1 schema on MySQL 8.0 ==='
+db_80 wu_upgrade12 < "$stage/sql/upgrade-14-1-to-15.sql"
+verify_cms_upgrade verify_mysql80_stage12
 db_80 -e 'CREATE DATABASE wu_fix_direct CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
 db_80 wu_fix_direct < "$work/pre-upgrade-13-3.sql"
 db_80 wu_fix_direct < "$stage/sql/upgrade-13-3-to-14-fix.sql"
 verify_direct_fix_upgrade db_80
-[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.adsense_placements WHERE enabled=0')" == 25 ]]
+[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.adsense_placements WHERE enabled=0')" == 29 ]]
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.ad_placements')" == 29 ]]
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.ad_events')" == 0 ]]
 
@@ -761,8 +788,12 @@ unzip -q "$package" -d "$release"
 archive=$(basename "$package")
 (cd "$work" && sha256sum "$archive" > "$archive.sha256")
 cp "$package" "$package.sha256" "$stage/sql/upgrade-08-to-09.sql" "$stage/sql/upgrade-09-to-10.sql" "$stage/sql/upgrade-10-to-11.sql" "$stage/sql/upgrade-11-to-12.sql" "$stage/sql/upgrade-12-to-13.sql" "$stage/sql/upgrade-13-to-14.sql" "$stage/sql/upgrade-13-3-to-14-fix.sql" "$stage/sql/upgrade-14-to-14-fix.sql" "$stage/sql/upgrade-14-fix-to-14-1.sql" "$stage/sql/install.sql" "$stage/sql/install-ostroleka.sql" "$output/"
+cp "$stage/sql/upgrade-14-1-to-15.sql" "$output/"
 db_admin wu_install < "$release/sql/install.sql"
-[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 16 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 17 ]]
+for table in cms_entries cms_publications cms_categories cms_authors cms_subscribers cms_newsletters cms_sources cms_events cms_tokens; do
+  [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.$table")" == 0 ]]
+done
 for table in guest_publication_owners guest_publication_tokens guest_publication_audit guest_publication_threads guest_publication_messages; do
   [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.$table")" == 0 ]]
 done
@@ -773,7 +804,7 @@ for table in company_sites company_entries company_reviews company_assets compan
   [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.$table")" == 0 ]]
 done
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.ad_placements')" == 29 ]]
-[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.adsense_placements WHERE enabled=0')" == 25 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.adsense_placements WHERE enabled=0')" == 29 ]]
 [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.adsense_settings WHERE mode='off'")" == 1 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.ad_settings WHERE enabled=0 AND sales_enabled=0')" == 1 ]]
 [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.locations WHERE kind='district'")" == 18 ]]
@@ -1189,3 +1220,8 @@ echo '=== Guest publication performance and concurrency at the acceptance scale 
 php_in "$repo/portal" wu14_1_benchmark php artisan migrate --seed --force
 php_in "$repo" wu14_1_benchmark php scripts/measure-guest-publications.php > "$output/guest-publication-benchmark.json"
 source "$repo/scripts/stage14-1-ci.sh"
+
+echo '=== Editorial CMS performance at the acceptance scale ==='
+php_in "$repo/portal" wu15_benchmark php artisan migrate --seed --force
+php_in "$repo" wu15_benchmark php scripts/measure-cms.php > "$output/cms-benchmark.json"
+source "$repo/scripts/stage15-ci.sh"

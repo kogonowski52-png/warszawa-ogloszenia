@@ -9,6 +9,10 @@
             <x-ui.field name="label" label="Nazwa" maxlength="120" required />
             <x-ui.field name="alt_text" label="Tekst alternatywny" maxlength="160" />
             <x-ui.field name="licence" label="Źródło i licencja" maxlength="250" required />
+            <x-ui.field name="caption" label="Podpis zdjęcia" maxlength="240" />
+            <x-ui.field name="credit" label="Autor zdjęcia" maxlength="150" />
+            <x-ui.field name="source_url" label="Adres źródła HTTPS" type="url" maxlength="500" />
+            <x-ui.field name="acquired_on" label="Data pozyskania" type="date" />
             <label>Poprzednia wersja
                 <select name="previous"><option value="">Nowy plik</option>
                     @foreach($rows as $row)<option value="{{ $row->public_id }}" @selected(old('previous') === $row->public_id)>{{ $row->label }} · {{ $kinds[$row->kind] }}</option>@endforeach
@@ -30,6 +34,7 @@
                 <h2>{{ $row->label }}</h2>
                 <p>{{ $kinds[$row->kind] }} · {{ $row->width }} × {{ $row->height }} px</p>
                 <p>{{ $row->licence }}</p>
+                @if($row->credit)<p>{{ $row->credit }}</p>@endif
                 @if(in_array($row->public_id, $selected, true))
                     <p>W aktywnym wyglądzie</p>
                 @else

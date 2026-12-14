@@ -66,7 +66,7 @@ final class Cms
     public static function readAccess(User $actor, stdClass $entry): void
     {
         abort_unless((int) $entry->owner_id === $actor->id || (int) $entry->editor_id === $actor->id
-            || $actor->canAny(['cms.edit', 'cms.review', 'cms.publish', 'cms.legal']), 404);
+            || $actor->canAny(['cms.edit', 'cms.review', 'cms.publish', 'cms.legal', 'cms.seo']), 404);
     }
 
     public static function editAccess(User $actor, stdClass $entry): void
