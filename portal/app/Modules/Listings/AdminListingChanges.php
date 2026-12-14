@@ -148,8 +148,7 @@ final class AdminListingChanges
     private function row(Listing $listing, User $actor, int $destination, array $map): array
     {
         try {
-            abort_if($listing->owner === null, 404);
-            PaidListingControl::actor($actor, $listing);
+            abort_if($listing->owner === null || $listing->owner_id === $actor->id, 403);
             $plan = $this->transfers->preview($listing, $listing->owner, $destination, $map);
 
             return ['listing_key' => $listing->public_id, 'version' => $plan['version'], 'status' => 'pending', 'result' => $plan['message']];

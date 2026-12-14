@@ -25,7 +25,7 @@ demo_php "$root_release/warszawa-private" wu14_ostroleka /prototypes/premium-2/d
 docker rm -fv "$web" >/dev/null
 docker run -d --name "$web" --network "$network" -p "127.0.0.1:$https_port:443" \
   -e APP_ENV=local -e DB_DATABASE=wu14_warszawa -e PORTAL_DEMO=true -e PORTAL_ADVERTISING=true -e PORTAL_REGISTRATION=false \
-  -v "$release:/release:ro" -v "$work/tls:/tls:ro" "$image" >/dev/null
+  -v "$release:/release:ro" -v "$work/tls:/tls:ro" -v "$repo/tests-portal:/tests-portal:ro" "$image" >/dev/null
 docker run -d --name "$root_web" --network "$network" -p "127.0.0.1:$root_port:443" \
   -e APP_ENV=local -e DB_DATABASE=wu14_ostroleka -e PORTAL_DEMO=true \
   -v "$root_release:/release:ro" -v "$work/tls:/tls:ro" "$image" >/dev/null
@@ -36,3 +36,10 @@ STAGE14_GALLERY="$output/stage14-gallery" STAGE14_TLS_PIN="$spki" \
   STAGE14_WARSAW_URL="$https/ogloszenia/" STAGE14_OSTROLEKA_URL="$root_url/" \
   STAGE14_WARSAW_ACCOUNTS="$work/accounts-warsaw" STAGE14_OSTROLEKA_ACCOUNTS="$work/accounts-ostroleka" \
   node scripts/stage14-gallery.mjs
+
+echo '=== Stage 14 FIX browser workflows, access control and screenshots ==='
+docker exec -u www-data -w /var/www/warszawa-private "$web" php /tests-portal/fixtures/admin-fix.php seed > "$work/admin-fix-private.json"
+STAGE14_FIX_GALLERY="$output/stage14-fix-gallery" STAGE14_TLS_PIN="$spki" \
+  STAGE14_WARSAW_URL="$https/ogloszenia/" STAGE14_OSTROLEKA_URL="$root_url/" \
+  STAGE14_FIX_FIXTURE="$work/admin-fix-private.json" STAGE14_FIX_CONTAINER="$web" \
+  STAGE14_FIX_MAIL="http://127.0.0.1:$mail_port" node scripts/stage14-fix-e2e.mjs

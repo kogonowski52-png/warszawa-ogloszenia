@@ -182,3 +182,4 @@ ALTER TABLE request_events ADD INDEX request_audit_date (created_at DESC,id DESC
 ALTER TABLE finance_audit ADD INDEX finance_audit_date (created_at DESC,id DESC);
 ALTER TABLE ad_audit ADD INDEX ad_audit_date (created_at DESC,id DESC);
 ALTER TABLE mon_audit ADD INDEX mon_audit_date (created_at DESC,id DESC);
+ALTER TABLE company_review_history ADD INDEX company_review_audit_date (created_at DESC,id DESC);

@@ -55,8 +55,14 @@ final class FinanceWork
     {
         $this->payments->expire();
         $this->payments->scheduleChecks();
-        DB::table('finance_work')->where('status', 'running')->where('lease_until', '<', now())->limit(20)
-            ->update(['status' => 'queued', 'lease_key' => null, 'lease_until' => null]);
+        DB::transaction(static function (): void {
+            $stale = DB::table('finance_work')->where('status', 'running')->where('lease_until', '<', now())
+                ->limit(20)->lockForUpdate()->get(['id', 'generation', 'kind', 'attempts']);
+            DB::table('finance_work')->whereIn('id', $stale->pluck('id'))->update(['status' => 'queued', 'lease_key' => null, 'lease_until' => null]);
+            foreach ($stale as $row) {
+                app(QueueHistory::class)->finance($row->id, $row->generation, $row->kind, 'retried', $row->attempts, 'timeout');
+            }
+        }, 3);
         for ($count = 0; $count < $limit && hrtime(true) + 2_000_000_000 < $deadline; $count++) {
             $work = DB::transaction(function (): ?stdClass {
                 $row = DB::table('finance_work')->where('status', 'queued')->where('run_at', '<=', now())

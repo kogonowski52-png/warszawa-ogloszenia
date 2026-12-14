@@ -12,3 +12,9 @@ Pomiar w Laravel obejmuje obsługę żądania wraz z autoryzacją i renderowanie
 Przed przeniesieniem liczników katalogowych do CRON zimny odczyt 30 dni miał p95 4448,02 ms. Próbne przygotowanie liczników dla pełnego zbioru zajęło 4,47 s w niezależnych partiach. Produkcyjny CRON ogranicza budżet czasu i wznawia pracę od ostatniego zapisanego kursora. Wartości wcześniej obliczone są dostępne do publikacji następnej partii.
 
 SQL do analizy z zakresami dat korzystał z indeksów `admin_listings_published` i `admin_users_created`. Porównanie rejestru finansowego i agregatu dało po 615 000 000 groszy brutto. Rejestr i agregat zawierały po 900 000 kwalifikowanych emisji oraz 100 000 kliknięć w agregacie własnych reklam. Kolejne uruchomienia stosują skrypt `scripts/measure-admin.php` i publikują `admin-benchmark.json` w GitHub Actions. Wynik dotyczy środowiska próby. Przepustowość i opóźnienie na docelowym AZ.pl wymagają pomiaru.
+
+## Porównanie Etapu 14 FIX
+
+Po pomiarze bazowym ten sam skrypt mierzy koszty filtrowanych ekranów zgłoszeń, rejestracji, kolejki i audytu. Każda tabela próby zawiera 10 tys. syntetycznych wierszy. Pomiar obejmuje 25 przejść przez autoryzację, zapytania i renderowanie Blade z zimnym cache aplikacji. Ekran audytu odczytuje ograniczone strony z dozwolonych tabel źródłowych. Historia kolejki liczy dane z agregatów dobowych.
+
+Dane porównawcze oraz liczbę zapytań, SQL i użycie pamięci publikuje `admin-benchmark.json`. Wyniki dotyczą środowiska próby. Przepustowość i opóźnienie na docelowym AZ.pl wymagają pomiaru.

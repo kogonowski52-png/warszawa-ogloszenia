@@ -24,12 +24,13 @@
                     <strong>{{ $row->operation }}</strong>
                     <span>{{ \App\Modules\Administration\AuditProjection::MODULES[$row->module] }} · {{ $row->object_type }} · {{ $row->object_key ?? '—' }}</span>
                     <span>{{ $row->actor_id ? 'Operator '.$row->actor_id : 'System' }} · {{ \Illuminate\Support\Carbon::parse($row->occurred_at, 'UTC')->timezone('Europe/Warsaw')->format('d.m.Y H:i:s') }}</span>
-                    @if($row->fields || $row->reason || $row->result || $row->correlation)
+                    @if($row->reason && $row->module === 'accounts')<p>{{ $row->reason }}</p>@endif
+                    @if($row->fields || ($row->reason && $row->module !== 'accounts') || $row->result || $row->correlation)
                         <details>
                             <summary>{{ $row->correlation ?? 'Pola zdarzenia' }}</summary>
                             @if($row->result)<p>Wynik · {{ $row->result === 'success' ? 'Zapisano' : $row->result }}</p>@endif
                             @if($row->fields)<code class="admin-break">{{ $row->fields }}</code>@endif
-                            @if($row->reason)<p>{{ $row->reason }}</p>@endif
+                            @if($row->reason && $row->module !== 'accounts')<p>{{ $row->reason }}</p>@endif
                         </details>
                     @endif
                 </li>

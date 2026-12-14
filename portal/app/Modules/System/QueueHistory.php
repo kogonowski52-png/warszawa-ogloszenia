@@ -10,6 +10,7 @@ use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Events\JobQueued;
 use Illuminate\Queue\Events\JobReleasedAfterException;
+use Illuminate\Queue\Events\JobTimedOut;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -30,7 +31,7 @@ final class QueueHistory
     public const RESULTS = ['queued' => 'Zapisano w kolejce', 'started' => 'Rozpoczęto próbę', 'finished' => 'Praca zadania zakończona',
         'failed' => 'Zakończono z błędem', 'released' => 'Zaplanowano ponowną próbę', 'cancelled' => 'Anulowano przed wykonaniem',
         'new-probe' => 'Utworzono nową próbę kontrolną', 'recovered' => 'Odczytano bieżący stan kolejki',
-        'unconfirmed' => 'Brak potwierdzenia zakończenia'];
+        'unconfirmed' => 'Brak potwierdzenia zakończenia', 'timeout' => 'Upłynął limit czasu próby'];
 
     public function queued(JobQueued $event): void
     {
@@ -40,7 +41,7 @@ final class QueueHistory
         $this->observe($event->payload(), (string) $event->queue, (int) $event->id, 'pending', 0, 'queued');
     }
 
-    public function worked(JobProcessing|JobProcessed|JobFailed|JobReleasedAfterException $event): void
+    public function worked(JobProcessing|JobProcessed|JobFailed|JobReleasedAfterException|JobTimedOut $event): void
     {
         if ($event->connectionName !== 'database' || ($event instanceof JobProcessed && $event->job->hasFailed())) {
             return;
@@ -48,6 +49,7 @@ final class QueueHistory
         [$state, $result] = match (true) {
             $event instanceof JobProcessing => ['running', 'started'],
             $event instanceof JobFailed => ['failed', 'failed'],
+            $event instanceof JobTimedOut => [$event->job->hasFailed() ? 'failed' : 'retried', 'timeout'],
             $event instanceof JobReleasedAfterException || $event->job->isReleased() => ['retried', 'released'],
             default => ['completed', 'finished'],
         };

@@ -55,3 +55,9 @@
 .admin-filters :is(select,input) { min-height: 2.45rem; padding: .3rem .48rem; border: 1px solid var(--line); border-radius: .4rem; background: #fff; }
 .admin-break { overflow-wrap: anywhere; }
 .admin-filters .operation-checkbox { display: flex; align-items: center; gap: .35rem; }
+
+.listing-visibility-data { display: grid; gap: .55rem; margin-block: .8rem; }
+.listing-visibility-data > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: .5rem; }
+.listing-visibility-data dt { color: var(--muted); }
+.listing-visibility-data dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.listing-visibility select { width: 100%; min-width: 0; }

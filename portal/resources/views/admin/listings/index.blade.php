@@ -70,7 +70,7 @@
                                     hint="Rozdziel identyfikatory z innych stron przecinkiem lub odstępem." />
                                 <x-ui.field name="mapping" label="Mapowanie atrybutów" type="textarea" maxlength="1500" rows="2"
                                     hint="Podaj jeden klucz_docelowy=klucz_zrodlowy w wierszu. Zgodne identyczne klucze są dobierane automatycznie." />
-                                <button type="submit" class="button button-secondary" formaction="{{ route('admin.listings.category.preview') }}">Podgląd przeniesienia</button>
+                                <x-ui.button type="submit" formaction="{{ route('admin.listings.category.preview') }}" secondary>Podgląd przeniesienia</x-ui.button>
                             </div>
                         </details>
                     @endcan

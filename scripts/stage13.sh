@@ -154,6 +154,10 @@ cp docs/HOSTING_DIAGNOSTICS.md "$stage/DIAGNOSTYKA.md"
 cp docs/UPGRADE_STAGE_12_TO_13.md "$stage/AKTUALIZACJA.md"
 cp docs/ROOT_AND_SUBDIRECTORY_DEPLOYMENT.md "$stage/PROFILE_I_INSTALACJA.md"
 cp docs/UPGRADE_STAGE_13_TO_14.md "$stage/AKTUALIZACJA_ETAP_14.md"
+cp docs/UPGRADE_STAGE_14_FIX.md "$stage/AKTUALIZACJA_ETAP_14_FIX.md"
+cp docs/BACKUP_AND_RECOVERY.md "$stage/KOPIE_I_ODTWORZENIE.md"
+cp docs/{SUPPORT_TICKETS,SUSPICIOUS_REGISTRATIONS,QUEUE_HISTORY,ADMIN_PAID_LISTINGS}.md "$stage/"
+git rev-parse HEAD > "$stage/KOMMIT.txt"
 cp docs/GOOGLE_OAUTH.md "$stage/GOOGLE_OAUTH.md"
 cp docs/SMTP_CONFIGURATION.md "$stage/SMTP.md"
 cp docs/ACCOUNT_SECURITY.md "$stage/BEZPIECZENSTWO_KONT.md"
@@ -569,6 +573,7 @@ verify_administration_upgrade() {
   [[ "$("$client" -Nse 'SELECT SUM(units) FROM wu_upgrade.ad_daily')" == 1 ]]
 }
 echo '=== Upgrade from the Stage 13.3 schema on MySQL 8.4 ==='
+dump wu_upgrade > "$work/pre-upgrade-13-3.sql"
 db_admin wu_upgrade < "$stage/sql/upgrade-13-to-14.sql"
 verify_administration_upgrade db_admin
 verify_fix_upgrade() {
@@ -587,6 +592,18 @@ prepare_fix_upgrade() {
 prepare_fix_upgrade db_admin wu_upgrade
 db_admin wu_upgrade < "$stage/sql/upgrade-14-to-14-fix.sql"
 verify_fix_upgrade db_admin
+verify_direct_fix_upgrade() {
+  local client=$1
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_fix_direct.migrations')" == 15 ]]
+  [[ "$("$client" -Nse 'SELECT profile_key FROM wu_fix_direct.portal_installation WHERE id=1')" == warszawa ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_fix_direct.support_tickets')" == 0 ]]
+  [[ "$("$client" -Nse "SELECT SUM(gross) FROM wu_fix_direct.finance_documents WHERE number IN ('TEST-FV-10','TEST-KOR-10')")" == 1107 ]]
+  [[ "$("$client" -Nse 'SELECT SUM(cost_milli_grosze) FROM wu_fix_direct.ad_events')" == 315 ]]
+}
+db_admin -e 'CREATE DATABASE wu_fix_direct CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
+db_admin wu_fix_direct < "$work/pre-upgrade-13-3.sql"
+db_admin wu_fix_direct < "$stage/sql/upgrade-13-3-to-14-fix.sql"
+verify_direct_fix_upgrade db_admin
 
 
 echo '=== Clean import and upgrade on MySQL 8.0 ==='
@@ -652,6 +669,10 @@ verify_administration_upgrade verify_mysql80_stage12
 prepare_fix_upgrade db_80 wu_upgrade12
 db_80 wu_upgrade12 < "$stage/sql/upgrade-14-to-14-fix.sql"
 verify_fix_upgrade verify_mysql80_stage12
+db_80 -e 'CREATE DATABASE wu_fix_direct CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
+db_80 wu_fix_direct < "$work/pre-upgrade-13-3.sql"
+db_80 wu_fix_direct < "$stage/sql/upgrade-13-3-to-14-fix.sql"
+verify_direct_fix_upgrade db_80
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.adsense_placements WHERE enabled=0')" == 25 ]]
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.ad_placements')" == 29 ]]
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.ad_events')" == 0 ]]
@@ -707,7 +728,7 @@ db_admin wu_install < "$release/sql/install.sql"
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 15 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.users')" == 0 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.listings')" == 0 ]]
-for table in company_sites company_entries company_reviews company_assets company_daily_metrics company_metric_events company_reply_templates service_requests request_offers request_awards request_images request_matches lead_access lead_ledger finance_orders finance_payments finance_documents finance_sellers finance_buyers finance_refunds finance_ksef_jobs ad_advertisers ad_campaigns ad_creatives ad_bookings ad_events ad_daily ad_sponsored_briefs ad_daily_archive adsense_daily adsense_categories adsense_reviews; do
+for table in company_sites company_entries company_reviews company_assets company_daily_metrics company_metric_events company_reply_templates service_requests request_offers request_awards request_images request_matches lead_access lead_ledger finance_orders finance_payments finance_documents finance_sellers finance_buyers finance_refunds finance_ksef_jobs ad_advertisers ad_campaigns ad_creatives ad_bookings ad_events ad_daily ad_sponsored_briefs ad_daily_archive adsense_daily adsense_categories adsense_reviews support_tickets support_posts registration_cases queue_history queue_history_events listing_admin_batches; do
   [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.$table")" == 0 ]]
 done
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.ad_placements')" == 29 ]]

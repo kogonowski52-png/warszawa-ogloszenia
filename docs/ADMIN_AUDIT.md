@@ -1,5 +1,7 @@
 # Dziennik audytu
 
-Centralny dziennik przechowuje operacje wyglądu, biblioteki, opracowania spraw, kopii, konserwacji, ponowień kontroli kolejki i eksportu. Rekord zawiera czas UTC, operatora, operację, typ i identyfikator obiektu, zmienione pola, wynik i ULID korelacji. Panel nie zawiera edytora ani mechanizmu usuwania zdarzeń. Zachowano dzienniki kont, ogłoszeń, firm, zleceń, finansów i reklam, ponieważ zawierają historię właściwą dla tych modułów.
+Widok administracyjny odczytuje zdarzenia centralne, konta, uprawnienia, moderację, płatności, reklamy, konfigurację i operacje masowe. Adaptery korzystają z identyfikatorów i dat tabel źródłowych. Gdy źródło ma identyfikator korelacji, widok pozwala nim powiązać zdarzenia. W operacji zbiorczej ten sam ULID wiąże podgląd, zapis ofert i raport partii.
 
-Ekran dziennika filtruje operację, typ, operatora, korelację i datę. Eksport wymaga odrębnego uprawnienia i ponownego potwierdzenia tożsamości. CSV jest strumieniowany ze stałą górną granicą rekordu i limitem 10 000 wierszy. Pola wydania pomijają hasła, klucze, tokeny, prywatne załączniki i treści rozmów.
+Filtry obejmują moduł, typ operacji, typ i identyfikator rekordu, operatora, daty i korelację. Każde źródło ma limit odczytu i zakres uprawnień sprawdzany przed zapytaniem. Moderator odczytuje dopuszczoną moderację, operacje zbiorcze i wybrane zdarzenia reklamowe. Płatności wymagają odrębnych uprawnień dziedzinowych. Z księgi finansów wyświetlany jest nagłówek zdarzenia. Dane nabywcy, sekretów i prywatne treści pozostają u źródła.
+
+Eksport CSV wymaga odrębnej zdolności oraz świeżego potwierdzenia tożsamości. Strumień obejmuje maksymalnie 10 000 wierszy i te same filtry i zakresy co ekran. Oryginalne dzienniki zachowują swoje dane, mechanizmy retencji oraz uprawnienia. [Role](ADMIN_PERMISSIONS.md)

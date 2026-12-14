@@ -98,7 +98,11 @@ final class AuditProjection
     {
         $sources = $this->central($actor);
         if ($actor->can('users.read')) {
-            $account = DB::table('account_events as a')->selectRaw("'account' AS object_type, NULL AS fields, NULL AS reason, NULL AS result");
+            $account = DB::table('account_events as a')->selectRaw("'account' AS object_type, NULL AS fields, NULL AS result");
+            $accountReason = $actor->can('users.status')
+                ? "CASE WHEN a.kind = 'admin.user.status' THEN JSON_UNQUOTE(JSON_EXTRACT(a.details,'$.reason')) ELSE NULL END"
+                : 'NULL';
+            $account->selectRaw("$accountReason AS reason");
             $sources['account'] = [(clone $account)->whereNotIn('a.kind', self::PERMISSION_EVENTS), 'accounts', 'a.kind', 'a.occurred_at', 'a.subject_id', 'NULL'];
             if ($actor->canAny(['users.roles', 'users.permissions', 'users.sessions'])) {
                 $sources['permission'] = [$account->whereIn('a.kind', self::PERMISSION_EVENTS), 'permissions', 'a.kind', 'a.occurred_at', 'a.subject_id', 'NULL'];
@@ -114,6 +118,11 @@ final class AuditProjection
             $requests = DB::table('request_events as a')->join('service_requests as j', 'j.id', '=', 'a.request_id')
                 ->selectRaw("'job' AS object_type, JSON_OBJECT('previous', a.previous_state, 'status', a.next_state) AS fields, NULL AS reason, NULL AS result");
             $sources['request'] = [$requests, 'moderation', 'a.kind', 'a.created_at', 'j.public_id', 'NULL'];
+        }
+        if ($actor->can('companies.moderate')) {
+            $reviews = DB::table('company_review_history as a')->join('company_reviews as r', 'r.id', '=', 'a.review_id')
+                ->selectRaw("'company-review' AS object_type, NULL AS fields, NULL AS reason, NULL AS result");
+            $sources['company-review'] = [$reviews, 'moderation', 'a.action', 'a.created_at', 'r.public_id', 'NULL'];
         }
         if ($actor->can('finance.reconcile')) {
             $mode = config('portal.demo') ? 'AUTOMATED_TEST' : (Finance::mode() === 'DISABLED' ? 'LIVE' : Finance::mode());

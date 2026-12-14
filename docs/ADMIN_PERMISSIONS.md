@@ -8,6 +8,9 @@ Każda instalacja ma własne konta, role i bezpośrednio nadane uprawnienia. Naw
 | Administrator portalu | Wygląd, biblioteka, kopie i uprawniony eksport audytu |
 | Administrator techniczny | Diagnostyka, kopie, konserwacja, kolejka i dziennik |
 | Redaktor | Wygląd, szkice, wersje i biblioteka |
+| Obsługa klienta | Zgłoszenia pomocy w panelu oraz dane spraw ograniczone do tego modułu |
+| Moderator | Moderacja, operacje ogłoszeń i dostęp do audytu w ramach uprawnień dziedzinowych |
+| Administrator portalu i superadministrator | Weryfikacja sygnałów rejestracji i kontrolowane decyzje o aktywacji |
 | Operator reklam | Powierzchnie, moderacja i raporty reklam, kwalifikacja i raporty AdSense |
 | Analityk | Zagregowany pulpit objęty uprawnieniem `admin.metrics` |
 | Specjalista SEO | Raporty wyszukiwania |

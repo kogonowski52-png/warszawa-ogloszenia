@@ -1,5 +1,11 @@
 # Status projektu
 
+## Etap 14 FIX · Domknięcie administracji
+
+Draft PR #14 obejmuje kontrolowane przenoszenie ofert, obsługę opłaconych publikacji, centrum pomocy, sprawy rejestracji, historię zadań i wspólny audyt. Pakiet zawiera SQL aktualizacji z Etapu 13.3 i 14 oraz dwie osobne konfiguracje instalacyjne. Obiegi i zestawy testów są opisane w macierzy. Produkcyjne AZ.pl i zatwierdzenie integracji pozostają odrębnymi bramkami.
+
+[Macierz](STAGE_14_ACCEPTANCE_MATRIX.md) · [Audyt](AUDYT_ETAPU_14.md) · [Aktualizacja](UPGRADE_STAGE_14_FIX.md) · [Draft PR #14](https://github.com/kogonowski52-png/warszawa-ogloszenia/pull/14)
+
 ## Etap 14 · Centralny panel Premium
 
 Praca bazuje na commicie `9e37451052613771130af9d70237974278594cfa` Etapu 13.3 i jest w przeglądzie w Draft PR #14. Oba profile działają w niezależnych instalacjach Apache i MySQL. Zmiany obejmują centralny pulpit, operacje i wyszukiwanie, wersjonowanie wyglądu, menu, media, kontrolowane operacje zbiorcze oraz diagnostykę, konserwację, kolejkę, kopie i audyt. Benchmark pełnego zbioru dał p95 137,50 ms dla 30 dni przy zimnym cache aplikacji i gotowych agregatach.

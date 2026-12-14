@@ -1,6 +1,6 @@
-<section class="panel account-panel">
+<section class="panel account-panel listing-visibility">
     <h2>Widoczność i okres publikacji</h2>
-    <dl class="stats">
+    <dl class="listing-visibility-data">
         <div><dt>Widoczność</dt><dd>{{ $control['state'] ? \App\Modules\Listings\PaidListingControl::STATES[$control['state']->state] : \App\Modules\Listings\Listing::STATUSES[$listing->status] }}</dd></div>
         <div><dt>Moderacja</dt><dd>{{ ['approved' => 'Zatwierdzona', 'automatic' => 'Automatyczna', 'pending' => 'Oczekuje', 'changes' => 'Do poprawy', 'rejected' => 'Odrzucona', 'unreviewed' => 'Bez decyzji'][$listing->moderation_status] }}</dd></div>
         <div><dt>Świadczenie</dt><dd>{{ $control['cycle']?->grant_id ? 'Opłacona publikacja' : ($control['cycle']?->credit_use_id ? 'Pakiet publikacji' : 'Brak aktywnego płatnego cyklu') }}</dd></div>

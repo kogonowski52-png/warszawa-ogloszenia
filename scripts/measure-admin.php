@@ -110,12 +110,13 @@ DB::listen(static function (QueryExecuted $query) use (&$timings, &$collect): vo
         $timings[] = (float) $query->time;
     }
 });
-$request = static function (string $period, bool $cold) use ($app, $session, $cookie, &$collect, &$timings): array {
+$request = static function (string $period, bool $cold, string $path = '', string $expected = 'Sprzedaż brutto') use ($app, $session, $cookie, &$collect, &$timings): array {
     if ($cold) {
         Cache::flush();
     }
     Auth::forgetGuards();
-    $probe = Request::create('http://localhost/admin?period='.$period, cookies: [$session->getName() => $cookie], server: ['HTTP_ACCEPT' => 'text/html']);
+    $url = $path ?: 'admin?period='.$period;
+    $probe = Request::create('http://localhost/'.$url, cookies: [$session->getName() => $cookie], server: ['HTTP_ACCEPT' => 'text/html']);
     $kernel = $app->make(HttpKernel::class);
     $timings = [];
     $collect = true;
@@ -126,8 +127,8 @@ $request = static function (string $period, bool $cold) use ($app, $session, $co
         'queries' => count($timings), 'peak_mib' => memory_get_peak_usage(true) / 1048576];
     $kernel->terminate($probe, $response);
     $collect = false;
-    if ($response->getStatusCode() !== 200 || ! str_contains((string) $response->getContent(), 'Sprzedaż brutto')) {
-        throw new RuntimeException('Brak pulpitu z danymi finansowymi w próbie. HTTP '.$response->getStatusCode());
+    if ($response->getStatusCode() !== 200 || ! str_contains((string) $response->getContent(), $expected)) {
+        throw new RuntimeException('Nieprawidłowa odpowiedź próby '.$url.' · HTTP '.$response->getStatusCode());
     }
 
     return $result;
@@ -149,6 +150,48 @@ foreach (['week', 'month'] as $period) {
         $results[$period.($cold ? '_cold' : '_warm')] = $result;
     }
 }
+$fixRows = [
+    'support' => 'support_tickets', 'registrations' => 'registration_cases', 'queue' => 'queue_history', 'audit' => 'admin_audit_events',
+];
+if (! DB::table('support_tickets')->exists()) {
+    if ($reuse) {
+        $digits = implode(' UNION ALL ', array_map(static fn (int $n): string => 'SELECT '.$n.' AS n', range(0, 9)));
+        DB::unprepared("CREATE TEMPORARY TABLE admin_bench_n (n int PRIMARY KEY) ENGINE=InnoDB");
+        DB::unprepared("INSERT INTO admin_bench_n WITH digits AS ($digits)
+            SELECT 1+a.n+10*b.n+100*c.n+1000*d.n FROM digits a CROSS JOIN digits b CROSS JOIN digits c CROSS JOIN digits d");
+    }
+    DB::insert("INSERT INTO support_tickets (public_id,verified_at,subject,category,state,created_at,updated_at)
+        SELECT CONCAT('0G',LPAD(n,24,'0')),UTC_TIMESTAMP(),'Sprawa syntetyczna','technical',
+        IF(MOD(n,5)=0,'new','closed'),UTC_TIMESTAMP()-INTERVAL MOD(n,90) DAY,UTC_TIMESTAMP() FROM admin_bench_n");
+    DB::insert("INSERT INTO registration_cases (public_id,signal_kind,risk,state,hits,created_at,updated_at)
+        SELECT CONCAT('0H',LPAD(n,24,'0')),'register-volume',IF(MOD(n,5)=0,'elevated','review'),
+        IF(MOD(n,10)=0,'open','dismissed'),MOD(n,22),UTC_TIMESTAMP()-INTERVAL MOD(n,90) DAY,UTC_TIMESTAMP() FROM admin_bench_n");
+    DB::insert("INSERT INTO queue_history (correlation,job_type,queue_name,state,attempts,result,created_at,updated_at)
+        SELECT UUID(),'probe','portal-system',IF(MOD(n,5)=0,'failed','completed'),1,'finished',
+        UTC_TIMESTAMP()-INTERVAL MOD(n,90) DAY,UTC_TIMESTAMP() FROM admin_bench_n");
+    DB::insert("INSERT INTO admin_audit_events (correlation,actor_id,operation,object_type,object_key,fields,result,occurred_at)
+        SELECT CONCAT('0J',LPAD(n,24,'0')),?,'listing.category.batch','listing-batch',CONCAT('0J',LPAD(n,24,'0')),
+        JSON_OBJECT('success',8),'success',UTC_TIMESTAMP()-INTERVAL MOD(n,90) DAY FROM admin_bench_n", [$actor->id]);
+}
+$fix = [];
+foreach ([
+    'support' => ['admin/pomoc?state=new', 'Zgłoszenia pomocy'],
+    'registrations' => ['admin/rejestracje?state=open&risk=elevated', 'Podejrzane rejestracje'],
+    'queue' => ['admin/kolejka?state=completed&type=probe', 'Historia zadań'],
+    'audit' => ['admin/audyt?module=bulk&operation=listing.category.batch', 'Dziennik audytu'],
+] as $module => [$url, $title]) {
+    $request('', true, $url, $title);
+    $readings = [];
+    for ($run = 0; $run < 25; $run++) {
+        $readings[] = $request('', true, $url, $title);
+    }
+    $fix[$module] = ['rows' => DB::table($fixRows[$module])->count(), 'samples' => count($readings)];
+    foreach (array_keys($readings[0]) as $metric) {
+        $values = array_column($readings, $metric);
+        sort($values, SORT_NUMERIC);
+        $fix[$module][$metric] = ['median' => round($values[12], 2), 'p95' => round($values[23], 2)];
+    }
+}
 $counts = [];
 foreach (['users', 'listings', 'company_sites', 'service_requests', 'finance_orders', 'ad_events'] as $table) {
     $counts[$table] = DB::table($table)->count();
@@ -157,5 +200,5 @@ $counts['users']--;
 echo json_encode([
     'php' => PHP_VERSION, 'mysql' => DB::selectOne('SELECT VERSION() AS version')->version,
     'rows' => $counts, 'seed_seconds' => $load ?? null, 'aggregate_seconds' => $aggregates ?? null,
-    'dashboard_totals_seconds' => $totalsSeconds, 'dashboard' => $results,
+    'dashboard_totals_seconds' => $totalsSeconds, 'dashboard' => $results, 'admin_fix' => $fix,
 ], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT)."\n";

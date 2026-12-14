@@ -4,7 +4,7 @@
 
 Przed publikacją Xostroleka.pl pozostają do potwierdzenia aktualny pakiet AZ.pl, limity MySQL i zasoby konta, rzeczywisty harmonogram CRON, poczta SMTP i DNS oraz migracja starej witryny. Otwarte integracje obejmują Sandbox Przelewy24 i PayU, KSeF TEST, XAdES i tryby offline, Google OAuth, certyfikowane CMP i weryfikację AdSense. Wymagane są aktualizacja danych lokalizacyjnych, dalsza optymalizacja wyszukiwania pełnotekstowego, przegląd prawny i zatwierdzenie konfiguracji podatkowej.
 
-W administracji pozostają do rozbudowy operacje zmiany kategorii i widoczności już opłaconych ofert po ponownej kwalifikacji, obsługa zgłoszeń pomocy i podejrzanych rejestracji, dziennik wszystkich zakończonych zadań oraz ujednolicenie starszych dzienników domenowych. Nowy audyt i agregaty nie zastępują danych historycznych modułów.
+Stan technicznych scenariuszy operacji ofert, pomocy, rejestracji, kolejki i audytu opisuje macierz odbioru. Przed produkcją właściciel potwierdza retencję potwierdzonych zgłoszeń pomocy i procedurę finansową dla świadczeń związanych z pierwotną kategorią. Źródłowe dzienniki zachowują dotychczasowe okresy retencji. [Macierz](STAGE_14_ACCEPTANCE_MATRIX.md)
 
 | Priorytet | Stan | Plan rozwiązania i warunek odbioru |
 | --- | --- | --- |
