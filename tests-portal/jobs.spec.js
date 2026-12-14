@@ -331,7 +331,7 @@ test.describe.serial('Giełda i oferty w rzeczywistym Apache @jobs', () => {
             $prototype=$db::table('service_requests')->where('public_id',$argv[3])->first();
             for ($i=1;$i<=2;$i++) {
                 $clone=(array)$prototype;
-                unset($clone['id']);
+                unset($clone['id'],$clone['guest_pending_at']);
                 $job=$db::table('service_requests')->insertGetId(array_replace($clone,['public_id'=>$uid=(string)$str::ulid(),'creation_key'=>(string)$str::uuid(),'title'=>"Prace dodatkowe przy ogrodzeniu, część $i",'state'=>'active','active_award_id'=>null,'offer_count'=>0,'first_offer_at'=>null,'public_cover'=>null]));
                 $db::table('request_private_details')->insert(['request_id'=>$job,'cipher'=>Illuminate\Support\Facades\Crypt::encryptString('{"phone":"691555435"}'),'changed_at'=>now()]);
                 $result[]=$uid;
