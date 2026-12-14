@@ -1,7 +1,11 @@
+@php
+    $guestJob = $job->guest_owner_id !== null;
+    $jobRoute = $guestJob ? 'guest.job.' : 'jobs.';
+@endphp
 @php($title = $mode==='choose' ? 'Potwierdź wybór wykonawcy' : ($mode==='print' ? 'Kosztorys' : 'Oferta wykonawcy'))
 <x-layouts.public :title="$title" noindex body-class="jobs-printable">
     <div class="wrap jobs-page jobs-offer-page">
-        <div class="jobs-print-hide"><x-ui.breadcrumb :label="$title" :parents="['Moje zlecenia'=>route('jobs.mine'),'Porównanie ofert'=>route('jobs.compare',$job->public_id)]" /></div>
+        <div class="jobs-print-hide"><x-ui.breadcrumb :label="$title" :parents="['Moje zlecenia'=>route($guestJob ? 'guest.index' : 'jobs.mine'),'Porównanie ofert'=>route($jobRoute.'compare',$job->public_id)]" /></div>
         <x-ui.form-feedback />
         <header class="jobs-section-head"><div><h1>{{ $title }}</h1><p class="meta">{{ $job->title }} · {{ $row->company_name }} · Wersja {{ $number }}</p></div>
         @if($mode==='print')<button class="btn secondary jobs-print-hide" type="button" data-job-print>Drukuj</button>@endif</header>
@@ -15,7 +19,7 @@
                 @endforeach
                 @include('jobs.estimate')
                 @if($mode==='choose')<section class="jobs-confirm"><h2>Wybierz wersję {{ $number }}</h2><p>Firma otrzyma prośbę o potwierdzenie gotowości. Portal zapisze powyższe warunki bez pobierania zapłaty.</p>
-                    <form class="jobs-form" method="post" action="{{ route('jobs.offer.choose',[$job->public_id,$row->public_id]) }}">@csrf
+                    <form class="jobs-form" method="post" action="{{ route($jobRoute.'offer.choose',[$job->public_id,$row->public_id]) }}">@csrf
                         <input type="hidden" name="version" value="{{ $number }}"><label class="jobs-check"><input type="checkbox" name="confirmed" value="1" required> Potwierdzam wybór tej wersji oferty</label>
                         <x-ui.button type="submit">Potwierdź wybór</x-ui.button>
                     </form></section>@endif
@@ -29,21 +33,21 @@
                     @if($mode==='show')
                         <div class="jobs-actions jobs-print-hide">
                             @if($number===$row->version && in_array($row->state,\App\Modules\ServiceRequests\RequestOffers::OPEN,true) && in_array($job->state,['active','closed'],true) && !$job->active_award_id && $row->valid_until>now()->toDateTimeString())
-                                <x-ui.button :href="route('jobs.offer.preview',[$job->public_id,$row->public_id])">Wybierz wykonawcę</x-ui.button>
+                                <x-ui.button :href="route($jobRoute.'offer.preview',[$job->public_id,$row->public_id])">Wybierz wykonawcę</x-ui.button>
                             @endif
                             @if(in_array($row->state,[...\App\Modules\ServiceRequests\RequestOffers::OPEN,'chosen'],true) || $row->thread)
-                                <form method="post" action="{{ route('jobs.offer.thread',[$job->public_id,$row->public_id]) }}">@csrf<x-ui.button secondary type="submit"><x-ui.icon name="chat" :size="17" /> Otwórz rozmowę</x-ui.button></form>
+                                <form method="post" action="{{ route($jobRoute.'offer.thread',[$job->public_id,$row->public_id]) }}">@csrf<x-ui.button secondary type="submit"><x-ui.icon name="chat" :size="17" /> Otwórz rozmowę</x-ui.button></form>
                             @endif
-                            <x-ui.button secondary :href="route('jobs.offer.print',[$job->public_id,$row->public_id,'revision'=>$number])">Widok do wydruku</x-ui.button>
+                            <x-ui.button secondary :href="route($jobRoute.'offer.print',[$job->public_id,$row->public_id,'revision'=>$number])">Widok do wydruku</x-ui.button>
                         </div>
                     @endif
                 </section>
                 @if($mode==='show')
                     <section class="panel jobs-content jobs-print-hide"><h2>Wersje oferty</h2><ul class="jobs-history">@foreach($history as $version)
-                        <li><a class="text-link" href="{{ route('jobs.offer.show',[$job->public_id,$row->public_id,'revision'=>$version->version]) }}">Wersja {{ $version->version }}</a><time>{{ substr($version->created_at,0,16) }}</time></li>
+                        <li><a class="text-link" href="{{ route($jobRoute.'offer.show',[$job->public_id,$row->public_id,'revision'=>$version->version]) }}">Wersja {{ $version->version }}</a><time>{{ substr($version->created_at,0,16) }}</time></li>
                     @endforeach</ul>
                     @if(in_array($row->state,\App\Modules\ServiceRequests\RequestOffers::OPEN,true))
-                        <details><summary>Odrzuć ofertę</summary><form method="post" action="{{ route('jobs.offer.reject',[$job->public_id,$row->public_id]) }}">@csrf<x-ui.button secondary type="submit">Odrzuć tę ofertę</x-ui.button></form></details>
+                        <details><summary>Odrzuć ofertę</summary><form method="post" action="{{ route($jobRoute.'offer.reject',[$job->public_id,$row->public_id]) }}">@csrf<x-ui.button secondary type="submit">Odrzuć tę ofertę</x-ui.button></form></details>
                     @endif
                     </section>
                 @endif

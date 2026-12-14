@@ -5,6 +5,8 @@ namespace App\Modules\Listings;
 use App\Modules\Catalog\CatalogAttributes;
 use App\Modules\Categories\Category;
 use App\Modules\Companies\CompanyPlans;
+use App\Modules\GuestPublications\GuestOwner;
+use App\Modules\GuestPublications\GuestSettings;
 use App\Modules\Monetization\Credits;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\Cache;
@@ -30,11 +32,11 @@ final class CategoryRules
         return array_replace($policy, $policy['types'][$kind] ?? [], $policy['accounts'][$account] ?? [], ['scope' => $source]);
     }
 
-    public function forListing(Listing $listing, User $owner, bool $fresh = false): array
+    public function forListing(Listing $listing, User|GuestOwner $owner, bool $fresh = false): array
     {
         $data = $listing->working();
-        $policy = $this->policy((int) $data['category_id'], $data['kind'], $owner->account_type, $fresh);
-        $company = Credits::company($listing, $owner->id);
+        $policy = $this->policy((int) $data['category_id'], $data['kind'], GuestOwner::accountType($owner), $fresh);
+        $company = $owner instanceof User ? Credits::company($listing, $owner->id) : null;
         if ($company) {
             $tier = CompanyPlans::active($company);
             $policy = array_replace($policy, $policy['plans'][$tier['code']] ?? []);
@@ -43,7 +45,12 @@ final class CategoryRules
             $policy['fee_grosze'] = $policy['renewal_fee_grosze'] ?? $policy['fee_grosze'];
             $policy['duration'] = $policy['renewal_duration'] ?? $policy['duration'];
         }
-        $policy['photos'] = min(40, $policy['photos'] + Credits::extraPhotos($listing));
+        if ($owner instanceof GuestOwner) {
+            $policy['photos'] = min($policy['photos'], (int) GuestSettings::get($fresh)['images']);
+            $policy['moderated'] = true;
+        } else {
+            $policy['photos'] = min(40, $policy['photos'] + Credits::extraPhotos($listing));
+        }
 
         return $policy;
     }

@@ -78,6 +78,7 @@ final class AdminNavigation
         $this->register('Komunikacja', 'Ustawienia komunikacji', 'admin.communications.settings', 'communications.configure', 'sliders');
 
         $this->register('System', 'Ustawienia systemu', 'admin.settings', 'admin.settings', 'sliders');
+        $this->register('System', 'Publikacje bez konta', 'admin.guests.index', 'admin.settings', 'list');
         $this->register('System', 'Diagnostyka hostingu', 'admin.diagnostics', 'admin.settings', 'sliders');
         $this->register('System', 'Kolejka i CRON', 'admin.queues', 'admin.queue', 'clock', matches: ['admin.queues.detail']);
         $this->register('System', 'Kopie zapasowe', 'admin.backups', 'admin.backups', 'shield');

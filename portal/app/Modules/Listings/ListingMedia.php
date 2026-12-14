@@ -2,6 +2,7 @@
 
 namespace App\Modules\Listings;
 
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Security\SafeImageEncoder;
 use App\Modules\Users\User;
 use Illuminate\Http\UploadedFile;
@@ -15,7 +16,7 @@ final class ListingMedia
 {
     public function __construct(private ListingDrafts $drafts, private CategoryRules $rules) {}
 
-    public function upload(Listing $listing, User $actor, UploadedFile $file): void
+    public function upload(Listing $listing, User|GuestOwner $actor, UploadedFile $file): void
     {
         $this->drafts->assertEditable($listing);
         $path = $file->getRealPath();
@@ -35,7 +36,7 @@ final class ListingMedia
         }
         $data = $this->encode($path, $file->getMimeType());
         try {
-            ListingLocks::change($listing, $actor, function (Listing $current, User $owner) use ($data, $digest, $file): void {
+            ListingLocks::change($listing, $actor, function (Listing $current, User|GuestOwner $owner) use ($data, $digest, $file): void {
                 $this->checkInputSize($current, $owner, (int) $file->getSize());
                 $this->drafts->assertEditable($current);
                 if ($current->images()->where('digest', $digest)->exists()) {
@@ -56,7 +57,7 @@ final class ListingMedia
     }
 
     /** @param list<int> $order */
-    public function reorder(Listing $listing, User $actor, array $order): void
+    public function reorder(Listing $listing, User|GuestOwner $actor, array $order): void
     {
         ListingLocks::change($listing, $actor, function (Listing $current) use ($order): void {
             $this->drafts->assertEditable($current);
@@ -74,9 +75,9 @@ final class ListingMedia
         });
     }
 
-    public function change(Listing $listing, User $actor, int $id, string $action): void
+    public function change(Listing $listing, User|GuestOwner $actor, int $id, string $action): void
     {
-        ListingLocks::change($listing, $actor, function (Listing $current, User $owner) use ($id, $action): void {
+        ListingLocks::change($listing, $actor, function (Listing $current, User|GuestOwner $owner) use ($id, $action): void {
             $this->drafts->assertEditable($current);
             $image = $current->images()->findOrFail($id);
             if ($action === 'cover' && $current->cover_image_id === $id) {
@@ -177,7 +178,7 @@ final class ListingMedia
         }
     }
 
-    private function checkInputSize(Listing $listing, User $owner, int $bytes): void
+    private function checkInputSize(Listing $listing, User|GuestOwner $owner, int $bytes): void
     {
         $data = $listing->working();
         $policy = $this->rules->forListing($listing, $owner);
@@ -186,7 +187,7 @@ final class ListingMedia
         }
     }
 
-    private function checkLimits(Listing $listing, User $owner, int $newBytes, int $replacement = 0): void
+    private function checkLimits(Listing $listing, User|GuestOwner $owner, int $newBytes, int $replacement = 0): void
     {
         $data = $listing->working();
         $policy = $this->rules->forListing($listing, $owner, true);
@@ -195,7 +196,7 @@ final class ListingMedia
             throw ValidationException::withMessages(['image' => 'Osiągnięto limit zdjęć lub rozmiar galerii tej oferty.']);
         }
         $usage = DB::table('listing_images')->join('listings', 'listings.id', '=', 'listing_images.listing_id')
-            ->where('listings.owner_id', $owner->id)->sum('listing_images.bytes');
+            ->where(GuestOwner::key($owner))->sum('listing_images.bytes');
         if ($usage + $newBytes > (int) ($policy['user_bytes'] ?? config('listings.media.user_bytes'))) {
             throw ValidationException::withMessages(['image' => 'Osiągnięto limit przestrzeni konta.']);
         }

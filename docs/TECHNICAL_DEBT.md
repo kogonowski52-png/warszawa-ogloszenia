@@ -55,3 +55,9 @@ W rejestrze pozostają analiza wolumenu i retencji, prawna kwalifikacja pomiaru 
 ## Etap 13 · otwarte warunki integracji
 
 Wymagane są próby konkretnego certyfikowanego CMP i Google Privacy & Messaging na docelowej domenie, potwierdzenie rzeczywistego odczytu ads.txt, akceptacja regulaminu i prywatności, weryfikacja uprawnień oraz hostów CSP dla rzeczywistego dostawcy, i odczyt raportu rzeczywistego konta przez OAuth o ograniczonym zakresie. Pomiary testowego renderera nie obejmują opóźnień ani zmienności zewnętrznych kreacji. Analityka Google wymaga osobnego wdrożenia. [Instrukcja CMP](CMP.md) · [Audyt](AUDYT_ETAPU_13.md)
+
+## Warunki wdrożenia Etapu 14.1
+
+- Zmierz operacje oraz CRON na rzeczywistym przydziale AZ.pl. Liczby z kontenera i CI opisują środowiska pomiarowe.
+- Zatwierdź regulamin, podstawy wysyłki i retencję potwierdzonych publikacji, rozmów oraz rozliczeń.
+- Dodatkowa weryfikacja SMS zależy od wyboru operatora, oceny prywatności i sprawdzenia transportu w osobnym trybie testowym.

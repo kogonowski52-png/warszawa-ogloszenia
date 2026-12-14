@@ -93,7 +93,8 @@ test('Premium przełącza nagłówek i dolną nawigację przy 700 px', async ({ 
   await expect(header.getByRole('link', { name: 'Dodaj ogłoszenie', exact: true })).toBeHidden();
   await expect(navigation).toBeVisible();
   await navigation.getByRole('link', { name: 'Dodaj', exact: true }).click();
-  await expect(page).toHaveURL(/\/ogloszenia\/logowanie$/);
+  await expect(page).toHaveURL(/\/ogloszenia\/dodaj$/);
+  await expect(page.getByText('Dodajesz ogłoszenie bez zakładania konta')).toBeVisible();
 });
 
 test('Premium mieści nagłówek w kontenerze na pośrednich szerokościach', async ({ page }) => {

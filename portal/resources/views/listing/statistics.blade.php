@@ -1,4 +1,4 @@
-<x-layouts.account title="Statystyki ogłoszenia">
+<x-layouts.account title="Statystyki ogłoszenia" :focus-mode="request()->routeIs('guest.*')">
     <section class="panel account-panel">
         <h2>{{ $listing->working()['title'] ?? 'Nowe ogłoszenie' }}</h2>
         <dl class="stats listing-stat-metrics">

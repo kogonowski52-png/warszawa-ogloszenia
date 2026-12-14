@@ -4,6 +4,7 @@
         <x-ui.breadcrumb :label="$title" />
         <div class="account-page-head"><h1>{{ $title }}</h1></div>
         <div @class(['account-layout', 'account-focus' => $focusMode])>
+            @if(auth()->check() && ! request()->routeIs('guest.*'))
             <aside class="panel account-side">
                 <nav aria-label="Moje konto">
                     @foreach(['account' => 'Pulpit', 'account.profile' => 'Mój profil', 'account.preferences' => 'Prywatność i powiadomienia', 'security.index' => 'Bezpieczeństwo'] as $name => $label)
@@ -30,6 +31,7 @@
                 </nav>
                 <form method="post" action="{{ route('logout') }}">@csrf <x-ui.button type="submit" secondary>Wyloguj się</x-ui.button></form>
             </aside>
+            @endif
             <div class="account-content"><x-ui.form-feedback />{{ $slot }}</div>
         </div>
     </div>

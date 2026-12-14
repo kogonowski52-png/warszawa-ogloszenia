@@ -34,8 +34,9 @@ Route::get('/zgloszenie/{reportId}', [ListingReports::class, 'show'])->whereUlid
 Route::post('/zgloszenie/{reportId}/dostep', [ListingReports::class, 'unlock'])->whereUlid('reportId')->middleware('throttle:listing-report')->name('reports.unlock');
 Route::post('/zgloszenie/{reportId}/odwolanie', [ListingReports::class, 'appeal'])->whereUlid('reportId')->middleware('throttle:listing-report')->name('reports.appeal');
 
+Route::get('/dodaj', [ListingWizardController::class, 'start'])->name('listings.start');
+
 Route::middleware(['auth', 'identity:verified'])->group(function (): void {
-    Route::get('/dodaj', [ListingWizardController::class, 'start'])->name('listings.start');
     Route::post('/dodaj', [ListingWizardController::class, 'create'])->middleware('throttle:listings')->name('listings.create');
     Route::get('/konto/zgloszenia', [ListingReports::class, 'index'])->name('reports.mine');
     Route::prefix('konto/ogloszenia')->name('listings.')->group(function (): void {

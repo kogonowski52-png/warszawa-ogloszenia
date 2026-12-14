@@ -3,6 +3,7 @@
 namespace App\Modules\Listings;
 
 use App\Modules\Categories\Category;
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Locations\Location;
 use App\Modules\Users\CompanyProfile;
 use App\Modules\Users\User;
@@ -14,6 +15,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Crypt;
 
 /**
+ * @property int|null $owner_id
+ * @property int|null $guest_owner_id
+ * @property CarbonImmutable|null $guest_verified_at
+ * @property string|null $guest_terms_version
+ * @property string|null $guest_contact_name
  * @property string $status
  * @property CarbonImmutable|null $published_at
  * @property CarbonImmutable|null $expires_at
@@ -60,6 +66,7 @@ final class Listing extends Model
     {
         return [
             'published_at' => 'immutable_datetime',
+            'guest_verified_at' => 'immutable_datetime',
             'expires_at' => 'immutable_datetime',
             'price_grosze' => 'integer',
             'price_to_grosze' => 'integer',
@@ -86,6 +93,12 @@ final class Listing extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    /** @return BelongsTo<GuestOwner, $this> */
+    public function guestOwner(): BelongsTo
+    {
+        return $this->belongsTo(GuestOwner::class, 'guest_owner_id');
     }
 
     /** @return BelongsTo<CompanyProfile, $this> */
@@ -116,7 +129,9 @@ final class Listing extends Model
             ->when(! $unlisted, fn (Builder $query) => $query->where('visibility', 'public'))
             ->where('published_at', '<=', $now)
             ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', $now))
-            ->whereHas('owner', fn (Builder $query) => $query->where('status', 'active'))
+            ->where(fn (Builder $query) => $query->whereHas('owner', fn (Builder $owner) => $owner->where('status', 'active'))
+                ->orWhere(fn (Builder $guest) => $guest->whereNotNull('guest_verified_at')->whereHas('guestOwner',
+                    fn (Builder $owner) => $owner->whereNull('claimed_user_id')->whereNotNull('email_verified_at'))))
             ->whereHas('category', fn (Builder $query) => $query->where('is_active', true))
             ->whereHas('location', fn (Builder $query) => $query->where('is_active', true))
             ->with(['category:id,name,slug', 'location:id,name,slug', 'coverImage']);
@@ -127,7 +142,7 @@ final class Listing extends Model
     {
         return $this->draft_data ?? $this->only(['category_id', 'kind', 'title', 'description', 'product_condition',
             'price_mode', 'price_grosze', 'price_to_grosze', 'parameters', 'location_id', 'postal_code',
-            'latitude', 'longitude', 'visibility', 'phone_cipher', 'company_id']);
+            'latitude', 'longitude', 'visibility', 'phone_cipher', 'company_id', 'guest_contact_name']);
     }
 
     public function url(): string

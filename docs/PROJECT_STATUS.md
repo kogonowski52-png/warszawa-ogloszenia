@@ -116,3 +116,9 @@ Odtworzenie na bazie PR #11 i commitu 73f8f05 obejmuje kwalifikację 25 powierzc
 Zaakceptowana koncepcja została wdrożona w istniejących widokach Laravel na gałęzi `etap-13-3-redesign-final`. Podgląd Cloud pokazuje stronę główną, katalogi, oferty i panele z izolowanymi danymi. Administracja obejmuje audytowaną konfigurację wyglądu. Schemat Etapu 13 obsługuje aktualizację plików do 13.3. [Dokumentacja projektu](DESIGN_PREMIUM_FINAL.md) · [Audyt](AUDYT_ETAPU_13_3.md) · [Galeria](../artifacts/stage13-3/README.md) · [Draft PR #13](https://github.com/kogonowski52-png/warszawa-ogloszenia/pull/13)
 
 12 grudnia 2026. Potwierdzono poprawki zakresów obu biuletynów Packagist i zielony krok Composer na Laravel 13.46.0. Odbiór dopracował czytelność kart firm, odstępy nagłówka i przełączenie nawigacji mobilnej. Sprawdzono liczniki, stany puste oraz czystą instalację aplikacji bez danych demonstracyjnych. [Raport odbioru](AUDYT_ETAPU_13_3.md#kontrola-końcowa-12-grudnia-2026) · [Galeria końcowa](../artifacts/stage13-3/README.md#odbiór-końcowy) · [Kontrole i artefakty PR](https://github.com/kogonowski52-png/warszawa-ogloszenia/pull/13/checks)
+
+## Etap 14.1 · Publikacje bez konta
+
+Osobny Draft PR #15 kontynuuje Etap 14 FIX. Dodano jawnego właściciela gościa, potwierdzanie poczty na poziomie publikacji, wspólne kreatory, moderację, prywatne rozmowy, zakup usług publikacyjnych oraz potwierdzane przypisanie do konta. Paczka obsługuje osobne instalacje Warszawy i Ostrołęki.
+
+[Odbiór techniczny](AUDYT_ETAPU_14_1.md) · [Podgląd](STAGE14_1_PREVIEW.md) · [Draft PR](https://github.com/kogonowski52-png/warszawa-ogloszenia/pull/15)

@@ -1,8 +1,8 @@
 <x-layouts.account title="Podsumowanie zakupu" focus-mode>
     <div class="finance-layout">
         <section class="panel finance-form">
-            <div class="finance-heading"><h2>Dane zamówienia</h2><a class="text-link" href="{{ route('finance.cart') }}">Edytuj koszyk</a></div>
-            <form method="post" action="{{ route('finance.place') }}" class="account-form">
+            <div class="finance-heading"><h2>Dane zamówienia</h2><a class="text-link" href="{{ isset($guestListing) ? route('guest.listing.panel', $guestListing->public_id) : route('finance.cart') }}">{{ isset($guestListing) ? 'Wróć do ogłoszenia' : 'Edytuj koszyk' }}</a></div>
+            <form method="post" action="{{ isset($guestListing) ? route('guest.finance.place', [$guestListing->public_id, $guestSku]) : route('finance.place') }}" class="account-form">
                 @csrf
                 <input type="hidden" name="key" value="{{ $key }}"><input type="hidden" name="quote" value="{{ $quote['hash'] }}">
                 <fieldset>
@@ -21,7 +21,9 @@
                         <label>Miejscowość <input name="buyer[city]" value="{{ $buyer['city'] ?? '' }}" required maxlength="100" autocomplete="address-level2"></label>
                     </div>
                 </fieldset>
-                <label class="finance-choice"><input type="checkbox" name="save" value="1"> Zapisz dane do kolejnego zakupu</label>
+                @if(! isset($guestListing))
+                    <label class="finance-choice"><input type="checkbox" name="save" value="1"> Zapisz dane do kolejnego zakupu</label>
+                @endif
                 @if($quote['gross'] > 0)
                     <fieldset><legend>Operator płatności</legend>
                         <div class="finance-fields">

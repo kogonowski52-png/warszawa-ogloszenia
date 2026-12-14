@@ -22,7 +22,7 @@ final class TestPaymentProvider implements PaymentProvider
 
     public function register(stdClass $payment, stdClass $order): array
     {
-        return ['remote_id' => 'TEST-'.$payment->reference, 'redirect' => Finance::outboundUrl('finance.test.form', $order->public_id)];
+        return ['remote_id' => 'TEST-'.$payment->reference, 'redirect' => Finance::outboundUrl(isset($order->guest_owner_id) ? 'guest.finance.test.form' : 'finance.test.form', $order->public_id)];
     }
 
     public function notification(string $kind, string $body, string $signature): array

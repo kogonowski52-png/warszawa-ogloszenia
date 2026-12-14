@@ -42,7 +42,8 @@ final class IdentityAccess
 
         if ($requirement === 'confirmed' && (int) $request->session()->get('identity.confirmed') < now()->subMinutes((int) config('accounts.admin_confirmation_minutes'))->timestamp) {
             $adminReturn = $user->can('users.read') ? 'admin.users.index' : 'admin.home';
-            $request->session()->put('security.return', $request->routeIs('admin.*') ? $adminReturn : 'security.index');
+            $return = $request->routeIs('guest.claim.*') ? 'guest.index' : 'security.index';
+            $request->session()->put('security.return', $request->routeIs('admin.*') ? $adminReturn : $return);
 
             return to_route('security.confirm')->with('notice', 'Potwierdź tożsamość i ponów operację.');
         }

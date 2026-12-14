@@ -1,18 +1,25 @@
-# Architektura przyszłych publikacji gości
+# Właściciel publikacji bez konta
 
-W Etapie 14 FIX publicznym obiegiem gościa jest centrum pomocy. Uwierzytelnienie linkiem, ograniczona sesja i liczniki antyspamowe mają tu własny zakres. Publikacja oferty bez konta wymaga osobnego modelu właściciela i odbioru.
+Ogłoszenie i zlecenie wskazują właściciela przez jedną relację z kontem albo z `guest_publication_owners`. MySQL sprawdza wzajemne wykluczanie obu relacji. Starszy szkic zlecenia z `guest_digest` ma oddzielny warunek integralności ograniczony do stanu `draft`. Potwierdzenie adresu dotyczy konkretnej publikacji i zapisuje czas obok wersji regulaminu.
 
-| Moduł | Obecna zależność | Projekt przyszłej migracji |
-|---|---|---|
-| Ogłoszenia | `listings.owner_id`, blokada `users` oraz granty, rewizje, limity i ulubione | Wprowadzić jawny podmiot publikacji z dwoma typami. Przenieść istniejących właścicieli po stabilnych kluczach. Łączyć publikację z dokładnie jednym podmiotem. |
-| Zlecenia | Obecny gość może mieć szkic o `guest_digest`. Publiczne zlecenie, wybór i wydanie kontaktu wymagają właściciela z kontem. | Przenieść wyłącznie potwierdzone szkice do podmiotu gościa. Sprawdzić polityki wyboru, odpowiedzi przedsiębiorcy, kontaktu, cofania, delegacji i zmian publicznej wersji. |
-| Płatności | Zamówienie używa `finance_orders.user_id`, a realizacja utrwala identyfikator właściciela i zakres usługi. | Zakup gościa powinien wiązać wskazaną ofertę i podmiot, a zgoda na koszt, potwierdzenie płatności i idempotencja muszą zachować dzisiejsze granice. |
-| Uprawnienia | Publikacja, kredyty, pakiety i firma mają zakres konta lub uprawnionej firmy. | Dodać uprawnienie ograniczone do jednej oferty i operacji. Połączenie późniejszego konta wymaga udowodnienia obu stron i transakcji z audytem. |
-| Powiadomienia | Powiadomienia w aplikacji należą do `user_id`; SMTP i dostawy mają idempotentne klucze. | Poczta gościa powinna prowadzić do sesji z zakresem. Poczta transportowa wymaga odrębnego celu i retencji, a prywatne odpowiedzi pozostają w portalu. |
-| Moderacja | Polityki stanu, blokady właściciela, odwołania, koszt i kwalifikacja reklam są egzekwowane na pojedynczej ofercie. | Zachować metrykę wersji, zasady moderacji oraz niezależną kwalifikację Google. Sesja gościa dowodzi uprawnienia wyłącznie do wskazanego zasobu. |
-| Limity | Liczniki publikacyjne i mediów serializuje blokada właściciela. | Zastąpić właściciela wspólną blokadą podmiotu. Wspierać limity per potwierdzony adres i operację przy zminimalizowanych sygnałach. |
-| Dokumenty sprzedaży | Zamówienie i księga zawierają migawki faktur oraz szyfrowane dane nabywcy. | Zachować migawki, numerację i odrębny zakres pobrań. Zmiana typu podmiotu po założeniu konta pozostawia historycznego nabywcę w dokumencie. |
+```mermaid
+erDiagram
+    USERS o|--o{ LISTINGS : jest_wlascicielem
+    GUEST_PUBLICATION_OWNERS o|--o{ LISTINGS : jest_wlascicielem
+    USERS o|--o{ SERVICE_REQUESTS : jest_wlascicielem
+    GUEST_PUBLICATION_OWNERS o|--o{ SERVICE_REQUESTS : jest_wlascicielem
+    GUEST_PUBLICATION_OWNERS ||--o{ GUEST_PUBLICATION_TOKENS : potwierdza
+    GUEST_PUBLICATION_OWNERS ||--o{ GUEST_PUBLICATION_AUDIT : ma_historie
+    GUEST_PUBLICATION_OWNERS ||--o{ GUEST_PUBLICATION_THREADS : rozmawia
+    GUEST_PUBLICATION_THREADS ||--o{ GUEST_PUBLICATION_MESSAGES : zawiera
+    GUEST_PUBLICATION_OWNERS o|--o{ FINANCE_ORDERS : jest_nabywca
+    USERS o|--o{ FINANCE_ORDERS : jest_nabywca
+    FINANCE_ORDERS ||--o{ FINANCE_ITEMS : utrwala
+    FINANCE_ORDERS ||--o{ FINANCE_DOCUMENTS : rozlicza
+```
 
-Nowe linki mogą użyć oddzielnej tabeli sekretów, tokenów z krótkim TTL, hasha, przeznaczenia i limitu operacji. Przeniesienie do konta wymaga blokad w jednej transakcji oraz unieważnienia poprzednich linków. Wspólne sygnały antyspamowe można zaadaptować przez jawnie nazwane cele i progi. Pomiary mają uwzględniać współdzielone adresy, pomyłki użytkowników i bezpieczne odwołanie.
+Współdzielony kreator korzysta z istniejących reguł kategorii, galerii, rewizji, indeksu wyszukiwarki i moderacji. Blokada właściciela serializuje ogłoszenia oraz limity. Publikacja zlecenia blokuje właściciela i zlecenie przed decyzją. Operacje względem firmy w giełdzie zachowują kolejność zlecenie, firma, przydział. Podczas zmiany właściciela moduły ponownie sprawdzają zakres na zablokowanym wierszu.
 
-[Centrum pomocy](SUPPORT_TICKETS.md) · [Sygnały](SUSPICIOUS_REGISTRATIONS.md)
+Limit ogłoszeń liczy istniejące cykle bez względu na stan ogłoszenia. Zlecenie liczy się po pierwszej publikacji. Indeksy obsługują dostęp według właściciela, ważność sekretu, oczekujące szkice i zdarzenia. Wygasłe dane techniczne usuwa CRON w małych partiach.
+
+[Diagramy fizyczne](DATABASE.md) · [Przypisanie do konta](GUEST_ACCOUNT_MERGE.md) · [Aktualizacja](UPGRADE_STAGE_14_TO_14_1.md)

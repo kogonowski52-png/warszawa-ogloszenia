@@ -4,6 +4,8 @@ namespace App\Modules\Listings;
 
 use App\Modules\Catalog\CatalogAttributes;
 use App\Modules\Catalog\CatalogTree;
+use App\Modules\GuestPublications\GuestOwner;
+use App\Modules\GuestPublications\GuestSettings;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Validator;
@@ -22,7 +24,7 @@ final class ListingInput
     /** @param array<string, mixed> $data
      * @return array<string, mixed>
      */
-    public function rules(int $step, array $data, User $owner, bool $fresh = false): array
+    public function rules(int $step, array $data, User|GuestOwner $owner, bool $fresh = false): array
     {
         $category = (int) ($data['category_id'] ?? 0);
         $kind = (string) ($data['kind'] ?? 'other');
@@ -52,7 +54,8 @@ final class ListingInput
                 'visibility' => ['required', Rule::in(['public', 'unlisted'])],
                 'phone_public' => ['nullable', 'boolean'],
                 'phone' => ['nullable', 'required_if:phone_public,1', 'regex:/\A\+?[0-9]{9,15}\z/D'],
-                'company' => ['nullable', 'boolean', Rule::prohibitedIf($owner->account_type !== 'company')],
+                'company' => ['nullable', 'boolean', Rule::prohibitedIf(GuestOwner::accountType($owner) !== 'company')],
+                ...($owner instanceof GuestOwner ? ['guest_contact_name' => ['required', 'string', 'max:80', 'not_regex:/[@\r\n]/']] : []),
             ],
             8 => ['variant' => ['required', Rule::in(['standard'])]],
             default => throw ValidationException::withMessages(['step' => 'Wybierz dostępny etap kreatora.']),
@@ -76,20 +79,24 @@ final class ListingInput
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    public function normalize(int $step, array $validated, array $data, User $owner, bool $fresh = false): array
+    public function normalize(int $step, array $validated, array $data, User|GuestOwner $owner, bool $fresh = false): array
     {
         if ($step === 1) {
             $id = (int) $validated['category_id'];
             $kind = $validated['kind'];
-            $policy = $this->categories->policy($id, $kind, $owner->account_type, $fresh);
+            $policy = $this->categories->policy($id, $kind, GuestOwner::accountType($owner), $fresh);
             if (! in_array($kind, $policy['allowed'], true)) {
                 throw ValidationException::withMessages(['kind' => 'Ten rodzaj ogłoszenia jest niedostępny w wybranej kategorii.']);
+            }
+
+            if ($owner instanceof GuestOwner && ! GuestSettings::categoryAllowed($id, 'listings', $fresh)) {
+                throw ValidationException::withMessages(['category_id' => 'W tej kategorii publikacja wymaga konta.']);
             }
 
             return ['category_id' => $id, 'kind' => $kind];
         }
         if ($step === 2) {
-            $policy = $this->categories->policy((int) $data['category_id'], $data['kind'], $owner->account_type, $fresh);
+            $policy = $this->categories->policy((int) $data['category_id'], $data['kind'], GuestOwner::accountType($owner), $fresh);
 
             return [
                 'title' => trim($validated['title']), 'description' => trim($validated['description']),
@@ -138,7 +145,7 @@ final class ListingInput
         }
         if ($step === 6) {
             $company = ! empty($validated['company']);
-            if ($company && ! $owner->company()->exists()) {
+            if ($company && (! $owner instanceof User || ! $owner->company()->exists())) {
                 throw ValidationException::withMessages(['company' => 'Najpierw uzupełnij dane przedsiębiorstwa.']);
             }
 
@@ -148,6 +155,7 @@ final class ListingInput
                 'longitude' => isset($validated['longitude']) ? number_format((float) $validated['longitude'], 2, '.', '') : null,
                 'visibility' => $validated['visibility'], 'company_id' => $company ? $owner->id : null,
                 'phone_cipher' => ! empty($validated['phone_public']) ? Crypt::encryptString($validated['phone']) : null,
+                ...($owner instanceof GuestOwner ? ['guest_contact_name' => trim($validated['guest_contact_name'])] : []),
             ];
         }
 
@@ -181,7 +189,7 @@ final class ListingInput
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    public function validate(int $step, array $input, array $data, User $owner, bool $fresh = false): array
+    public function validate(int $step, array $input, array $data, User|GuestOwner $owner, bool $fresh = false): array
     {
         $validated = Validator::make($input, $this->rules($step, $data, $owner, $fresh))->validate();
 

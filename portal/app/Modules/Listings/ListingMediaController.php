@@ -6,7 +6,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -16,36 +15,36 @@ final class ListingMediaController
 
     public function upload(Request $request, Listing $listing): JsonResponse|RedirectResponse
     {
-        Gate::authorize('manage', $listing);
+        $owner = ListingWizardController::owner($request, $listing);
         $request->validate(['image' => ['required', 'file', 'max:'.config('listings.media.file_kib')]]);
         $file = $request->file('image');
         abort_unless($file instanceof UploadedFile, 422);
-        $this->media->upload($listing, $request->user(), $file);
+        $this->media->upload($listing, $owner, $file);
 
         return $request->expectsJson() ? response()->json(['saved' => true], 201) : back()->with('notice', 'Zapisano zdjęcie.');
     }
 
     public function reorder(Request $request, Listing $listing): RedirectResponse
     {
-        Gate::authorize('manage', $listing);
+        $owner = ListingWizardController::owner($request, $listing);
         $form = $request->validate(['order' => ['required', 'array', 'max:30'], 'order.*' => ['required', 'integer', 'distinct']]);
-        $this->media->reorder($listing, $request->user(), array_map('intval', $form['order']));
+        $this->media->reorder($listing, $owner, array_map('intval', $form['order']));
 
         return back()->with('notice', 'Zapisano kolejność zdjęć.');
     }
 
     public function change(Request $request, Listing $listing, int $image): RedirectResponse
     {
-        Gate::authorize('manage', $listing);
+        $owner = ListingWizardController::owner($request, $listing);
         $action = $request->validate(['action' => ['required', Rule::in(['cover', 'rotate', 'remove'])]])['action'];
-        $this->media->change($listing, $request->user(), $image, $action);
+        $this->media->change($listing, $owner, $image, $action);
 
         return back()->with('notice', 'Zaktualizowano galerię.');
     }
 
-    public function privateImage(Listing $listing, int $image, int $size): BinaryFileResponse
+    public function privateImage(Request $request, Listing $listing, int $image, int $size): BinaryFileResponse
     {
-        Gate::authorize('manage', $listing);
+        ListingWizardController::owner($request, $listing);
 
         return $this->media->deliver($listing->images()->findOrFail($image), $size, false);
     }

@@ -4,6 +4,7 @@ namespace App\Modules\Monetization;
 
 use App\Modules\Companies\CompanyData;
 use App\Modules\Finance\Finance;
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Listings\Listing;
 use App\Modules\Listings\PaidListingControl;
 use App\Modules\Notifications\NotificationType;
@@ -30,17 +31,18 @@ final class Promotions
 
     private const MUTABLE = ['pending_review', 'scheduled', 'running', 'paused'];
 
-    public static function create(string $source, int $owner, ?Listing $listing, ?stdClass $site, string $variant, int $hours,
+    public static function create(string $source, int|GuestOwner $owner, ?Listing $listing, ?stdClass $site, string $variant, int $hours,
         ?string $requested, ?int $item = null, ?int $use = null, ?int $entry = null): int
     {
         $now = now();
         $id = DB::table('mon_promotions')->insertGetId([
-            'public_id' => (string) Str::ulid(), 'source_key' => $source, 'authority_id' => $owner,
+            'public_id' => (string) Str::ulid(), 'source_key' => $source,
+            'authority_id' => $owner instanceof GuestOwner ? null : $owner, 'guest_owner_id' => $owner instanceof GuestOwner ? $owner->id : null,
             'listing_id' => $listing?->id, 'company_id' => $listing ? null : $site?->id,
             'variant' => $variant, 'entry_id' => $entry, 'duration_hours' => $hours, 'state' => 'pending_review', 'requested_at' => $requested,
             'finance_item_id' => $item, 'credit_use_id' => $use, 'created_at' => $now, 'next_check_at' => $now,
         ]);
-        Monetization::audit('promotion.created', $owner, $id, ['kind' => $variant]);
+        Monetization::audit('promotion.created', $owner instanceof GuestOwner ? null : $owner, $id, ['kind' => $variant]);
         self::refresh(DB::table('mon_promotions')->where('id', $id)->firstOrFail());
 
         return $id;
@@ -153,6 +155,9 @@ final class Promotions
             Monetization::audit('promotion.'.$state, $actor, $row->id, ['previous' => $row->state, 'reason' => $reason]);
         }
         if ($row->state !== $state && in_array($state, ['running', 'ended', 'review'], true)) {
+            if ($row->authority_id === null) {
+                return;
+            }
             app(Notify::class)->record($row->authority_id, NotificationType::MonetizationPromotion, 'mon-promo:'.$row->id.':'.$state,
                 null, self::LABELS[$row->variant].' · '.self::STATES[$state]);
         }
@@ -186,8 +191,10 @@ final class Promotions
     public static function target(stdClass $row): Listing|stdClass|null
     {
         if ($row->listing_id) {
-            return Listing::publicCatalog()->withoutEagerLoads()->where('owner_id', $row->authority_id)
-                ->where('status', 'published')->whereKey($row->listing_id)->first(['id', 'public_id', 'slug', 'category_id', 'location_id', 'owner_id']);
+            $listing = Listing::publicCatalog()->withoutEagerLoads()->where('status', 'published')->whereKey($row->listing_id)
+                ->first(['id', 'public_id', 'slug', 'category_id', 'location_id', 'owner_id', 'guest_owner_id']);
+
+            return $listing && GuestOwner::ownsListing($listing, $row->authority_id, $row->guest_owner_id ?? null) ? $listing : null;
         }
 
         if (! empty($row->entry_id) && ! DB::table('company_entries')->where(['id' => $row->entry_id, 'company_id' => $row->company_id, 'kind' => 'service'])

@@ -4,6 +4,7 @@ namespace App\Modules\ServiceRequests;
 
 use App\Modules\Companies\CompanyData;
 use App\Modules\Companies\CompanyPlans;
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Notifications\NotificationType;
 use App\Modules\Notifications\Notify;
 use App\Modules\Users\User;
@@ -88,7 +89,7 @@ final class LeadAccess
         }
     }
 
-    public function consent(stdClass $job, stdClass $site, User $actor, array $fields): void
+    public function consent(stdClass $job, stdClass $site, User|GuestOwner $actor, array $fields): void
     {
         abort_unless(! in_array($job->state, ['cancelled', 'expired', 'archived', 'rejected'], true), 409);
         abort_unless(DB::table('request_offers')->where(['request_id' => $job->id, 'company_id' => $site->id, 'authority_id' => $site->owner_id])

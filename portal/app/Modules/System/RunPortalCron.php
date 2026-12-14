@@ -7,6 +7,7 @@ use App\Modules\Advertising\AdReports;
 use App\Modules\Companies\CompanyMaintenance;
 use App\Modules\Core\PortalInstallation;
 use App\Modules\Finance\FinanceWork;
+use App\Modules\GuestPublications\GuestMaintenance;
 use App\Modules\Listings\AdminListingChanges;
 use App\Modules\Listings\ListingMaintenance;
 use App\Modules\Messaging\CommunicationRetention;
@@ -105,6 +106,9 @@ final class RunPortalCron extends Command
             }
             if (hrtime(true) < $deadline) {
                 app(RequestMaintenance::class)->tick($deadline);
+            }
+            if (hrtime(true) < $deadline) {
+                app(GuestMaintenance::class)->tick(min($deadline, hrtime(true) + 850_000_000));
             }
             if (hrtime(true) < $deadline) {
                 app(DashboardTotals::class)->tick(min($deadline, hrtime(true) + 850_000_000));

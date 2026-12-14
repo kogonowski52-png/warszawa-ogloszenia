@@ -117,6 +117,8 @@ final class PortalServiceProvider extends ServiceProvider
             Limit::perMinute(10)->by('ip:'.$request->ip()),
             Limit::perMinutes(10, 8)->by('case:'.$request->route('ticket')),
         ]);
+        RateLimiter::for('guest-verify', static fn (Request $request): Limit => Limit::perMinute(12)
+            ->by(AbuseSignals::key('guest-verify', (string) $request->ip())));
         RateLimiter::for('account-write', static fn (Request $request): Limit => Limit::perMinute(30)->by((string) ($request->user()->id ?? $request->ip())));
     }
 }

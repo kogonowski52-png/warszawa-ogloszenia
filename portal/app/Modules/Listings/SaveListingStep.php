@@ -8,7 +8,11 @@ final class SaveListingStep extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('manage', $this->route('listing'));
+        $listing = $this->route('listing');
+        abort_unless($listing instanceof Listing, 404);
+        ListingWizardController::owner($this, $listing);
+
+        return true;
     }
 
     public function rules(): array
@@ -16,6 +20,6 @@ final class SaveListingStep extends FormRequest
         $listing = $this->route('listing');
         abort_unless($listing instanceof Listing, 404);
 
-        return ['version' => ['required', 'integer', 'min:1'], ...app(ListingInput::class)->rules((int) $this->route('step'), $listing->working(), $this->user())];
+        return ['version' => ['required', 'integer', 'min:1'], ...app(ListingInput::class)->rules((int) $this->route('step'), $listing->working(), ListingWizardController::owner($this, $listing))];
     }
 }

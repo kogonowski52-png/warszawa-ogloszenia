@@ -30,7 +30,7 @@ final class RequestCustomer
 
     public function show(Request $request, string $id): View
     {
-        $job = RequestData::customer($id, $request->user());
+        $job = RequestData::currentCustomer($request, $id);
         $draft = RequestData::decode($job->draft_data);
         $offers = RequestOffers::customerQuery($job)->latest('o.updated_at')->limit(100)->get();
         $matches = DB::table('request_matches as m')->join('company_sites as c', 'c.id', '=', 'm.company_id')
@@ -54,13 +54,13 @@ final class RequestCustomer
 
     public function image(Request $request, string $id, string $photo, string $size): BinaryFileResponse
     {
-        return RequestImages::response(RequestData::customer($id, $request->user()), $photo, (int) $size, public: false);
+        return RequestImages::response(RequestData::currentCustomer($request, $id), $photo, (int) $size, public: false);
     }
 
     public function compare(Request $request, string $id): View
     {
         $values = $request->validate(['order' => 'nullable|in:price,term,rating,newest', 'shortlist' => 'nullable|boolean']);
-        $job = RequestData::customer($id, $request->user());
+        $job = RequestData::currentCustomer($request, $id);
         $query = RequestOffers::customerQuery($job);
         match ($values['order'] ?? 'newest') {
             'price' => $query->orderByRaw('o.amount_grosze IS NULL')->orderBy('o.amount_grosze'),
@@ -76,10 +76,10 @@ final class RequestCustomer
 
     private function offerView(Request $request, string $id, string $offer, string $mode): View
     {
-        $job = RequestData::customer($id, $request->user());
+        $job = RequestData::currentCustomer($request, $id);
         $row = RequestOffers::customerOffer($job, $offer);
         if ($mode === 'show' && in_array($row->state, ['sent', 'revised'], true)) {
-            $this->offers->mark($job, $row, $request->user(), 'viewed');
+            $this->offers->mark($job, $row, RequestData::customerActor($request, $job), 'viewed');
             $row->state = 'viewed';
         }
         $data = RequestData::decode($row->snapshot);
@@ -116,18 +116,18 @@ final class RequestCustomer
     {
         $input = $request->validate(['version' => 'required|integer|min:1', 'confirmed' => 'accepted']);
         DB::transaction(function () use ($request, $id, $offer, $input): void {
-            $job = RequestData::customer($id, $request->user(), lock: true);
-            $this->awards->choose($job, RequestOffers::customerOffer($job, $offer), $request->user(), (int) $input['version']);
+            $job = RequestData::currentCustomer($request, $id, lock: true);
+            $this->awards->choose($job, RequestOffers::customerOffer($job, $offer), RequestData::customerActor($request, $job), (int) $input['version']);
         }, 3);
 
-        return to_route('jobs.customer', $id)->with('notice', 'Zapisano wybór wykonawcy. Firma musi jeszcze potwierdzić gotowość.');
+        return to_route($request->routeIs('guest.job.*') ? 'guest.job.panel' : 'jobs.customer', $id)->with('notice', 'Zapisano wybór wykonawcy. Firma musi jeszcze potwierdzić gotowość.');
     }
 
     public function note(Request $request, string $id, string $offer): RedirectResponse
     {
         $input = $request->validate(['note' => 'nullable|string|max:700', 'shortlisted' => 'required|boolean']);
         DB::transaction(function () use ($request, $id, $offer, $input): void {
-            $job = RequestData::customer($id, $request->user(), lock: true);
+            $job = RequestData::currentCustomer($request, $id, lock: true);
             $this->offers->shortlist(RequestOffers::customerOffer($job, $offer), (bool) $input['shortlisted'], $input['note'] ?? null);
         }, 3);
 
@@ -137,33 +137,33 @@ final class RequestCustomer
     public function reject(Request $request, string $id, string $offer): RedirectResponse
     {
         DB::transaction(function () use ($request, $id, $offer): void {
-            $job = RequestData::customer($id, $request->user(), lock: true);
-            $this->offers->mark($job, RequestOffers::customerOffer($job, $offer), $request->user(), 'rejected');
+            $job = RequestData::currentCustomer($request, $id, lock: true);
+            $this->offers->mark($job, RequestOffers::customerOffer($job, $offer), RequestData::customerActor($request, $job), 'rejected');
         }, 3);
 
-        return to_route('jobs.compare', $id)->with('notice', 'Zapisano odrzucenie oferty.');
+        return to_route($request->routeIs('guest.job.*') ? 'guest.job.compare' : 'jobs.compare', $id)->with('notice', 'Zapisano odrzucenie oferty.');
     }
 
     public function thread(Request $request, string $id, string $offer): RedirectResponse
     {
         $thread = DB::transaction(function () use ($request, $id, $offer): string {
-            $job = RequestData::customer($id, $request->user(), lock: true);
+            $job = RequestData::currentCustomer($request, $id, lock: true);
             $row = RequestOffers::customerOffer($job, $offer);
             $site = DB::table('company_sites')->where('id', $row->company_id)->lockForUpdate()->first();
             abort_unless($site !== null, 404);
 
-            return $this->threads->open($job, $row, $site, $request->user());
+            return $this->threads->open($job, $row, $site, RequestData::customerActor($request, $job));
         }, 3);
 
-        return to_route('messages.show', $thread);
+        return to_route(RequestThreads::guestThread($thread) ? 'guest.conversation.show' : 'messages.show', $thread);
     }
 
     public function lifecycle(Request $request, string $id, string $action): RedirectResponse
     {
         $date = $request->validate(['date' => 'nullable|date_format:Y-m-d|after_or_equal:'.now()->setTimezone(config('portal.display_timezone'))->toDateString()])['date'] ?? null;
         DB::transaction(function () use ($request, $id, $action, $date): void {
-            $actor = $request->user();
-            $job = RequestData::customer($id, $actor, lock: true);
+            $job = RequestData::currentCustomer($request, $id, lock: true);
+            $actor = RequestData::customerActor($request, $job);
             if (isset(RequestWorkflow::OWNER_ACTIONS[$action])) {
                 $this->workflow->ownerChange($job, $actor, $action);
             } else {
@@ -171,17 +171,17 @@ final class RequestCustomer
             }
         }, 3);
 
-        return to_route('jobs.customer', $id)->with('notice', 'Status zlecenia został zaktualizowany.');
+        return to_route($request->routeIs('guest.job.*') ? 'guest.job.panel' : 'jobs.customer', $id)->with('notice', 'Status zlecenia został zaktualizowany.');
     }
 
     public function consent(Request $request, string $id, string $company): RedirectResponse
     {
         $input = $request->validate(['fields' => 'nullable|array|max:4', 'fields.*' => ['distinct', Rule::in(array_keys(RequestData::CONTACT))]]);
         DB::transaction(function () use ($request, $id, $company, $input): void {
-            $job = RequestData::customer($id, $request->user(), lock: true);
+            $job = RequestData::currentCustomer($request, $id, lock: true);
             $site = DB::table('company_sites')->where('public_id', $company)->lockForUpdate()->first();
             abort_unless($site !== null, 404);
-            $this->leads->consent($job, $site, $request->user(), $input['fields'] ?? []);
+            $this->leads->consent($job, $site, RequestData::customerActor($request, $job), $input['fields'] ?? []);
         }, 3);
 
         return back()->with('notice', 'Zaktualizowano dostęp firmy do danych kontaktowych.');
@@ -189,7 +189,10 @@ final class RequestCustomer
 
     public function invite(Request $request, string $id, string $company): RedirectResponse
     {
-        DB::transaction(fn () => $this->matching->invite(RequestData::customer($id, $request->user(), lock: true), $request->user(), $company), 3);
+        DB::transaction(function () use ($request, $id, $company): void {
+            $job = RequestData::currentCustomer($request, $id, lock: true);
+            $this->matching->invite($job, RequestData::customerActor($request, $job), $company);
+        }, 3);
 
         return back()->with('notice', 'Zaproszenie zostało zapisane.');
     }
@@ -197,8 +200,10 @@ final class RequestCustomer
     public function case(Request $request, string $id): RedirectResponse
     {
         $data = $request->validate(['kind' => 'required|in:appeal,dispute', 'reason' => 'required|string|min:8|max:900']);
-        DB::transaction(fn () => $this->cases->create(RequestData::customer($id, $request->user(), lock: true),
-            $request->user(), $data['kind'], $data['reason']), 3);
+        DB::transaction(function () use ($request, $id, $data): void {
+            $job = RequestData::currentCustomer($request, $id, lock: true);
+            $this->cases->create($job, RequestData::customerActor($request, $job), $data['kind'], $data['reason']);
+        }, 3);
 
         return back()->with('notice', 'Sprawa trafiła do obsługi portalu.');
     }

@@ -55,12 +55,12 @@ final class RequestMaintenance
                 }
             }, 3);
         }
-        foreach (DB::table('service_requests')->whereNull('owner_id')->where('updated_at', '<', now()->subDays(7))->limit(12)->pluck('id') as $id) {
+        foreach (DB::table('service_requests')->whereNull('owner_id')->whereNull('guest_owner_id')->where('updated_at', '<', now()->subDays(7))->limit(12)->pluck('id') as $id) {
             if (hrtime(true) >= $deadline) {
                 return;
             }
             $keys = DB::transaction(static function () use ($id): array {
-                $query = DB::table('service_requests')->where('id', $id)->whereNull('owner_id')->where('updated_at', '<', now()->subDays(7));
+                $query = DB::table('service_requests')->where('id', $id)->whereNull('owner_id')->whereNull('guest_owner_id')->where('updated_at', '<', now()->subDays(7));
                 if (! (clone $query)->lockForUpdate()->first()) {
                     return [];
                 }

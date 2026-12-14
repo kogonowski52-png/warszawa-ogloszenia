@@ -56,3 +56,11 @@ Z GitHub Actions pobierz ZIP, SHA-256 i plik SQL odpowiadający poprzedniemu wyd
 ## Etap 13 · obecna baza i prywatność
 
 Nową bazę Etapu 13 inicjuje `sql/install.sql`. Istniejącą, zweryfikowaną bazę Etapu 12 aktualizuje `sql/upgrade-12-to-13.sql`. Po imporcie otwórz centrum prywatności w `/ogloszenia/prywatnosc` i sprawdź, czy panel AdSense pokazuje wyłączoną emisję. `PORTAL_ADSENSE_LIVE_APPROVED` i `FINANCE_KSEF_PRODUCTION_APPROVED` zostaw ustawione na `false`, a `FINANCE_MODE` na `DISABLED`. W archiwum odpowiednie instrukcje są w `ADSENSE.md`, `CMP.md` i `AKTUALIZACJA.md`. [AdSense](ADSENSE.md) · [CMP](CMP.md) · [Aktualizacja](UPGRADE_STAGE_12_TO_13.md)
+
+## Etap 14.1
+
+Paczka Etapu 14.1 zawiera `sql/install.sql` dla Warszawy, `sql/install-ostroleka.sql` dla Ostrołęki oraz `sql/upgrade-14-fix-to-14-1.sql` dla istniejącej bazy po Etapie 14 FIX. Importuj jeden plik odpowiedni do profilu i rodzaju operacji. Każda instalacja ma własny klucz, bazę, prywatny katalog i ścieżkę cookies.
+
+Sprawdź dostarczanie poczty na kontrolowany adres przed uruchomieniem publikacji gości. Ustawienia publikacji są w **System → Publikacje bez konta**.
+
+[Próba i wycofanie aktualizacji](UPGRADE_STAGE_14_TO_14_1.md) · [Profil instalacji](ROOT_AND_SUBDIRECTORY_DEPLOYMENT.md)

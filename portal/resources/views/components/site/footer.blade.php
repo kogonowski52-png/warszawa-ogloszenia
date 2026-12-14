@@ -33,6 +33,7 @@
             @else
             <a href="{{ route('account') }}">Moje konto</a>
             <a href="{{ route('favorites') }}">Ulubione</a>
+            <a href="{{ route('guest.index') }}">Moje ogłoszenia bez konta</a>
             <a href="{{ route('messages.index') }}">Wiadomości</a>
             <a href="{{ route('notifications.index') }}">Powiadomienia</a>
             <a href="{{ route('support.index') }}">Pomoc</a>

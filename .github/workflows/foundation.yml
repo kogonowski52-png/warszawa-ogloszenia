@@ -16,7 +16,7 @@ concurrency:
 jobs:
   apache-mysql:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v6
         with:
@@ -125,22 +125,50 @@ jobs:
           path: test-results-stage13/adsense-gallery/
           if-no-files-found: error
           retention-days: 30
-      - name: Zachowaj paczkę AZ.pl, SQL i raport pulpitu Etapu 14
-        if: always() && hashFiles('test-results-stage13/marketplace-premium-etap-14-fix-az.zip') != ''
+      - name: Zachowaj paczkę AZ.pl i SQL Etapu 14.1
+        if: always() && hashFiles('test-results-stage13/marketplace-premium-etap-14-1-az.zip') != ''
         uses: actions/upload-artifact@v6
         with:
-          name: marketplace-premium-etap-14-fix
+          name: marketplace-premium-etap-14-1
           path: |
-            test-results-stage13/marketplace-premium-etap-14-fix-az.zip
-            test-results-stage13/marketplace-premium-etap-14-fix-az.zip.sha256
+            test-results-stage13/marketplace-premium-etap-14-1-az.zip
+            test-results-stage13/marketplace-premium-etap-14-1-az.zip.sha256
             test-results-stage13/install.sql
             test-results-stage13/install-ostroleka.sql
             test-results-stage13/upgrade-13-to-14.sql
             test-results-stage13/upgrade-13-3-to-14-fix.sql
             test-results-stage13/upgrade-14-to-14-fix.sql
+            test-results-stage13/upgrade-14-fix-to-14-1.sql
             test-results-stage13/admin-benchmark.json
+            test-results-stage13/guest-publication-benchmark.json
           if-no-files-found: error
           retention-days: 30
+      - name: Zachowaj scenariusze i galerię Etapu 14.1
+        if: always() && hashFiles('test-results-stage13/stage14-1-gallery/index.html') != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: galeria-etap-14-1
+          path: test-results-stage13/stage14-1-gallery/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Podsumuj pomiary i odbiór Etapu 14.1
+        if: always() && hashFiles('test-results-stage13/guest-publication-benchmark.json') != ''
+        run: |
+          node --input-type=module <<'JS'
+          import { existsSync, readFileSync } from 'node:fs';
+          const output = 'test-results-stage13/';
+          const result = JSON.parse(readFileSync(output + 'guest-publication-benchmark.json', 'utf8'));
+          const { users, guests, listings, requests, expired_tokens } = result.synthetic_rows;
+          console.log(`::notice title=Skala Etapu 14.1::Konta ${users}, goście ${guests}, ogłoszenia ${listings}, zlecenia ${requests}, wygasłe linki ${expired_tokens}`);
+          for (const [operation, measurement] of Object.entries(result.scenarios)) {
+            console.log(`::notice title=Benchmark Etapu 14.1::${operation} · p95 ${measurement.p95_ms} ms · ${measurement.samples} prób`);
+          }
+          const browser = output + 'stage14-1-gallery/scenarios.json';
+          if (existsSync(browser)) {
+            const scenarios = JSON.parse(readFileSync(browser, 'utf8'));
+            console.log(`::notice title=Playwright Etapu 14.1::${Object.keys(scenarios).length} scenariuszy`);
+          }
+          JS
       - name: Zachowaj galerię administracji Etapu 14
         if: always() && hashFiles('test-results-stage13/stage14-gallery/index.html') != ''
         uses: actions/upload-artifact@v6
