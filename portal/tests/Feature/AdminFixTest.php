@@ -86,6 +86,19 @@ final class AdminFixTest extends TestCase
             ->assertRedirect();
         $this->visibility($listing, 'resume');
         $this->assertNotSame($initial, Policy::revision('listing', $listing->public_id)['revision']);
+        $newLocation = DB::table('locations')->where('slug', 'wola')->value('id');
+        $this->visibility($listing, 'location', $newLocation);
+        $this->assertSame('awaiting_moderation', $listing->refresh()->status);
+        $this->assertSame($newLocation, $listing->location_id);
+        $this->get($listing->url())->assertNotFound();
+        $this->post(route('admin.listings.decision', $listing->public_id), ['decision' => 'approve', 'reason' => 'Sprawdzono nową lokalizację.', 'confirm' => '1'])
+            ->assertRedirect();
+        $this->visibility($listing, 'resume');
+        $this->visibility($listing, 'archive');
+        $this->get($listing->url())->assertNotFound();
+        $this->assertDatabaseHas('mon_promotions', ['id' => $promo, 'starts_at' => $starts->starts_at, 'ends_at' => $starts->ends_at]);
+        $this->visibility($listing, 'resume');
+        $this->get($listing->url())->assertOk();
         $this->assertDatabaseHas('admin_audit_events', ['actor_id' => $actor->id, 'operation' => 'listing.control.resume']);
         $this->assertDatabaseCount('listing_publications', 1);
     }
@@ -123,10 +136,10 @@ final class AdminFixTest extends TestCase
             ->assertOk()->assertSee('finance-private-test')->assertDontSee('PAYMENT-HIDDEN')->assertDontSee('restricted');
     }
 
-    private function visibility(Listing $listing, string $action): void
+    private function visibility(Listing $listing, string $action, ?int $location = null): void
     {
         $this->post(route('admin.listings.visibility', $listing->public_id), ['action' => $action,
-            'reason' => 'Test decyzji o widoczności.', 'confirm' => '1', 'version' => PaidListingControl::version($listing->refresh()),
+            'reason' => 'Test decyzji o widoczności.', 'destination_location' => $location, 'confirm' => '1', 'version' => PaidListingControl::version($listing->refresh()),
         ])->assertRedirect(route('admin.listings.show', $listing->public_id));
     }
 

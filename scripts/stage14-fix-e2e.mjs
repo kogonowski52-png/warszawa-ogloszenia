@@ -73,7 +73,8 @@ async function capture(page, name, label, checkAccess = false) {
 }
 
 async function cli(...args) {
-    const result = await command('docker', ['exec', '-u', 'www-data', '-w', '/var/www/warszawa-private', container, 'php', ...args]);
+    const flags = args[0].startsWith('/tests-portal/') ? ['-e', 'PORTAL_DEMO=true'] : [];
+    const result = await command('docker', ['exec', ...flags, '-u', 'www-data', '-w', '/var/www/warszawa-private', container, 'php', ...args]);
     return result.stdout.trim();
 }
 
@@ -171,6 +172,7 @@ try {
     expect((await admin.goto('admin/pomoc/'+ticket)).status()).toBe(404);
     const link = await supportLink(ticket, email);
     await browserGuest.goto(link);
+    await expect.poll(async () => (await browserGuest.getByLabel('Kod z wiadomości').inputValue()).length).toBe(48);
     await browserGuest.getByRole('button', { name: 'Otwórz zgłoszenie' }).click();
     await expect(browserGuest.getByRole('heading', { name: subject })).toBeVisible();
     await admin.goto('admin/operacje?source=support');
@@ -198,7 +200,7 @@ try {
 
     await admin.goto('admin/rejestracje/'+fixture.risk);
     for (const action of ['checking', 'held', 'released']) {
-        await admin.getByLabel('Decyzja', { exact: true }).selectOption(action);
+        await admin.locator('select[name=action]').selectOption(action);
         await admin.getByLabel('Uzasadnienie na podstawie weryfikacji').fill('Ręczne sprawdzenie sygnału w próbie.');
         await admin.getByLabel('Potwierdzam decyzję').check();
         await admin.getByRole('button', { name: 'Zapisz decyzję' }).click();
@@ -236,10 +238,10 @@ try {
     await capture(moderator, 'audyt-moderator', 'Audyt w zakresie moderatora');
     proved.push('Moderator zatwierdza ofertę, widzi przeniesienie w audycie i ma blokadę finansów.');
 
-    const adOperator = await login(fixture.advertiser);
+    const adOperator = await login(fixture.advertiser, true);
     await adOperator.goto('admin/reklamy/moderacja');
     const ad = adOperator.locator(`[data-ad-campaign="${fixture.campaign}"]`);
-    await ad.getByLabel('Decyzja o kampanii').selectOption('changes');
+    await ad.locator('form[action$="/kampania"] select[name=state], form[action$="/campaign"] select[name=state]').selectOption('changes');
     await ad.getByLabel('Powód', { exact: true }).fill('Materiały wymagają weryfikacji w próbie.');
     await ad.getByRole('button', { name: 'Zapisz decyzję o kampanii' }).click();
     await expect(ad.locator('.ad-label')).toContainText(/popraw/i);
@@ -250,8 +252,10 @@ try {
     await rootGuest.goto(ostroleka);
     const rootHeading = await rootGuest.locator('h1').innerText();
     expect(rootHeading).toContain('Ostrołęce');
-    const copiedSession = await admin.context().cookies();
-    expect(copiedSession.some(cookie => cookie.path === '/ogloszenia')).toBe(true);
+    const warsawCookies = await admin.context().cookies();
+    const rootCookies = await rootGuest.context().cookies();
+    expect(warsawCookies.some(cookie => cookie.name === 'warszawa_uslugi_session' && cookie.path === '/ogloszenia/')).toBe(true);
+    expect(rootCookies.some(cookie => cookie.name === 'xostroleka_session' && cookie.path === '/')).toBe(true);
     await admin.goto(new URL('admin', ostroleka).href);
     await expect(admin).toHaveURL(new URL('logowanie', ostroleka).href);
     expect((await rootGuest.goto(new URL('pomoc/'+ticket, ostroleka).href)).status()).toBe(404);
@@ -265,9 +269,11 @@ try {
     await expect(admin.locator('h1')).toContainText('Próba wersji wyglądu');
     expect(await admin.locator('.premium-main-nav .brand img').getAttribute('src')).toMatch(/\/assets\/logo\.svg$/);
     await admin.goto('admin/wyglad/sekcje');
-    const panel = admin.locator('details').filter({ has: admin.getByText(/Kategorie · Włączona/) });
+    const panel = admin.locator('details').filter({ has: admin.locator('input[name="sections[categories][order]"]') });
     await panel.locator('summary').click();
-    await panel.getByLabel('Kolejność').fill('57');
+    const orderInput = panel.getByLabel('Kolejność');
+    const originalOrder = await orderInput.inputValue();
+    await orderInput.fill('57');
     await admin.getByRole('button', { name: 'Zapisz szkic sekcji' }).click();
     await expect(admin.getByText('Zapisano sekcje w szkicu wyglądu.')).toBeVisible();
     await admin.goto('admin/wyglad');
@@ -276,11 +282,18 @@ try {
     await browserGuest.goto(warsaw);
     await expect(browserGuest.locator('h1')).toContainText('Próba wersji wyglądu');
     await rootGuest.goto(ostroleka);
-    await expect(rootGuest.locator('h1')).toHaveText(rootHeading);
+    await expect(rootGuest.locator('h1')).toHaveText(rootHeading, { useInnerText: true });
+    await capture(rootGuest, 'ostroleka-profil', 'Niezależna instalacja Ostrołęki');
+    await admin.goto('admin/wyglad/sekcje');
+    await expect(admin.locator('input[name="sections[categories][order]"]')).toHaveValue('57');
+    await admin.goto('admin/wyglad');
     await admin.getByRole('button', { name: 'Przywróć domyślny Premium' }).click();
     await expect(admin.getByText('Przywrócono wartości domyślne profilu.')).toBeVisible();
     await browserGuest.goto(warsaw);
-    await expect(browserGuest.locator('h1')).toContainText(original);
+    await expect(browserGuest.locator('h1')).toContainText(original, { useInnerText: true });
+    await admin.goto('admin/wyglad/sekcje');
+    await expect(admin.locator('input[name="sections[categories][order]"]')).toHaveValue(originalOrder);
+    await capture(browserGuest, 'warszawa-przywrocona', 'Przywrócony wygląd Warszawy');
     proved.push('Izolacja profili, oddzielne sesje, szkic logo i nagłówka, kolejność sekcji, publikacja oraz przywrócenie wyglądu.');
 
     expect((await browserGuest.goto(new URL('konto/zakup', warsaw).href)).url()).toContain('/logowanie');

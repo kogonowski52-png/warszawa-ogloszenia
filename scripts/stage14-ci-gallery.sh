@@ -38,7 +38,13 @@ STAGE14_GALLERY="$output/stage14-gallery" STAGE14_TLS_PIN="$spki" \
   node scripts/stage14-gallery.mjs
 
 echo '=== Stage 14 FIX browser workflows, access control and screenshots ==='
-docker exec -u www-data -w /var/www/warszawa-private "$web" php /tests-portal/fixtures/admin-fix.php seed > "$work/admin-fix-private.json"
+# The gallery uses the isolated demo mailer. The disposable acceptance web instance uses Mailpit.
+docker rm -fv "$web" >/dev/null
+docker run -d --name "$web" --network "$network" -p "127.0.0.1:$https_port:443" \
+  -e APP_ENV=local -e DB_DATABASE=wu14_warszawa -e PORTAL_DEMO=false -e PORTAL_ADVERTISING=true -e PORTAL_REGISTRATION=false \
+  -v "$release:/release:ro" -v "$work/tls:/tls:ro" -v "$repo/tests-portal:/tests-portal:ro" "$image" >/dev/null
+curl -fsS --retry 8 --retry-all-errors --retry-delay 1 --cacert "$work/tls/localhost.crt" "$https/ogloszenia/" -o /dev/null
+docker exec -e PORTAL_DEMO=true -u www-data -w /var/www/warszawa-private "$web" php /tests-portal/fixtures/admin-fix.php seed > "$work/admin-fix-private.json"
 STAGE14_FIX_GALLERY="$output/stage14-fix-gallery" STAGE14_TLS_PIN="$spki" \
   STAGE14_WARSAW_URL="$https/ogloszenia/" STAGE14_OSTROLEKA_URL="$root_url/" \
   STAGE14_FIX_FIXTURE="$work/admin-fix-private.json" STAGE14_FIX_CONTAINER="$web" \
