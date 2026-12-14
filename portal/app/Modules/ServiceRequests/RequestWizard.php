@@ -26,11 +26,12 @@ final class RequestWizard
         $resume = is_string($proof) ? DB::table('service_requests')->where('guest_digest', hash('sha256', $proof))->value('public_id') : null;
 
         $guestPublications = $request->user() === null && GuestSettings::get()['requests'];
-        if ($guestPublications) {
-            $request->session()->put('guest_job_key', $key);
+        $guestKey = $guestPublications ? (string) Str::uuid() : null;
+        if ($guestKey !== null) {
+            $request->session()->put('guest_job_key', $guestKey);
         }
 
-        return view('jobs.start', compact('key', 'resume', 'guestPublications'));
+        return view('jobs.start', compact('key', 'resume', 'guestPublications', 'guestKey'));
     }
 
     public function begin(Request $request): RedirectResponse

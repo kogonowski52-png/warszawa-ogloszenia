@@ -4,15 +4,22 @@
         <div class="panel jobs-start jobs-content">
             <div><h1>Dodaj zlecenie</h1><p>Wybierz usługę i opisz zakres prac. Szkic możesz uzupełnić przed wysłaniem zlecenia do moderacji.</p></div>
             <x-ui.form-feedback />
-            @if($resume)<div class="jobs-actions"><x-ui.button :href="route('jobs.editor',[$resume,1])">Wróć do szkicu</x-ui.button></div>@else
-            <form class="account-form" method="post" action="{{ route($guestPublications ? 'guest.job.create' : 'jobs.begin') }}">
-                @csrf
-                <input type="hidden" name="key" value="{{ $key }}">
+            @if($resume)
+                <div class="jobs-actions"><x-ui.button :href="route('jobs.editor',[$resume,1])">Wróć do szkicu</x-ui.button></div>
+            @else
                 @if($guestPublications)
-                    @include('guest.fields')
+                    <form class="account-form" method="post" action="{{ route('guest.job.create') }}">
+                        @csrf
+                        <input type="hidden" name="key" value="{{ $guestKey }}">
+                        @include('guest.fields')
+                        <x-ui.button type="submit">Dodaj zlecenie bez konta <x-ui.icon name="arrow" :size="17" /></x-ui.button>
+                    </form>
                 @endif
-                <x-ui.button type="submit">{{ $guestPublications ? 'Dodaj zlecenie bez konta' : 'Wybierz usługę' }} <x-ui.icon name="arrow" :size="17" /></x-ui.button>
-            </form>
+                <form class="jobs-actions" method="post" action="{{ route('jobs.begin') }}">
+                    @csrf
+                    <input type="hidden" name="key" value="{{ $key }}">
+                    <x-ui.button :secondary="$guestPublications" type="submit">{{ $guestPublications ? 'Rozpocznij szkic i zarejestruj się później' : 'Wybierz usługę' }} <x-ui.icon name="arrow" :size="17" /></x-ui.button>
+                </form>
             @endif
             @guest
                 @if($guestPublications)
