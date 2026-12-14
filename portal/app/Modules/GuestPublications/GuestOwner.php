@@ -19,7 +19,11 @@ final class GuestOwner extends Model
 {
     protected $table = 'guest_publication_owners';
 
+    protected $fillable = ['email_digest', 'email_cipher'];
+
     protected $hidden = ['email_digest', 'email_cipher', 'access_version'];
+
+    protected $attributes = ['access_version' => 1];
 
     protected function casts(): array
     {
@@ -39,6 +43,11 @@ final class GuestOwner extends Model
     public function isAvailable(): bool
     {
         return $this->claimed_user_id === null && $this->email_cipher !== null;
+    }
+
+    public static function accountType(User|self $owner): string
+    {
+        return $owner instanceof User ? $owner->account_type : 'private';
     }
 
     /** @return array<string,int> */

@@ -55,7 +55,7 @@
                     <p class="price">{{ $listing->priceLabel() }}</p>
                     <a class="text-link" href="{{ route('search',['lokalizacja'=>$listing->location?->slug]) }}"><x-ui.icon name="pin" :size="17" /> {{ $listing->location?->name }}</a>
                     @if($listing->postal_code)<p class="meta">Kod pocztowy · {{ $listing->postal_code }}</p>@endif
-                    @if(auth()->id() !== $listing->owner_id)
+                    @if($listing->owner_id && auth()->id() !== $listing->owner_id)
                         <x-ui.button :href="route('messages.compose',$listing->public_id)"><x-ui.icon name="chat" /> Napisz wiadomość</x-ui.button>
                     @endif
                     @if($listing->phone_cipher)
@@ -75,7 +75,7 @@
                 </section>
                 <section class="panel account-panel">
                     <h2>Ogłoszeniodawca</h2>
-                    <p>{{ $listing->company?->name ?? $listing->owner?->name }}</p>
+                    <p>{{ $listing->company?->name ?? $listing->owner?->name ?? $listing->guest_contact_name }}</p>
                     @if($listing->company)<p class="meta">Konto firmowe</p>@endif
                     @if($listing->owner?->email_verified_at && $listing->owner->profile?->is_public)
                         <a class="text-link" href="{{ route('profile.public',$listing->owner->public_id) }}">Profil ogłoszeniodawcy</a>

@@ -16,6 +16,8 @@ final class AbuseSignals
         'register-trap' => ['Powtarzane wypełnienie pola antyspamowego', 3, 'elevated'],
         'verification-failure' => ['Powtarzane nieudane próby potwierdzenia', 6, 'elevated'],
         'support-trap' => ['Powtarzane nadużycie formularza pomocy', 3, 'review'],
+        'guest-trap' => ['Powtarzane nadużycie formularza publikacji gościa', 3, 'review'],
+        'guest-volume' => ['Wiele prób publikacji bez konta', 18, 'review'],
     ];
 
     public static function key(string $scope, string $value): string

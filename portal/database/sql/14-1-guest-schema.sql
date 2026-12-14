@@ -16,6 +16,8 @@ CREATE TABLE guest_publication_owners (
 ALTER TABLE listings
     MODIFY owner_id bigint unsigned NULL,
     ADD guest_owner_id bigint unsigned NULL,
+    ADD guest_verified_at datetime(6) NULL,
+    ADD guest_terms_version varchar(40) CHARACTER SET ascii NULL,
     ADD guest_contact_name varchar(80) NULL,
     ADD UNIQUE KEY listings_guest_creation (guest_owner_id,creation_key),
     ADD INDEX listings_guest_status (guest_owner_id,status,id DESC),
@@ -26,6 +28,8 @@ ALTER TABLE listings
 ALTER TABLE service_requests
     DROP CHECK service_requests_chk_1,
     ADD guest_owner_id bigint unsigned NULL,
+    ADD guest_verified_at datetime(6) NULL,
+    ADD guest_terms_version varchar(40) CHARACTER SET ascii NULL,
     ADD INDEX request_verified_guest (guest_owner_id,state,id DESC),
     ADD FOREIGN KEY (guest_owner_id) REFERENCES guest_publication_owners(id) ON DELETE RESTRICT,
     ADD CONSTRAINT request_publication_owner CHECK (

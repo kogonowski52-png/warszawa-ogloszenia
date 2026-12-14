@@ -21,7 +21,7 @@ final class ListingImage extends Model
 
     public function url(Listing $listing, int $size = 360, bool $public = true): string
     {
-        return route($public ? 'listing.image' : 'listings.image.private', [$listing->public_id, $this->id, $size]);
+        return route($public ? 'listing.image' : ($listing->guest_owner_id ? 'guest.listing.image.private' : 'listings.image.private'), [$listing->public_id, $this->id, $size]);
     }
 
     public function srcset(Listing $listing): string

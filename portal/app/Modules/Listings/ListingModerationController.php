@@ -47,7 +47,9 @@ final class ListingModerationController
         $history = DB::table('listing_events')->where('listing_id', $listing->id)->orderByDesc('id')->simplePaginate(15);
         $priorImages = $revisions->get(1)['image_ids'] ?? [];
         $previousPhotos = ListingImage::query()->where('listing_id', $listing->id)->whereIn('id', $priorImages)->limit(30)->get();
-        $ownerHistory = DB::table('listings')->where('owner_id', $listing->owner_id)->groupBy('status')->selectRaw('status, COUNT(*) AS aggregate')->pluck('aggregate', 'status');
+        $ownerHistory = DB::table('listings')
+            ->where($listing->owner_id === null ? ['guest_owner_id' => $listing->guest_owner_id] : ['owner_id' => $listing->owner_id])
+            ->groupBy('status')->selectRaw('status, COUNT(*) AS aggregate')->pluck('aggregate', 'status');
 
         $control = auth()->user()?->can('listings.control') && $listing->published_at !== null
             ? ['state' => PaidListingControl::state($listing->id), 'version' => PaidListingControl::version($listing),

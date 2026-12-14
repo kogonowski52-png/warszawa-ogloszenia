@@ -5,6 +5,7 @@ namespace App\Modules\Listings;
 use App\Modules\Administration\AdminAudit;
 use App\Modules\Monetization\Credits;
 use App\Modules\Search\SearchIndex;
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -50,7 +51,7 @@ final class PaidListingControl
     {
         DB::transaction(function () use ($listing, $actor, $action, $reason, $version, $location): void {
             DB::table('catalog_settings')->where('id', 1)->sharedLock()->firstOrFail(['id']);
-            ListingLocks::change($listing, null, function (Listing $current, User $owner) use ($actor, $action, $reason, $version, $location): void {
+            ListingLocks::change($listing, null, function (Listing $current, User|GuestOwner $owner) use ($actor, $action, $reason, $version, $location): void {
                 self::actor($actor, $current);
                 if (! hash_equals(self::version($current), $version)) {
                     self::deny('Ogłoszenie zmieniło się po otwarciu widoku. Odśwież formularz.');
@@ -102,7 +103,7 @@ final class PaidListingControl
         }, 3);
     }
 
-    public function continuation(Listing $listing, User $owner): void
+    public function continuation(Listing $listing, User|GuestOwner $owner): void
     {
         $policy = $this->rules->forListing($listing, $owner, true);
         if (! $listing->expires_at?->isFuture()) {

@@ -41,7 +41,9 @@ final class ListingController
             : in_array($listing->id, $request->session()->get('listings.favorites', []), true);
         $related = Listing::publicCatalog()->forceIndex('listings_catalog_category')->where('category_id', $listing->category_id)->whereKeyNot($listing->id)
             ->orderByDesc('published_at')->orderByDesc('id')->limit(4)->get();
-        $more = Listing::publicCatalog()->forceIndex('listings_catalog_owner')->where('owner_id', $listing->owner_id)
+        $more = Listing::publicCatalog()
+            ->when($listing->guest_owner_id === null, fn ($query) => $query->forceIndex('listings_catalog_owner')->where('owner_id', $listing->owner_id),
+                fn ($query) => $query->where('guest_owner_id', $listing->guest_owner_id))
             ->whereNotIn('id', [$listing->id, ...$related->pluck('id')->all()])->orderByDesc('published_at')->orderByDesc('id')->limit(4)->get();
         $meta = Str::limit(preg_replace('/\s+/u', ' ', strip_tags($listing->description)) ?? $listing->description, 156);
         $breadcrumb = [

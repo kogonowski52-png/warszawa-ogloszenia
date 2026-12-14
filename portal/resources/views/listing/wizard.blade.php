@@ -1,8 +1,15 @@
 @php
+    $guestPublication = $guestPublication ?? false;
+    $routePrefix = $guestPublication ? 'guest.listing.' : 'listings.';
     $steps = \App\Modules\Listings\ListingInput::STEPS;
-    $form = $listing ? route('listings.save', [$listing->public_id, min($step, 8)]) : route('listings.create');
+    $form = $listing ? route($routePrefix.'save', [$listing->public_id, min($step, 8)]) : route($routePrefix.'create');
 @endphp
 <x-layouts.account title="Dodaj ogłoszenie" :focus-mode="true">
+    @if($guestPublication)
+        <div class="page-note wizard-actions"><strong>Dodajesz ogłoszenie bez zakładania konta</strong>
+            <a class="text-link" href="{{ route('guest.index') }}">Moje ogłoszenia bez konta</a>
+        </div>
+    @endif
     <section class="panel wizard-panel">
         <header class="wizard-head">
             <div><p class="meta">Krok {{ $step }} z {{ count($steps) }}</p><h2>{{ $steps[$step] }}</h2></div>
@@ -14,7 +21,7 @@
                 @foreach($steps as $number => $label)
                     <li @if($number === $step) aria-current="step" @endif>
                         @if($listing && $number <= $progress && $number !== $step)
-                            <a href="{{ route('listings.wizard', [$listing->public_id, $number]) }}"><span>{{ $number }}</span>{{ $label }}</a>
+                            <a href="{{ route($routePrefix.'wizard', [$listing->public_id, $number]) }}"><span>{{ $number }}</span>{{ $label }}</a>
                         @else
                             <span class="wizard-step"><span>{{ $number }}</span>{{ $label }}</span>
                         @endif
@@ -106,6 +113,10 @@
                         <option value="public" @selected(old('visibility',$data['visibility'] ?? 'public') === 'public')>W katalogu publicznym</option>
                         <option value="unlisted" @selected(old('visibility',$data['visibility'] ?? '') === 'unlisted')>Tylko pod bezpośrednim adresem</option>
                     </select></div>
+                    @if($guestPublication)
+                        <x-ui.field name="guest_contact_name" label="Imię lub nazwa kontaktowa" :value="$data['guest_contact_name'] ?? ''" required maxlength="80" />
+                        <p class="meta">Wiadomości otrzymasz przez portal. Adres e-mail pozostaje prywatny.</p>
+                    @endif
                     <label class="operation-confirm"><input type="checkbox" name="phone_public" value="1" @checked(old('phone_public',$data['phone_public'] ?? null))> Udostępnij numer zweryfikowanym użytkownikom portalu.</label>
                     <x-ui.field name="phone" label="Numer telefonu do kontaktu" type="tel" :value="$data['phone'] ?? ''" autocomplete="tel" maxlength="16" />
                     @if($companyAvailable)<label class="operation-confirm"><input type="checkbox" name="company" value="1" @checked(old('company',$data['company'] ?? null))> Pokaż nazwę mojego przedsiębiorstwa w ogłoszeniu.</label>@endif
@@ -126,14 +137,17 @@
                 @case(8)
                     <fieldset class="check-list"><legend>Dostępne warianty</legend>
                         <label class="wizard-choice"><input type="radio" name="variant" value="standard" checked required>
-                            <span><strong>{{ \App\Modules\Listings\PublicationRules::label($quote['result']) }}</strong><br>
+                            <span><strong>{{ $guestPublication && ! $listing->guest_verified_at ? 'Potwierdzenie adresu i moderacja' : \App\Modules\Listings\PublicationRules::label($quote['result']) }}</strong><br>
                                 <span class="meta">Czas publikacji · {{ $quote['policy']['duration'] }} dni</span></span></label>
                     </fieldset>
                     @break
             @endswitch
+            @if($guestPublication && ! $listing)
+                @include('guest.fields')
+            @endif
             <p class="draft-feedback" data-draft-feedback role="status"></p>
             <div class="wizard-actions">
-                @if($listing && $step > 1)<x-ui.button :href="route('listings.wizard', [$listing->public_id,$step - 1])" secondary>Wstecz</x-ui.button>@endif
+                @if($listing && $step > 1)<x-ui.button :href="route($routePrefix.'wizard', [$listing->public_id,$step - 1])" secondary>Wstecz</x-ui.button>@endif
                 <x-ui.button type="submit">{{ $listing ? 'Zapisz i przejdź dalej' : 'Utwórz szkic' }}</x-ui.button>
             </div>
         </form>
@@ -141,19 +155,19 @@
             <article class="wizard-preview">
                 <h3>{{ $data['title'] }}</h3>
                 <p>{{ $categoryLabel }} · {{ $locationLabel }}</p>
-                <p>{{ \App\Modules\Listings\PublicationRules::label($quote['result']) }}</p>
-                @if($quote['result'] === 'payment' && \App\Modules\Finance\Finance::mode() !== 'DISABLED')<a class="text-link" href="{{ route('monetization.prices', ['sekcja'=>'publikacja','produkt'=>$listing->publication_intent,'cel'=>$listing->public_id]) }}">Kup uprawnienie do publikacji</a>@endif
+                <p>{{ $guestPublication && ! $listing->guest_verified_at ? 'Potwierdzenie adresu i moderacja' : \App\Modules\Listings\PublicationRules::label($quote['result']) }}</p>
+                @if(! $guestPublication && $quote['result'] === 'payment' && \App\Modules\Finance\Finance::mode() !== 'DISABLED')<a class="text-link" href="{{ route('monetization.prices', ['sekcja'=>'publikacja','produkt'=>$listing->publication_intent,'cel'=>$listing->public_id]) }}">Kup uprawnienie do publikacji</a>@endif
                 @if($quote['policy']['moderated'] || $listing->published_at)
-                    <p class="meta">Ogłoszenie pojawi się w katalogu po decyzji moderacji i publikacji z panelu konta.</p>
+                    <p class="meta">Ogłoszenie pojawi się w katalogu po decyzji moderacji i publikacji z panelu.</p>
                 @else
                     <p class="meta">Portal sprawdzi warunki publikacji i ewentualną potrzebę moderacji.</p>
                 @endif
             </article>
-            <form class="wizard-actions" action="{{ route('listings.submit', $listing->public_id) }}" method="post" data-account-form>
+            <form class="wizard-actions" action="{{ route($guestPublication && ! $listing->guest_verified_at ? 'guest.listing.link' : $routePrefix.'submit', $listing->public_id) }}" method="post" data-account-form>
                 @csrf
                 <input type="hidden" name="version" value="{{ $listing->edit_version }}">
-                <x-ui.button :href="route('listings.wizard', [$listing->public_id,8])" secondary>Wstecz</x-ui.button>
-                <x-ui.button type="submit">{{ $quote['result'] === 'payment' ? 'Zachowaj oczekujące ogłoszenie' : 'Wyślij ogłoszenie' }}</x-ui.button>
+                <x-ui.button :href="route($routePrefix.'wizard', [$listing->public_id,8])" secondary>Wstecz</x-ui.button>
+                <x-ui.button type="submit">{{ $guestPublication && ! $listing->guest_verified_at ? 'Wyślij link potwierdzający' : ($quote['result'] === 'payment' ? 'Zachowaj oczekujące ogłoszenie' : 'Wyślij ogłoszenie') }}</x-ui.button>
             </form>
         @endif
     </section>

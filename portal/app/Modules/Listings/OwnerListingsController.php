@@ -53,9 +53,9 @@ final class OwnerListingsController
         return view('listing.mine', ['items' => $items, 'tab' => $tab, 'filters' => $filters, 'totals' => $this->analytics->totals($ids), 'favorites' => $favorites, 'credits' => $credits, 'promoSkus' => $promoSkus]);
     }
 
-    public function statistics(Listing $listing): View
+    public function statistics(Request $request, Listing $listing): View
     {
-        Gate::authorize('manage', $listing);
+        ListingWizardController::owner($request, $listing, false);
         $rows = DB::table('listing_daily_stats')->where('listing_id', $listing->id)->where('day', '>=', now()->subDays(29)->toDateString())
             ->orderBy('day')->get()->keyBy('day');
         $peak = max(1, (int) $rows->max('views'));

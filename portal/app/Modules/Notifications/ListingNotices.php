@@ -2,6 +2,8 @@
 
 namespace App\Modules\Notifications;
 
+use App\Modules\GuestPublications\GuestOwner;
+use App\Modules\Identity\AccountTokens;
 use App\Modules\Listings\Listing;
 use Illuminate\Support\Facades\DB;
 
@@ -21,8 +23,15 @@ final class ListingNotices
             'renew' => NotificationType::ListingRenewed,
             default => null,
         };
-        if ($type) {
+        if ($type && $listing->owner_id !== null) {
             $this->notify->record($listing->owner_id, $type, 'listing:'.$event, $listing->public_id, $listing->working()['title'] ?? null);
+        }
+        if ($type && $listing->guest_owner_id !== null) {
+            $owner = GuestOwner::query()->find($listing->guest_owner_id);
+            if ($owner?->email_verified_at && $owner->isAvailable()) {
+                AccountTokens::notify($owner->email_cipher, 'Status ogłoszenia',
+                    'Status ogłoszenia: '.Listing::STATUSES[$listing->status].'.', route('guest.index'));
+            }
         }
         if ($previous !== $listing->status && $listing->published_at !== null
             && in_array($listing->status, ['published', 'reserved', 'paused', 'completed', 'expired', 'archived', 'deleted'], true)) {
@@ -44,7 +53,7 @@ final class ListingNotices
                 }
                 $offer = DB::table('listings')->where('id', $group->listing_id)->first(['title', 'public_id', 'owner_id']);
                 $watchers = DB::table('listing_favorites as f')->join('users as u', 'u.id', '=', 'f.user_id')
-                    ->where('f.listing_id', $group->listing_id)->where('f.user_id', '>', $group->last_user_id)->where('f.user_id', '<>', $offer->owner_id)
+                    ->where('f.listing_id', $group->listing_id)->where('f.user_id', '>', $group->last_user_id)->when($offer->owner_id !== null, fn ($query) => $query->where('f.user_id', '<>', $offer->owner_id))
                     ->where('f.created_at', '<=', $group->created_at)->where('u.status', 'active')->whereNotNull('u.email_verified_at')
                     ->orderBy('f.user_id')->limit(20)->pluck('f.user_id');
                 foreach ($watchers as $id) {

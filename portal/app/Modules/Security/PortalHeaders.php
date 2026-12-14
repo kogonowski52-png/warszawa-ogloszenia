@@ -35,7 +35,7 @@ final class PortalHeaders
         if (AdDelivery::hasSurface($request->route()?->getName() ?? '') || $request->routeIs('privacy.*', 'adsense.permit')) {
             $response->headers->set('Cache-Control', 'private, no-store');
         }
-        if ($request->routeIs('support.*', 'search.history', 'catalog.menu', 'messages.*', 'notifications.*', 'companies.inquiry', 'companies.contact', 'companies.review*', 'companies.report*', 'companies.invite*', 'companies.favorite', 'companies.map', 'jobs.map', 'jobs.start', 'jobs.begin', 'jobs.editor', 'jobs.save',
+        if ($request->routeIs('guest.*', 'support.*', 'search.history', 'catalog.menu', 'messages.*', 'notifications.*', 'companies.inquiry', 'companies.contact', 'companies.review*', 'companies.report*', 'companies.invite*', 'companies.favorite', 'companies.map', 'jobs.map', 'jobs.start', 'jobs.begin', 'jobs.editor', 'jobs.save',
             'finance.webhook.*', 'jobs.image', 'jobs.draft.*', 'jobs.upload', 'jobs.photo.*', 'jobs.submit', 'jobs.bookmark', 'jobs.report') || ($request->routeIs('search') && $request->has('edycja')) || $request->is('konto', 'konto/*', 'admin', 'admin/*', 'logowanie', 'logowanie/*', 'rejestracja', 'odzyskaj-haslo', 'potwierdz-email', 'potwierdzenie/*', 'instalacja/*', 'wylogowanie', 'dodaj', 'ulubione', 'ulubione/*', 'kontakt/*', 'zgloszenie/*')) {
             $response->headers->set('Cache-Control', 'private, no-store');
             $response->headers->set('Referrer-Policy', 'no-referrer');
