@@ -52,10 +52,16 @@ final class GuestSettings
         $history = GuestOwner::query()->where('email_digest', $owner->email_digest)->select('id');
         $accounts = User::query()->where('email', $owner->email_cipher)->select('id');
         foreach (['daily' => now()->subDay(), 'monthly' => now()->subDays(30)] as $limit => $since) {
-            $cycles = DB::table('listing_publications')->where('created_at', '>=', $since)
-                ->where(fn ($query) => $query->whereIn('guest_owner_id', $history)->orWhereIn('user_id', $accounts))->count();
-            $jobs = DB::table('service_requests')->where('published_at', '>=', $since)->where(fn ($query) => $query
-                ->whereIn('guest_owner_id', $history)->orWhereIn('guest_origin_id', $history)->orWhereIn('owner_id', $accounts))->count();
+            $recentCycles = DB::table('listing_publications')->where('created_at', '>=', $since);
+            $cycles = (clone $recentCycles)->whereIn('guest_owner_id', $history)->count()
+                + $recentCycles->whereIn('user_id', $accounts)->count();
+
+            // A claimed request may match both the original mailbox and the new account.
+            $recentJobs = DB::table('service_requests')->select('id')->where('published_at', '>=', $since);
+            $requests = (clone $recentJobs)->whereIn('guest_owner_id', $history)
+                ->union((clone $recentJobs)->whereIn('guest_origin_id', $history))
+                ->union($recentJobs->whereIn('owner_id', $accounts));
+            $jobs = DB::query()->fromSub($requests, 'quota_requests')->count();
             if ($cycles + $jobs >= (int) $settings[$limit]) {
                 return false;
             }
