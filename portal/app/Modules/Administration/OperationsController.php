@@ -31,6 +31,8 @@ final class OperationsController
         'message' => ['Zgłoszenia komunikacji', 'messages.moderate', 'message_reports', 'state', ['open'], 'reason', 'admin.communications.evidence'],
         'finance-claim' => ['Reklamacje płatności', 'finance.reconcile', 'finance_claims', 'state', ['open', 'review'], 'kind', 'admin.finance.section'],
         'finance-issue' => ['Niezgodności finansowe', 'finance.reconcile', 'finance_issues', 'state', ['open'], 'kind', 'admin.finance.section'],
+        'support' => ['Zgłoszenia pomocy', 'support.manage', 'support_tickets', 'state', ['new', 'assigned', 'working', 'waiting_user', 'waiting_decision', 'reopened'], 'subject', 'admin.support.show'],
+        'registration-risk' => ['Podejrzane rejestracje', 'users.registration-risk', 'registration_cases', 'state', ['open', 'checking', 'held'], 'signal_kind', 'admin.registrations.show'],
     ];
 
     public const PRIORITIES = ['normal' => 'Zwykły', 'high' => 'Wysoki', 'urgent' => 'Pilny'];
@@ -54,17 +56,20 @@ final class OperationsController
         $mine = $request->boolean('mine');
         $rows = $source === null ? null : $this->query($source)
             ->whereIn('s.'.self::SOURCES[$source][3], self::SOURCES[$source][4])
-            ->when($mine, static fn (Builder $query) => $query->where('o.assignee_id', $actor->id))
+            ->when($mine, static fn (Builder $query) => $query->where($source === 'support' ? 's.assignee_id' : 'o.assignee_id', $actor->id))
             ->latest('s.id')->simplePaginate(24)->withQueryString();
 
         return view('admin.operations', compact('sources', 'source', 'rows', 'mine'));
     }
 
-    public function show(string $source, string $key): View
+    public function show(string $source, string $key): View|RedirectResponse
     {
         $row = $this->entry($source, $key);
         $label = self::SOURCES[$source][0];
         $destination = $this->destination($source, $row);
+        if ($source === 'support' || $source === 'registration-risk') {
+            return redirect()->to($destination);
+        }
         $events = DB::table('admin_audit_events as e')->leftJoin('users as u', 'u.id', '=', 'e.actor_id')
             ->where(['e.object_type' => $source, 'e.object_key' => $key])->latest('e.id')
             ->simplePaginate(15, ['e.fields', 'e.reason', 'e.occurred_at', 'u.name as operator']);
@@ -75,6 +80,9 @@ final class OperationsController
     public function update(Request $request, string $source, string $key): RedirectResponse
     {
         $this->entry($source, $key);
+        if ($source === 'support' || $source === 'registration-risk') {
+            return redirect()->to($this->destination($source, (object) ['public_id' => $key]));
+        }
         $input = $request->validate([
             'stage' => 'required|in:open,working,waiting,done', 'priority' => 'required|in:normal,high,urgent',
             'due' => 'nullable|date_format:Y-m-d\TH:i', 'assignee' => 'nullable|ulid', 'note' => 'nullable|string|max:500',
@@ -133,6 +141,11 @@ final class OperationsController
             $mode = $this->financeMode();
             $query->leftJoin('finance_orders as f', 'f.id', '=', 's.order_id')
                 ->where(static fn (Builder $scope) => $scope->where('f.mode', $mode)->orWhereNull('s.order_id'));
+        }
+        if ($source === 'support') {
+            $query->whereNotNull('s.verified_at')->leftJoin('users as responsible', 'responsible.id', '=', 's.assignee_id')
+                ->select('s.public_id', 's.state as domain_state', 's.state as stage', 's.priority', 's.due_at',
+                    'responsible.name as assignee', 'responsible.public_id as assignee_public', 's.subject as title');
         }
         if ($source === 'creative') {
             $query->addSelect(['campaign' => DB::table('ad_campaign_creatives as ac')->join('ad_campaigns as ad', 'ad.id', '=', 'ac.campaign_id')

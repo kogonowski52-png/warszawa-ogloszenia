@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity;
 
+use App\Modules\Security\AbuseSignals;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +51,9 @@ final class AccountTokens
                 return false;
             }
 
+            if ($purpose === 'aktywacja' && AbuseSignals::onHold($user->id)) {
+                return false;
+            }
             $apply($user, $token->private_value === null ? null : Crypt::decryptString($token->private_value));
             $row->delete();
 

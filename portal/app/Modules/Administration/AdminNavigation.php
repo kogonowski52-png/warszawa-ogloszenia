@@ -38,6 +38,7 @@ final class AdminNavigation
         $this->register('Użytkownicy', 'Konta prywatne', 'admin.users.index', 'users.read', 'user', ['type' => 'private'], ['admin.users.show']);
         $this->register('Użytkownicy', 'Konta firmowe', 'admin.users.index', 'users.read', 'building', ['type' => 'company']);
         $this->register('Użytkownicy', 'Konta zablokowane', 'admin.users.index', 'users.read', 'shield', ['status' => 'blocked']);
+        $this->register('Użytkownicy', 'Podejrzane rejestracje', 'admin.registrations.index', 'users.registration-risk', 'shield', matches: ['admin.registrations.show']);
         $this->register('Użytkownicy', 'Weryfikacje firm', 'admin.companies.cases', 'companies.verify', 'check', ['kind' => 'verify']);
 
         $this->register('Moderacja', 'Ogłoszenia oczekujące', 'admin.listings.index', 'listings.manage', 'clipboard', ['status' => 'awaiting_moderation']);
@@ -71,6 +72,7 @@ final class AdminNavigation
         $this->register('Wygląd', 'Sekcje strony głównej', 'admin.homepage', 'portal.appearance', 'home');
         $this->register('Wygląd', 'Menu i stopka', 'admin.menu', 'portal.appearance', 'list');
         $this->register('Wygląd', 'Biblioteka mediów', 'admin.media.index', 'portal.media', 'image');
+        $this->register('Komunikacja', 'Zgłoszenia pomocy', 'admin.support.index', 'support.manage', 'clipboard', matches: ['admin.support.show']);
         $this->register('Komunikacja', 'Stan komunikacji', 'admin.communications.index', 'communications.monitor', 'chat');
         $this->register('Komunikacja', 'Komunikaty portalu', 'admin.communications.announcements', 'communications.announce', 'bell');
         $this->register('Komunikacja', 'Ustawienia komunikacji', 'admin.communications.settings', 'communications.configure', 'sliders');

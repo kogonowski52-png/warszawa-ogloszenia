@@ -22,8 +22,12 @@
                     <tbody>
                         @forelse($rows as $row)
                             <tr>
-                                <th scope="row"><a class="text-link" href="{{ route('admin.operations.show', [$source, $row->public_id]) }}">{{ $row->title ?? $row->public_id }}</a></th>
-                                <td>{{ \App\Modules\Administration\OperationsController::STAGES[$row->stage ?? 'open'] }}</td>
+                                <th scope="row"><a class="text-link" href="{{ route('admin.operations.show', [$source, $row->public_id]) }}">{{ $source === 'registration-risk' ? \App\Modules\Security\AbuseSignals::RULES[$row->title][0] : ($row->title ?? $row->public_id) }}</a></th>
+                                <td>{{ match ($source) {
+                                    'support' => \App\Modules\Support\Tickets::STATES[$row->domain_state],
+                                    'registration-risk' => \App\Modules\Security\RegistrationReview::STATES[$row->domain_state],
+                                    default => \App\Modules\Administration\OperationsController::STAGES[$row->stage ?? 'open'],
+                                } }}</td>
                                 <td>{{ \App\Modules\Administration\OperationsController::PRIORITIES[$row->priority ?? 'normal'] }}</td>
                                 <td>{{ $row->assignee ?? 'Nieprzypisana' }}</td>
                                 <td>{{ $row->due_at ? \Illuminate\Support\Carbon::parse($row->due_at, 'UTC')->timezone('Europe/Warsaw')->format('d.m.Y H:i') : '—' }}</td>

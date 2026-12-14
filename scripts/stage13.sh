@@ -27,7 +27,7 @@ root_password=$(openssl rand -hex 18)
 app_password=$(openssl rand -hex 18)
 diagnostics_token=$(openssl rand -hex 24)
 app_key="base64:$(openssl rand -base64 32)"
-package="$work/marketplace-premium-etap-14-test.zip"
+package="$work/marketplace-premium-etap-14-fix-az.zip"
 
 cleanup() {
   local result=$?
@@ -210,6 +210,17 @@ SELECT '2026_12_02_000014_create_portal_administration', COALESCE(MAX(batch),0)+
 COMMIT;
 SQL
 } > "$stage/sql/upgrade-13-to-14.sql"
+{
+  cat portal/database/sql/14-fix-schema.sql
+  printf '\nSTART TRANSACTION;\n'
+  cat portal/database/sql/14-fix-seed.sql
+  cat <<'SQL'
+INSERT INTO migrations (migration,batch)
+SELECT '2026_12_14_000015_complete_portal_administration', COALESCE(MAX(batch),0)+1 FROM migrations;
+COMMIT;
+SQL
+} > "$stage/sql/upgrade-14-to-14-fix.sql"
+cat "$stage/sql/upgrade-13-to-14.sql" "$stage/sql/upgrade-14-to-14-fix.sql" > "$stage/sql/upgrade-13-3-to-14-fix.sql"
 {
   cat portal/database/sql/05-listings-schema.sql
   printf '\nSTART TRANSACTION;\n'
@@ -560,6 +571,22 @@ verify_administration_upgrade() {
 echo '=== Upgrade from the Stage 13.3 schema on MySQL 8.4 ==='
 db_admin wu_upgrade < "$stage/sql/upgrade-13-to-14.sql"
 verify_administration_upgrade db_admin
+verify_fix_upgrade() {
+  local client=$1
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.migrations')" == 15 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.support_tickets')" == 0 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.queue_history')" == 0 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.admin_audit_events WHERE operation="fixture.before-fix"')" == 1 ]]
+  [[ "$("$client" -Nse "SELECT SUM(gross) FROM wu_upgrade.finance_documents WHERE number IN ('TEST-FV-10','TEST-KOR-10')")" == 1107 ]]
+  [[ "$("$client" -Nse 'SELECT SUM(cost_milli_grosze) FROM wu_upgrade.ad_events')" == 315 ]]
+}
+prepare_fix_upgrade() {
+  "$1" -e "INSERT INTO $2.admin_audit_events (correlation,operation,object_type,object_key,fields,result,occurred_at)
+    VALUES ('01JC3S7X0N6XBPACWDT14R6T99','fixture.before-fix','installation','test',JSON_OBJECT(),'success',UTC_TIMESTAMP());"
+}
+prepare_fix_upgrade db_admin wu_upgrade
+db_admin wu_upgrade < "$stage/sql/upgrade-14-to-14-fix.sql"
+verify_fix_upgrade db_admin
 
 
 echo '=== Clean import and upgrade on MySQL 8.0 ==='
@@ -578,7 +605,7 @@ db_80 wu_ostroleka < "$stage/sql/install-ostroleka.sql"
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_ostroleka.users')" == 0 ]]
 db_80 wu_upgrade < "$work/pre-upgrade.sql"
 db_80 wu_upgrade < "$stage/sql/upgrade-04-to-05.sql"
-[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 14 ]]
+[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 15 ]]
 verify_upgrade db_80
 db_80 -e 'CREATE DATABASE wu_upgrade05 CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
 db_80 wu_upgrade05 < "$work/pre-upgrade-05.sql"
@@ -622,6 +649,9 @@ verify_mysql80_stage12() { db_80 "$1" "${2//wu_upgrade./wu_upgrade12.}"; }
 verify_adsense_upgrade verify_mysql80_stage12
 db_80 wu_upgrade12 < "$stage/sql/upgrade-13-to-14.sql"
 verify_administration_upgrade verify_mysql80_stage12
+prepare_fix_upgrade db_80 wu_upgrade12
+db_80 wu_upgrade12 < "$stage/sql/upgrade-14-to-14-fix.sql"
+verify_fix_upgrade verify_mysql80_stage12
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.adsense_placements WHERE enabled=0')" == 25 ]]
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.ad_placements')" == 29 ]]
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.ad_events')" == 0 ]]
@@ -672,9 +702,9 @@ unzip -q "$package" -d "$release"
 [[ -z "$(find "$release/warszawa-private" -perm /007 -print -quit)" ]]
 archive=$(basename "$package")
 (cd "$work" && sha256sum "$archive" > "$archive.sha256")
-cp "$package" "$package.sha256" "$stage/sql/upgrade-08-to-09.sql" "$stage/sql/upgrade-09-to-10.sql" "$stage/sql/upgrade-10-to-11.sql" "$stage/sql/upgrade-11-to-12.sql" "$stage/sql/upgrade-12-to-13.sql" "$stage/sql/upgrade-13-to-14.sql" "$stage/sql/install.sql" "$stage/sql/install-ostroleka.sql" "$output/"
+cp "$package" "$package.sha256" "$stage/sql/upgrade-08-to-09.sql" "$stage/sql/upgrade-09-to-10.sql" "$stage/sql/upgrade-10-to-11.sql" "$stage/sql/upgrade-11-to-12.sql" "$stage/sql/upgrade-12-to-13.sql" "$stage/sql/upgrade-13-to-14.sql" "$stage/sql/upgrade-13-3-to-14-fix.sql" "$stage/sql/upgrade-14-to-14-fix.sql" "$stage/sql/install.sql" "$stage/sql/install-ostroleka.sql" "$output/"
 db_admin wu_install < "$release/sql/install.sql"
-[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 14 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 15 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.users')" == 0 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.listings')" == 0 ]]
 for table in company_sites company_entries company_reviews company_assets company_daily_metrics company_metric_events company_reply_templates service_requests request_offers request_awards request_images request_matches lead_access lead_ledger finance_orders finance_payments finance_documents finance_sellers finance_buyers finance_refunds finance_ksef_jobs ad_advertisers ad_campaigns ad_creatives ad_bookings ad_events ad_daily ad_sponsored_briefs ad_daily_archive adsense_daily adsense_categories adsense_reviews; do

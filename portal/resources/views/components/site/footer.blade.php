@@ -35,7 +35,7 @@
             <a href="{{ route('favorites') }}">Ulubione</a>
             <a href="{{ route('messages.index') }}">Wiadomości</a>
             <a href="{{ route('notifications.index') }}">Powiadomienia</a>
-            <a href="{{ route('portal.about') }}#pomoc">Pomoc</a>
+            <a href="{{ route('support.index') }}">Pomoc</a>
             @endif
         </div>
         <div>

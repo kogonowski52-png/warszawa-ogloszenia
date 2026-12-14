@@ -15,7 +15,7 @@
                 @else
                 <a href="{{ route('business.index') }}"><x-ui.icon name="crown" :size="14" /> Dla przedsiębiorców</a>
                 <a href="{{ route('ads.offer') }}">Reklama w serwisie</a>
-                <a href="{{ route('portal.about') }}#pomoc">Pomoc i kontakt</a>
+                <a href="{{ route('support.index') }}">Pomoc i kontakt</a>
                 @endif
             </nav>
         </div>

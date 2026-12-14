@@ -44,6 +44,7 @@ require __DIR__.'/finance.php';
 require __DIR__.'/monetization.php';
 require __DIR__.'/advertising.php';
 require __DIR__.'/adsense.php';
+require __DIR__.'/support.php';
 
 Route::controller(AuthenticationController::class)->group(function (): void {
     Route::get('/logowanie', 'login')->name('login');

@@ -108,16 +108,18 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Zachowaj paczkę AZ.pl, SQL i raport pulpitu Etapu 14
-        if: always() && hashFiles('test-results-stage13/marketplace-premium-etap-14-test.zip') != ''
+        if: always() && hashFiles('test-results-stage13/marketplace-premium-etap-14-fix-az.zip') != ''
         uses: actions/upload-artifact@v6
         with:
-          name: marketplace-premium-etap-14
+          name: marketplace-premium-etap-14-fix
           path: |
-            test-results-stage13/marketplace-premium-etap-14-test.zip
-            test-results-stage13/marketplace-premium-etap-14-test.zip.sha256
+            test-results-stage13/marketplace-premium-etap-14-fix-az.zip
+            test-results-stage13/marketplace-premium-etap-14-fix-az.zip.sha256
             test-results-stage13/install.sql
             test-results-stage13/install-ostroleka.sql
             test-results-stage13/upgrade-13-to-14.sql
+            test-results-stage13/upgrade-13-3-to-14-fix.sql
+            test-results-stage13/upgrade-14-to-14-fix.sql
             test-results-stage13/admin-benchmark.json
           if-no-files-found: error
           retention-days: 30
