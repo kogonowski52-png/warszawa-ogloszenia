@@ -72,6 +72,7 @@ CREATE DATABASE wu_adsense_ui CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu_finance_ui CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu08_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE wu14_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE wu14_1_benchmark CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 GRANT ALL ON wu_upgrade.* TO 'portal'@'%';
 GRANT ALL ON wu_foundation_test.* TO 'portal'@'%';
 GRANT ALL ON wu06_benchmark.* TO 'portal'@'%';
@@ -83,6 +84,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON wu_finance_ui.* TO 'portal'@'%';
 GRANT ALL ON wu09_benchmark.* TO 'portal'@'%';
 GRANT ALL ON wu08_benchmark.* TO 'portal'@'%';
 GRANT ALL ON wu14_benchmark.* TO 'portal'@'%';
+GRANT ALL ON wu14_1_benchmark.* TO 'portal'@'%';
 GRANT SELECT, INSERT, UPDATE, DELETE ON wu_install.* TO 'portal'@'%';
 GRANT ALL ON wu_ostroleka_reference.* TO 'portal'@'%';
 SQL
@@ -158,6 +160,7 @@ cp docs/UPGRADE_STAGE_14_FIX.md "$stage/AKTUALIZACJA_ETAP_14_FIX.md"
 cp docs/UPGRADE_STAGE_14_TO_14_1.md "$stage/AKTUALIZACJA_ETAP_14_1.md"
 cp docs/BACKUP_AND_RECOVERY.md "$stage/KOPIE_I_ODTWORZENIE.md"
 cp docs/{SUPPORT_TICKETS,SUSPICIOUS_REGISTRATIONS,QUEUE_HISTORY,ADMIN_PAID_LISTINGS}.md "$stage/"
+cp docs/{GUEST_PUBLICATION_ARCHITECTURE,GUEST_LISTINGS,GUEST_SERVICE_REQUESTS,GUEST_MESSAGING,GUEST_CHECKOUT,GUEST_SECURITY,GUEST_ACCOUNT_MERGE}.md "$stage/"
 git rev-parse HEAD > "$stage/KOMMIT.txt"
 cp docs/GOOGLE_OAUTH.md "$stage/GOOGLE_OAUTH.md"
 cp docs/SMTP_CONFIGURATION.md "$stage/SMTP.md"
@@ -1181,3 +1184,8 @@ php_in "$repo/portal" wu14_benchmark php artisan migrate --seed --force
 php_in "$repo" wu14_benchmark php scripts/measure-admin.php > "$output/admin-benchmark.json"
 
 source "$repo/scripts/stage14-ci-gallery.sh"
+
+echo '=== Guest publication performance and concurrency at the acceptance scale ==='
+php_in "$repo/portal" wu14_1_benchmark php artisan migrate --seed --force
+php_in "$repo" wu14_1_benchmark php scripts/measure-guest-publications.php > "$output/guest-publication-benchmark.json"
+source "$repo/scripts/stage14-1-ci.sh"

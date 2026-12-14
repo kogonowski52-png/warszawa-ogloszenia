@@ -22,6 +22,7 @@ Route::prefix('bez-konta')->name('guest.')->group(function (): void {
     Route::get('/dostep', [GuestPortal::class, 'token'])->name('token');
     Route::post('/dostep', [GuestPortal::class, 'exchange'])->middleware('throttle:guest-verify')->name('exchange');
     Route::post('/zakoncz', [GuestPortal::class, 'end'])->name('end');
+    Route::post('/uniewaznij', [GuestPortal::class, 'revoke'])->middleware('throttle:account-write')->name('revoke');
     Route::get('/kontakt/{listing}', [GuestConversations::class, 'form'])->whereUlid('listing')->name('contact.form');
     Route::post('/kontakt/{listing}', [GuestConversations::class, 'start'])->whereUlid('listing')->middleware('throttle:support-contact')->name('contact.start');
     Route::get('/rozmowy/{thread}', [GuestConversations::class, 'show'])->whereUlid('thread')->name('conversation.show');

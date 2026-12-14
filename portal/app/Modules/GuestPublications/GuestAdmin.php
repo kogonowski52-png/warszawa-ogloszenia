@@ -14,7 +14,7 @@ final class GuestAdmin
 {
     public function index(Request $request): View
     {
-        $filters = $request->validate(['tab' => ['nullable', Rule::in(['listings', 'requests', 'drafts', 'audit'])]]);
+        $filters = $request->validate(['tab' => ['nullable', Rule::in(['listings', 'requests', 'drafts', 'request-drafts', 'audit'])]]);
         $tab = $filters['tab'] ?? 'listings';
         $options = GuestSettings::get();
         $categories = DB::table('categories')->where('is_active', true)->orderBy('name')->get(['id', 'name']);
@@ -24,6 +24,8 @@ final class GuestAdmin
                 ->latest('id')->simplePaginate(25, ['public_id', 'title', 'state as status', 'updated_at']),
             'drafts' => DB::table('listings')->whereNotNull('guest_pending_at')->latest('guest_pending_at')
                 ->simplePaginate(25, ['public_id', 'title', 'status', 'updated_at']),
+            'request-drafts' => DB::table('service_requests')->whereNotNull('guest_pending_at')->latest('guest_pending_at')
+                ->simplePaginate(25, ['public_id', 'title', 'state as status', 'updated_at']),
             default => DB::table('listings')->whereNotNull('guest_owner_id')->whereNotNull('guest_verified_at')
                 ->latest('id')->simplePaginate(25, ['public_id', 'title', 'status', 'updated_at']),
         };

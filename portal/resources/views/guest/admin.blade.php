@@ -36,10 +36,10 @@
     </section>
     <section class="panel account-panel">
         <nav class="wizard-actions" aria-label="Publikacje gości">
-            @foreach(['listings'=>'Ogłoszenia','requests'=>'Zlecenia','drafts'=>'Niepotwierdzone ogłoszenia','audit'=>'Historia dostępu i przypisań'] as $key => $label)
+            @foreach(['listings'=>'Ogłoszenia','requests'=>'Zlecenia','drafts'=>'Niepotwierdzone ogłoszenia','request-drafts'=>'Niepotwierdzone zlecenia','audit'=>'Historia dostępu i przypisań'] as $key => $label)
                 <a class="text-link" href="{{ route('admin.guests.index',['tab'=>$key]) }}" @if($tab === $key) aria-current="page" @endif>{{ $label }}</a>
             @endforeach
-            @can('users.registration-risk')<a class="text-link" href="{{ route('admin.operations', ['source' => 'registrations']) }}">Sygnały nadużyć</a>@endcan
+            @can('users.registration-risk')<a class="text-link" href="{{ route('admin.operations', ['source' => 'registration-risk']) }}">Sygnały nadużyć</a>@endcan
             @can('messages.moderate')<a class="text-link" href="{{ route('admin.guests.reports') }}">Zgłoszone rozmowy</a>@endcan
         </nav>
         <ul class="admin-rows">
@@ -47,8 +47,12 @@
                 <li>
                     @if($tab === 'audit')
                         {{ $row->action }} · {{ $row->scope }} · {{ $row->created_at }}
-                    @elseif($tab === 'requests')
-                        @can('requests.moderate')<a href="{{ route('jobs.admin.show',$row->public_id) }}">{{ $row->title ?: $row->public_id }}</a>@else{{ $row->public_id }}@endcan
+                    @elseif(in_array($tab, ['requests', 'request-drafts'], true))
+                        @if($tab === 'requests' && $row->status !== 'draft' && auth()->user()->can('requests.moderate'))
+                            <a href="{{ route('jobs.admin.show',$row->public_id) }}">{{ $row->title ?: $row->public_id }}</a>
+                        @else
+                            {{ $row->public_id }}
+                        @endif
                         · {{ \App\Modules\ServiceRequests\RequestData::STATES[$row->status] }}
                     @else
                         @can('listings.manage')<a href="{{ route('admin.listings.show',$row->public_id) }}">{{ $row->title ?: $row->public_id }}</a>@else{{ $row->public_id }}@endcan

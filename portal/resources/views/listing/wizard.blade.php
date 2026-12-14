@@ -148,7 +148,7 @@
             <p class="draft-feedback" data-draft-feedback role="status"></p>
             <div class="wizard-actions">
                 @if($listing && $step > 1)<x-ui.button :href="route($routePrefix.'wizard', [$listing->public_id,$step - 1])" secondary>Wstecz</x-ui.button>@endif
-                <x-ui.button type="submit">{{ $listing ? 'Zapisz i przejdź dalej' : 'Utwórz szkic' }}</x-ui.button>
+                <x-ui.button type="submit">{{ $listing ? 'Zapisz i przejdź dalej' : ($guestPublication ? 'Dodaj bez rejestracji' : 'Utwórz szkic') }}</x-ui.button>
             </div>
         </form>
         @else

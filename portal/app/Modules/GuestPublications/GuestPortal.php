@@ -18,9 +18,21 @@ final class GuestPortal
             ->orderByDesc('id')->simplePaginate(12, pageName: 'ogloszenia') : null;
         $jobs = $owner ? DB::table('service_requests')->where('guest_owner_id', $owner->id)->whereNotNull('guest_verified_at')
             ->orderByDesc('id')->simplePaginate(12, pageName: 'zlecenia') : null;
-        $threads = $owner ? DB::table('guest_publication_threads')->whereNotNull('opened_at')->where(fn ($query) => $query
-            ->where('sender_guest_id', $owner->id)->orWhere(fn ($query) => $query->where('guest_owner_id', $owner->id)->where('state', '<>', 'pending')))
-            ->orderByDesc('updated_at')->orderByDesc('id')->simplePaginate(12, pageName: 'rozmowy') : null;
+        $user = $request->user();
+        $threads = null;
+        if ($owner || ($user && $user->isAvailable() && $user->email_verified_at)) {
+            $identities = GuestOwner::query()->select('id')->where(function ($query) use ($owner, $user): void {
+                if ($owner) {
+                    $query->whereKey($owner->id);
+                }
+                if ($user && $user->isAvailable() && $user->email_verified_at) {
+                    $query->orWhere('claimed_user_id', $user->id);
+                }
+            });
+            $threads = DB::table('guest_publication_threads')->whereNotNull('opened_at')->where(fn ($query) => $query
+                ->whereIn('sender_guest_id', $identities)->orWhere(fn ($query) => $query->whereIn('guest_owner_id', $identities)->where('state', '<>', 'pending')))
+                ->orderByDesc('updated_at')->orderByDesc('id')->simplePaginate(12, pageName: 'rozmowy');
+        }
         $drafts = $request->session()->get('guest_publication_drafts', []);
         $resume = [];
         foreach (array_keys($drafts) as $scope) {
@@ -77,9 +89,25 @@ final class GuestPortal
 
     public function end(Request $request): RedirectResponse
     {
-        $request->session()->forget(['guest_publication_access', 'guest_publication_claim']);
+        $request->session()->forget(['guest_publication_access', 'guest_publication_mailbox', 'guest_publication_claim']);
         $request->session()->regenerate(true);
 
         return to_route('guest.index');
+    }
+
+    public function revoke(Request $request): RedirectResponse
+    {
+        $owner = GuestAccess::mailbox($request);
+        abort_unless($owner !== null, 404);
+        DB::transaction(static function () use ($owner): void {
+            $current = GuestOwner::lock($owner);
+            abort_unless($current instanceof GuestOwner, 403);
+            $current->forceFill(['access_version' => $current->access_version + 1])->save();
+            DB::table('guest_publication_tokens')->where('guest_owner_id', $current->id)
+                ->whereNull('closed_at')->update(['closed_at' => now()]);
+            GuestOwner::audit($current->id, 'access.revoked', 'mailbox');
+        }, 3);
+
+        return $this->end($request)->with('notice', 'Linki i sesje gościa zostały unieważnione.');
     }
 }

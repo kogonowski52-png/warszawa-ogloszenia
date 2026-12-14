@@ -54,7 +54,7 @@ final class GuestClaims
             GuestOwner::audit($current->id, 'claim.completed', 'claim', $account->id);
             AdminAudit::record($account, 'guest.claim.completed', 'guest', (string) $current->id, ['listings' => $listings, 'jobs' => $jobs]);
         }, 3);
-        $request->session()->forget(['guest_publication_access', 'guest_publication_claim', 'guest_publication_drafts']);
+        $request->session()->forget(['guest_publication_access', 'guest_publication_mailbox', 'guest_publication_claim', 'guest_publication_drafts']);
         $request->session()->regenerate(true);
 
         return to_route('account')->with('notice', 'Potwierdzone publikacje przypisano do Twojego konta.');

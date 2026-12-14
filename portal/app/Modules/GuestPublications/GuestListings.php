@@ -37,6 +37,8 @@ final class GuestListings
         $verified = $listing->guest_verified_at !== null;
         $events = $verified ? DB::table('listing_events')->where('listing_id', $listing->id)->latest('id')
             ->limit(20)->get(['action', 'new_status', 'created_at']) : collect();
+        $threads = $verified ? DB::table('guest_publication_threads')->where(['listing_id' => $listing->id, 'guest_owner_id' => $owner->id])
+            ->whereNotNull('opened_at')->where('state', '<>', 'pending')->latest('updated_at')->simplePaginate(12, pageName: 'rozmowy') : null;
         $quote = $verified && $listing->progress === 9 && $listing->status !== 'deleted' ? $rules->evaluate($listing, $owner) : null;
         $orders = $verified ? DB::table('finance_orders as o')->where('o.guest_owner_id', $owner->id)
             ->whereIn('o.id', DB::table('finance_items')->where('listing_id', $listing->id)->select('order_id'))
@@ -52,7 +54,7 @@ final class GuestListings
                 ->orderBy('id')->limit(20)->get(['sku', 'name']);
         }
 
-        return view('guest.listing', compact('listing', 'verified', 'events', 'products', 'orders'));
+        return view('guest.listing', compact('listing', 'verified', 'events', 'products', 'orders', 'threads'));
     }
 
     public function send(Request $request, Listing $listing): RedirectResponse

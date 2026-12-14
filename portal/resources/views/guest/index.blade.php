@@ -12,6 +12,14 @@
                 <p>Brak potwierdzonych ogłoszeń.</p>
             @endforelse
             {{ $listings->links() }}
+            <details class="wizard-option">
+                <summary>Bezpieczeństwo dostępu</summary>
+                <form method="post" action="{{ route('guest.revoke') }}">
+                    @csrf
+                    <p class="meta">Zakończ wszystkie sesje i zamknij jednorazowe linki wysłane na ten adres.</p>
+                    <x-ui.button secondary type="submit">Unieważnij linki i sesje</x-ui.button>
+                </form>
+            </details>
         </section>
         <section class="panel account-panel">
             <h2>Przypisz do konta</h2>

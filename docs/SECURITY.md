@@ -100,3 +100,9 @@ Administrator potrzebuje odrębnych praw do raportów, promocji, ręcznych przyd
 ## Etap 12 · reklamy
 
 Prywatne obrazy są reenkodowane do WebP i podawane przez autoryzowane ścieżki. Zakup, moderacja, dostęp zespołu i raporty mają odrębne uprawnienia. Emisję i kliknięcia zabezpiecza krótki bilet, a budżety egzekwuje transakcja MySQL. [Prywatność](AD_PRIVACY.md) [Nieważny ruch](AD_INVALID_TRAFFIC.md)
+
+## Publikacje bez konta w Etapie 14.1
+
+Potwierdzenie poczty ustala zakres publikacji lub rozmowy. GET wyświetla formularz, a POST z CSRF dokonuje jednorazowej wymiany pod blokadą właściciela. Dane pocztowe i wiadomości są szyfrowane. Moderator widzi wyłącznie wątek oznaczony zgłoszeniem. Zamówienia gości podlegają tej samej kontroli podpisów i realizacji co zamówienia kont.
+
+[Bezpieczeństwo gości](GUEST_SECURITY.md) · [Przeniesienie do konta](GUEST_ACCOUNT_MERGE.md)

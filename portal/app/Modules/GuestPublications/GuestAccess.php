@@ -50,7 +50,8 @@ final class GuestAccess
     {
         $session = $request->session()->get('guest_publication_access');
 
-        return self::valid($session, $owner) && in_array($session['scope'], [$scope, 'mailbox'], true);
+        return (self::valid($session, $owner) && in_array($session['scope'], [$scope, 'mailbox'], true))
+            || self::valid($request->session()->get('guest_publication_mailbox'), $owner);
     }
 
     public static function actor(Request $request, string $scope, int $ownerId, bool $verified, bool $allowDraft = false): GuestOwner
@@ -68,7 +69,7 @@ final class GuestAccess
 
     public static function mailbox(Request $request): ?GuestOwner
     {
-        $session = $request->session()->get('guest_publication_access');
+        $session = $request->session()->get('guest_publication_mailbox') ?? $request->session()->get('guest_publication_access');
         if (($session['scope'] ?? null) !== 'mailbox') {
             return null;
         }
@@ -187,6 +188,8 @@ final class GuestAccess
                 'user' => $request->user()->id, 'account_version' => $request->user()->auth_version,
                 'until' => now()->addMinutes(15)->timestamp,
             ]));
+        } elseif ($result->scope === 'mailbox') {
+            $request->session()->put('guest_publication_mailbox', $access);
         } else {
             $request->session()->put('guest_publication_access', $access);
         }

@@ -69,6 +69,19 @@
             </ul>
         </section>
     @endif
+    @if($threads?->isNotEmpty())
+        <section class="panel account-panel">
+            <h2>Wiadomości o ogłoszeniu</h2>
+            <ul class="check-list">
+                @foreach($threads as $thread)
+                    <li><a class="text-link" href="{{ route('guest.conversation.show', $thread->public_id) }}">
+                        Otwórz rozmowę · {{ \Illuminate\Support\Carbon::parse($thread->updated_at, 'UTC')->setTimezone(config('portal.display_timezone'))->format('d.m.Y H:i') }}
+                    </a></li>
+                @endforeach
+            </ul>
+            {{ $threads->links() }}
+        </section>
+    @endif
     @if($products->isNotEmpty() || $orders?->isNotEmpty())
         <section class="panel account-panel">
             <h2>Publikacja, promocje i rozliczenia</h2>

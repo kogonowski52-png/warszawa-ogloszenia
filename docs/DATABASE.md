@@ -324,3 +324,11 @@ Tabele z prefiksem mon_ zapisują salda i użycia publikacji, promocje, metryki 
 ## Etap 12 · inwentarz i agregaty
 
 Tabele ad_ obejmują konfigurację, formaty, powierzchnie, reklamodawców, kampanie, wersje kreacji, rezerwacje, rejestr zdarzeń i raporty. finance_prices otrzymało wymiary wyceny kampanii. Klucze raportów mon_finance_days i mon_finance_products obejmują generację, a mon_finance_work zapisuje ograniczone partie. Stare agregaty zachowują generację 1. [Schemat i ERD](ADVERTISING_ARCHITECTURE.md) [Migracja](UPGRADE_STAGE_11_TO_12.md)
+
+## ERD fizyczny Etapu 14.1
+
+Migracja `2026_12_14_000016_enable_guest_publications` dodaje alternatywną, sprawdzaną przez bazę relację właściciela do publikacji, cykli, grantów, zamówień i wybranych operacji. `guest_verified_at` rozróżnia zapisany szkic od publikacji potwierdzonej dla danego adresu. `guest_origin_id` utrwala pochodzenie zlecenia po przyłączeniu do konta. Wygasłe szkice są identyfikowane przez indeks pola wyliczanego `guest_pending_at`.
+
+Aktywny HMAC adresu ma jeden rekord na instalację. Historia HMAC pozostaje dostępna dla ograniczeń po przypisaniu. Tokeny mają indeks skrótu, czasu ważności i zakresu. Rozmowy zapisują odrębny kontekst ogłoszenia lub zlecenia z firmą. Treść wpisu jest zaszyfrowana, a identyfikator wysłania unikalny w relacji do strony i wątku.
+
+[ERD i zasady blokad](GUEST_PUBLICATION_ARCHITECTURE.md) · [Plan aktualizacji](UPGRADE_STAGE_14_TO_14_1.md)

@@ -24,11 +24,11 @@
                 </div>
                 <x-ui.form-feedback />
                 @if($step === 5)
-                    <p>Możesz dodać JPG, PNG lub WebP. Każde zdjęcie zostanie zapisane bez metadanych.</p>
+                    <p>Dodaj zdjęcia lub załączniki w formacie JPG, PNG lub WebP. Portal usuwa metadane obrazów.</p>
                     <form method="post" class="jobs-form" enctype="multipart/form-data" data-job-upload action="{{ route('jobs.upload',$job->public_id) }}">
                         @csrf <input type="hidden" name="upload_key" value="{{ $key }}">
                         <label class="jobs-drop" data-job-drop><x-ui.icon name="image" :size="26" /><span>Wybierz lub przeciągnij zdjęcia</span><input name="images[]" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label>
-                        <label class="jobs-field">Widoczność zdjęć<select name="private"><option value="1">Tylko prywatnie</option><option value="0">Po zatwierdzeniu publicznie</option></select></label>
+                        <label class="jobs-field">Widoczność zdjęć<select name="private"><option value="1">Prywatny załącznik</option><option value="0">Po zatwierdzeniu publicznie</option></select></label>
                         <label class="jobs-check"><input type="checkbox" name="rights" value="1" required> Mam prawo udostępnić te zdjęcia i wybrałem właściwy poziom widoczności.</label>
                         <progress data-upload-progress max="100" value="0" aria-label="Wysyłanie zdjęć" hidden></progress><p role="status" data-upload-status class="meta"></p>
                         <x-ui.button type="submit" secondary>Dodaj zdjęcia</x-ui.button>

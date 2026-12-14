@@ -49,3 +49,9 @@ Etap 11 obejmuje monetyzację, publikacje, promocje, ręczne odnowienia i optyma
 ## Etap 12 · kampanie reklamowe
 
 Zakres obejmuje inwentarz, reklamodawców, zakup, moderację, pomiar i raporty. AdSense i komercyjna aktywacja pozostają na liście przyszłych zmian. [Zakres Etapu 12](ADVERTISING.md)
+
+## Etap 14.1 · Ogłoszenia i zlecenia bez konta
+
+Zakres obejmuje model właściciela, pocztę, obieg moderacji, kontrolowane rozmowy, zakup świadczeń, retencję oraz transakcyjne przypisanie publikacji do konta. Odbiór obejmuje oba profile AZ.pl i bazuje na oddzielnym Draft PR po Etapie 14 FIX.
+
+[Macierz i kryteria odbioru](STAGE_14_1_ACCEPTANCE_MATRIX.md)

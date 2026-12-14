@@ -35,6 +35,9 @@ final class RequestWizard
 
     public function begin(Request $request): RedirectResponse
     {
+        if ($request->user() === null && ! GuestSettings::get()['requests'] && ! $request->session()->has('jobs.guest')) {
+            return redirect()->guest(route('login'));
+        }
         $key = $request->validate(['key' => 'required|uuid'])['key'];
 
         return to_route('jobs.editor', [$this->editor->begin($request, $key), 1]);
