@@ -18,6 +18,9 @@ final class GuestPortal
             ->orderByDesc('id')->simplePaginate(12, pageName: 'ogloszenia') : null;
         $jobs = $owner ? DB::table('service_requests')->where('guest_owner_id', $owner->id)->whereNotNull('guest_verified_at')
             ->orderByDesc('id')->simplePaginate(12, pageName: 'zlecenia') : null;
+        $threads = $owner ? DB::table('guest_publication_threads')->whereNotNull('opened_at')->where(fn ($query) => $query
+            ->where('sender_guest_id', $owner->id)->orWhere(fn ($query) => $query->where('guest_owner_id', $owner->id)->where('state', '<>', 'pending')))
+            ->orderByDesc('updated_at')->orderByDesc('id')->simplePaginate(12, pageName: 'rozmowy') : null;
         $drafts = $request->session()->get('guest_publication_drafts', []);
         $resume = [];
         foreach (array_keys($drafts) as $scope) {
@@ -29,13 +32,13 @@ final class GuestPortal
             }
         }
 
-        return view('guest.index', compact('owner', 'listings', 'jobs', 'resume'));
+        return view('guest.index', compact('owner', 'listings', 'jobs', 'resume', 'threads'));
     }
 
     public function recover(Request $request): RedirectResponse
     {
         $email = GuestForms::email($request);
-        $owner = GuestOwner::query()->where('email_digest', GuestOwner::digest($email))->whereNotNull('email_verified_at')->first();
+        $owner = GuestOwner::query()->where('active_email_digest', GuestOwner::digest($email))->whereNotNull('email_verified_at')->first();
         if ($owner?->isAvailable()) {
             GuestAccess::issue($owner, 'recover', 'mailbox');
         }
@@ -66,13 +69,15 @@ final class GuestPortal
         return match (explode(':', $token->scope)[0]) {
             'listing' => to_route('guest.listing.panel', $token->public_id)->with('notice', $notice),
             'request' => to_route('guest.job.panel', $token->public_id)->with('notice', $notice),
+            'thread' => to_route('guest.conversation.show', $token->public_id)->with('notice', $notice),
+            'claim' => to_route('guest.claim.review'),
             default => to_route('guest.index')->with('notice', $notice),
         };
     }
 
     public function end(Request $request): RedirectResponse
     {
-        $request->session()->forget('guest_publication_access');
+        $request->session()->forget(['guest_publication_access', 'guest_publication_claim']);
         $request->session()->regenerate(true);
 
         return to_route('guest.index');

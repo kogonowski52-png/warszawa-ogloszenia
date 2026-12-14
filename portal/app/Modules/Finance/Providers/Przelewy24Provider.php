@@ -27,7 +27,7 @@ final class Przelewy24Provider implements PaymentProvider
         $data = $this->send('POST', '/transaction/register', $fields + [
             'posId' => (int) $this->credentials['pos'], 'description' => $order->number,
             'email' => Finance::unseal($order->buyer_cipher)['email'], 'country' => 'PL', 'language' => 'pl',
-            'urlReturn' => Finance::outboundUrl('finance.order', $order->public_id),
+            'urlReturn' => Finance::outboundUrl(isset($order->guest_owner_id) ? 'guest.finance.order' : 'finance.order', $order->public_id),
             'urlStatus' => Finance::outboundUrl('finance.webhook.p24'),
             'timeLimit' => max(1, min(30, (int) abs(now()->diffInMinutes($order->expires_at)))),
             'sign' => $this->sign($fields),

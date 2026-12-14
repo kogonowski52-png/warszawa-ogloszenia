@@ -3,6 +3,7 @@
 namespace App\Modules\ServiceRequests;
 
 use App\Modules\Companies\CompanyData;
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Notifications\NotificationType;
 use App\Modules\Notifications\Notify;
 use App\Modules\Users\User;
@@ -13,7 +14,7 @@ final class RequestAwards
 {
     public function __construct(private Notify $notify) {}
 
-    public function choose(stdClass $job, stdClass $offer, User $actor, int $version): void
+    public function choose(stdClass $job, stdClass $offer, User|GuestOwner $actor, int $version): void
     {
         if ($job->active_award_id !== null) {
             $award = DB::table('request_awards')->where('id', $job->active_award_id)->first();
@@ -25,8 +26,8 @@ final class RequestAwards
             && in_array($offer->state, RequestOffers::OPEN, true) && $offer->valid_until > now()->toDateTimeString(), 409, 'Ta wersja oferty nie jest już dostępna.');
         $site = DB::table('company_sites')->where('id', $offer->company_id)->lockForUpdate()->first();
         abort_unless($site && $site->owner_id === $offer->authority_id && CompanyData::publicQuery()->where('c.id', $site->id)->exists(), 409);
-        $awardId = DB::table('request_awards')->insertGetId(['request_id' => $job->id, 'offer_id' => $offer->id, 'offer_version' => $version,
-            'company_id' => $site->id, 'authority_id' => $site->owner_id, 'customer_id' => $actor->id, 'terms' => $offer->snapshot,
+        $awardId = DB::table('request_awards')->insertGetId(GuestOwner::key($actor, 'customer_id') + ['request_id' => $job->id, 'offer_id' => $offer->id, 'offer_version' => $version,
+            'company_id' => $site->id, 'authority_id' => $site->owner_id, 'terms' => $offer->snapshot,
             'agreed_start' => $offer->start_on, 'confirm_by' => now()->addDays(3), 'created_at' => now()]);
         DB::table('request_offers')->where('id', $offer->id)->update(['state' => 'chosen', 'updated_at' => now()]);
         RequestData::update($job->id, ['state' => 'selected', 'active_award_id' => $awardId]);
@@ -44,7 +45,7 @@ final class RequestAwards
         }
     }
 
-    public function action(stdClass $job, User $actor, ?stdClass $site, string $action, ?string $date = null): void
+    public function action(stdClass $job, User|GuestOwner $actor, ?stdClass $site, string $action, ?string $date = null): void
     {
         $award = $this->active($job);
         $party = $site === null ? 'customer' : 'company';
@@ -94,7 +95,7 @@ final class RequestAwards
                 $this->notify->record($award->authority_id, NotificationType::RequestCompany, $key, $company);
             }
         } else {
-            $this->notify->record($job->owner_id, NotificationType::RequestCustomer, $key, $job->public_id);
+            RequestData::notice($this->notify, $job, $key);
         }
     }
 
@@ -106,7 +107,7 @@ final class RequestAwards
         return $award;
     }
 
-    public function reopen(stdClass $job, stdClass $award, ?User $actor, string $reason): void
+    public function reopen(stdClass $job, stdClass $award, User|GuestOwner|null $actor, string $reason): void
     {
         DB::table('request_awards')->where('id', $award->id)->update(['cancelled_at' => now()]);
         DB::table('request_offers')->where('id', $award->offer_id)->update(['state' => 'withdrawn', 'updated_at' => now()]);
@@ -122,6 +123,6 @@ final class RequestAwards
         if ($company !== null) {
             $this->notify->record($award->authority_id, NotificationType::RequestCompany, "award:{$award->id}:reopened", $company, 'Zlecenie ponownie przyjmuje oferty');
         }
-        $this->notify->record($job->owner_id, NotificationType::RequestCustomer, "award:{$award->id}:reopened", $job->public_id, 'Zlecenie ponownie przyjmuje oferty');
+        RequestData::notice($this->notify, $job, "award:{$award->id}:reopened", 'Zlecenie ponownie przyjmuje oferty');
     }
 }

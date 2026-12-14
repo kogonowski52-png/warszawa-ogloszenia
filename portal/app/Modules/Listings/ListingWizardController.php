@@ -4,10 +4,10 @@ namespace App\Modules\Listings;
 
 use App\Modules\Catalog\CatalogTree;
 use App\Modules\Categories\Category;
-use App\Modules\Locations\Location;
 use App\Modules\GuestPublications\GuestListings;
 use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\GuestPublications\GuestSettings;
+use App\Modules\Locations\Location;
 use App\Modules\Users\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -42,7 +42,7 @@ final class ListingWizardController
 
         return view('listing.wizard', [
             'listing' => null, 'step' => 1, 'progress' => 1, 'data' => [], 'categories' => $categories,
-            'allowedTypes' => $this->allowedTypes($owner?->account_type ?? 'private', $categories), 'key' => $key, 'guestPublication' => $guest,
+            'allowedTypes' => $this->allowedTypes($owner->account_type ?? 'private', $categories), 'key' => $key, 'guestPublication' => $guest,
         ]);
     }
 

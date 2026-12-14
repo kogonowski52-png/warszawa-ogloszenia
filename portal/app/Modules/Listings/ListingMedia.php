@@ -2,8 +2,8 @@
 
 namespace App\Modules\Listings;
 
-use App\Modules\Security\SafeImageEncoder;
 use App\Modules\GuestPublications\GuestOwner;
+use App\Modules\Security\SafeImageEncoder;
 use App\Modules\Users\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;

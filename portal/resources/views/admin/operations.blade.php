@@ -2,6 +2,7 @@
     <div class="admin-actions" aria-label="Stan operacyjny">
         @can('admin.queue')<x-ui.button :href="route('admin.queues')" secondary>Kolejka i CRON</x-ui.button>@endcan
         @can('admin.settings')<x-ui.button :href="route('admin.diagnostics')" secondary>Diagnostyka hostingu</x-ui.button>@endcan
+        @can('messages.moderate')<x-ui.button :href="route('admin.guests.reports')" secondary>Zgłoszone rozmowy gości</x-ui.button>@endcan
         @can('communications.monitor')<x-ui.button :href="route('admin.communications.index')" secondary>Stan wysyłek i komunikacji</x-ui.button>@endcan
     </div>
     @if($sources)

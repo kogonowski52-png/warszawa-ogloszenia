@@ -20,7 +20,7 @@ final class GuestForms
             ...($terms ? ['terms' => ['required', Rule::in([GuestSettings::TERMS])]] : []),
         ]);
         $email = mb_strtolower(trim($data['email']));
-        abort_unless(RateLimiter::attempt('guest-mail:'.GuestOwner::digest($email), 12, static fn () => true, 3600), 429);
+        abort_unless(RateLimiter::attempt('guest-mail:'.GuestOwner::digest($email), (int) GuestSettings::get()['mail_per_hour'], static fn () => true, 3600), 429);
 
         return $email;
     }

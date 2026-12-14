@@ -3,9 +3,9 @@
 namespace App\Modules\Listings;
 
 use App\Modules\Administration\AdminAudit;
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Monetization\Credits;
 use App\Modules\Search\SearchIndex;
-use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

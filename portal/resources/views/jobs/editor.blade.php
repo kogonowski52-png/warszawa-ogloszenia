@@ -53,7 +53,9 @@
                     @include('jobs.snapshot',['data'=>$snapshot])
                     <p class="meta">{{ !empty($snapshot['public_listing']) ? 'Po moderacji zlecenie może pojawić się na giełdzie.' : 'Zlecenie będzie dostępne dla zaproszonych firm.' }} Adres, e-mail i telefon pozostają prywatne.</p>
                     @if($canSubmit)
-                        <form method="post" action="{{ route('jobs.submit',$job->public_id) }}">@csrf <input type="hidden" name="version" value="{{ $job->draft_version }}"><x-ui.button type="submit">Wyślij do moderacji</x-ui.button></form>
+                        <form method="post" action="{{ route($guestPublication ? 'guest.job.submit' : 'jobs.submit',$job->public_id) }}">@csrf <input type="hidden" name="version" value="{{ $job->draft_version }}"><x-ui.button type="submit">Wyślij do moderacji</x-ui.button></form>
+                    @elseif($guestPublication)
+                        <form method="post" action="{{ route('guest.job.link',$job->public_id) }}">@csrf <x-ui.button type="submit">Wyślij link potwierdzający</x-ui.button></form>
                     @elseif(auth()->check())
                         <x-ui.button :href="route('email.notice')">Potwierdź adres e-mail</x-ui.button>
                     @else

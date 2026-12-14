@@ -2,9 +2,15 @@
 
 namespace App\Modules\ServiceRequests;
 
+use App\Modules\GuestPublications\GuestJobs;
+use App\Modules\GuestPublications\GuestOwner;
+use App\Modules\Identity\AccountTokens;
 use App\Modules\Listings\ListingPrice;
+use App\Modules\Notifications\NotificationType;
+use App\Modules\Notifications\Notify;
 use App\Modules\Users\User;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -50,7 +56,9 @@ final class RequestData
     public static function publicQuery(): Builder
     {
         return DB::table('service_requests as j')->where('j.public_listing', true)->whereIn('j.state', self::PUBLIC_STATES)
-            ->whereNotNull('j.published_at')->where(static fn ($q) => $q->where('j.state', '<>', 'active')->orWhere('j.closes_at', '>', now()));
+            ->whereNotNull('j.published_at')
+            ->where(static fn ($q) => $q->whereNotNull('j.owner_id')->orWhereNotNull('j.guest_verified_at'))
+            ->where(static fn ($q) => $q->where('j.state', '<>', 'active')->orWhere('j.closes_at', '>', now()));
     }
 
     public static function publicRow(string $id): stdClass
@@ -76,6 +84,46 @@ final class RequestData
         abort_unless($row->owner_id === $actor->id, 404);
 
         return $row;
+    }
+
+    public static function currentCustomer(Request $request, string $id, bool $lock = false): stdClass
+    {
+        if (! $request->routeIs('guest.job.*')) {
+            return self::customer($id, $request->user(), $lock);
+        }
+        $row = self::row($id, $lock);
+        GuestJobs::actor($request, $row);
+
+        return $row;
+    }
+
+    public static function customerActor(Request $request, stdClass $job): User|GuestOwner
+    {
+        return $request->routeIs('guest.job.*') ? GuestJobs::actor($request, $job) : $request->user();
+    }
+
+    public static function customerUserId(stdClass $job): ?int
+    {
+        if ($job->owner_id !== null || $job->guest_owner_id === null) {
+            return $job->owner_id;
+        }
+
+        $owner = GuestOwner::query()->find($job->guest_owner_id);
+
+        return $owner?->email_cipher !== null ? User::query()->where('email', $owner->email_cipher)->value('id') : null;
+    }
+
+    public static function notice(Notify $notify, stdClass $job, string $key, string $subject = 'Zmieniono status zlecenia'): void
+    {
+        if ($job->owner_id !== null) {
+            $notify->record($job->owner_id, NotificationType::RequestCustomer, $key, $job->public_id, $subject);
+
+            return;
+        }
+        $owner = GuestOwner::query()->find($job->guest_owner_id);
+        if ($owner?->email_verified_at && $owner->isAvailable()) {
+            AccountTokens::notify($owner->email_cipher, $subject, 'Szczegóły są dostępne w prywatnym panelu zlecenia.', route('guest.index'));
+        }
     }
 
     public static function slug(string $title): string
@@ -116,10 +164,13 @@ final class RequestData
     }
 
     /** @param array<mixed> $details */
-    public static function event(stdClass $job, ?User $actor, string $kind, ?string $next = null, array $details = []): void
+    public static function event(stdClass $job, User|GuestOwner|null $actor, string $kind, ?string $next = null, array $details = []): void
     {
-        DB::table('request_events')->insert(['request_id' => $job->id, 'actor_id' => $actor?->id, 'kind' => $kind,
+        DB::table('request_events')->insert(['request_id' => $job->id, 'actor_id' => $actor instanceof User ? $actor->id : null, 'kind' => $kind,
             'previous_state' => $job->state, 'next_state' => $next, 'details' => $details === [] ? null : self::json($details), 'created_at' => now()]);
+        if ($actor instanceof GuestOwner) {
+            GuestOwner::audit($actor->id, 'job.'.$kind, 'request:'.$job->id);
+        }
     }
 
     public static function eventLabel(string $kind): string

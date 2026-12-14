@@ -4,6 +4,7 @@ namespace App\Modules\Finance;
 
 use App\Modules\Advertising\AdOrders;
 use App\Modules\Finance\Providers\ProviderFailure;
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Listings\Listing;
 use App\Modules\Listings\PaidListingControl;
 use App\Modules\Monetization\BenefitDelivery;
@@ -43,7 +44,9 @@ final class Delivery
                     'grant' => $grant, 'module' => $delivery['delivery_type']]);
             }
             $query->update(['status' => 'fulfilled', 'delivery_status' => 'done', 'fulfilled_at' => now()]);
-            Referrals::qualify($order);
+            if ($order->user_id !== null) {
+                Referrals::qualify($order);
+            }
             Finance::audit('order.fulfilled', $orderId);
         }, 3);
     }
@@ -51,13 +54,13 @@ final class Delivery
     private function publication(stdClass $order, stdClass $item, array $data): int
     {
         $listing = Listing::query()->whereKey($data['listing_id'])->lockForUpdate()->first();
-        if (! $listing || $listing->owner_id !== $order->user_id || (int) $listing->working()['category_id'] !== (int) $data['category_id']
+        if (! $listing || ! GuestOwner::ownsListing($listing, $order->user_id, $order->guest_owner_id) || (int) $listing->working()['category_id'] !== (int) $data['category_id']
             || $listing->working()['kind'] !== $data['listing_kind'] || $listing->status === 'deleted'
             || ($listing->status === 'archived' && PaidListingControl::state($listing->id) === null)) {
             throw new ProviderFailure('listing_changed');
         }
 
-        return DB::table('listing_publication_grants')->insertGetId(['listing_id' => $listing->id, 'user_id' => $order->user_id,
+        return DB::table('listing_publication_grants')->insertGetId(['listing_id' => $listing->id, 'user_id' => $order->user_id, 'guest_owner_id' => $order->guest_owner_id,
             'category_id' => $data['category_id'], 'kind' => $data['listing_kind'], 'source_reference' => 'finance:'.$item->id,
             'amount_grosze' => $data['policy_fee'], 'purpose' => $data['delivery_type'], 'finance_item_id' => $item->id, 'expires_at' => now()->addDays($data['days'])]);
     }

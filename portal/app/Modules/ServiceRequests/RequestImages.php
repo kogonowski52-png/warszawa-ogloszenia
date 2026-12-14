@@ -2,6 +2,7 @@
 
 namespace App\Modules\ServiceRequests;
 
+use App\Modules\GuestPublications\GuestSettings;
 use App\Modules\Security\SafeImageEncoder;
 use FilesystemIterator;
 use Illuminate\Http\Request;
@@ -30,6 +31,10 @@ final class RequestImages
                 $job = $this->editor->draft($request, $id, lock: true);
                 $images = DB::table('request_images')->where('request_id', $job->id);
                 $used = (clone $images)->whereNull('removed_at')->count();
+                $maxImages = (int) RequestData::options()['max_images'];
+                if ($job->guest_owner_id !== null) {
+                    $maxImages = min($maxImages, (int) GuestSettings::get()['images']);
+                }
                 $position = (int) $images->max('position');
                 foreach ($input['images'] as $index => $file) {
                     $digest = hash('sha256', $input['upload_key'].':'.$index);
@@ -37,7 +42,7 @@ final class RequestImages
                     if ((clone $images)->where('upload_key', $key)->exists()) {
                         continue;
                     }
-                    abort_if(++$used > (int) RequestData::options()['max_images'], 422, 'Limit zdjęć został osiągnięty.');
+                    abort_if(++$used > $maxImages, 422, 'Limit zdjęć został osiągnięty.');
                     $name = $file->getClientOriginalName();
                     if (! in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true)
                         || preg_match('/\.(?:php[0-9]*|phtml|html?|svg|phar)(?:\.|$)/i', $name)) {

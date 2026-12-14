@@ -2,8 +2,9 @@
 
 namespace App\Modules\ServiceRequests;
 
+use App\Modules\GuestPublications\GuestOwner;
+use App\Modules\GuestPublications\GuestSettings;
 use App\Modules\Identity\AccountAudit;
-use App\Modules\Notifications\NotificationType;
 use App\Modules\Notifications\Notify;
 use App\Modules\Search\SearchText;
 use App\Modules\Users\User;
@@ -39,7 +40,7 @@ final class RequestWorkflow
         return $snapshot;
     }
 
-    public function submit(stdClass $job, User $actor, int $version): void
+    public function submit(stdClass $job, User|GuestOwner $actor, int $version): void
     {
         abort_unless((int) $job->draft_version === $version, 409);
         if ($job->review_state === 'pending') {
@@ -50,6 +51,11 @@ final class RequestWorkflow
         if (! isset($data['title'], $data['description'], $data['category_id'], $data['schedule'], $data['budget_mode'], $data['public_listing'])
             || ! $this->forms->categories()->has((int) $data['category_id']) || (empty($data['remote_work']) && empty($data['location_id']))) {
             throw ValidationException::withMessages(['job' => 'Dokończ opis, kategorię, lokalizację, budżet, termin i ustawienia dostępu.']);
+        }
+        if ($actor instanceof GuestOwner) {
+            abort_unless($job->guest_owner_id === $actor->id && $job->guest_verified_at !== null
+                && $job->guest_terms_version === GuestSettings::TERMS, 404);
+            abort_unless(GuestSettings::categoryAllowed((int) $data['category_id'], 'requests', true), 409, 'W tej branży publikacja wymaga konta.');
         }
         $this->forms->input((int) $data['category_id'], $data['parameters'] ?? []);
         $snapshot = $this->snapshot($data);
@@ -64,7 +70,7 @@ final class RequestWorkflow
         $fingerprint = hash('sha256', SearchText::fold($data['title'].' '.$data['description']));
         $similar = DB::table('service_requests')->where('fingerprint', $fingerprint)->where('id', '<>', $job->id)
             ->where('created_at', '>=', now()->subDays(30))->whereNotIn('state', ['cancelled', 'archived', 'expired']);
-        abort_if((clone $similar)->where('owner_id', $actor->id)->exists(), 409, 'Takie zlecenie znajduje się już na Twoim koncie.');
+        abort_if((clone $similar)->where(GuestOwner::key($actor))->exists(), 409, 'Takie zlecenie znajduje się już na Twoim koncie.');
         $flags = [];
         if ($similar->exists()) {
             $flags[] = 'Treść zgodna z innym zleceniem';
@@ -78,12 +84,12 @@ final class RequestWorkflow
         if (preg_match('/\b(?:zaliczka przed kontaktem|praca bez umowy|fałszywe dokumenty|sprzedaż kont)\b/iu', $text)) {
             $flags[] = 'Fraza wymagająca sprawdzenia zasad';
         }
-        $rapid = DB::table('service_requests')->where('owner_id', $actor->id)->whereNotNull('published_at')
+        $rapid = DB::table('service_requests')->where(GuestOwner::key($actor))->whereNotNull('published_at')
             ->where('published_at', '>=', now()->subDay())->offset(4)->limit(1)->exists();
         if ($rapid) {
             $flags[] = 'Wiele niedawnych zleceń z jednego konta';
         }
-        DB::table('request_revisions')->insert(['request_id' => $job->id, 'version' => $version, 'author_id' => $actor->id,
+        DB::table('request_revisions')->insert(GuestOwner::key($actor, 'author_id') + ['request_id' => $job->id, 'version' => $version,
             'snapshot' => RequestData::json($snapshot), 'created_at' => now()]);
         $state = $job->published_version === 0 ? 'pending' : $job->state;
         RequestData::update($job->id, ['state' => $state, 'review_state' => 'pending', 'flags' => RequestData::json($flags), 'fingerprint' => $fingerprint]);
@@ -111,14 +117,20 @@ final class RequestWorkflow
         }
         RequestData::event($job, $actor, 'moderation.'.$action, $state, ['version' => $version, 'reason' => $reason]);
         AccountAudit::record('admin.request.'.$action, null, $actor, ['request' => $job->public_id, 'version' => $version]);
-        $this->notify->record($job->owner_id, NotificationType::RequestCustomer, "request-moderation:{$job->id}:$version:$action",
-            $job->public_id, 'Nowa decyzja dotycząca zlecenia');
+        RequestData::notice($this->notify, $job, "request-moderation:{$job->id}:$version:$action", 'Nowa decyzja dotycząca zlecenia');
     }
 
     private function publish(stdClass $job, int $version): void
     {
         $snapshot = RequestData::decode(DB::table('request_revisions')->where(['request_id' => $job->id, 'version' => $version])->value('snapshot'));
         abort_unless(isset($snapshot['title'], $snapshot['category_id']) && $this->forms->categories()->has((int) $snapshot['category_id']), 409);
+        if ($job->guest_owner_id !== null && $job->published_at === null) {
+            $owner = GuestOwner::query()->lockForUpdate()->findOrFail($job->guest_owner_id);
+            abort_unless($owner->isAvailable() && $owner->email_verified_at && $job->guest_verified_at
+                && $job->guest_terms_version === GuestSettings::TERMS, 409);
+            abort_unless(GuestSettings::categoryAllowed((int) $snapshot['category_id'], 'requests', true)
+                && GuestSettings::hasPublicationCapacity($owner, true), 409, 'Publikacja przekracza bieżący limit albo jest niedostępna w tej branży.');
+        }
         $place = isset($snapshot['location_id']) ? DB::table('locations')->where('is_active', true)->where('id', $snapshot['location_id'])->first() : null;
         abort_if(empty($snapshot['remote_work']) && $place === null, 409, 'Lokalizacja zlecenia jest niedostępna.');
         $images = DB::table('request_images')->where('request_id', $job->id);
@@ -144,7 +156,7 @@ final class RequestWorkflow
         DB::table('request_match_work')->updateOrInsert(['request_id' => $job], ['revision' => $version, 'cursor_company' => 0, 'notified' => 0, 'queued_at' => now()]);
     }
 
-    public function ownerChange(stdClass $job, User $actor, string $action): void
+    public function ownerChange(stdClass $job, User|GuestOwner $actor, string $action): void
     {
         [$from, $next] = self::OWNER_ACTIONS[$action];
         abort_unless(in_array($job->state, $from, true), 409);

@@ -69,6 +69,28 @@
             </ul>
         </section>
     @endif
+    @if($products->isNotEmpty() || $orders?->isNotEmpty())
+        <section class="panel account-panel">
+            <h2>Publikacja, promocje i rozliczenia</h2>
+            @if($products->isNotEmpty())
+                <div class="wizard-actions">
+                    @foreach($products as $product)
+                        <x-ui.button :href="route('guest.finance.quote', [$listing->public_id, $product->sku])" secondary>{{ $product->name }}</x-ui.button>
+                    @endforeach
+                </div>
+            @endif
+            @if($orders?->isNotEmpty())
+                <ul class="finance-list">
+                    @foreach($orders as $order)
+                        <li><a class="text-link" href="{{ route('guest.finance.order', $order->public_id) }}">{{ $order->number }}</a>
+                            · {{ \App\Modules\Finance\ShopController::STATES[$order->status] }}
+                            · {{ \App\Modules\Finance\Finance::zl($order->gross) }}</li>
+                    @endforeach
+                </ul>
+                {{ $orders->links() }}
+            @endif
+        </section>
+    @endif
     <div class="wizard-actions">
         <a class="text-link" href="{{ route('guest.index') }}">Moje publikacje bez konta</a>
         <a class="text-link" href="{{ route('support.index') }}">Pomoc</a>

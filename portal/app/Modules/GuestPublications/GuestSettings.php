@@ -2,6 +2,7 @@
 
 namespace App\Modules\GuestPublications;
 
+use App\Modules\Users\User;
 use Illuminate\Support\Facades\DB;
 
 final class GuestSettings
@@ -13,6 +14,8 @@ final class GuestSettings
         'requests' => true,
         'contact' => true,
         'payments' => false,
+        'captcha' => false,
+        'mail_per_hour' => 12,
         'categories' => [],
         'daily' => 5,
         'monthly' => 15,
@@ -46,9 +49,13 @@ final class GuestSettings
     public static function hasPublicationCapacity(GuestOwner $owner, bool $locked): bool
     {
         $settings = self::get($locked);
+        $history = GuestOwner::query()->where('email_digest', $owner->email_digest)->select('id');
+        $accounts = User::query()->where('email', $owner->email_cipher)->select('id');
         foreach (['daily' => now()->subDay(), 'monthly' => now()->subDays(30)] as $limit => $since) {
-            $cycles = DB::table('listing_publications')->where('guest_owner_id', $owner->id)->where('created_at', '>=', $since)->count();
-            $jobs = DB::table('service_requests')->where('guest_owner_id', $owner->id)->where('published_at', '>=', $since)->count();
+            $cycles = DB::table('listing_publications')->where('created_at', '>=', $since)
+                ->where(fn ($query) => $query->whereIn('guest_owner_id', $history)->orWhereIn('user_id', $accounts))->count();
+            $jobs = DB::table('service_requests')->where('published_at', '>=', $since)->where(fn ($query) => $query
+                ->whereIn('guest_owner_id', $history)->orWhereIn('guest_origin_id', $history)->orWhereIn('owner_id', $accounts))->count();
             if ($cycles + $jobs >= (int) $settings[$limit]) {
                 return false;
             }

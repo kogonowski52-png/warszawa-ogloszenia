@@ -4,7 +4,7 @@ namespace App\Modules\ServiceRequests;
 
 use App\Modules\Companies\CompanyAccess;
 use App\Modules\Companies\CompanyData;
-use App\Modules\Notifications\NotificationType;
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Notifications\Notify;
 use App\Modules\Users\User;
 use Carbon\CarbonImmutable;
@@ -46,8 +46,10 @@ final class RequestOffers
     {
         $rules = RequestData::decode($job->public_data);
 
+        $customer = RequestData::customerUserId($job);
+
         return RequestData::accepts($job) && CompanyData::publicQuery()->where('c.id', $site->id)->exists()
-            && ! CompanyAccess::conflict($site->id, $job->owner_id) && self::visibleTerms($job, $site)
+            && ($customer === null || ! CompanyAccess::conflict($site->id, $customer)) && self::visibleTerms($job, $site)
             && (empty($rules['verified_only']) || $site->verified_until > now()->toDateTimeString());
     }
 
@@ -116,11 +118,11 @@ final class RequestOffers
             RequestData::update($job->id, ['offer_count' => DB::raw('offer_count + 1'), 'first_offer_at' => $job->first_offer_at ?? $now]);
         }
         RequestData::event($job, $actor, 'offer.'.$state, details: ['offer' => $offer->public_id, 'version' => $version]);
-        $this->notify->record($job->owner_id, NotificationType::RequestCustomer, "offer:{$offer->id}:$version", $job->public_id,
+        RequestData::notice($this->notify, $job, "offer:{$offer->id}:$version",
             $first ? 'Otrzymałeś nową ofertę' : 'Wykonawca zaktualizował ofertę');
     }
 
-    public function mark(stdClass $job, stdClass $offer, User $actor, string $action): void
+    public function mark(stdClass $job, stdClass $offer, User|GuestOwner $actor, string $action): void
     {
         abort_unless(in_array($offer->state, self::OPEN, true), 409);
         $changed = DB::table('request_offers')->where(['id' => $offer->id, 'state' => $offer->state])->update(['state' => $action, 'updated_at' => now()]);

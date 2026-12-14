@@ -7,6 +7,8 @@ use App\Modules\Advertising\Ads;
 use App\Modules\Companies\CompanyAccess;
 use App\Modules\Companies\CompanyPlans;
 use App\Modules\Finance\Providers\Providers;
+use App\Modules\GuestPublications\GuestOwner;
+use App\Modules\GuestPublications\GuestPurchases;
 use App\Modules\Listings\Listing;
 use App\Modules\Listings\PublicationRules;
 use App\Modules\Monetization\Catalogue;
@@ -21,12 +23,17 @@ final class Checkout
      * @param  list<string>  $codes
      * @return array<string,mixed>
      */
-    public function quote(User $user, array $cart, array $codes, bool $lock = false, bool $requireAdHold = true): array
+    public function quote(User|GuestOwner $user, array $cart, array $codes, bool $lock = false, bool $requireAdHold = true): array
     {
         $mode = Finance::mode();
         $seller = Finance::seller($mode);
         if (! $seller || $mode === 'DISABLED') {
             Finance::fail('Zakupy są chwilowo niedostępne.');
+        }
+        $guest = $user instanceof GuestOwner;
+        if ($guest && (! GuestPurchases::enabled($mode) || ! $user->isAvailable() || ! $user->email_verified_at
+            || count($cart) !== 1 || $codes !== [])) {
+            Finance::fail('Zakup dla publikacji bez konta jest niedostępny w tym trybie.');
         }
         if ($cart === [] || count($cart) > 5 || count($codes) > 3) {
             Finance::fail('Dodaj od jednej do pięciu pozycji.');
@@ -43,6 +50,9 @@ final class Checkout
                 || ($line['quantity'] < 1 || $line['quantity'] > 10)) {
                 Finance::fail('Produkt jest niedostępny lub ilość jest nieprawidłowa.');
             }
+            if ($guest && ! in_array($product->kind, GuestPurchases::KINDS, true)) {
+                Finance::fail('Ten produkt wymaga konta.');
+            }
             $data = Catalogue::options($product->kind, Finance::decode($product->delivery)) + ['days' => (int) $product->period_days, 'kind' => $product->kind];
             $data['delivery_type'] = $product->kind;
             Catalogue::validate($product->kind, $data, (int) $product->period_days);
@@ -50,10 +60,10 @@ final class Checkout
             $publication = in_array($product->kind, ['publication', 'renewal'], true);
             $category = $tier = null;
             if ($publication) {
-                $listing = Listing::query()->where('public_id', $line['target'])->where('owner_id', $user->id)
+                $listing = Listing::query()->where('public_id', $line['target'])->where(GuestOwner::key($user))
                     ->when($lock, fn ($query) => $query->lockForUpdate())->first();
                 if (! $listing || ! in_array($listing->status, ['draft', 'awaiting_payment', 'needs_changes', 'expired'], true)
-                    || $line['quantity'] !== 1 || $listing->publication_intent !== $product->kind) {
+                    || ($guest && ! $listing->guest_verified_at) || $line['quantity'] !== 1 || $listing->publication_intent !== $product->kind) {
                     Finance::fail('Wybierz własne ogłoszenie oczekujące na płatną publikację.');
                 }
                 $pending = DB::table('finance_items as i')->join('finance_orders as o', 'i.order_id', '=', 'o.id')
@@ -72,9 +82,9 @@ final class Checkout
                 $data += ['listing_id' => $listing->id, 'category_id' => $category, 'listing_kind' => $listing->working()['kind'],
                     'policy_fee' => max(1, (int) $rule['policy']['fee_grosze'])];
             } elseif ($target === 'listing') {
-                $listing = Listing::query()->where('public_id', $line['target'])->where('owner_id', $user->id)
+                $listing = Listing::query()->where('public_id', $line['target'])->where(GuestOwner::key($user))
                     ->when($lock, fn ($query) => $query->lockForUpdate())->first();
-                if (! $listing || $line['quantity'] !== 1 || ! in_array($listing->status, ['published', 'awaiting_moderation', 'approved'], true)
+                if (! $listing || ($guest && ! $listing->guest_verified_at) || $line['quantity'] !== 1 || ! in_array($listing->status, ['published', 'awaiting_moderation', 'approved'], true)
                     || $listing->working()['visibility'] !== 'public'
                     || ($listing->status === 'published' && $listing->expires_at?->isPast())) {
                     Finance::fail('Wybierz publiczne ogłoszenie aktywne lub będące w moderacji.');
@@ -85,6 +95,7 @@ final class Checkout
                 if (count($cart) !== 1 || $line['quantity'] !== 1) {
                     Ads::fail('Kampanię reklamową opłać w osobnym zamówieniu.');
                 }
+                abort_unless($user instanceof User, 403);
                 $data += AdOrders::target($user, $line['target'] ?? '', $data, $lock, $requireAdHold);
                 $company = $data['company_id'];
                 $authority = $data['authority_id'];
@@ -103,6 +114,7 @@ final class Checkout
                     Finance::fail('Ten produkt jest przypisany do Twojego konta.');
                 }
             } else {
+                abort_unless($user instanceof User, 403);
                 $site = DB::table('company_sites')->where('public_id', $line['target'])
                     ->when($lock, fn ($query) => $query->lockForUpdate())->first();
                 if (! $site || $site->state === 'suspended' || ! CompanyAccess::permitted($site, $user, 'billing_purchase')
@@ -123,7 +135,7 @@ final class Checkout
                 }
             }
 
-            if ($product->kind === 'listing_package' && ! in_array($user->account_type, $data['accounts'] ?? ['private', 'company'], true)) {
+            if ($product->kind === 'listing_package' && ! in_array(GuestOwner::accountType($user), $data['accounts'] ?? ['private', 'company'], true)) {
                 Finance::fail('Pakiet jest niedostępny dla tego rodzaju konta.');
             }
             if ($target === 'category' && ! in_array((int) $category, $data['categories'] ?? [(int) $category], true)) {
@@ -153,7 +165,7 @@ final class Checkout
                 ->where('p.product_id', $product->id)->where('p.starts_at', '<=', now())->where('t.effective_at', '<=', now())
                 ->where(fn ($query) => $query->whereNull('p.ends_at')->orWhere('p.ends_at', '>', now()))
                 ->where(fn ($query) => $query->whereNull('p.category_id')->orWhere('p.category_id', $category))
-                ->where(fn ($query) => $query->whereNull('p.account_type')->orWhere('p.account_type', $user->account_type))
+                ->where(fn ($query) => $query->whereNull('p.account_type')->orWhere('p.account_type', GuestOwner::accountType($user)))
                 ->where(fn ($query) => $query->whereNull('p.company_tier')->orWhere('p.company_tier', $tier))
                 ->when($target === 'campaign', fn ($query) => AdOrders::prices($query, $data))
                 ->orderByRaw('(p.category_id IS NOT NULL) + (p.account_type IS NOT NULL) + (p.company_tier IS NOT NULL) DESC')
@@ -182,7 +194,7 @@ final class Checkout
         if ($company !== null && collect($items)->contains(fn (array $item): bool => ! isset(Finance::decode($item['delivery'])['company_id']))) {
             Finance::fail('Opłać publikację ogłoszenia i zakupy firmowe w osobnych zamówieniach.');
         }
-        $coupons = $this->discount($items, $codes, $user, $total, $lock);
+        $coupons = $user instanceof User ? $this->discount($items, $codes, $user, $total, $lock) : [];
         foreach ($items as &$item) {
             $item['net'] = Finance::rounded($item['gross'] * 10000, 10000 + $item['tax_basis_points']);
             $item['tax'] = $item['gross'] - $item['net'];
@@ -224,7 +236,7 @@ final class Checkout
                 ->orWhere(fn ($pending) => $pending->whereIn('status', ['pending', 'verifying'])->where('expires_at', '>', now())))
                 ->when($lock, fn ($query) => $query->sharedLock())->exists();
             if ($prior || $total < $coupon->min_gross || $count >= $coupon->max_uses || $mine >= $coupon->per_user
-                || (isset($scope['accounts']) && ! in_array($user->account_type, $scope['accounts'], true))
+                || (isset($scope['accounts']) && ! in_array(GuestOwner::accountType($user), $scope['accounts'], true))
                 || (isset($scope['users']) && ! in_array($user->id, $scope['users'], true))) {
                 Finance::fail('Kod nie ma zastosowania do tego koszyka lub wyczerpano limit.', 'coupon');
             }
@@ -265,14 +277,15 @@ final class Checkout
      * @param  list<string>  $codes
      * @param  array<string,mixed>  $input
      */
-    public function place(User $user, array $cart, array $codes, array $input): stdClass
+    public function place(User|GuestOwner $user, array $cart, array $codes, array $input): stdClass
     {
         $hash = hash('sha256', Finance::json([$input['quote'], $input['buyer'], $input['operator'] ?? null, $input['save'] ?? false]));
 
         return DB::transaction(function () use ($user, $cart, $codes, $input, $hash): stdClass {
-            $actor = User::query()->lockForUpdate()->findOrFail($user->id);
-            abort_unless($actor->isAvailable() && $actor->email_verified_at, 403);
-            $previous = DB::table('finance_orders')->where(['user_id' => $actor->id, 'checkout_key' => $input['key']])->first();
+            $actor = GuestOwner::lock($user);
+            $owner = GuestOwner::key($actor, 'user_id');
+            $registeredId = $actor instanceof User ? $actor->id : null;
+            $previous = DB::table('finance_orders')->where($owner + ['checkout_key' => $input['key']])->first();
             if ($previous) {
                 abort_unless(hash_equals($previous->checkout_hash, $hash), 409);
 
@@ -300,20 +313,20 @@ final class Checkout
                 || DB::table('company_sites')->where('id', $quote['company'])->value('nip') !== $buyer['nip'])) {
                 Finance::fail('Dane faktury muszą odpowiadać NIP wybranej firmy.', 'buyer.nip');
             }
-            $buyer['email'] = $actor->email;
+            $buyer['email'] = $actor instanceof GuestOwner ? $actor->email_cipher : $actor->email;
             $buyer['country'] = 'PL';
             if ($buyer['kind'] === 'private') {
                 unset($buyer['nip']);
             }
-            if ($input['save'] ?? false) {
+            if ($actor instanceof User && ($input['save'] ?? false)) {
                 DB::table('finance_buyers')->upsert([['user_id' => $actor->id, 'profile_cipher' => Finance::seal($buyer),
                     'updated_at' => now()]], ['user_id'], ['profile_cipher', 'updated_at']);
             }
             $buyer['purchase_ip'] = $input['purchase_ip'];
             $publicId = (string) Str::ulid();
             $paid = $quote['gross'] === 0;
-            $sale = DB::table('finance_orders')->insertGetId([
-                'public_id' => $publicId, 'number' => 'WU-'.$publicId, 'user_id' => $actor->id,
+            $sale = DB::table('finance_orders')->insertGetId($owner + [
+                'public_id' => $publicId, 'number' => 'WU-'.$publicId,
                 'company_id' => $quote['company'], 'authority_id' => $quote['authority'], 'checkout_key' => $input['key'],
                 'checkout_hash' => $hash, 'mode' => $quote['mode'], 'status' => $paid ? 'paid' : 'pending',
                 'delivery_status' => $paid ? 'queued' : 'waiting', 'gross' => $quote['gross'], 'net' => $quote['net'],
@@ -329,15 +342,18 @@ final class Checkout
                 DB::table('finance_coupon_uses')->insert(['order_id' => $sale, 'coupon_id' => $coupon, 'user_id' => $actor->id,
                     'status' => $paid ? 'used' : 'reserved']);
             }
-            Finance::audit('order.created', $sale, $actor->id, details: ['gross' => $quote['gross'], 'mode' => $quote['mode']]);
+            Finance::audit('order.created', $sale, $registeredId, details: ['gross' => $quote['gross'], 'mode' => $quote['mode']]);
             if ($paid) {
-                Finance::audit('order.zero_authorized', $sale, $actor->id);
+                Finance::audit('order.zero_authorized', $sale, $registeredId);
                 FinanceWork::queue('fulfil', $sale);
             } elseif ($provider !== null) {
                 $payment = DB::table('finance_payments')->insertGetId(['reference' => (string) Str::ulid(), 'order_id' => $sale,
                     'provider' => $operator, 'merchant' => $provider->merchant(), 'mode' => $quote['mode'], 'state' => 'registering',
                     'gross' => $quote['gross'], 'currency' => 'PLN', 'created_at' => now()]);
                 FinanceWork::queue('register', $payment);
+            }
+            if ($actor instanceof GuestOwner) {
+                GuestOwner::audit($actor->id, 'order.created', 'order:'.$sale);
             }
             FinanceWork::queue('documents', $sale);
 

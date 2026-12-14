@@ -2,6 +2,7 @@
 
 namespace App\Modules\GuestPublications;
 
+use App\Modules\Listings\Listing;
 use App\Modules\Users\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +22,7 @@ final class GuestOwner extends Model
 
     protected $fillable = ['email_digest', 'email_cipher'];
 
-    protected $hidden = ['email_digest', 'email_cipher', 'access_version'];
+    protected $hidden = ['email_digest', 'active_email_digest', 'email_cipher', 'access_version'];
 
     protected $attributes = ['access_version' => 1];
 
@@ -79,5 +80,15 @@ final class GuestOwner extends Model
             'guest_owner_id' => $owner, 'user_id' => $user, 'action' => $action,
             'scope' => $scope, 'created_at' => now(),
         ]);
+    }
+
+    public static function ownsListing(Listing $listing, ?int $user, ?int $guest): bool
+    {
+        if ($guest === null) {
+            return $user !== null && $listing->owner_id === $user;
+        }
+
+        return $listing->guest_owner_id === $guest || ($listing->owner_id !== null
+            && self::query()->whereKey($guest)->where('claimed_user_id', $listing->owner_id)->exists());
     }
 }

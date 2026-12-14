@@ -16,7 +16,7 @@ final class GuestAccess
     {
         $email = mb_strtolower(trim($email));
 
-        return GuestOwner::query()->createOrFirst(
+        return GuestOwner::query()->whereNull('claimed_at')->firstOrCreate(
             ['email_digest' => GuestOwner::digest($email)],
             ['email_cipher' => $email],
         );
@@ -77,6 +77,17 @@ final class GuestAccess
         return $owner && $owner->isAvailable() && $owner->email_verified_at && self::valid($session, $owner) ? $owner : null;
     }
 
+    public static function claimOwner(Request $request): GuestOwner
+    {
+        $session = $request->session()->get('guest_publication_claim');
+        $user = $request->user();
+        abort_unless($user && ($session['user'] ?? null) === $user->id && ($session['account_version'] ?? null) === $user->auth_version, 404);
+        $owner = GuestOwner::query()->findOrFail($session['owner']);
+        abort_unless(self::valid($session, $owner) && $owner->isAvailable() && $owner->email_verified_at !== null, 404);
+
+        return $owner;
+    }
+
     private static function valid(mixed $session, GuestOwner $owner): bool
     {
         return is_array($session) && ($session['owner'] ?? null) === $owner->id
@@ -104,7 +115,7 @@ final class GuestAccess
             ]);
             if ((clone $scopeTokens)->where('created_at', '>=', now()->subMinutes(2))->exists()
                 || DB::table('guest_publication_tokens')->where('guest_owner_id', $current->id)
-                    ->where('created_at', '>=', now()->subHour())->limit(12)->pluck('id')->count() >= 12) {
+                    ->where('created_at', '>=', now()->subHour())->count() >= (int) GuestSettings::get()['mail_per_hour']) {
                 return;
             }
             // An untrusted recovery request leaves previously delivered recovery links usable.
@@ -143,7 +154,7 @@ final class GuestAccess
                 && $token->closed_at === null && $token->expires_at > now()->toDateTimeString(), 404);
             if (in_array($token->purpose, ['verify', 'manage'], true)) {
                 $resource = self::resource($token->scope, $owner->id, true);
-                abort_unless($resource, 404);
+                abort_unless($resource !== null, 404);
                 if ($token->purpose === 'verify') {
                     abort_unless($resource->guest_verified_at === null, 404);
                     $owner->forceFill(['email_verified_at' => $owner->email_verified_at ?? now()])->save();
@@ -157,6 +168,9 @@ final class GuestAccess
                 $account = $request->user();
                 abort_unless($account && (int) $token->claim_user_id === $account->id && $account->isAvailable() && $account->email_verified_at, 403);
             }
+            if ($token->purpose === 'contact') {
+                $token->public_id = GuestConversations::confirm($owner, $token->scope);
+            }
             DB::table('guest_publication_tokens')->where(['guest_owner_id' => $owner->id, 'purpose' => $token->purpose, 'scope' => $token->scope])
                 ->whereNull('closed_at')->update(['closed_at' => now()]);
             GuestOwner::audit($owner->id, 'open.'.$token->purpose, $token->scope, $token->claim_user_id);
@@ -164,10 +178,18 @@ final class GuestAccess
             return $token;
         }, 3);
         $request->session()->regenerate(true);
-        $request->session()->put('guest_publication_access', [
+        $access = [
             'owner' => (int) $result->guest_owner_id, 'version' => (int) $result->access_version,
             'scope' => $result->scope, 'until' => now()->addHours(2)->timestamp,
-        ]);
+        ];
+        if ($result->purpose === 'claim') {
+            $request->session()->put('guest_publication_claim', array_replace($access, [
+                'user' => $request->user()->id, 'account_version' => $request->user()->auth_version,
+                'until' => now()->addMinutes(15)->timestamp,
+            ]));
+        } else {
+            $request->session()->put('guest_publication_access', $access);
+        }
 
         return $result;
     }

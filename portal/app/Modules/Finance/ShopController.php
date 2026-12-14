@@ -8,6 +8,8 @@ use App\Modules\Companies\CompanyAccess;
 use App\Modules\Companies\CompanyPlans;
 use App\Modules\Finance\Providers\ProviderFailure;
 use App\Modules\Finance\Providers\Providers;
+use App\Modules\GuestPublications\GuestOwner;
+use App\Modules\GuestPublications\GuestPurchases;
 use App\Modules\Listings\Listing;
 use App\Modules\Users\User;
 use Illuminate\Database\Query\Builder;
@@ -161,12 +163,7 @@ final class ShopController
         if (Finance::mode() === 'DISABLED') {
             Finance::fail('Zakupy są chwilowo niedostępne.');
         }
-        $input = $request->validate(['key' => ['required', 'uuid'], 'quote' => ['required', 'regex:/\A[a-f0-9]{64}\z/D'],
-            'buyer' => ['required', 'array:kind,name,nip,line,postal,city'], 'buyer.kind' => ['required', Rule::in(['private', 'company'])],
-            'buyer.name' => ['required', 'string', 'max:160'], 'buyer.nip' => ['nullable', 'digits:10'],
-            'buyer.line' => ['required', 'string', 'max:160'], 'buyer.postal' => ['required', 'regex:/\A[0-9]{2}-[0-9]{3}\z/D'],
-            'buyer.city' => ['required', 'string', 'max:100'], 'operator' => ['nullable', Rule::in(['payu', 'p24', 'test'])],
-            'terms' => ['accepted'], 'immediate' => ['accepted'], 'save' => ['nullable', 'boolean']]);
+        $input = self::checkoutInput($request);
         $cart = $this->sessionCart($request);
         $order = $this->checkout->place($this->user($request), array_values($cart['lines']), $cart['codes'],
             $input + ['purchase_ip' => (string) $request->ip()]);
@@ -175,9 +172,22 @@ final class ShopController
         return redirect()->route('finance.order', $order->public_id);
     }
 
+    /** @return array<string,mixed> */
+    public static function checkoutInput(Request $request): array
+    {
+        return $request->validate(['key' => ['required', 'uuid'], 'quote' => ['required', 'regex:/\A[a-f0-9]{64}\z/D'],
+            'buyer' => ['required', 'array:kind,name,nip,line,postal,city'], 'buyer.kind' => ['required', Rule::in(['private', 'company'])],
+            'buyer.name' => ['required', 'string', 'max:160'], 'buyer.nip' => ['nullable', 'digits:10'],
+            'buyer.line' => ['required', 'string', 'max:160'], 'buyer.postal' => ['required', 'regex:/\A[0-9]{2}-[0-9]{3}\z/D'],
+            'buyer.city' => ['required', 'string', 'max:100'], 'operator' => ['nullable', Rule::in(['payu', 'p24', 'test'])],
+            'terms' => ['accepted'], 'immediate' => ['accepted'], 'save' => ['nullable', 'boolean']]);
+    }
+
     public function orders(Request $request): View
     {
-        $orders = DB::table('finance_orders')->where('user_id', $this->user($request)->id)->whereNull('company_id')
+        $user = $this->user($request);
+        $orders = DB::table('finance_orders')->whereNull('company_id')->where(fn ($query) => $query->where('user_id', $user->id)
+            ->orWhereIn('guest_owner_id', GuestOwner::query()->where('claimed_user_id', $user->id)->select('id')))
             ->latest('id')->simplePaginate(20);
         $hasProfile = DB::table('finance_buyers')->where('user_id', $this->user($request)->id)->exists();
 
@@ -218,7 +228,7 @@ final class ShopController
         $sale = $this->owned($request, $order);
         $payment = DB::table('finance_payments')->where('order_id', $sale->id)->first();
         $items = DB::table('finance_items')->where('order_id', $sale->id)->orderBy('id')->get();
-        $canRead = $this->canSee($this->user($request), $sale, true);
+        $canRead = $request->routeIs('guest.finance.*') || $this->canSee($this->user($request), $sale, true);
         $docs = $canRead ? DB::table('finance_documents as d')->leftJoin('finance_ksef_jobs as k', 'k.document_id', '=', 'd.id')
             ->where('d.order_id', $sale->id)->get(['d.*', 'k.state as ksef_state', 'k.ksef_number']) : collect();
         $refunds = DB::table('finance_refunds')->where('order_id', $sale->id)->latest('id')->get();
@@ -260,7 +270,7 @@ final class ShopController
             hash_hmac('sha256', $body, (string) config('finance.test_key')));
         abort_unless($flow->accept('test', 'payment', $notice), 409);
 
-        return redirect()->route('finance.order', $sale->public_id);
+        return to_route($request->routeIs('guest.finance.*') ? 'guest.finance.order' : 'finance.order', $sale->public_id);
     }
 
     public function document(Request $request, string $order, string $document, string $format): Response
@@ -302,19 +312,20 @@ final class ShopController
 
     public function claim(Request $request, string $order): RedirectResponse
     {
-        $actor = $this->user($request);
         $sale = $this->owned($request, $order, true);
+        $actor = $this->orderActor($request, $sale);
         $data = $request->validate(['kind' => ['required', Rule::in(['complaint', 'withdrawal'])], 'body' => ['required', 'string', 'max:1800']]);
         DB::transaction(function () use ($actor, $sale, $data): void {
             DB::table('finance_orders')->where('id', $sale->id)->lockForUpdate()->firstOrFail();
             if (DB::table('finance_claims')->where(['order_id' => $sale->id, 'kind' => $data['kind']])->whereIn('state', ['open', 'review'])->exists()) {
                 Finance::fail('Dla tego zamówienia jest już otwarte zgłoszenie tego typu.', 'body');
             }
-            $id = DB::table('finance_claims')->insertGetId(['public_id' => (string) Str::ulid(), 'order_id' => $sale->id,
-                'actor_id' => $actor->id, 'kind' => $data['kind'], 'state' => 'open', 'created_at' => now(), 'updated_at' => now()]);
-            DB::table('finance_claim_messages')->insert(['claim_id' => $id, 'actor_id' => $actor->id,
+            $scope = GuestOwner::key($actor, 'actor_id');
+            $id = DB::table('finance_claims')->insertGetId($scope + ['public_id' => (string) Str::ulid(), 'order_id' => $sale->id,
+                'kind' => $data['kind'], 'state' => 'open', 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('finance_claim_messages')->insert($scope + ['claim_id' => $id,
                 'body_cipher' => Finance::seal(['text' => $data['body']]), 'created_at' => now()]);
-            Finance::audit('claim.opened', $sale->id, $actor->id, $id);
+            Finance::audit('claim.opened', $sale->id, $actor instanceof User ? $actor->id : null, $id);
         }, 3);
 
         return back()->with('status', 'Zapisano zgłoszenie.');
@@ -325,34 +336,56 @@ final class ShopController
         $sale = $this->owned($request, $order, true);
         $data = $request->validate(['key' => ['required', 'uuid'], 'reason' => ['required', 'string', 'max:900'],
             'gross' => ['required', 'integer', 'min:1', 'max:'.Finance::MAX_GROSS]]);
-        $refunds->request($this->user($request), $sale->id, (int) $data['gross'], $data['key'], $data['reason']);
+        $refunds->request($this->orderActor($request, $sale), $sale->id, (int) $data['gross'], $data['key'], $data['reason']);
 
         return back()->with('status', 'Zapisano wniosek o zwrot.');
     }
 
     private function canPay(Request $request, stdClass $order, ?stdClass $payment): bool
     {
-        if (! $payment?->redirect_cipher || $payment->state !== 'open' || $order->user_id !== $this->user($request)->id
+        $actor = $this->orderActor($request, $order);
+        $buyer = $actor instanceof GuestOwner ? GuestPurchases::enabled($order->mode)
+            : ($order->company_id ? $order->user_id === $actor->id : $this->canSee($actor, $order, true));
+        if (! $payment?->redirect_cipher || $payment->state !== 'open' || ! $buyer
             || $order->mode !== Finance::mode() || $order->paid_at || $order->status !== 'pending' || $order->expires_at <= now()->toDateTimeString()) {
             return false;
         }
         $site = $order->company_id ? DB::table('company_sites')->where('id', $order->company_id)->first() : null;
 
-        return ! $site || ((int) $site->owner_id === (int) $order->authority_id && CompanyAccess::permitted($site, $this->user($request), 'billing_purchase'));
+        return ! $site || ((int) $site->owner_id === (int) $order->authority_id && $actor instanceof User && CompanyAccess::permitted($site, $actor, 'billing_purchase'));
     }
 
     private function owned(Request $request, string $id, bool $billing = false): stdClass
     {
         $order = DB::table('finance_orders')->where('public_id', $id)->firstOrFail();
-        abort_unless($this->canSee($this->user($request), $order, $billing), 404);
+        if ($request->routeIs('guest.finance.*')) {
+            $this->orderActor($request, $order);
+        } else {
+            abort_unless($this->canSee($this->user($request), $order, $billing), 404);
+        }
 
         return $order;
+    }
+
+    private function orderActor(Request $request, stdClass $order): User|GuestOwner
+    {
+        if (! $request->routeIs('guest.finance.*')) {
+            return $this->user($request);
+        }
+        $user = $request->user();
+        if ($order->guest_owner_id !== null && $user instanceof User && $user->isAvailable()
+            && $user->email_verified_at && $this->canSee($user, $order, true)) {
+            return $user;
+        }
+
+        return GuestPurchases::orderActor($request, $order);
     }
 
     private function canSee(User $actor, stdClass $order, bool $billing): bool
     {
         if (! $order->company_id) {
-            return (int) $order->user_id === $actor->id;
+            return (int) $order->user_id === $actor->id || ($order->guest_owner_id !== null && GuestOwner::query()
+                ->whereKey($order->guest_owner_id)->where('claimed_user_id', $actor->id)->exists());
         }
         $site = DB::table('company_sites')->where(['id' => $order->company_id, 'owner_id' => $order->authority_id])->first();
 

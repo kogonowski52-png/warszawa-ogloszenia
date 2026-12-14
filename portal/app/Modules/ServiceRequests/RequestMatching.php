@@ -4,6 +4,7 @@ namespace App\Modules\ServiceRequests;
 
 use App\Modules\Catalog\CatalogTree;
 use App\Modules\Companies\CompanyData;
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Notifications\NotificationType;
 use App\Modules\Notifications\Notify;
 use App\Modules\Users\User;
@@ -43,8 +44,9 @@ final class RequestMatching
         $related = array_values(array_unique([...$path, ...$categories]));
         $topics = DB::table('company_topics')->whereIn('category_id', $related)->where('company_id', '>', $work->cursor_company)
             ->select('company_id')->distinct();
-        $companies = CompanyData::publicQuery()->where('c.id', '>', $work->cursor_company)->where('c.owner_id', '<>', $job->owner_id)
-            ->whereNotExists(static fn ($q) => $q->from('company_members as m')->whereColumn('m.company_id', 'c.id')->where('m.user_id', $job->owner_id))
+        $customer = RequestData::customerUserId($job);
+        $companies = CompanyData::publicQuery()->where('c.id', '>', $work->cursor_company)->when($customer !== null, static fn ($q) => $q->where('c.owner_id', '<>', $customer)
+            ->whereNotExists(static fn ($q) => $q->from('company_members as m')->whereColumn('m.company_id', 'c.id')->where('m.user_id', $customer)))
             ->where(static fn ($q) => $q->whereIn('c.category_id', $related)->orWhereIn('c.id', $topics))
             ->leftJoin('request_company_preferences as p', static function ($join): void {
                 $join->on('p.company_id', '=', 'c.id')->on('p.authority_id', '=', 'c.owner_id');
@@ -144,7 +146,7 @@ final class RequestMatching
         return 12742 * asin(min(1, sqrt(max(0, $half))));
     }
 
-    public function invite(stdClass $job, User $actor, string $company): void
+    public function invite(stdClass $job, User|GuestOwner $actor, string $company): void
     {
         abort_unless(RequestData::accepts($job), 409);
         $site = CompanyData::published($company);

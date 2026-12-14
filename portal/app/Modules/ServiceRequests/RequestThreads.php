@@ -2,6 +2,8 @@
 
 namespace App\Modules\ServiceRequests;
 
+use App\Modules\GuestPublications\GuestConversations;
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Messaging\Conversations;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\DB;
@@ -12,9 +14,27 @@ final class RequestThreads
 {
     public function __construct(private Conversations $conversations, private RequestOffers $offers) {}
 
-    public function open(stdClass $job, stdClass $offer, stdClass $site, User $actor): string
+    public function open(stdClass $job, stdClass $offer, stdClass $site, User|GuestOwner $actor): string
     {
         abort_unless($offer->version > 0 && $site->id === $offer->company_id && $site->owner_id === $offer->authority_id, 404);
+        if ($job->guest_owner_id !== null) {
+            $id = app(GuestConversations::class)->job($job, $offer, $site);
+            if (in_array($offer->state, RequestOffers::OPEN, true) && $offer->state !== 'negotiating') {
+                $this->offers->mark($job, $offer, $actor, 'negotiating');
+            }
+
+            return $id;
+        }
+        if ($job->guest_origin_id !== null) {
+            $carried = DB::table('guest_publication_threads')->where([
+                'request_id' => $job->id, 'company_id' => $site->id, 'company_owner_id' => $site->owner_id,
+                'guest_owner_id' => $job->guest_origin_id,
+            ])->value('public_id');
+            if ($carried !== null) {
+                return $carried;
+            }
+        }
+        abort_unless($actor instanceof User && $job->owner_id !== null, 404);
         $customer = $job->owner_id;
         $this->conversations->lockPair($customer, $site->owner_id);
         $this->conversations->assertUnblocked($customer, $site->owner_id);
@@ -42,5 +62,10 @@ final class RequestThreads
         }
 
         return $publicId;
+    }
+
+    public static function guestThread(string $thread): bool
+    {
+        return DB::table('guest_publication_threads')->where('public_id', $thread)->exists();
     }
 }

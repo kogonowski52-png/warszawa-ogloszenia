@@ -20,6 +20,7 @@ final class GuestListings
         abort_unless(GuestSettings::get()['listings'], 404);
         $key = $request->validate(['key' => ['required', 'ulid']])['key'];
         abort_unless($key === $request->session()->get('guest_listing_key'), 419);
+        GuestCaptcha::verify($request, 'publication');
         $email = GuestForms::email($request, terms: true);
         app(AbuseSignals::class)->observe('guest-volume', (string) $request->ip());
         $owner = GuestAccess::address($email);
@@ -37,8 +38,21 @@ final class GuestListings
         $events = $verified ? DB::table('listing_events')->where('listing_id', $listing->id)->latest('id')
             ->limit(20)->get(['action', 'new_status', 'created_at']) : collect();
         $quote = $verified && $listing->progress === 9 && $listing->status !== 'deleted' ? $rules->evaluate($listing, $owner) : null;
+        $orders = $verified ? DB::table('finance_orders as o')->where('o.guest_owner_id', $owner->id)
+            ->whereIn('o.id', DB::table('finance_items')->where('listing_id', $listing->id)->select('order_id'))
+            ->latest('o.id')->simplePaginate(10, ['o.public_id', 'o.number', 'o.status', 'o.gross'], 'zakupy') : null;
+        $products = collect();
+        if ($verified && GuestPurchases::enabled()) {
+            $products = DB::table('finance_products')->where('state', 'active')
+                ->where(fn ($query) => $query
+                    ->when($quote && $quote['result'] === 'payment', fn ($query) => $query->orWhere('kind', $listing->publication_intent))
+                    ->when(in_array($listing->status, ['published', 'awaiting_moderation', 'approved'], true)
+                        && $listing->working()['visibility'] === 'public', fn ($query) => $query->orWhere('kind', 'listing_promo'))
+                    ->orWhereRaw('0 = 1'))
+                ->orderBy('id')->limit(20)->get(['sku', 'name']);
+        }
 
-        return view('guest.listing', compact('listing', 'verified', 'events', 'quote'));
+        return view('guest.listing', compact('listing', 'verified', 'events', 'products', 'orders'));
     }
 
     public function send(Request $request, Listing $listing): RedirectResponse

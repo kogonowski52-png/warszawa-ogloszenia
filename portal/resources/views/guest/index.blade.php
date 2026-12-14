@@ -13,6 +13,31 @@
             @endforelse
             {{ $listings->links() }}
         </section>
+        <section class="panel account-panel">
+            <h2>Przypisz do konta</h2>
+            @auth
+                <form method="post" action="{{ route('guest.claim.send') }}" data-account-form>
+                    @csrf
+                    <x-ui.button type="submit" secondary>Wyślij link do przypisania publikacji</x-ui.button>
+                </form>
+            @else
+                <div class="wizard-actions">
+                    <x-ui.button :href="route('register')" secondary>Załóż konto</x-ui.button>
+                    <a class="text-link" href="{{ route('login') }}">Zaloguj się, aby przypisać publikacje</a>
+                </div>
+            @endauth
+        </section>
+        <section class="panel account-panel">
+            <h2>Moje zlecenia</h2>
+            @forelse($jobs as $job)
+                @php($data = \App\Modules\ServiceRequests\RequestData::decode($job->draft_data))
+                <p><a class="text-link" href="{{ route('guest.job.panel', $job->public_id) }}">{{ $job->title ?? $data['title'] ?? 'Szkic zlecenia' }}</a>
+                    <span class="status-tag">{{ \App\Modules\ServiceRequests\RequestData::STATES[$job->state] }}</span></p>
+            @empty
+                <p>Brak potwierdzonych zleceń.</p>
+            @endforelse
+            {{ $jobs->links() }}
+        </section>
     @else
         <section class="panel account-panel">
             <h2>Moje ogłoszenia bez konta</h2>
@@ -25,12 +50,28 @@
             </form>
         </section>
     @endif
+    @if($threads?->isNotEmpty())
+        <section class="panel account-panel">
+            <h2>Rozmowy o publikacjach</h2>
+            <ul class="check-list">
+                @foreach($threads as $thread)
+                    <li><a class="text-link" href="{{ route('guest.conversation.show', $thread->public_id) }}">
+                        {{ $thread->listing_id ? 'Rozmowa o ogłoszeniu' : 'Rozmowa o zleceniu' }}
+                        · {{ \Illuminate\Support\Carbon::parse($thread->updated_at, 'UTC')->setTimezone(config('portal.display_timezone'))->format('d.m.Y H:i') }}
+                    </a></li>
+                @endforeach
+            </ul>
+            {{ $threads->links() }}
+        </section>
+    @endif
     @if(count($resume))
         <section class="panel account-panel">
             <h2>Szkice na tym urządzeniu</h2>
             @foreach($resume as $draft)
                 @if($draft['kind'] === 'listing')
                     <p><a class="text-link" href="{{ route('guest.listing.panel', $draft['id']) }}">Wróć do szkicu ogłoszenia</a></p>
+                @else
+                    <p><a class="text-link" href="{{ route('guest.job.panel', $draft['id']) }}">Wróć do szkicu zlecenia</a></p>
                 @endif
             @endforeach
         </section>

@@ -4,6 +4,7 @@ namespace App\Modules\Security;
 
 use App\Modules\Advertising\AdDelivery;
 use App\Modules\Advertising\AdSense\Settings as AdSenseSettings;
+use App\Modules\GuestPublications\GuestCaptcha;
 use App\Modules\Identity\GoogleController;
 use App\Modules\Search\MapSettings;
 use Closure;
@@ -25,8 +26,9 @@ final class PortalHeaders
         $live = $request->attributes->getBoolean('adsense.live_surface');
         $cmp = is_string($cmpUrl) ? ' https://'.parse_url($cmpUrl, PHP_URL_HOST) : '';
         $provider = $live ? ' '.AdSenseSettings::GOOGLE_SCRIPT.' https://*.g.doubleclick.net https://*.googlesyndication.com' : '';
-        $integrations = $cmp !== '' || $live
-            ? "; script-src 'self'$cmp$provider; connect-src 'self'$cmp$provider; frame-src 'self'$cmp$provider"
+        $captcha = $request->attributes->getBoolean('guest.captcha') ? ' '.GuestCaptcha::ORIGIN : '';
+        $integrations = $cmp !== '' || $live || $captcha !== ''
+            ? "; script-src 'self'$cmp$provider$captcha; connect-src 'self'$cmp$provider$captcha; frame-src 'self'$cmp$provider$captcha"
             : '';
         $response->headers->set('Content-Security-Policy', "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action $destinations; object-src 'none'; img-src 'self' data:".($mapOrigin ? " $mapOrigin" : '').$cmp.$provider.$integrations);
         $response->headers->set('X-Content-Type-Options', 'nosniff');

@@ -3,6 +3,7 @@
 namespace App\Modules\ServiceRequests;
 
 use App\Modules\Catalog\CatalogTree;
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Identity\AccountAudit;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -87,8 +88,15 @@ final class RequestAdmin
     {
         $values = $request->validate(['action' => 'required|in:approve,changes,reject,pause', 'version' => 'required|integer|min:1',
             'reason' => 'required|string|min:5|max:600']);
-        DB::transaction(fn () => $this->workflow->moderate(RequestData::row($id, lock: true), $request->user(),
-            $values['action'], (int) $values['version'], $values['reason']), 3);
+        $initial = RequestData::row($id);
+        DB::transaction(function () use ($request, $initial, $id, $values): void {
+            if ($initial->guest_owner_id !== null) {
+                GuestOwner::query()->lockForUpdate()->findOrFail($initial->guest_owner_id);
+            }
+            $job = RequestData::row($id, lock: true);
+            abort_unless($initial->guest_owner_id === $job->guest_owner_id, 409);
+            $this->workflow->moderate($job, $request->user(), $values['action'], (int) $values['version'], $values['reason']);
+        }, 3);
 
         return to_route('jobs.admin.show', $id)->with('notice', 'Zapisano decyzję moderacji.');
     }

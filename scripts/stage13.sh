@@ -27,7 +27,7 @@ root_password=$(openssl rand -hex 18)
 app_password=$(openssl rand -hex 18)
 diagnostics_token=$(openssl rand -hex 24)
 app_key="base64:$(openssl rand -base64 32)"
-package="$work/marketplace-premium-etap-14-fix-az.zip"
+package="$work/marketplace-premium-etap-14-1-az.zip"
 
 cleanup() {
   local result=$?
@@ -155,6 +155,7 @@ cp docs/UPGRADE_STAGE_12_TO_13.md "$stage/AKTUALIZACJA.md"
 cp docs/ROOT_AND_SUBDIRECTORY_DEPLOYMENT.md "$stage/PROFILE_I_INSTALACJA.md"
 cp docs/UPGRADE_STAGE_13_TO_14.md "$stage/AKTUALIZACJA_ETAP_14.md"
 cp docs/UPGRADE_STAGE_14_FIX.md "$stage/AKTUALIZACJA_ETAP_14_FIX.md"
+cp docs/UPGRADE_STAGE_14_TO_14_1.md "$stage/AKTUALIZACJA_ETAP_14_1.md"
 cp docs/BACKUP_AND_RECOVERY.md "$stage/KOPIE_I_ODTWORZENIE.md"
 cp docs/{SUPPORT_TICKETS,SUSPICIOUS_REGISTRATIONS,QUEUE_HISTORY,ADMIN_PAID_LISTINGS}.md "$stage/"
 git rev-parse HEAD > "$stage/KOMMIT.txt"
@@ -194,7 +195,7 @@ dump() {
 }
 reference_tables=(migrations categories locations roles permissions permission_role identity_installations category_listing_rules \
     catalog_settings catalog_dictionaries catalog_dictionary_entries catalog_attributes catalog_category_attributes catalog_vocabulary search_synonyms communication_settings company_settings company_tiers request_market_settings request_form_sets request_category_forms lead_products finance_settings finance_products mon_settings ad_settings ad_formats ad_placements ad_rollup_state adsense_settings adsense_routes adsense_placements
-    portal_installation)
+    portal_installation guest_publication_settings)
 {
   dump --no-data wu_reference
   dump --no-create-info wu_reference "${reference_tables[@]}"
@@ -225,6 +226,13 @@ COMMIT;
 SQL
 } > "$stage/sql/upgrade-14-to-14-fix.sql"
 cat "$stage/sql/upgrade-13-to-14.sql" "$stage/sql/upgrade-14-to-14-fix.sql" > "$stage/sql/upgrade-13-3-to-14-fix.sql"
+{
+  cat portal/database/sql/14-1-guest-schema.sql
+  cat <<'SQL'
+INSERT INTO migrations (migration,batch)
+SELECT '2026_12_14_000016_enable_guest_publications', COALESCE(MAX(batch),0)+1 FROM migrations;
+SQL
+} > "$stage/sql/upgrade-14-fix-to-14-1.sql"
 {
   cat portal/database/sql/05-listings-schema.sql
   printf '\nSTART TRANSACTION;\n'
@@ -592,6 +600,26 @@ prepare_fix_upgrade() {
 prepare_fix_upgrade db_admin wu_upgrade
 db_admin wu_upgrade < "$stage/sql/upgrade-14-to-14-fix.sql"
 verify_fix_upgrade db_admin
+prepare_guest_upgrade() {
+  "$1" -e "INSERT INTO $2.service_requests (public_id,guest_digest,creation_key,draft_data,search_text,created_at,updated_at)
+    VALUES ('01JC3S7X0N6XBPACWDT14R6T98',SHA2('legacy-stage-14-draft',256),'93fe92e6-852b-46c7-b34d-382bfe758f88',JSON_OBJECT(),'',
+      UTC_TIMESTAMP(6),UTC_TIMESTAMP(6));"
+}
+verify_guest_upgrade() {
+  local client=$1
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.migrations')" == 16 ]]
+  [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_upgrade.guest_publication_owners')" == 0 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.service_requests WHERE public_id='01JC3S7X0N6XBPACWDT14R6T98'
+    AND owner_id IS NULL AND guest_owner_id IS NULL AND guest_verified_at IS NULL AND guest_digest IS NOT NULL AND state='draft'")" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.service_requests WHERE title='Zachowane zlecenie Etapu 09' AND owner_id IS NOT NULL AND guest_owner_id IS NULL")" == 1 ]]
+  [[ "$("$client" -Nse "SELECT COUNT(*) FROM wu_upgrade.finance_orders WHERE number='UPG-ETAP-10' AND user_id IS NOT NULL AND guest_owner_id IS NULL
+    AND gross=1230 AND refunded=123 AND captured_payment_id IS NOT NULL")" == 1 ]]
+  [[ "$("$client" -Nse "SELECT SUM(gross) FROM wu_upgrade.finance_documents WHERE number IN ('TEST-FV-10','TEST-KOR-10')")" == 1107 ]]
+}
+echo '=== Upgrade from the Stage 14 FIX schema on MySQL 8.4 ==='
+prepare_guest_upgrade db_admin wu_upgrade
+db_admin wu_upgrade < "$stage/sql/upgrade-14-fix-to-14-1.sql"
+verify_guest_upgrade db_admin
 verify_direct_fix_upgrade() {
   local client=$1
   [[ "$("$client" -Nse 'SELECT COUNT(*) FROM wu_fix_direct.migrations')" == 15 ]]
@@ -622,7 +650,9 @@ db_80 wu_ostroleka < "$stage/sql/install-ostroleka.sql"
 [[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_ostroleka.users')" == 0 ]]
 db_80 wu_upgrade < "$work/pre-upgrade.sql"
 db_80 wu_upgrade < "$stage/sql/upgrade-04-to-05.sql"
-[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 15 ]]
+[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.migrations')" == 16 ]]
+[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_clean.guest_publication_owners')" == 0 ]]
+[[ "$(db_80 -Nse 'SELECT COUNT(*) FROM wu_ostroleka.guest_publication_settings')" == 1 ]]
 verify_upgrade db_80
 db_80 -e 'CREATE DATABASE wu_upgrade05 CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
 db_80 wu_upgrade05 < "$work/pre-upgrade-05.sql"
@@ -669,6 +699,10 @@ verify_administration_upgrade verify_mysql80_stage12
 prepare_fix_upgrade db_80 wu_upgrade12
 db_80 wu_upgrade12 < "$stage/sql/upgrade-14-to-14-fix.sql"
 verify_fix_upgrade verify_mysql80_stage12
+echo '=== Upgrade from the Stage 14 FIX schema on MySQL 8.0 ==='
+prepare_guest_upgrade db_80 wu_upgrade12
+db_80 wu_upgrade12 < "$stage/sql/upgrade-14-fix-to-14-1.sql"
+verify_guest_upgrade verify_mysql80_stage12
 db_80 -e 'CREATE DATABASE wu_fix_direct CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
 db_80 wu_fix_direct < "$work/pre-upgrade-13-3.sql"
 db_80 wu_fix_direct < "$stage/sql/upgrade-13-3-to-14-fix.sql"
@@ -700,7 +734,7 @@ assert not (stage / 'public_html/ogloszenia/vendor').exists()
 assert not (stage / 'public_html/ogloszenia/resources').exists()
 import re
 for line in (stage / 'warszawa-private/.env.example').read_text().splitlines():
-    if re.match(r'^(FINANCE|PORTAL_ADSENSE)_.*_(CRC|KEY|SECRET|TOKEN)=', line):
+    if re.match(r'^(FINANCE|PORTAL_ADSENSE|GUEST_TURNSTILE)_.*_(CRC|KEY|SECRET|TOKEN)=', line):
         assert line.endswith('=')
 assert not any(p.name in ('finance-fixture.php', 'finance-sessions', 'monetization-fixture.php', 'monetization-targets', 'advertising-fixture.php', 'advertising-targets', 'advertising-sessions') for p in files)
 (stage / 'SHA256SUMS').write_text(''.join(f'{sha256(f.read_bytes()).hexdigest()}  {f.relative_to(stage)}\n' for f in files))
@@ -723,9 +757,13 @@ unzip -q "$package" -d "$release"
 [[ -z "$(find "$release/warszawa-private" -perm /007 -print -quit)" ]]
 archive=$(basename "$package")
 (cd "$work" && sha256sum "$archive" > "$archive.sha256")
-cp "$package" "$package.sha256" "$stage/sql/upgrade-08-to-09.sql" "$stage/sql/upgrade-09-to-10.sql" "$stage/sql/upgrade-10-to-11.sql" "$stage/sql/upgrade-11-to-12.sql" "$stage/sql/upgrade-12-to-13.sql" "$stage/sql/upgrade-13-to-14.sql" "$stage/sql/upgrade-13-3-to-14-fix.sql" "$stage/sql/upgrade-14-to-14-fix.sql" "$stage/sql/install.sql" "$stage/sql/install-ostroleka.sql" "$output/"
+cp "$package" "$package.sha256" "$stage/sql/upgrade-08-to-09.sql" "$stage/sql/upgrade-09-to-10.sql" "$stage/sql/upgrade-10-to-11.sql" "$stage/sql/upgrade-11-to-12.sql" "$stage/sql/upgrade-12-to-13.sql" "$stage/sql/upgrade-13-to-14.sql" "$stage/sql/upgrade-13-3-to-14-fix.sql" "$stage/sql/upgrade-14-to-14-fix.sql" "$stage/sql/upgrade-14-fix-to-14-1.sql" "$stage/sql/install.sql" "$stage/sql/install-ostroleka.sql" "$output/"
 db_admin wu_install < "$release/sql/install.sql"
-[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 15 ]]
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.migrations')" == 16 ]]
+for table in guest_publication_owners guest_publication_tokens guest_publication_audit guest_publication_threads guest_publication_messages; do
+  [[ "$(db_admin -Nse "SELECT COUNT(*) FROM wu_install.$table")" == 0 ]]
+done
+[[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.guest_publication_settings')" == 1 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.users')" == 0 ]]
 [[ "$(db_admin -Nse 'SELECT COUNT(*) FROM wu_install.listings')" == 0 ]]
 for table in company_sites company_entries company_reviews company_assets company_daily_metrics company_metric_events company_reply_templates service_requests request_offers request_awards request_images request_matches lead_access lead_ledger finance_orders finance_payments finance_documents finance_sellers finance_buyers finance_refunds finance_ksef_jobs ad_advertisers ad_campaigns ad_creatives ad_bookings ad_events ad_daily ad_sponsored_briefs ad_daily_archive adsense_daily adsense_categories adsense_reviews support_tickets support_posts registration_cases queue_history queue_history_events listing_admin_batches; do

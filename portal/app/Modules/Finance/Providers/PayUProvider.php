@@ -30,7 +30,7 @@ final class PayUProvider implements PaymentProvider
             'currencyCode' => $payment->currency, 'totalAmount' => (string) $payment->gross,
             'description' => $order->number, 'customerIp' => $buyer['purchase_ip'],
             'notifyUrl' => Finance::outboundUrl('finance.webhook.payu'),
-            'continueUrl' => Finance::outboundUrl('finance.order', $order->public_id),
+            'continueUrl' => Finance::outboundUrl(isset($order->guest_owner_id) ? 'guest.finance.order' : 'finance.order', $order->public_id),
             'buyer' => ['email' => $buyer['email'], 'language' => 'pl'],
             'products' => [['name' => 'Usługi portalu '.$order->number, 'unitPrice' => (string) $payment->gross, 'quantity' => '1']],
         ]);

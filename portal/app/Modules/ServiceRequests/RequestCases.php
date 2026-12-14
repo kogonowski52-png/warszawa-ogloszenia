@@ -2,6 +2,7 @@
 
 namespace App\Modules\ServiceRequests;
 
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Identity\AccountAudit;
 use App\Modules\Notifications\NotificationType;
 use App\Modules\Notifications\Notify;
@@ -19,7 +20,7 @@ final class RequestCases
 
     public function __construct(private LeadAccess $leads, private Notify $notify) {}
 
-    public function create(stdClass $job, User $actor, string $kind, string $reason, ?stdClass $site = null): void
+    public function create(stdClass $job, User|GuestOwner $actor, string $kind, string $reason, ?stdClass $site = null): void
     {
         $entry = null;
         if ($kind === 'contact') {
@@ -29,11 +30,11 @@ final class RequestCases
                     'a.kind' => 'contact', 'a.state' => 'consumed', 'l.kind' => 'consume'])->latest('l.id')->value('l.id');
             abort_unless($entry !== null, 404);
         } elseif ($kind === 'appeal') {
-            abort_unless($job->owner_id === $actor->id && in_array($job->review_state, ['changes', 'rejected'], true), 409);
+            abort_unless(($actor instanceof GuestOwner ? $job->guest_owner_id : $job->owner_id) === $actor->id && in_array($job->review_state, ['changes', 'rejected'], true), 409);
         } elseif ($kind === 'dispute') {
             abort_unless(in_array($job->state, ['selected', 'in_progress', 'submitted', 'completed'], true), 409);
         }
-        $scope = ['request_id' => $job->id, 'reporter_id' => $actor->id, 'kind' => $kind, 'company_id' => $site?->id];
+        $scope = GuestOwner::key($actor, 'reporter_id') + ['request_id' => $job->id, 'kind' => $kind, 'company_id' => $site?->id];
         $found = DB::table('request_reports')->where($scope)->where('access_entry_id', $entry)
             ->whereIn('state', ['open', 'details'])->orderByDesc('id')->first();
         if ($found) {
@@ -60,8 +61,8 @@ final class RequestCases
         DB::table('request_reports')->where('id', $report->id)->update(['state' => $state, 'decision' => $reason,
             'reviewer_id' => $actor->id, 'updated_at' => now()]);
         AccountAudit::record('admin.request.case', null, $actor, ['case' => $report->public_id, 'state' => $state, 'refund' => $refund]);
-        if ($report->company_id === null && $report->reporter_id === $job->owner_id) {
-            $this->notify->record($job->owner_id, NotificationType::RequestCustomer, "case:{$report->id}:$state", $job->public_id, 'Decyzja w sprawie zlecenia');
+        if ($report->company_id === null && ($job->owner_id !== null ? $report->reporter_id === $job->owner_id : $report->guest_owner_id === $job->guest_owner_id)) {
+            RequestData::notice($this->notify, $job, "case:{$report->id}:$state", 'Decyzja w sprawie zlecenia');
         }
         if ($report->company_id !== null) {
             $company = DB::table('company_sites')->where(['id' => $report->company_id, 'owner_id' => $report->company_authority_id])->value('public_id');

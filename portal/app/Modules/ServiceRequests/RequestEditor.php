@@ -3,6 +3,8 @@
 namespace App\Modules\ServiceRequests;
 
 use App\Modules\Catalog\CatalogTree;
+use App\Modules\GuestPublications\GuestJobs;
+use App\Modules\GuestPublications\GuestSettings;
 use App\Modules\Listings\ListingPrice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -63,6 +65,8 @@ final class RequestEditor
         $actor = $request->user();
         if ($job->owner_id !== null) {
             abort_unless($job->owner_id === $actor?->id, 404);
+        } elseif ($job->guest_owner_id !== null) {
+            GuestJobs::actor($request, $job, true);
         } else {
             $proof = $this->proof($request);
             abort_unless($proof && $job->guest_digest && hash_equals($job->guest_digest, $proof), 404);
@@ -85,6 +89,9 @@ final class RequestEditor
             $job = $this->draft($request, $id, lock: true);
             $current = RequestData::decode($job->draft_data);
             $parameters = $this->validateStep($request, $current, $step);
+            if ($step === 2 && $job->guest_owner_id !== null && ! GuestSettings::categoryAllowed((int) $parameters['category_id'], 'requests')) {
+                throw ValidationException::withMessages(['category_id' => 'W tej branży publikacja wymaga konta.']);
+            }
             if ($step === 1 && (int) ($current['service_group'] ?? 0) !== (int) $parameters['service_group']) {
                 $current = Arr::except($current, ['category_id', 'parameters']);
             }

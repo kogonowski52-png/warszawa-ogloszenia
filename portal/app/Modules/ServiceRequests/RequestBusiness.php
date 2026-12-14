@@ -150,7 +150,7 @@ final class RequestBusiness
             return $this->threads->open($job, $offer, $site, $request->user());
         }, 3);
 
-        return to_route('business.inbox.show', [$company, $thread]);
+        return RequestThreads::guestThread($thread) ? to_route('guest.conversation.show', $thread) : to_route('business.inbox.show', [$company, $thread]);
     }
 
     public function preferences(Request $request, string $company): RedirectResponse

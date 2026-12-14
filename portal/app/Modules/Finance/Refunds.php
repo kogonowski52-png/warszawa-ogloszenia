@@ -5,6 +5,7 @@ namespace App\Modules\Finance;
 use App\Modules\Advertising\AdBookings;
 use App\Modules\Finance\Providers\ProviderFailure;
 use App\Modules\Finance\Providers\Providers;
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Monetization\Credits;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\DB;
@@ -15,14 +16,15 @@ final class Refunds
 {
     public function __construct(private Providers $providers) {}
 
-    public function request(User $actor, int $orderId, int $gross, string $key, string $reason): stdClass
+    public function request(User|GuestOwner $actor, int $orderId, int $gross, string $key, string $reason): stdClass
     {
         return DB::transaction(function () use ($actor, $orderId, $gross, $key, $reason): stdClass {
             $query = DB::table('finance_orders')->where('id', $orderId);
             $order = (clone $query)->lockForUpdate()->firstOrFail();
             $duplicate = DB::table('finance_refunds')->where(['order_id' => $orderId, 'request_key' => $key])->first();
+            $requester = GuestOwner::key($actor, 'request_by');
             if ($duplicate) {
-                if ((int) $duplicate->gross !== $gross || (int) $duplicate->request_by !== $actor->id
+                if ((int) $duplicate->gross !== $gross || ($actor instanceof GuestOwner ? $duplicate->guest_owner_id : $duplicate->request_by) !== $actor->id
                     || Finance::unseal($duplicate->reason_cipher)['reason'] !== $reason) {
                     Finance::fail('Wniosek z tym identyfikatorem już istnieje.', 'refund');
                 }
@@ -36,11 +38,11 @@ final class Refunds
                 Finance::fail('Kwota przekracza dostępne saldo zwrotu.', 'refund');
             }
             $query->increment('reserved_refund', $gross);
-            $id = DB::table('finance_refunds')->insertGetId(['public_id' => (string) Str::ulid(), 'order_id' => $orderId,
-                'payment_id' => $order->captured_payment_id, 'request_by' => $actor->id, 'request_key' => $key, 'gross' => $gross,
+            $id = DB::table('finance_refunds')->insertGetId($requester + ['public_id' => (string) Str::ulid(), 'order_id' => $orderId,
+                'payment_id' => $order->captured_payment_id, 'request_key' => $key, 'gross' => $gross,
                 'reason_cipher' => Finance::seal(['reason' => $reason]), 'state' => 'requested', 'created_at' => now(),
                 'two_person' => $gross >= (int) Finance::settings()['refund_second_gross']]);
-            Finance::audit('refund.requested', $orderId, $actor->id, $id, ['gross' => $gross]);
+            Finance::audit('refund.requested', $orderId, $actor instanceof User ? $actor->id : null, $id, ['gross' => $gross]);
 
             return DB::table('finance_refunds')->where('id', $id)->firstOrFail();
         }, 3);

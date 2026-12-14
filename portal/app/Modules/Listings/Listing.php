@@ -3,9 +3,9 @@
 namespace App\Modules\Listings;
 
 use App\Modules\Categories\Category;
+use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Locations\Location;
 use App\Modules\Users\CompanyProfile;
-use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Users\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Crypt;
 
 /**
+ * @property int|null $owner_id
  * @property int|null $guest_owner_id
  * @property CarbonImmutable|null $guest_verified_at
  * @property string|null $guest_terms_version

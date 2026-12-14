@@ -3,12 +3,14 @@
 namespace App\Modules\Listings;
 
 use App\Modules\Companies\CompanyAccess;
+use App\Modules\GuestPublications\GuestOwner;
+use App\Modules\GuestPublications\GuestSettings;
 use App\Modules\Monetization\Credits;
 use App\Modules\Monetization\Promotions;
 use App\Modules\Notifications\ListingNotices;
 use App\Modules\Search\SearchIndex;
-use App\Modules\GuestPublications\GuestOwner;
-use App\Modules\GuestPublications\GuestSettings;
+use App\Modules\Search\SearchText;
+use App\Modules\ServiceRequests\RequestEditor;
 use App\Modules\Users\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -201,6 +203,18 @@ final class ListingLifecycle
         }
 
         $snapshot = $listing->working();
+        if ($owner instanceof GuestOwner) {
+            $content = $snapshot['title'].' '.$snapshot['description'];
+            if (RequestEditor::containsContact($content)) {
+                throw ValidationException::withMessages(['description' => 'Podaj dane kontaktowe w przeznaczonych do tego polach.']);
+            }
+            $digest = hash('sha256', SearchText::fold($content));
+            if (Listing::query()->where(['guest_owner_id' => $owner->id, 'guest_content_digest' => $digest])
+                ->whereKeyNot($listing->id)->whereNotIn('status', ['archived', 'deleted', 'expired', 'completed'])->exists()) {
+                throw ValidationException::withMessages(['publication' => 'Takie ogłoszenie znajduje się już w Twoich publikacjach.']);
+            }
+            $listing->forceFill(['guest_content_digest' => $digest]);
+        }
         $snapshot['phone_shared'] = ! empty($snapshot['phone_cipher']);
         unset($snapshot['phone_cipher']);
         $snapshot['image_ids'] = $listing->images()->pluck('id')->all();
