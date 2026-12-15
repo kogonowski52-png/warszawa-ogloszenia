@@ -65,6 +65,6 @@ final class CmsNewsletterController
         $fields = $request->validate(['themes' => 'nullable|array|list|max:12', 'themes.*' => ['required', 'integer', 'distinct', Rule::exists('cms_categories', 'id')->where('visible', true)],
             'locations' => 'nullable|array|list|max:12', 'locations.*' => ['required', 'integer', 'distinct', Rule::exists('locations', 'id')->where('is_active', true)]]);
 
-        return [array_map('intval', $fields['themes'] ?? []), array_map('intval',$fields['locations'] ?? [])];
+        return [array_map('intval', $fields['themes'] ?? []), array_map('intval', $fields['locations'] ?? [])];
     }
 }

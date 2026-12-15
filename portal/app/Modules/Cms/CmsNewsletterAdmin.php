@@ -84,6 +84,6 @@ final class CmsNewsletterAdmin
             Cms::audit('newsletter.exclusion', actor: Cms::operator($request), detail: $row->public_id);
         }, 3);
 
-        return to_route('admin.cms.newsletters')->with('notice','Zapisano listę wykluczeń.');
+        return to_route('admin.cms.newsletters')->with('notice', 'Zapisano listę wykluczeń.');
     }
 }

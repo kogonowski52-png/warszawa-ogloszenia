@@ -123,7 +123,7 @@ final class CmsIntegration
             return $result;
         }, 3);
 
-        return response()->json($receipt['body'],$receipt['status']);
+        return response()->json($receipt['body'], $receipt['status']);
     }
 
     private static function statusData(stdClass $row): array

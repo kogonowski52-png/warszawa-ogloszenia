@@ -94,6 +94,6 @@ final class CmsComments
         DB::table('cms_comments')->where('state', 'rejected')->where('decided_at', '<', now()->subDays(90))
             ->whereNotExists(fn ($q) => $q->from('cms_comment_reports')->whereColumn('comment_id', 'cms_comments.id')->whereNull('closed_at'))
             ->orderBy('id')->limit(25)->delete();
-        DB::table('cms_comment_blocks')->where('ends_at','<',now())->limit(25)->delete();
+        DB::table('cms_comment_blocks')->where('ends_at', '<', now())->limit(25)->delete();
     }
 }

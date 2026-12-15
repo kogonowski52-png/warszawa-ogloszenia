@@ -19,6 +19,7 @@ final class CmsRead
             ->leftJoin('cms_categories as c', 'c.id', '=', 'p.category_id')
             ->leftJoin('portal_media as m', 'm.id', '=', 'p.cover_id')
             ->where(fn ($query) => $query->whereNull('p.category_id')->orWhere('c.visible', true))
+            ->when(! config('portal.demo'), fn ($query) => $query->where('p.is_demo', false))
             ->where(function ($query): void {
                 $query->where('p.type', '<>', 'sponsored')->orWhereExists(fn ($paid) => CmsSponsored::settled($paid)->whereColumn('b.entry_id', 'p.entry_id'));
                 if (config('portal.demo')) {

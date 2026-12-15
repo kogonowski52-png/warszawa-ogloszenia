@@ -68,6 +68,6 @@ final class CmsNewsletterWork
         DB::table('cms_newsletter_links')->where('expires_at', '<', now()->subDay())->orderBy('expires_at')->limit(120)->delete();
         DB::table('cms_api_actions')->where('created_at', '<', now()->subDays(7))->orderBy('created_at')->limit(100)->delete();
         DB::table('cms_subscribers')->whereNull('confirmed_at')->whereNull('excluded_at')->whereNull('unsubscribed_at')
-            ->where('requested_at','<',now()->subDays(7))->limit(20)->delete();
+            ->where('requested_at', '<', now()->subDays(7))->limit(20)->delete();
     }
 }

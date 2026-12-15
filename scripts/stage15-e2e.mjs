@@ -201,10 +201,10 @@ try {
     await shot(visitor, '04-artykul', 'Artykuł w profilu Warszawy', 'wide');
     await shot(visitor, '05-artykul', 'Artykuł na telefonie', 'mobile');
     record(3, 'Wydawca opublikował zaakceptowaną wersję i otworzył ją publicznie.');
-    await expect(link(visitor, 'Serwis ogrodów na Mokotowie')).toBeVisible();
+    await expect(visitor.locator('.cms-reference').filter({ hasText: 'Serwis ogrodów na Mokotowie' })).toBeVisible();
     await expect(visitor.getByText('Wygasła prywatna oferta zieleni')).toHaveCount(0);
     record(8, 'Artykuł wyświetlił aktywne powiązane ogłoszenie i pominął wygasłe.');
-    await expect(link(visitor, 'Pracownia Zielona')).toBeVisible();
+    await expect(visitor.locator('.cms-reference').filter({ hasText: 'Pracownia Zielona' })).toBeVisible();
     record(9, 'Publiczny artykuł prowadzi do właściwej aktywnej wizytówki firmy.');
 
     await open(author, 'admin/redakcja/materialy/' + entry);
@@ -318,7 +318,7 @@ try {
     const publicSponsor = await publish(sponsorEntry, editor, admin, publisher);
     await visitor.goto(publicSponsor);
     await expect(title(visitor, sponsorTitle)).toBeVisible();
-    await expect(visitor.locator('.cms-page').getByText('Materiał sponsorowany', { exact: true }).first()).toBeVisible();
+    await expect(visitor.locator('.cms-page').getByText('Artykuł sponsorowany', { exact: true }).first()).toBeVisible();
     await expect(link(visitor, 'Oferta pracowni')).toHaveAttribute('rel', /sponsored/);
     await shot(visitor, '17-artykul-sponsorowany', 'Oznaczony sponsor i treść partnerska');
     await shot(visitor, '18-artykul-sponsorowany', 'Materiał sponsorowany na telefonie', 'mobile');

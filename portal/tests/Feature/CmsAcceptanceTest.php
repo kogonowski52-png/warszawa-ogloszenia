@@ -197,9 +197,9 @@ final class CmsAcceptanceTest extends TestCase
             Cms::at('2026-10-25T02:30');
             self::fail('Powtarzająca się godzina bez przesunięcia powinna zostać odrzucona.');
         } catch (ValidationException $error) {
-            self::assertArrayHasKey('at',$error->errors());
+            self::assertArrayHasKey('at', $error->errors());
         }
         $this->expectException(ValidationException::class);
-        CmsData::from(['title' => 'Materiał', 'blocks' => [['type' => 'nieobslugiwany']]],'article');
+        CmsData::from(['title' => 'Materiał', 'blocks' => [['type' => 'nieobslugiwany']]], 'article');
     }
 }

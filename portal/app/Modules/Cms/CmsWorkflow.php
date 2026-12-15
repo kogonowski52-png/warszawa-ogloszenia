@@ -210,7 +210,8 @@ final class CmsWorkflow
 
     private function publish(stdClass $entry, stdClass $revision, array $body): array
     {
-        $demo = ! empty($body['demo']) && config('portal.demo');
+        $demo = ! empty($body['demo']);
+        abort_if($demo && ! config('portal.demo'), 409);
         $sponsorship = $entry->type === 'sponsored' && ! $demo ? CmsSponsored::assertPaid($entry) : [];
         if ($entry->type === 'legal') {
             $this->publishLegal($entry, $revision, $body['legal']);

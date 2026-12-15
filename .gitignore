@@ -21,6 +21,18 @@
 /.stage03/
 /portal/storage/framework/cache/phpstan/
 /portal/storage/framework/cache/wu15-*/
+/.stage15-local/
+/.stage15-preview/
+/test-results-stage15/
+/storage-state.json
+*-accounts.json
+*-credentials.json
+*-private-fixture.json
+konta-*.txt
+*.key
+*.p12
+*.pfx
+*.crt
 /test-results-stage03/
 deployment/diagnostics/hosting-check.local.php
 

@@ -121,7 +121,7 @@ final class CmsSponsored
 
     public static function label(int $entry): ?string
     {
-        return DB::table('ad_sponsored_briefs as b')->join('ad_advertisers as a','a.id','=','b.advertiser_id')
-            ->where('b.entry_id',$entry)->value('a.public_name');
+        return DB::table('ad_sponsored_briefs as b')->join('ad_advertisers as a', 'a.id', '=', 'b.advertiser_id')
+            ->where('b.entry_id', $entry)->value('a.public_name');
     }
 }

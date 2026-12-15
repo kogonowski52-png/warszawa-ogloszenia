@@ -171,12 +171,12 @@ final class CmsCommercial
         abort_unless(CmsSponsored::valid($options, (int) $values['days']), 422);
         abort_if($values['state'] === 'active' && ! Ads::sales(), 422, 'Aktywacja pakietu wymaga kontrolowanego trybu sprzedaży.');
         DB::transaction(function () use ($options, $values, $identifier, $request): void {
-            $query = DB::table('finance_products')->where(['public_id' => $identifier, 'kind' => 'sponsored_article'])->where('sku','like','cms-sponsored-%');
+            $query = DB::table('finance_products')->where(['public_id' => $identifier, 'kind' => 'sponsored_article'])->where('sku', 'like', 'cms-sponsored-%');
             $current = (clone $query)->lockForUpdate()->firstOrFail();
             $query->update(['delivery' => Finance::json($options), 'period_days' => $values['days'], 'state' => $values['state'], 'version' => $current->version + 1]);
-            Cms::audit('sponsored.package',actor: Cms::operator($request),detail: $current->sku);
+            Cms::audit('sponsored.package', actor: Cms::operator($request), detail: $current->sku);
         }, 3);
 
-        return to_route('admin.cms.sponsorship')->with('notice','Zapisano wersję warunków pakietu.');
+        return to_route('admin.cms.sponsorship')->with('notice', 'Zapisano wersję warunków pakietu.');
     }
 }

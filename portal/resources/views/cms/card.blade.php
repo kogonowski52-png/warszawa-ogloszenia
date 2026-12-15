@@ -7,6 +7,7 @@
             <div class="cms-meta">
                 @if($item->type === 'sponsored')<strong class="cms-mark">Materiał reklamowy</strong>
                 @else<span>{{ $item->category ?? \App\Modules\Cms\Cms::TYPES[$item->type][0] }}</span>@endif
+                @if($item->is_demo)<span class="cms-mark">Materiał demonstracyjny</span>@endif
                 @if($item->event_starts)<span>{{ \App\Modules\Advertising\Ads::warsaw($item->event_starts) }}</span>
                 @else<time datetime="{{ substr($item->first_published_at,0,10) }}">{{ \App\Modules\Advertising\Ads::warsaw($item->first_published_at,'d.m.Y') }}</time>@endif
                 @if($item->event_state)<span class="cms-mark">{{ \App\Modules\Cms\CmsRead::eventLabel($item) }}</span>@endif

@@ -51,6 +51,6 @@ final class CmsSettingsController
         DB::table('cms_tokens')->where('public_id', $token)->whereNull('revoked_at')->update(['revoked_at' => now()]);
         Cms::audit('api.token_revoked', actor: Cms::operator($request), detail: $token);
 
-        return to_route('admin.cms.settings')->with('notice','Unieważniono token integracji.');
+        return to_route('admin.cms.settings')->with('notice', 'Unieważniono token integracji.');
     }
 }

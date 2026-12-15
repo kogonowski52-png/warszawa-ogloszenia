@@ -91,6 +91,6 @@ final class CmsSources
             return $row->public_id;
         }, 3);
 
-        return to_route('admin.cms.edit',$identifier)->with('notice','Utworzono szkic z odnośnikiem do źródła.');
+        return to_route('admin.cms.edit', $identifier)->with('notice', 'Utworzono szkic z odnośnikiem do źródła.');
     }
 }
