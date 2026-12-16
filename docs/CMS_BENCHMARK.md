@@ -13,3 +13,23 @@ Pomiar na MySQL 8.4.13 i PHP 8.4.28 objął 50 tys. kont, 50 tys. właścicieli 
 Dwie równoległe próby wykorzystania ostatniego miejsca dały jedną publikację. Dwie równoległe próby zakupu zwróciły to samo zamówienie. Raport zachowuje czasy pozostałych operacji, wartości retencji i wyniki obu prób współbieżności.
 
 Pulpit używa oddzielnych sum dla redakcji i zakresu konkretnego autora. Suma wygasa po 15 sekundach. Ostatnie wpisy korzystają z zakresów już indeksowanych według stanu, a końcowe sortowanie obejmuje najwyżej 64 rekordy. Pomiar oddziela zimną i rozgrzaną pamięć podręczną.
+
+## Pełna skala CMS w Cloud
+
+MySQL 8.4.13 i PHP 8.4.28 działały w Cloud z limitem 4 vCPU. Zbiór obejmował 100 tys. artykułów, 500 tys. rewizji, 100 tys. subskrybentów, 500 tys. zdarzeń, 2 500 grafik, 120 kategorii i 500 tagów. Import zbioru trwał 56,52 s. Każda operacja ma 24 próby. W czasie pomiaru Cloud wykonywał też próby przeglądarkowe i migracyjne.
+
+| Operacja | Mediana ms | p95 ms | Maksimum ms |
+|---|---:|---:|---:|
+| Lista aktualności | 1,996 | 2,403 | 67,038 |
+| Odczyt artykułu | 2,865 | 4,650 | 4,984 |
+| Wyszukiwanie | 82,669 | 128,420 | 206,759 |
+| Kalendarz | 4,541 | 22,563 | 34,431 |
+| Pulpit, zimna pamięć | 1439,201 | 1758,766 | 1897,542 |
+| Pulpit, rozgrzana pamięć | 1320,543 | 2320,548 | 3350,089 |
+| Zapis wersji | 32,499 | 53,433 | 90,446 |
+| Publikacja z harmonogramu | 46,835 | 73,520 | 124,760 |
+| Partia kolejki newslettera | 24,149 | 48,544 | 58,971 |
+| Import RSS | 13,386 | 26,558 | 30,738 |
+| Retencja | 19,197 | 54,527 | 73,551 |
+
+Pomiary uruchamiane przez GitHub Actions dołączają własny cms-benchmark.json. Wynik obciążonego Cloud dokumentuje czasy pod współdzielonym obciążeniem. Pulpit nadal wymaga potwierdzenia czasu odpowiedzi przy ograniczeniach docelowego hostingu.

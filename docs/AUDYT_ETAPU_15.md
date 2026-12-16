@@ -13,3 +13,11 @@ Gałąź etap-15-cms-portal-redakcyjny została odtworzona z opublikowanego comm
 Skan obejmuje bieżące drzewo, rewizje osiągalne z gałęzi od podstawy Etapu 14.1, ZIP instalacyjny i katalog raportów przed publikacją. Sprawdza ścieżki środowiska, logów i kluczy oraz sygnatury poświadczeń. Kontrola wypisuje nazwy plików i reguły. Dawne poświadczenia stanowiska testowego straciły dostęp wraz z sesjami, certyfikatem i odtworzeniem baz. Wcześniejszy plik artefaktu dał się zidentyfikować przez GitHub API. Magazyn ZIP zwrócił odmowę dostępu z Cloud, więc zawartość gotowej paczki weryfikuje również niezależna lokalna próba.
 
 [Instrukcja odtworzenia](STAGE15_PREVIEW.md) · [Draft PR #16](https://github.com/kogonowski52-png/warszawa-ogloszenia/pull/16)
+
+## Próby odbiorowe
+
+Playwright potwierdził 24 scenariusze CMS na Apache z oddzielną bazą obu profili, Mailpit i kontrolowaną bramką płatności. Galeria zawiera 37 zrzutów. axe nie wykrył naruszeń reguł sprawdzanych na stronie aktualności. Regresja 14.1 objęła 28 scenariuszy, w tym zachowanie limitów współbieżnych publikacji, przekazanie zlecenia i rozliczenie promocji.
+
+API zachowuje nagłówek Authorization przy przepisywaniu żądania przez Apache. Obieg od wydania tokenu w panelu po utworzenie szkicu został sprawdzony pod prawdziwym prefiksem /ogloszenia/. Pełne próby SQL objęły czystą instalację i aktualizację historyczną na MySQL 8.0.46 i 8.4.13. W danych referencyjnych znajduje się 17 migracji. Rekordy demonstracyjne powstają wyłącznie w podglądzie lub w fixture testowym.
+
+[Scenariusze](STAGE_15_ACCEPTANCE_MATRIX.md) · [Instrukcja AZ.pl](INSTALLATION_AZ_PL.md) · [Przebiegi GitHub Actions](https://github.com/kogonowski52-png/warszawa-ogloszenia/actions)

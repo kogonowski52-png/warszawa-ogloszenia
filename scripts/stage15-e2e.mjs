@@ -342,6 +342,24 @@ try {
     await expect(visitor.locator('footer').getByRole('link', { name: pageName, exact: true })).toHaveAttribute('href', pageUrl);
     record(14, 'Opublikowane menu zawiera rzeczywisty link do strony CMS.');
 
+    await open(admin, 'admin/wyglad/sekcje');
+    const homeToggle = admin.locator('input[type="checkbox"][name="sections[cms-news][enabled]"]');
+    const homeSection = homeToggle.locator('xpath=ancestor::details');
+    if (await homeSection.getAttribute('open') === null) await homeSection.locator('summary').click();
+    await homeToggle.check();
+    const homeHeading = 'Wiadomości z sąsiedztwa';
+    await field(admin, 'sections[cms-news][heading]').fill(homeHeading);
+    await field(admin, 'sections[cms-news][limit]').fill('1');
+    await field(admin, 'sections[cms-news][editorial_category]').selectOption('miasto-i-okolice');
+    await field(admin, 'sections[cms-news][editorial_pick]').fill(scheduled);
+    await button(admin, 'Zapisz szkic sekcji').click();
+    await link(admin, 'Publikacja i historia').click();
+    await button(admin, 'Zapisz wygląd').click();
+    await open(visitor, '');
+    const publishedHomeSection = visitor.locator('.cms-home-section').filter({ has: visitor.getByRole('heading', { name: homeHeading, exact: true }) });
+    await expect(publishedHomeSection.getByRole('heading', { name: newsTitle, exact: true })).toBeVisible();
+    await expect(publishedHomeSection.locator('.cms-card')).toHaveCount(1);
+
     await open(visitor, 'newsletter');
     await shot(visitor, '20-newsletter-formularz', 'Formularz zgody newslettera');
     await shot(visitor, '21-newsletter-formularz', 'Formularz newslettera na telefonie', 'mobile');
@@ -397,7 +415,8 @@ try {
         await admin.locator(`input[name="scopes[]"][value="${scope}"]`).check();
     }
     await button(admin, 'Wydaj token').click();
-    const token = await admin.locator('textarea[readonly]').inputValue();
+    const token = (await admin.locator('textarea[readonly]').inputValue()).trim();
+    if (!/^cm15_[A-Za-z0-9]{64}$/.test(token)) throw new Error('Panel nie wydał tokenu integracji w oczekiwanym formacie.');
     const headers = { Authorization: 'Bearer ' + token, 'Idempotency-Key': randomUUID(), Accept: 'application/json' };
     const data = { type: 'article', title: 'Szkic utworzony przez integrację',
         blocks: [{ type: 'paragraph', text: 'Treść robocza przeznaczona do sprawdzenia przez redakcję.' }] };
@@ -469,6 +488,7 @@ try {
     expect(Object.keys(scenarios).length).toBe(24);
     await writeFile(join(out, 'zasoby.json'), JSON.stringify(resources, null, 2) + '\n');
     await writeFile(join(out, 'scenarios.json'), JSON.stringify(scenarios, null, 2) + '\n');
+    await writeFile(join(out, 'konfigurator.json'), JSON.stringify({ section: homeHeading, published: true, displayedEntries: 1 }, null, 2) + '\n');
     await writeFile(join(out, 'index.html'), `<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Etap 15 · galeria CMS</title><style>body{font:1rem system-ui;background:#f1f3f6;color:#12243a;margin:2rem}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1.2rem}figure{background:white;padding:.8rem;margin:0}img{width:100%;height:auto}figcaption{padding:.5rem}h1{line-height:1.1}</style>
 <h1>Etap 15 · galeria CMS</h1><p>Rzeczywiste widoki Laravel, Chromium, powiększenie 100%. Środowiska testowe obu profili.</p>
