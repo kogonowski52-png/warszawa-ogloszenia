@@ -2,11 +2,11 @@
 
 namespace App\Modules\Cms;
 
-use App\Modules\Identity\AccountTokens;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -56,7 +56,8 @@ final class CmsNewsletterAdmin
             switch ($action) {
                 case 'test':
                     abort_unless(CmsNewsletter::testMail() && str_ends_with($actor->email, '.test'), 422, 'Użyj wydzielonej skrzynki testowej.');
-                    AccountTokens::notify($actor->email, 'Próba newslettera · '.$campaign->subject, mb_substr(implode("\n\n", Cms::decode($campaign->body)), 0, 15000));
+                    Mail::to($actor->email)->queue((new EditorialMail('Próba newslettera · '.$campaign->subject,
+                        Cms::decode($campaign->body), $campaign->template))->onQueue('portal-newsletter')->afterCommit());
                     break;
                 case 'schedule':
                     $at = Cms::at($input['at'] ?? null, $input['offset'] ?? null);

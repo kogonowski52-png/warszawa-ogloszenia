@@ -2,12 +2,15 @@
 
 namespace App\Modules\Cms;
 
+use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 final class EditorialMail extends Mailable
 {
+    use Queueable;
+
     public function __construct(public string $heading, public array $contents, public string $template,
         public ?string $cancel = null, public ?string $preferences = null) {}
 

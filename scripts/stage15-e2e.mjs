@@ -145,12 +145,21 @@ async function publish(entry, author, editor, publisher) {
     return link(publisher, 'Otwórz opublikowaną wersję').getAttribute('href');
 }
 
-async function issueNewsletter(admin, subject) {
+async function issueNewsletter(admin, subject, previewMail = false) {
     await open(admin, 'admin/redakcja/newsletter');
     await field(admin, 'subject').fill(subject);
     await field(admin, 'body').fill('Praktyczne wiadomości z redakcji. Ten odbiór korzysta wyłącznie z lokalnej skrzynki.');
+    if (previewMail) await field(admin, 'template').selectOption('plain');
     await button(admin, 'Zapisz wydanie').click();
     const item = admin.locator('li').filter({ has: link(admin, subject) });
+    if (previewMail) {
+        await button(item, 'Wyślij próbę na moje konto testowe').click();
+        await cron();
+        const proof = await exactMail('cms-admin@example.test', 'Próba newslettera · ' + subject);
+        const message = await (await fetch(mailbox + '/api/v1/message/' + proof.ID)).json();
+        expect(message.HTML).toContain('Praktyczne wiadomości z redakcji.');
+        expect(message.HTML).not.toContain('#77490f');
+    }
     await field(item, 'at').fill(later());
     await button(item, 'Zaplanuj wysyłkę testową').click();
     await seed('newsletter-due', subject);
@@ -352,6 +361,11 @@ try {
     await field(admin, 'sections[cms-news][limit]').fill('1');
     await field(admin, 'sections[cms-news][editorial_category]').selectOption('miasto-i-okolice');
     await field(admin, 'sections[cms-news][editorial_pick]').fill(scheduled);
+    const subscriptionToggle = admin.locator('input[type="checkbox"][name="sections[cms-newsletter][enabled]"]');
+    await subscriptionToggle.locator('xpath=ancestor::details').locator('summary').click();
+    await subscriptionToggle.check();
+    const subscriptionHeading = 'Wiadomości na e-mail';
+    await field(admin, 'sections[cms-newsletter][heading]').fill(subscriptionHeading);
     await button(admin, 'Zapisz szkic sekcji').click();
     await link(admin, 'Publikacja i historia').click();
     await button(admin, 'Zapisz wygląd').click();
@@ -359,6 +373,7 @@ try {
     const publishedHomeSection = visitor.locator('.cms-home-section').filter({ has: visitor.getByRole('heading', { name: homeHeading, exact: true }) });
     await expect(publishedHomeSection.getByRole('heading', { name: newsTitle, exact: true })).toBeVisible();
     await expect(publishedHomeSection.locator('.cms-card')).toHaveCount(1);
+    await expect(visitor.getByRole('heading', { name: subscriptionHeading, exact: true })).toBeVisible();
 
     await open(visitor, 'newsletter');
     await shot(visitor, '20-newsletter-formularz', 'Formularz zgody newslettera');
@@ -376,7 +391,7 @@ try {
     await expect(visitor.getByText('Potwierdzono ustawienia newslettera.')).toBeVisible();
     await shot(visitor, '22-newsletter-potwierdzony', 'Potwierdzona zgoda i ustawienia');
     record(16, 'Czytelnik potwierdził zapis jednorazowym kodem, używając formularza POST.');
-    await issueNewsletter(admin, 'Przegląd lokalny pierwsze wydanie');
+    await issueNewsletter(admin, 'Przegląd lokalny pierwsze wydanie', true);
     await exactMail(subscriber, 'Przegląd lokalny pierwsze wydanie');
     await button(visitor, 'Zrezygnuj z newslettera').click();
     await expect(visitor.getByText('Zapis został wycofany.')).toBeVisible();
@@ -488,7 +503,7 @@ try {
     expect(Object.keys(scenarios).length).toBe(24);
     await writeFile(join(out, 'zasoby.json'), JSON.stringify(resources, null, 2) + '\n');
     await writeFile(join(out, 'scenarios.json'), JSON.stringify(scenarios, null, 2) + '\n');
-    await writeFile(join(out, 'konfigurator.json'), JSON.stringify({ section: homeHeading, published: true, displayedEntries: 1 }, null, 2) + '\n');
+    await writeFile(join(out, 'konfigurator.json'), JSON.stringify({ section: homeHeading, published: true, displayedEntries: 1, subscriptionHeading }, null, 2) + '\n');
     await writeFile(join(out, 'index.html'), `<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Etap 15 · galeria CMS</title><style>body{font:1rem system-ui;background:#f1f3f6;color:#12243a;margin:2rem}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1.2rem}figure{background:white;padding:.8rem;margin:0}img{width:100%;height:auto}figcaption{padding:.5rem}h1{line-height:1.1}</style>
 <h1>Etap 15 · galeria CMS</h1><p>Rzeczywiste widoki Laravel, Chromium, powiększenie 100%. Środowiska testowe obu profili.</p>

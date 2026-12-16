@@ -10,6 +10,7 @@ use App\Modules\Cms\CmsHttpsFeed;
 use App\Modules\Cms\CmsLegal;
 use App\Modules\Cms\CmsNewsletterWork;
 use App\Modules\Cms\CmsWorkflow;
+use App\Modules\Cms\EditorialMail;
 use App\Modules\Cms\SendCmsNewsletter;
 use App\Modules\Identity\AccountMail;
 use App\Modules\Identity\Totp;
@@ -237,6 +238,27 @@ final class CmsAcceptanceTest extends TestCase
         $this->assertDatabaseHas('cms_newsletter_deliveries', ['newsletter_id' => $newsletter, 'subscriber_id' => $subscriber->id, 'state' => 'skipped']);
         $this->assertDatabaseHas('cms_newsletter_consents', ['subscriber_id' => $subscriber->id, 'action' => 'withdrawn']);
         Mail::assertNothingSent();
+    }
+
+    public function test_newsletter_test_mail_uses_the_selected_template_and_queue(): void
+    {
+        config(['cms.test_mail' => true]);
+        Mail::fake();
+        $admin = $this->actor('administrator');
+        $this->sign($admin);
+        $this->post(route('admin.cms.newsletters.store'), [
+            'subject' => 'Numer redakcji do sprawdzenia', 'body' => 'Treść przykładowego wydania.', 'template' => 'plain',
+        ])->assertRedirect();
+        $issue = DB::table('cms_newsletters')->sole();
+        $this->post(route('admin.cms.newsletters.action', [$issue->public_id, 'test']))->assertRedirect();
+        $mail = Mail::queued(EditorialMail::class)->sole();
+        $this->assertSame('plain', $mail->template);
+        $this->assertSame('portal-newsletter', $mail->queue);
+        $this->assertTrue($mail->hasTo($admin->email));
+        $this->assertStringContainsString('Treść przykładowego wydania.', $mail->render());
+        $this->assertStringNotContainsString('#77490f', $mail->render());
+        $this->assertStringContainsString('#77490f', (new EditorialMail('Numer kontrolny', [], 'digest'))->render());
+        $this->assertDatabaseCount('cms_newsletter_deliveries', 0);
     }
 
     public function test_invalid_widgets_and_ambiguous_time_are_rejected(): void

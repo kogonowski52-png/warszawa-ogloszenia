@@ -1,5 +1,5 @@
 @if($key === 'cms-newsletter')
-    @include('cms.newsletter-box')
+    @include('cms.newsletter-box',['newsletterHeading'=>$block['heading'] ?? null])
 @else
     @php
         [$label,$type] = \App\Modules\Cms\CmsHome::SECTIONS[$key];
