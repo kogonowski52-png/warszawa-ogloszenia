@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class Admin
 {
-    public const REVIEW_TYPES = ['listing' => 'Ogłoszenie', 'company' => 'Firma', 'job' => 'Zlecenie'];
+    public const REVIEW_TYPES = ['listing' => 'Ogłoszenie', 'company' => 'Firma', 'job' => 'Zlecenie', 'cms' => 'Treść redakcyjna'];
 
     public function index(Request $request): View
     {
@@ -29,7 +29,7 @@ final class Admin
         $routes = $configure ? DB::table('adsense_routes')->orderBy('route')->get() : collect();
         $categories = $moderate ? DB::table('categories as c')->leftJoin('adsense_categories as a', 'a.category_id', '=', 'c.id')
             ->where('c.is_active', true)->orderBy('c.name')->simplePaginate(20, ['c.id', 'c.name', 'c.slug', 'c.ad_policy', 'a.allowed'], 'kategorie')->withQueryString() : null;
-        $subject = $moderate ? $request->validate(['type' => 'nullable|in:listing,company,job', 'public_id' => 'nullable|ulid']) : [];
+        $subject = $moderate ? $request->validate(['type' => 'nullable|in:listing,company,job,cms', 'public_id' => 'nullable|ulid']) : [];
         $review = isset($subject['type'], $subject['public_id']) ? Policy::revision($subject['type'], $subject['public_id']) : null;
         $previousDecision = $review ? DB::table('adsense_reviews')->where([
             'resource_type' => $subject['type'], 'resource_id' => $review['id'], 'revision' => $review['revision'],
@@ -149,7 +149,7 @@ final class Admin
     /** @return array<string,mixed> */
     private function review(Request $request): array
     {
-        $data = $request->validate(['type' => 'required|in:listing,company,job', 'public_id' => 'required|ulid',
+        $data = $request->validate(['type' => 'required|in:listing,company,job,cms', 'public_id' => 'required|ulid',
             'revision' => 'required|regex:/\A[a-f0-9]{64}\z/', 'approved' => 'required|boolean']);
         Policy::review($data['type'], $data['public_id'], $data['revision'], (bool) $data['approved']);
 

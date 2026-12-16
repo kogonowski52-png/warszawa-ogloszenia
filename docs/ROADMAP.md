@@ -55,3 +55,7 @@ Zakres obejmuje inwentarz, reklamodawców, zakup, moderację, pomiar i raporty. 
 Zakres obejmuje model właściciela, pocztę, obieg moderacji, kontrolowane rozmowy, zakup świadczeń, retencję oraz transakcyjne przypisanie publikacji do konta. Odbiór obejmuje oba profile AZ.pl i bazuje na oddzielnym Draft PR po Etapie 14 FIX.
 
 [Macierz i kryteria odbioru](STAGE_14_1_ACCEPTANCE_MATRIX.md)
+
+## Etap 15 · CMS i portal redakcyjny
+
+Wersjonowane materiały, katalog artykułów, kalendarz, platforma sponsorowana i narzędzia redakcji korzystają z fundamentu Etapu 14.1. Zakres obejmuje również kontrolowane kanały newslettera, RSS, szkice API i kontrakt pochodzenia bez wykonywania automatyzacji. [Macierz](STAGE_15_ACCEPTANCE_MATRIX.md)

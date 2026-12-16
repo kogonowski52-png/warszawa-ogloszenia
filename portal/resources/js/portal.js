@@ -3,6 +3,7 @@ import './adsense.js';
 import './monetization.js';
 import './jobs.js';
 import './listings.js';
+import './cms.js';
 import Alpine from '@alpinejs/csp';
 
 Alpine.data('drawer', () => ({

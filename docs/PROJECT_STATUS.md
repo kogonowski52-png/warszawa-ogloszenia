@@ -122,3 +122,9 @@ Zaakceptowana koncepcja została wdrożona w istniejących widokach Laravel na g
 Osobny Draft PR #15 kontynuuje Etap 14 FIX. Dodano jawnego właściciela gościa, potwierdzanie poczty na poziomie publikacji, wspólne kreatory, moderację, prywatne rozmowy, zakup usług publikacyjnych oraz potwierdzane przypisanie do konta. Paczka obsługuje osobne instalacje Warszawy i Ostrołęki.
 
 [Odbiór techniczny](AUDYT_ETAPU_14_1.md) · [Podgląd](STAGE14_1_PREVIEW.md) · [Draft PR](https://github.com/kogonowski52-png/warszawa-ogloszenia/pull/15)
+
+## Etap 15 · CMS i redakcja
+
+Gałąź etap-15-cms-portal-redakcyjny bazuje na odbiorze Etapu 14.1. Wersjonowane publikacje, redakcyjna projekcja publiczna, zgody newslettera, tematy z RSS oraz szkice z API korzystają z osobnej konfiguracji każdej instalacji. Status kontroli i ograniczenia są przypisane do raportu odbioru. [Audyt](AUDYT_ETAPU_15.md)
+
+Kod odzyskano na istniejącym Draft PR #16. Nowe stanowisko uruchamia Warszawę pod prefiksem /ogloszenia/ i Ostrołękę w katalogu głównym. Regresja publikacji gościnnych objęła 28 rzeczywistych obiegów. Pomiar na 500 tys. ogłoszeń i 500 tys. zleceń dał p95 kontroli limitów 53,192 ms. [Podglądy](STAGE15_PREVIEW.md) · [Benchmark](CMS_BENCHMARK.md) · [Draft PR #16](https://github.com/kogonowski52-png/warszawa-ogloszenia/pull/16)

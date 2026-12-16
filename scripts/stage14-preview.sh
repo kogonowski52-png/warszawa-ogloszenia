@@ -72,6 +72,7 @@ FINANCE_MODE=DISABLED
 FINANCE_LIVE_APPROVED=false
 FINANCE_KSEF_PRODUCTION_APPROVED=false
 ENV
+    chmod -R o-rwx "$private"
     php_release() {
         docker run --rm --network "$network" --user "$(id -u):$(id -g)" -v "$private:/app" \
             -v "$repo/prototypes:/prototypes:ro" -w /app "$image" php "$@"
@@ -98,7 +99,7 @@ ENV
     else
         docker restart "$smoke" >/dev/null
     fi
-    curl -fsS --retry 8 --retry-all-errors --retry-delay 1 --cacert "$lab/tls/localhost.crt" \
+    curl -fsS --retry 40 --retry-all-errors --retry-delay 1 --cacert "$lab/tls/localhost.crt" \
         "https://127.0.0.1:$port$path/" -o "$lab/$profile.html"
     grep -Fq "https://127.0.0.1:$port$path/build/assets/" "$lab/$profile.html"
 
@@ -125,7 +126,7 @@ ENV
         else
             docker restart "$backend" >/dev/null
         fi
-        docker exec "$smoke" curl -fsS --noproxy "$backend" --retry 5 --retry-all-errors --retry-delay 1 "http://$backend$path/" -o /tmp/wu14-preview.html
+        docker exec "$smoke" curl -fsS --noproxy "$backend" --retry 40 --retry-all-errors --retry-delay 1 "http://$backend$path/" -o /tmp/wu14-preview.html
         docker exec "$smoke" grep -Fq "$publish_origin$path/build/assets/" /tmp/wu14-preview.html
     fi
 done

@@ -3,6 +3,7 @@
 namespace App\Modules\Monetization;
 
 use App\Modules\Advertising\AdOrders;
+use App\Modules\Cms\CmsSponsored;
 use App\Modules\Finance\Finance;
 use Illuminate\Validation\ValidationException;
 
@@ -23,6 +24,7 @@ final class Catalogue
         return match ($kind) {
             'publication', 'renewal', 'listing_promo' => 'listing',
             'ad_campaign' => 'campaign',
+            'sponsored_article' => 'brief',
             'listing_package', 'bundle', 'photo_package' => $options['scope'] ?? 'personal',
             default => 'company',
         };
@@ -38,6 +40,7 @@ final class Catalogue
             'listing_promo', 'company_promo' => ['variant'],
             'photo_package' => ['extra'],
             'ad_campaign' => ['model', 'sale_mode', 'pack_units', 'cpm_grosze', 'max_budget', 'listing_promo_units', 'company_promo_units', 'pro_days'],
+            'sponsored_article' => ['photos', 'featured_days', 'banner', 'places', 'terms'],
             'bundle' => ['scope', 'components'],
             default => [],
         };
@@ -53,6 +56,7 @@ final class Catalogue
         $valid = match ($kind) {
             'publication', 'renewal' => true,
             'ad_campaign' => AdOrders::valid($data),
+            'sponsored_article' => CmsSponsored::valid($data, $days),
             'company' => in_array($data['tier'] ?? '', ['premium', 'business', 'pro'], true),
             'leads' => in_array($data['kind'] ?? '', ['answer', 'contact'], true) && self::integer($units, 1, 500),
             'listing_package' => in_array($scope, ['personal', 'category', 'company'], true)

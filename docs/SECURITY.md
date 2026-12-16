@@ -106,3 +106,9 @@ Prywatne obrazy są reenkodowane do WebP i podawane przez autoryzowane ścieżki
 Potwierdzenie poczty ustala zakres publikacji lub rozmowy. GET wyświetla formularz, a POST z CSRF dokonuje jednorazowej wymiany pod blokadą właściciela. Dane pocztowe i wiadomości są szyfrowane. Moderator widzi wyłącznie wątek oznaczony zgłoszeniem. Zamówienia gości podlegają tej samej kontroli podpisów i realizacji co zamówienia kont.
 
 [Bezpieczeństwo gości](GUEST_SECURITY.md) · [Przeniesienie do konta](GUEST_ACCOUNT_MERGE.md)
+
+## Redakcja i integracje
+
+Publiczne dokumenty i grafiki korzystają z zatwierdzonej projekcji. Odczyt szkicu, historii i pliku wersji wymaga odpowiedniego zakresu i uwierzytelnionej administracji. Szkice API wymagają osobnego wygasającego tokenu z zakresem. Dane wpisywane przez redakcję pozostają tekstem lub sprawdzonymi blokami. Zewnętrzny film jest uruchamiany po interakcji i ograniczony do dozwolonych ramek.
+
+Import przypina zweryfikowany publiczny adres dla HTTPS, odrzuca przekierowania i DTD, ogranicza odpowiedź i zapisuje krótką historię błędów. Linki newslettera są jednorazowe i wrażliwe na zmianę wersji dostępu. [RSS](RSS_IMPORT.md) · [Newsletter](NEWSLETTER.md) · [API](CMS_INTEGRATION_API.md)

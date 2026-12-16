@@ -2,6 +2,7 @@
     <div class="ads-account">
         <header class="ads-panel-head"><div><h2>Panel reklamodawcy</h2><p>Terminy, materiały i wyniki Twoich kampanii.</p></div>
             <x-ui.button :href="route('ads.calendar')" secondary>Kalendarz dostępności</x-ui.button>
+            <x-ui.button :href="route('cms.commercial.index')" secondary>Artykuły sponsorowane</x-ui.button>
         </header>
         <div class="ads-metrics">
             <div class="panel"><span>Zatwierdzone z rezerwacją lub własne</span><strong>{{ $active }}</strong></div>

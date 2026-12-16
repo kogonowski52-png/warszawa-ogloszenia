@@ -35,6 +35,25 @@ final class AdminNavigation
         $this->register('Portal', 'Raporty wyszukiwania', 'admin.search', 'search.reports', 'chart');
         $this->register('Portal', 'Limity publikacji', 'admin.listings.policy', 'listings.rules', 'sliders');
 
+        $this->register('CMS i redakcja', 'Pulpit redakcyjny', 'admin.cms.index', 'cms.access', 'grid');
+        $this->register('CMS i redakcja', 'Wszystkie materiały', 'admin.cms.entries', 'cms.access', 'list', matches: ['admin.cms.edit', 'admin.cms.compare']);
+        $this->register('CMS i redakcja', 'Dodaj materiał', 'admin.cms.create', 'cms.author', 'plus');
+        foreach (['news' => 'Aktualności', 'guide' => 'Poradniki', 'event' => 'Wydarzenia', 'sponsored' => 'Artykuły sponsorowane', 'page' => 'Strony informacyjne', 'legal' => 'Dokumenty prawne'] as $type => $label) {
+            $this->register('CMS i redakcja', $label, 'admin.cms.entries', 'cms.access', 'clipboard', ['type' => $type]);
+        }
+        $this->register('CMS i redakcja', 'Szkice', 'admin.cms.entries', 'cms.access', 'clipboard', ['state' => 'draft']);
+        $this->register('CMS i redakcja', 'Moderacja materiałów', 'admin.cms.entries', 'cms.review', 'shield', ['state' => 'review']);
+        $this->register('CMS i redakcja', 'Kalendarz', 'admin.cms.calendar', 'cms.access', 'clock');
+        foreach (['kategorie' => 'Kategorie redakcyjne', 'tagi' => 'Tagi', 'autorzy' => 'Autorzy'] as $kind => $label) {
+            $this->register('CMS i redakcja', $label, 'admin.cms.taxonomy', 'cms.taxonomy', 'tag', ['kind' => $kind]);
+        }
+        $this->register('CMS i redakcja', 'Biblioteka mediów', 'admin.media.index', 'portal.media', 'image');
+        $this->register('CMS i redakcja', 'Briefy i pakiety', 'admin.cms.sponsorship', 'cms.edit', 'megaphone');
+        $this->register('CMS i redakcja', 'Źródła i RSS', 'admin.cms.sources', 'cms.sources', 'list');
+        $this->register('CMS i redakcja', 'Newsletter', 'admin.cms.newsletters', 'cms.newsletters', 'bell');
+        $this->register('CMS i redakcja', 'Komentarze', 'admin.cms.comments', 'cms.comments', 'chat');
+        $this->register('CMS i redakcja', 'Ustawienia i integracje', 'admin.cms.settings', 'cms.settings', 'sliders');
+
         $this->register('Użytkownicy', 'Konta prywatne', 'admin.users.index', 'users.read', 'user', ['type' => 'private'], ['admin.users.show']);
         $this->register('Użytkownicy', 'Konta firmowe', 'admin.users.index', 'users.read', 'building', ['type' => 'company']);
         $this->register('Użytkownicy', 'Konta zablokowane', 'admin.users.index', 'users.read', 'shield', ['status' => 'blocked']);

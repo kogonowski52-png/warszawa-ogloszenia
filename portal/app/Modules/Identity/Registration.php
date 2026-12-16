@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity;
 
+use App\Modules\Cms\CmsLegal;
 use App\Modules\Users\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 final class Registration
 {
@@ -17,7 +19,7 @@ final class Registration
         if (! config('portal.features.registration')) {
             return false;
         }
-        foreach ((array) config('accounts.legal') as $document) {
+        foreach (CmsLegal::account() as $document) {
             if (! is_string($document['version']) || ! preg_match('/\A[\w.-]{1,100}\z/', $document['version'])
                 || ! is_string($document['url']) || ! filter_var($document['url'], FILTER_VALIDATE_URL) || ! str_starts_with($document['url'], 'https://')) {
                 return false;
@@ -48,7 +50,7 @@ final class Registration
     /** @return array<string, mixed> */
     public function validate(Request $request, bool $google): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'account_type' => ['required', Rule::in(['private', 'company'])],
             'email' => $google ? ['prohibited'] : ['required', 'string', 'email:rfc', 'max:254'],
@@ -59,7 +61,16 @@ final class Registration
             'marketing_email' => ['sometimes', 'accepted'],
             'marketing_phone' => ['sometimes', 'accepted', 'required_with:phone'],
             'website' => ['nullable', 'max:0'],
+            'document_proof' => ['nullable', 'string', 'size:64'],
         ]);
+        $documents = CmsLegal::account();
+        $managed = collect($documents)->contains(fn (array $document): bool => ! empty($document['managed']));
+        if ($managed && ! hash_equals(CmsLegal::proof($documents), (string) ($data['document_proof'] ?? ''))) {
+            throw ValidationException::withMessages(['terms' => 'Dokumenty uległy zmianie. Otwórz aktualny formularz i potwierdź wersje.']);
+        }
+        $data['documents'] = $documents;
+
+        return $data;
     }
 
     /** @param array<string, mixed> $data */
@@ -80,7 +91,8 @@ final class Registration
                     if ($kind === 'marketing_phone' && empty($data['phone'])) {
                         continue;
                     }
-                    self::consent($user, $kind, in_array($kind, ['terms', 'privacy'], true) || isset($data[$kind]));
+                    self::consent($user, $kind, in_array($kind, ['terms', 'privacy'], true) || isset($data[$kind]),
+                        $data['documents'][$kind]['version'] ?? $data['documents']['privacy']['version'] ?? null);
                 }
                 if ($google !== null) {
                     DB::table('oauth_identities')->insert(['user_id' => $user->id, 'provider' => 'google', 'subject' => $google['subject'], 'connected_at' => now()]);
@@ -94,11 +106,11 @@ final class Registration
         }
     }
 
-    public static function consent(User $user, string $kind, bool $granted): void
+    public static function consent(User $user, string $kind, bool $granted, ?string $version = null): void
     {
         DB::table('user_consents')->insert([
             'user_id' => $user->id, 'kind' => $kind, 'granted' => $granted, 'occurred_at' => now(),
-            'document_version' => (string) config("accounts.legal.$kind.version", config('accounts.legal.privacy.version') ?: 'history'),
+            'document_version' => $version ?? (string) config("accounts.legal.$kind.version", config('accounts.legal.privacy.version') ?: 'history'),
         ]);
     }
 }

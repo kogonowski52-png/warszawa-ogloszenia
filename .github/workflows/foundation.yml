@@ -21,6 +21,16 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - name: Sprawdź pliki prywatne i sekrety
+        env:
+          AUDIT_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [[ -n "$AUDIT_BASE" ]]; then
+            python3 scripts/check-release-safety.py --base "$AUDIT_BASE"
+          else
+            python3 scripts/check-release-safety.py
+          fi
       - uses: actions/setup-node@v6
         with:
           node-version-file: .node-version
@@ -101,8 +111,12 @@ jobs:
             console.log(`::notice title=Benchmark Etapu 14 FIX::${name} · p95 ${data.http_ms.p95} ms · ${data.samples} prób`);
           }
           JS
-      - name: Zachowaj paczkę i dowody testów
+      - name: Sprawdź zawartość publikowanych artefaktów
+        id: artifact-safety
         if: always()
+        run: python3 scripts/check-release-safety.py --directory test-results-stage13
+      - name: Zachowaj paczkę i dowody testów
+        if: always() && steps.artifact-safety.outcome == 'success'
         uses: actions/upload-artifact@v6
         with:
           name: warszawa-uslugi-etap-13
@@ -110,7 +124,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Zachowaj osobny plik SQL aktualizacji
-        if: always() && hashFiles('test-results-stage13/upgrade-12-to-13.sql') != ''
+        if: always() && steps.artifact-safety.outcome == 'success' && hashFiles('test-results-stage13/upgrade-12-to-13.sql') != ''
         uses: actions/upload-artifact@v6
         with:
           name: aktualizacja-etap-12-do-13
@@ -118,33 +132,66 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Zachowaj galerię z przeglądarki
-        if: always() && hashFiles('test-results-stage13/adsense-gallery/index.html') != ''
+        if: always() && steps.artifact-safety.outcome == 'success' && hashFiles('test-results-stage13/adsense-gallery/index.html') != ''
         uses: actions/upload-artifact@v6
         with:
           name: galeria-etap-13
           path: test-results-stage13/adsense-gallery/
           if-no-files-found: error
           retention-days: 30
-      - name: Zachowaj paczkę AZ.pl i SQL Etapu 14.1
-        if: always() && hashFiles('test-results-stage13/marketplace-premium-etap-14-1-az.zip') != ''
+      - name: Zachowaj paczkę AZ.pl i SQL Etapu 15
+        if: always() && steps.artifact-safety.outcome == 'success' && hashFiles('test-results-stage13/marketplace-premium-etap-15-az.zip') != ''
         uses: actions/upload-artifact@v6
         with:
-          name: marketplace-premium-etap-14-1
+          name: marketplace-premium-etap-15
           path: |
-            test-results-stage13/marketplace-premium-etap-14-1-az.zip
-            test-results-stage13/marketplace-premium-etap-14-1-az.zip.sha256
+            test-results-stage13/marketplace-premium-etap-15-az.zip
+            test-results-stage13/marketplace-premium-etap-15-az.zip.sha256
             test-results-stage13/install.sql
             test-results-stage13/install-ostroleka.sql
             test-results-stage13/upgrade-13-to-14.sql
             test-results-stage13/upgrade-13-3-to-14-fix.sql
             test-results-stage13/upgrade-14-to-14-fix.sql
             test-results-stage13/upgrade-14-fix-to-14-1.sql
+            test-results-stage13/upgrade-14-1-to-15.sql
             test-results-stage13/admin-benchmark.json
             test-results-stage13/guest-publication-benchmark.json
+            test-results-stage13/cms-benchmark.json
           if-no-files-found: error
           retention-days: 30
+      - name: Zachowaj scenariusze i galerię Etapu 15
+        if: always() && steps.artifact-safety.outcome == 'success' && hashFiles('test-results-stage13/stage15-gallery/index.html') != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: galeria-etap-15
+          path: test-results-stage13/stage15-gallery/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Podsumuj benchmark CMS i scenariusze Etapu 15
+        if: always() && hashFiles('test-results-stage13/cms-benchmark.json') != ''
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFileSync, existsSync, readFileSync, readdirSync } from 'node:fs';
+          const output = 'test-results-stage13/';
+          const result = JSON.parse(readFileSync(output + 'cms-benchmark.json', 'utf8'));
+          console.log(`::notice title=Skala Etapu 15::${JSON.stringify(result.rows)}`);
+          const rows = [];
+          for (const [operation, measurement] of Object.entries(result.scenarios)) {
+            console.log(`::notice title=Benchmark Etapu 15::${operation} · p95 ${measurement.p95_ms} ms · ${measurement.samples} prób`);
+            rows.push(`| ${operation} | ${measurement.p50_ms} | ${measurement.p95_ms} | ${measurement.samples} |`);
+          }
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, ['### Benchmark CMS', '',
+            '| Operacja | p50 ms | p95 ms | Próby |', '|---|---:|---:|---:|', ...rows, ''].join('\n'));
+          const gallery = output + 'stage15-gallery/';
+          if (existsSync(gallery + 'scenarios.json')) {
+            const scenarios = JSON.parse(readFileSync(gallery + 'scenarios.json', 'utf8'));
+            const pictures = readdirSync(gallery).filter(file => file.endsWith('.png'));
+            if (Object.keys(scenarios).length !== 24 || pictures.length < 35) throw new Error('Niekompletny odbiór Etapu 15');
+            console.log(`::notice title=Playwright Etapu 15::24 scenariusze · ${pictures.length} zrzutów`);
+          }
+          JS
       - name: Zachowaj scenariusze i galerię Etapu 14.1
-        if: always() && hashFiles('test-results-stage13/stage14-1-gallery/index.html') != ''
+        if: always() && steps.artifact-safety.outcome == 'success' && hashFiles('test-results-stage13/stage14-1-gallery/index.html') != ''
         uses: actions/upload-artifact@v6
         with:
           name: galeria-etap-14-1
@@ -170,7 +217,7 @@ jobs:
           }
           JS
       - name: Zachowaj galerię administracji Etapu 14
-        if: always() && hashFiles('test-results-stage13/stage14-gallery/index.html') != ''
+        if: always() && steps.artifact-safety.outcome == 'success' && hashFiles('test-results-stage13/stage14-gallery/index.html') != ''
         uses: actions/upload-artifact@v6
         with:
           name: galeria-etap-14
@@ -178,7 +225,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Zachowaj scenariusze i galerię Etapu 14 FIX
-        if: always() && hashFiles('test-results-stage13/stage14-fix-gallery/index.html') != ''
+        if: always() && steps.artifact-safety.outcome == 'success' && hashFiles('test-results-stage13/stage14-fix-gallery/index.html') != ''
         uses: actions/upload-artifact@v6
         with:
           name: galeria-etap-14-fix

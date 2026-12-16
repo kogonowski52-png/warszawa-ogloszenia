@@ -332,3 +332,23 @@ Migracja `2026_12_14_000016_enable_guest_publications` dodaje alternatywną, spr
 Aktywny HMAC adresu ma jeden rekord na instalację. Historia HMAC pozostaje dostępna dla ograniczeń po przypisaniu. Tokeny mają indeks skrótu, czasu ważności i zakresu. Rozmowy zapisują odrębny kontekst ogłoszenia lub zlecenia z firmą. Treść wpisu jest zaszyfrowana, a identyfikator wysłania unikalny w relacji do strony i wątku.
 
 [ERD i zasady blokad](GUEST_PUBLICATION_ARCHITECTURE.md) · [Plan aktualizacji](UPGRADE_STAGE_14_TO_14_1.md)
+
+## Etap 15 · redakcja
+
+Wiersz treści zachowuje właściciela, redaktora, etap procesu i aktualny numer szkicu. Wersje są niezmienne. Projekcja ma ograniczenie unikalności sekcji i slug, indeksy list i pełnego tekstu. Publikacja aktualizuje projekcję, tagi i audyt w jednej transakcji.
+
+~~~mermaid
+erDiagram
+  CMS_ENTRIES ||--o{ CMS_VERSIONS : wersje
+  CMS_ENTRIES ||--o| CMS_PUBLICATIONS : projekcja
+  CMS_VERSIONS ||--o| CMS_PUBLICATIONS : akceptacja
+  CMS_VERSIONS ||--o{ CMS_VERSION_MEDIA : grafiki
+  CMS_CATEGORIES ||--o{ CMS_PUBLICATIONS : taksonomia
+  CMS_AUTHORS ||--o{ CMS_PUBLICATIONS : autor
+  CMS_SOURCES ||--o{ CMS_TOPICS : tematy
+  CMS_SUBSCRIBERS ||--o{ CMS_NEWSLETTER_DELIVERIES : odbiorca
+  CMS_NEWSLETTERS ||--o{ CMS_NEWSLETTER_DELIVERIES : wydanie
+  FINANCE_ITEMS ||--o| AD_SPONSORED_BRIEFS : świadczenie
+~~~
+
+[Architektura](CMS_ARCHITECTURE.md) · [Import](UPGRADE_STAGE_14_1_TO_15.md)

@@ -4,6 +4,7 @@ namespace App\Modules\Finance;
 
 use App\Modules\Advertising\AdOrders;
 use App\Modules\Advertising\Ads;
+use App\Modules\Cms\CmsSponsored;
 use App\Modules\Companies\CompanyAccess;
 use App\Modules\Companies\CompanyPlans;
 use App\Modules\Finance\Providers\Providers;
@@ -101,6 +102,14 @@ final class Checkout
                 $authority = $data['authority_id'];
                 $category = $data['category_id'];
                 $tier = $company ? CompanyPlans::active($company)['code'] : null;
+            } elseif ($target === 'brief') {
+                if (! $user instanceof User || count($cart) !== 1 || $line['quantity'] !== 1 || $codes !== []) {
+                    Finance::fail('Materiał reklamowy rozlicz w osobnym zamówieniu.');
+                }
+                $data += CmsSponsored::target($user, $line['target'] ?? '', (int) $product->id, $data, $lock, $requireAdHold);
+                $company = $data['company_id'];
+                $authority = $data['authority_id'];
+                $tier = CompanyPlans::active($company)['code'];
             } elseif ($target === 'category') {
                 if (! ctype_digit($line['target'] ?? '')) {
                     Finance::fail('Wybierz kategorię objętą pakietem.');
@@ -179,6 +188,9 @@ final class Checkout
             }
             $data['category_id'] ??= $category;
             $unitGross = $target === 'campaign' ? AdOrders::gross($data, (int) $price->gross) : (int) $price->gross;
+            if ($target === 'brief' && $unitGross <= 0) {
+                Finance::fail('Cena publikacji sponsorowanej musi być dodatnia.');
+            }
             $gross = $unitGross * (int) $line['quantity'];
             $total += $gross;
             $positions[hash('sha256', $line['sku'].':'.$line['target'])] = count($items);
@@ -338,6 +350,7 @@ final class Checkout
             ]);
             DB::table('finance_items')->insert(array_map(static fn (array $item): array => $item + ['order_id' => $sale], $quote['items']));
             AdOrders::attach($quote['items'], $sale, $paid);
+            CmsSponsored::attach($quote['items'], $sale);
             foreach ($quote['coupons'] as $coupon) {
                 DB::table('finance_coupon_uses')->insert(['order_id' => $sale, 'coupon_id' => $coupon, 'user_id' => $actor->id,
                     'status' => $paid ? 'used' : 'reserved']);

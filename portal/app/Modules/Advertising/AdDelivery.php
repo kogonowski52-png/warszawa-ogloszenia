@@ -33,6 +33,8 @@ final class AdDelivery
         'jobs.index' => ['jobs-home-inline', 'jobs-results-inline'],
         'jobs.landing' => ['jobs-category-inline', 'jobs-location-inline'],
         'jobs.show' => ['jobs-detail-inline'],
+        'cms.index' => ['cms-topic-inline'],
+        'cms.show' => ['cms-article-inline', 'cms-article-side', 'cms-guide-inline', 'cms-topic-inline'],
     ];
 
     public static function surface(string $route, string $code): bool
@@ -47,7 +49,8 @@ final class AdDelivery
     {
         $route = $request->route()?->getName();
         $available = self::SURFACES[$route] ?? [];
-        if (! config('portal.features.advertising') || ! in_array($code, $available, true)) {
+        if (! config('portal.features.advertising') || ! in_array($code, $available, true)
+            || ($route === 'cms.show' && ! $request->attributes->getBoolean('cms.ad_eligible'))) {
             return null;
         }
         try {

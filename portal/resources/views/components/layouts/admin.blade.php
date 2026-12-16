@@ -2,6 +2,7 @@
 @php
 $navigation = app(\App\Modules\Administration\AdminNavigation::class);
 $groups = $navigation->for(auth()->user());
+$dashboard = auth()->user()->can('portal-admin') ? 'admin.home' : 'admin.cms.index';
 @endphp
 <!doctype html>
 <html lang="pl">
@@ -13,7 +14,7 @@ $groups = $navigation->for(auth()->user());
     <a class="skip" href="#tresc">Przejdź do treści</a>
     <div class="admin-shell">
         <aside class="admin-side">
-            <a class="admin-brand" href="{{ route('admin.home') }}" aria-label="Pulpit administracji">
+            <a class="admin-brand" href="{{ route($dashboard) }}" aria-label="Pulpit administracji">
                 <img src="{{ asset(\App\Modules\Core\Appearance::logo(dark: true)) }}" alt="{{ $installation->name }}" width="167" height="46">
             </a>
             <p class="admin-caption">{{ config('portal.demo') ? 'Administracja · podgląd demonstracyjny' : 'Centrum administracji' }}</p>
@@ -39,15 +40,17 @@ $groups = $navigation->for(auth()->user());
         <main class="admin-main" id="tresc" tabindex="-1">
             <div class="admin-topbar">
                 <nav aria-label="Ścieżka w administracji">
-                    <a href="{{ route('admin.home') }}">Administracja</a>
-                    @unless(request()->routeIs('admin.home')) <span aria-hidden="true">/</span> <span aria-current="page">{{ $title }}</span> @endunless
+                    <a href="{{ route($dashboard) }}">Administracja</a>
+                    @unless(request()->routeIs($dashboard)) <span aria-hidden="true">/</span> <span aria-current="page">{{ $title }}</span> @endunless
                 </nav>
+                @can('portal-admin')
                 <form role="search" class="admin-global-search" method="post" action="{{ route('admin.lookup.submit') }}">
                     @csrf
                     <label class="sr-only" for="admin-lookup">Wyszukaj w administracji</label>
                     <input id="admin-lookup" type="search" name="q" minlength="3" maxlength="80" required placeholder="Szukaj w administracji">
                     <button class="btn secondary" type="submit" aria-label="Uruchom wyszukiwanie administracyjne"><x-ui.icon name="search" :size="17" /></button>
                 </form>
+                @endcan
             </div>
             <header><span>{{ $installation->name }}</span><h1>{{ $title }}</h1></header>
             <x-ui.form-feedback />

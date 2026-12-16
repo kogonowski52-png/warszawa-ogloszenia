@@ -4,6 +4,8 @@ namespace App\Modules\Advertising\AdSense;
 
 use App\Modules\Advertising\AdDelivery;
 use App\Modules\Advertising\Ads;
+use App\Modules\Cms\Cms;
+use App\Modules\Cms\CmsRead;
 use App\Modules\Companies\CompanyData;
 use App\Modules\Companies\CompanyPlans;
 use App\Modules\Finance\Finance;
@@ -14,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 
 final class Policy
 {
-    public const DETAIL = ['listing' => 'listing', 'companies.show' => 'company', 'jobs.show' => 'job'];
+    public const DETAIL = ['listing' => 'listing', 'companies.show' => 'company', 'jobs.show' => 'job', 'cms.show' => 'cms'];
 
     public static function document(Request $request): bool
     {
@@ -36,6 +38,15 @@ final class Policy
     /** @return array{id:int,category:int,revision:string}|null */
     public static function revision(string $type, string $publicId): ?array
     {
+        if ($type === 'cms') {
+            $item = CmsRead::publications()->where('e.public_id', $publicId)->where('p.ads_allowed', true)->first();
+            if (! $item || ! $item->catalog_category_id || ! empty(Cms::settings()['comments'])) {
+                return null;
+            }
+
+            return ['id' => (int) $item->entry_id, 'category' => (int) $item->catalog_category_id,
+                'revision' => hash('sha256', Finance::json([$item->revision_id, $item->content_digest, $item->catalog_category_id]))];
+        }
         if ($type === 'listing') {
             $row = Listing::publicCatalog()->withoutEagerLoads()->where('public_id', $publicId)
                 ->where('moderation_status', 'approved')->where('status', 'published')
@@ -97,6 +108,7 @@ final class Policy
             'listing' => $request->route('publicId'),
             'companies.show' => $request->route('company'),
             'jobs.show' => $request->route('slug'),
+            'cms.show' => $request->attributes->get('cms.presentation')?->public_id,
             default => null,
         };
 
@@ -109,6 +121,7 @@ final class Policy
             'listing' => Listing::publicCatalog()->withoutEagerLoads()->where('public_id', $publicId)->first()?->url(),
             'company' => ($row = CompanyData::publicQuery()->where('c.public_id', $publicId)->first()) ? CompanyData::url($row) : null,
             'job' => ($row = RequestData::publicQuery()->where('j.public_id', $publicId)->first(['j.*'])) ? RequestData::url($row) : null,
+            'cms' => ($row = CmsRead::publications()->where('e.public_id', $publicId)->first()) ? CmsRead::url($row) : null,
             default => null,
         };
     }

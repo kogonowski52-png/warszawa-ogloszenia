@@ -4,6 +4,7 @@ namespace App\Modules\Core;
 
 use App\Modules\Advertising\AdMedia;
 use App\Modules\Catalog\CatalogTree;
+use App\Modules\Cms\CmsRead;
 use Illuminate\Support\Facades\Route;
 
 final class PortalMenu
@@ -26,6 +27,7 @@ final class PortalMenu
         'listings.start' => ['Dodaj ogłoszenie', 'plus'], 'jobs.start' => ['Dodaj zlecenie', 'plus'],
         'category' => ['Wybrana kategoria', 'list'], 'location' => ['Wybrana lokalizacja', 'pin'],
         'external' => ['Adres HTTPS', 'arrow'],
+        'cms-news' => ['Aktualności', 'list'], 'cms-page' => ['Opublikowana strona CMS', 'arrow'],
     ];
 
     private const DEFAULTS = [
@@ -49,6 +51,8 @@ final class PortalMenu
             'external' => is_string($argument) && AdMedia::safeUrl($argument) ? $argument : null,
             'category' => self::catalogUrl('category', $argument),
             'location' => self::catalogUrl('location', $argument),
+            'cms-news' => route('cms.index', 'aktualnosci'),
+            'cms-page' => $argument ? self::page($argument) : null,
             'services' => self::catalogUrl('category', 'uslugi'),
             'help' => route('portal.about').'#pomoc',
             'data' => route('portal.about').'#dane',
@@ -87,5 +91,15 @@ final class PortalMenu
         $tree = app(CatalogTree::class);
 
         return $tree->find($kind, $slug) === null ? null : route('catalog.'.$kind, $slug);
+    }
+
+    private static function page(string $argument): ?string
+    {
+        if (! preg_match('/\A[a-z0-9][a-z0-9-]{0,89}\z/D', $argument)) {
+            return null;
+        }
+        $article = CmsRead::find('strony', $argument);
+
+        return $article ? CmsRead::url($article) : null;
     }
 }

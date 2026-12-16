@@ -44,6 +44,7 @@
                 </section>
                 @break
             @default
+                @if(isset(\App\Modules\Cms\CmsHome::SECTIONS[$key])) @include('cms.home-block') @endif
                 @isset($blocks[$key])
                     <section>
                         <header class="premium-section-head">

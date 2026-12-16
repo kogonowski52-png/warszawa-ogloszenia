@@ -3,6 +3,7 @@
 namespace App\Modules\Finance;
 
 use App\Modules\Advertising\AdOrders;
+use App\Modules\Cms\CmsSponsored;
 use App\Modules\Finance\Providers\ProviderFailure;
 use App\Modules\GuestPublications\GuestOwner;
 use App\Modules\Listings\Listing;
@@ -37,6 +38,7 @@ final class Delivery
                     'publication', 'renewal' => $this->publication($order, $item, $delivery),
                     'company' => $this->company($order, $item, $site, $delivery),
                     'ad_campaign' => AdOrders::fulfil($order, $item, $site, $delivery),
+                    'sponsored_article' => CmsSponsored::fulfil($order, $item, $delivery),
                     'leads' => self::leads($order, $item, $site, $delivery),
                     default => app(BenefitDelivery::class)->grant($order, $item, $site, $delivery),
                 };

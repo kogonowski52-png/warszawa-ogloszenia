@@ -34,6 +34,7 @@ enum NotificationType: string
     case MonetizationPromotion = 'mon.promotion';
     case MonetizationCredits = 'mon.credits';
     case AdvertisingCampaign = 'ad.campaign';
+    case EditorialUpdate = 'editorial.update';
 
     public function topic(): string
     {
@@ -43,7 +44,7 @@ enum NotificationType: string
             self::CompanyProfile, self::CompanyInquiry, self::CompanyReview => 'business',
             self::SavedSearch => 'searches',
             self::RequestMatch, self::RequestCustomer, self::RequestCompany => 'jobs',
-            self::Announcement => 'portal',
+            self::Announcement, self::EditorialUpdate => 'portal',
             self::AdvertisingCampaign => 'advertising',
             self::Security, self::SecurityAnnouncement, self::SupportUpdate => 'security',
             self::FinanceUpdate, self::MonetizationPlan, self::MonetizationPromotion, self::MonetizationCredits => 'finance',
@@ -80,11 +81,15 @@ enum NotificationType: string
             self::MonetizationPromotion => 'Promocja '.config('app.name'),
             self::MonetizationCredits => 'Pakiety '.config('app.name'),
             self::AdvertisingCampaign => 'Kampania reklamowa',
+            self::EditorialUpdate => 'Nowa decyzja lub zadanie redakcyjne',
         };
     }
 
     public function url(?string $reference): string
     {
+        if ($this === self::EditorialUpdate) {
+            return $reference ? route('admin.cms.edit', $reference) : route('admin.cms.index');
+        }
         if ($this === self::SupportUpdate) {
             return $reference ? route('support.show', $reference) : route('support.index');
         }

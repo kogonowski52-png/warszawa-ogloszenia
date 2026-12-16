@@ -19,3 +19,7 @@ Publiczne zapytania czytają tylko zatwierdzoną projekcję. Przed zmianą odczy
 ## Finanse
 
 Moduł finansowy opiera się na odseparowanych trybach, wersjach cen i sprawdzonych podpisach. CI korzysta z izolowanej bazy i syntetycznych odpowiedzi. Paczka wyłącza rzeczywiste płatności. Dla wdrożenia stosuj kryteria z `docs/PRODUCTION_PAYMENT_CHECKLIST.md`.
+
+## CMS i redakcja
+
+Publiczne odczyty zaczynaj od zatwierdzonej projekcji. Zachowuj historię wersji, zakres uprawnień redakcji, odrębną akceptację dokumentów wrażliwych i prawa do materiałów. Dane demonstracyjne oznaczaj w podglądzie i trzymaj poza SQL instalatora. Próby integracji korzystają z wydzielonej bazy, kontrolowanej poczty i zatwierdzonego transportu źródeł. [Macierz](docs/STAGE_15_ACCEPTANCE_MATRIX.md)

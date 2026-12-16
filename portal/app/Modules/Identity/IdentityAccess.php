@@ -41,7 +41,7 @@ final class IdentityAccess
         }
 
         if ($requirement === 'confirmed' && (int) $request->session()->get('identity.confirmed') < now()->subMinutes((int) config('accounts.admin_confirmation_minutes'))->timestamp) {
-            $adminReturn = $user->can('users.read') ? 'admin.users.index' : 'admin.home';
+            $adminReturn = $request->routeIs('admin.cms.*') ? 'admin.cms.index' : ($user->can('users.read') ? 'admin.users.index' : 'admin.home');
             $return = $request->routeIs('guest.claim.*') ? 'guest.index' : 'security.index';
             $request->session()->put('security.return', $request->routeIs('admin.*') ? $adminReturn : $return);
 
