@@ -111,8 +111,12 @@ jobs:
             console.log(`::notice title=Benchmark Etapu 14 FIX::${name} · p95 ${data.http_ms.p95} ms · ${data.samples} prób`);
           }
           JS
-      - name: Zachowaj paczkę i dowody testów
+      - name: Sprawdź zawartość publikowanych artefaktów
+        id: artifact-safety
         if: always()
+        run: python3 scripts/check-release-safety.py --directory test-results-stage13
+      - name: Zachowaj paczkę i dowody testów
+        if: always() && steps.artifact-safety.outcome == 'success'
         uses: actions/upload-artifact@v6
         with:
           name: warszawa-uslugi-etap-13
@@ -120,7 +124,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Zachowaj osobny plik SQL aktualizacji
-        if: always() && hashFiles('test-results-stage13/upgrade-12-to-13.sql') != ''
+        if: always() && steps.artifact-safety.outcome == 'success' && hashFiles('test-results-stage13/upgrade-12-to-13.sql') != ''
         uses: actions/upload-artifact@v6
         with:
           name: aktualizacja-etap-12-do-13
@@ -128,7 +132,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Zachowaj galerię z przeglądarki
-        if: always() && hashFiles('test-results-stage13/adsense-gallery/index.html') != ''
+        if: always() && steps.artifact-safety.outcome == 'success' && hashFiles('test-results-stage13/adsense-gallery/index.html') != ''
         uses: actions/upload-artifact@v6
         with:
           name: galeria-etap-13
@@ -136,7 +140,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Zachowaj paczkę AZ.pl i SQL Etapu 15
-        if: always() && hashFiles('test-results-stage13/marketplace-premium-etap-15-az.zip') != ''
+        if: always() && steps.artifact-safety.outcome == 'success' && hashFiles('test-results-stage13/marketplace-premium-etap-15-az.zip') != ''
         uses: actions/upload-artifact@v6
         with:
           name: marketplace-premium-etap-15
@@ -156,7 +160,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Zachowaj scenariusze i galerię Etapu 15
-        if: always() && hashFiles('test-results-stage13/stage15-gallery/index.html') != ''
+        if: always() && steps.artifact-safety.outcome == 'success' && hashFiles('test-results-stage13/stage15-gallery/index.html') != ''
         uses: actions/upload-artifact@v6
         with:
           name: galeria-etap-15
@@ -187,7 +191,7 @@ jobs:
           }
           JS
       - name: Zachowaj scenariusze i galerię Etapu 14.1
-        if: always() && hashFiles('test-results-stage13/stage14-1-gallery/index.html') != ''
+        if: always() && steps.artifact-safety.outcome == 'success' && hashFiles('test-results-stage13/stage14-1-gallery/index.html') != ''
         uses: actions/upload-artifact@v6
         with:
           name: galeria-etap-14-1
@@ -213,7 +217,7 @@ jobs:
           }
           JS
       - name: Zachowaj galerię administracji Etapu 14
-        if: always() && hashFiles('test-results-stage13/stage14-gallery/index.html') != ''
+        if: always() && steps.artifact-safety.outcome == 'success' && hashFiles('test-results-stage13/stage14-gallery/index.html') != ''
         uses: actions/upload-artifact@v6
         with:
           name: galeria-etap-14
@@ -221,7 +225,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Zachowaj scenariusze i galerię Etapu 14 FIX
-        if: always() && hashFiles('test-results-stage13/stage14-fix-gallery/index.html') != ''
+        if: always() && steps.artifact-safety.outcome == 'success' && hashFiles('test-results-stage13/stage14-fix-gallery/index.html') != ''
         uses: actions/upload-artifact@v6
         with:
           name: galeria-etap-14-fix

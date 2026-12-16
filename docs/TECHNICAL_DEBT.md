@@ -65,3 +65,7 @@ Wymagane są próby konkretnego certyfikowanego CMP i Google Privacy & Messaging
 ## Warunki wdrożenia redakcji
 
 Rzeczywista próba AZ.pl obejmuje bezpieczny odczyt publicznych źródeł, opóźnienia DNS, limity SMTP, retencję, przepustowość CRON i obciążenie bazy. Przed wykorzystaniem źródeł produkcyjnych potrzebne są zatwierdzone zasady licencji, a przed obowiązywaniem dokumentów potwierdzenie ich przeglądu prawnego. Niepewne odpowiedzi SMTP wymagają uzgodnienia z dostawcą. [Pomiary](CMS_BENCHMARK.md)
+
+## Stanowisko po odtworzeniu Cloud
+
+Podgląd można zbudować ponownie z gałęzi i skryptów demonstracyjnych. Kontrola przed publikacją blokuje prywatne pliki uruchomieniowe oraz wykryte poświadczenia. Dostęp do właścicielskiego podglądu zależy od aktywnej instancji Cloud. Progi wydajności należy potwierdzić na docelowych limitach hostingu i na rzeczywistych danych o rozkładzie kategorii. [Odtworzenie](STAGE15_PREVIEW.md) · [Pomiar](CMS_BENCHMARK.md)

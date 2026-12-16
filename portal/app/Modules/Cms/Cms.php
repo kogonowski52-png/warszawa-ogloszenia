@@ -2,6 +2,8 @@
 
 namespace App\Modules\Cms;
 
+use App\Modules\Notifications\NotificationType;
+use App\Modules\Notifications\Notify;
 use App\Modules\Users\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -80,10 +82,18 @@ final class Cms
         return DB::table('cms_versions')->where(['entry_id' => $entry->id, 'number' => $number ?? $entry->version])->firstOrFail();
     }
 
-    public static function audit(string $action, ?stdClass $entry = null, ?User $actor = null, string $detail = ''): void
+    public static function audit(string $action, ?stdClass $entry = null, ?User $actor = null, string $detail = ''): int
     {
-        DB::table('cms_events')->insert(['entry_id' => $entry?->id, 'version' => $entry?->version,
+        return DB::table('cms_events')->insertGetId(['entry_id' => $entry?->id, 'version' => $entry?->version,
             'actor_id' => $actor?->id, 'action' => $action, 'detail' => mb_substr($detail, 0, 500), 'created_at' => now()]);
+    }
+
+    public static function notify(stdClass $entry, int $event, string $label, int $actor = 0): void
+    {
+        $recipients = array_diff(array_unique([(int) $entry->owner_id, (int) $entry->editor_id]), [0, $actor]);
+        foreach ($recipients as $recipient) {
+            app(Notify::class)->record($recipient, NotificationType::EditorialUpdate, 'cms:'.$event, $entry->public_id, $label, email: false);
+        }
     }
 
     public static function json(array $data): string

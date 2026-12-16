@@ -115,7 +115,10 @@ final class CmsWorkflow
                     default => abort(404),
                 };
                 DB::table('cms_entries')->where('id', $entry->id)->update($values + ['updated_at' => now()]);
-                Cms::audit('workflow.'.$action, $entry, $actor, $reason);
+                $event = Cms::audit('workflow.'.$action, $entry, $actor, $reason);
+                if (isset($values['state'])) {
+                    Cms::notify($entry, $event, Cms::STATES[$values['state']], $actor->id);
+                }
             }, 3);
         } catch (QueryException $error) {
             if (($error->errorInfo[1] ?? null) === 1062) {
@@ -287,7 +290,8 @@ final class CmsWorkflow
                     $body = Cms::decode($revision->body);
                     CmsData::assertPublishable($entry->type, $body);
                     DB::table('cms_entries')->where('id', $entry->id)->update($this->publish($entry, $revision, $body) + ['updated_at' => now()]);
-                    Cms::audit('workflow.cron', $entry);
+                    $event = Cms::audit('workflow.cron', $entry);
+                    Cms::notify($entry, $event, Cms::STATES['published']);
                 }, 3);
             } catch (ValidationException $error) {
                 DB::table('cms_entries')->where(['public_id' => $identifier, 'state' => 'scheduled'])

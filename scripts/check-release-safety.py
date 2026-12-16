@@ -11,7 +11,8 @@ import zipfile
 
 SIGNATURES = {
     'private key': rb'-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----',
-    'Laravel application key': rb'(?m)^\s*APP_KEY\s*=\s*["\']?base64:[A-Za-z0-9+/]{40,}={0,2}',
+    'Laravel application key': rb'(?m)^[ \t]*APP_KEY[ \t]*=[ \t]*["\']?base64:[A-Za-z0-9+/]{40,}={0,2}',
+    'application credential': rb'(?m)^[ \t]*(?:DB_PASSWORD|MAIL_PASSWORD|GOOGLE_CLIENT_SECRET|FINANCE_TEST_KEY|FINANCE_WEBHOOK_SECRET)[ \t]*=[ \t]*["\']?[A-Za-z0-9][A-Za-z0-9+/_\-.]{19,}',
     'GitHub token': rb'\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,})\b',
     'AWS access key': rb'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b',
     'CMS integration token': rb'\bcm15_[A-Za-z0-9]{64}\b',
@@ -19,7 +20,7 @@ SIGNATURES = {
 SIGNATURES = {label: re.compile(pattern) for label, pattern in SIGNATURES.items()}
 TEXT_EXTENSIONS = {'.conf', '.css', '.env', '.html', '.ini', '.js', '.json', '.md', '.mjs', '.php',
                    '.py', '.sh', '.sql', '.svg', '.toml', '.txt', '.xml', '.yaml', '.yml'}
-PRIVATE_DIRECTORIES = {'.stage03', '.stage15-local', 'backups', 'certificates', 'node_modules',
+PRIVATE_DIRECTORIES = {'.stage03', '.stage15-local', '.stage15-preview', 'backups', 'certificates', 'node_modules',
                        'playwright-report', 'test-results', 'tls'}
 RUNTIME_DIRECTORIES = {'cache', 'logs', 'sessions', 'views'}
 
@@ -116,15 +117,29 @@ def scan_zip(path, installation):
     return bad, len(names)
 
 
+def scan_directory(root):
+    bad = set()
+    files = [path for path in root.rglob('*') if path.is_file()]
+    for path in files:
+        name = path.relative_to(root).as_posix()
+        for reason in inspect(name, path.read_bytes):
+            bad.add((name, reason))
+    return bad, len(files)
+
+
 def main():
     parser = ArgumentParser()
     parser.add_argument('--base', help='Check every reachable branch revision after this base in addition to HEAD.')
     parser.add_argument('--zip', type=Path, help='Check contents of a ready ZIP.')
+    parser.add_argument('--directory', type=Path, help='Check a prepared artifact directory.')
     parser.add_argument('--installation', action='store_true', help='Allow production vendor in an installation ZIP.')
     args = parser.parse_args()
     if args.zip:
         bad, checked = scan_zip(args.zip, args.installation)
         print(f'Sprawdzono {checked} plików ZIP.')
+    elif args.directory:
+        bad, checked = scan_directory(args.directory)
+        print(f'Sprawdzono {checked} plików artefaktów.')
     else:
         bad, checked, revisions = scan_git(args.base)
         print(f'Sprawdzono {checked} ścieżek i wersji plików. Dodatkowe rewizje gałęzi: {revisions}.')

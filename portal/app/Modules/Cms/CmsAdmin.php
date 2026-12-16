@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -19,9 +20,11 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 final class CmsAdmin
 {
+    private const ALL_ENTRIES = ['cms.edit', 'cms.review', 'cms.publish', 'cms.legal', 'cms.seo'];
+
     private function entries(User $actor): Builder
     {
-        return DB::table('cms_entries')->when(! $actor->canAny(['cms.edit', 'cms.review', 'cms.publish', 'cms.legal', 'cms.seo']),
+        return DB::table('cms_entries')->when(! $actor->canAny(self::ALL_ENTRIES),
             fn ($query) => $query->where(fn ($scope) => $scope->where('owner_id', $actor->id)->orWhere('editor_id', $actor->id)));
     }
 
@@ -29,13 +32,26 @@ final class CmsAdmin
     {
         $actor = Cms::operator($request);
         $entries = $this->entries($actor);
-        $counts = (clone $entries)->selectRaw('state, COUNT(*) AS quantity')->groupBy('state')->pluck('quantity', 'state');
-        $recent = (clone $entries)->latest('updated_at')->orderByDesc('id')->limit(8)->get();
-        $statistics = [
-            'Wydarzenia' => (clone $entries)->where('type', 'event')->count(),
-            'Opublikowane treści' => DB::table('cms_publications')->whereIn('entry_id', (clone $entries)->select('id'))->count(),
-            'Publikacje sponsorowane' => DB::table('cms_publications')->where('type', 'sponsored')->whereIn('entry_id', (clone $entries)->select('id'))->count(),
-        ];
+        $all = $actor->canAny(self::ALL_ENTRIES);
+        $scope = $all ? 'all' : 'user.'.$actor->id;
+        [$counts, $statistics] = Cache::remember('cms.dashboard.counts.'.$scope, 15, function () use ($entries, $all): array {
+            $counts = (clone $entries)->selectRaw('state, COUNT(*) AS quantity')->groupBy('state')->pluck('quantity', 'state');
+            $publications = DB::table('cms_publications')->when(! $all, fn ($query) => $query->whereIn('entry_id', (clone $entries)->select('id')));
+
+            return [$counts, [
+                'Wydarzenia' => (clone $entries)->where('type', 'event')->count(),
+                'Opublikowane treści' => (clone $publications)->count(),
+                'Publikacje sponsorowane' => $publications->where('type', 'sponsored')->count(),
+            ]];
+        });
+        $recentStates = array_map(fn (string $state) => (clone $entries)->where('state', $state)
+            ->select(['id', 'public_id', 'draft_title', 'type', 'state', 'updated_at', 'scheduled_at'])
+            ->latest('updated_at')->orderByDesc('id')->limit(8), array_keys(Cms::STATES));
+        $latest = array_shift($recentStates);
+        foreach ($recentStates as $state) {
+            $latest->unionAll($state);
+        }
+        $recent = DB::query()->fromSub($latest, 'recent_entries')->latest('updated_at')->orderByDesc('id')->limit(8)->get();
         if ($actor->can('cms.sources')) {
             $statistics['Tematy do opracowania'] = DB::table('cms_topics')->whereNull('entry_id')->count();
             $statistics['Błędy odczytu źródeł'] = DB::table('cms_sources')->whereNotNull('last_error')->count();
@@ -222,7 +238,9 @@ final class CmsAdmin
                 'editor_id' => $editor?->id, 'correction_at' => Cms::at($data['correction'] ?? null, $data['offset'] ?? null, 'correction'),
                 'priority' => (int) $data['priority'], 'updated_at' => now(),
             ]);
-            Cms::audit('workflow.assignment', $item, $actor);
+            $item->editor_id = $editor?->id;
+            $event = Cms::audit('workflow.assignment', $item, $actor);
+            Cms::notify($item, $event, 'Zmieniono zadanie i terminy redakcyjne.', $actor->id);
         }, 3);
 
         return to_route('admin.cms.edit', $entry)->with('notice', 'Zapisano zadanie redakcyjne.');

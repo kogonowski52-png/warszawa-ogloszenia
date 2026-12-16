@@ -12,6 +12,7 @@ use App\Modules\Users\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -101,7 +102,11 @@ $measured = [
     }),
     'search' => cmsSample(fn () => CmsRead::filter(['q'=>'termomodernizacja'])->limit(15)->get()),
     'calendar' => cmsSample(fn () => CmsRead::upcoming()->limit(28)->get()),
-    'admin' => cmsSample(fn () => app(CmsAdmin::class)->dashboard($request)),
+    'admin_cold' => cmsSample(function () use ($request): void {
+        Cache::forget('cms.dashboard.counts.all');
+        app(CmsAdmin::class)->dashboard($request);
+    }),
+    'admin_warm' => cmsSample(fn () => app(CmsAdmin::class)->dashboard($request)),
     'version' => cmsSample(function (int $n) use ($workflow,$actor,$template): void {
         $item = $workflow->create($actor,'article',array_replace($template,['title'=>'Próba wersji numer '.$n]));
         $workflow->save($actor,$item->public_id,1,['lead'=>'Poprawiona treść do pomiaru.']);

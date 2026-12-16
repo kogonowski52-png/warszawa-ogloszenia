@@ -1,7 +1,7 @@
 <article class="cms-card">
     <a href="{{ \App\Modules\Cms\CmsRead::url($item) }}" class="cms-card-link">
         @if($item->cover)
-            <img class="cms-card-image" src="{{ route('cms.media',[$item->cover,760]) }}" srcset="{{ route('cms.media',[$item->cover,320]) }} 320w, {{ route('cms.media',[$item->cover,760]) }} 760w" sizes="(max-width: 600px) 90vw, 35vw" alt="{{ $item->cover_alt }}" width="{{ $item->cover_width }}" height="{{ $item->cover_height }}" loading="{{ !empty($main) ? 'eager' : 'lazy' }}" @if(!empty($main)) fetchpriority="high" @endif>
+            <img class="cms-card-image" src="{{ route('cms.media',[$item->cover,760]) }}" srcset="{{ route('cms.media',[$item->cover,320]) }} 320w, {{ route('cms.media',[$item->cover,760]) }} 760w{{ !empty($main) ? ', '.route('cms.media',[$item->cover,1600]).' 1600w' : '' }}" sizes="(max-width: 760px) 90vw, {{ !empty($main) ? '56vw' : '35vw' }}" alt="{{ $item->cover_alt }}" width="{{ $item->cover_width }}" height="{{ $item->cover_height }}" loading="{{ !empty($main) ? 'eager' : 'lazy' }}" @if(!empty($main)) fetchpriority="high" @endif>
         @endif
         <div class="cms-card-content">
             <div class="cms-meta">

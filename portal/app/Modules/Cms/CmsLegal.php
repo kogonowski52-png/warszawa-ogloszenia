@@ -17,6 +17,9 @@ final class CmsLegal
         foreach (['terms', 'privacy'] as $name) {
             $document = DB::table('cms_legal_editions as edition')
                 ->join('cms_publications as page', 'page.revision_id', '=', 'edition.revision_id')
+                ->leftJoin('cms_categories as category', 'category.id', '=', 'page.category_id')
+                ->where('page.is_demo', false)
+                ->where(fn ($query) => $query->whereNull('page.category_id')->orWhere('category.visible', true))
                 ->where('edition.document', $name)->where('edition.effective_at', '<=', now())
                 ->orderByDesc('edition.effective_at')->orderByDesc('edition.revision_id')
                 ->first(['edition.version_label', 'page.slug', 'page.section']);

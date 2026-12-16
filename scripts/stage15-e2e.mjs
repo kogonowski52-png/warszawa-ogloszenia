@@ -2,7 +2,7 @@ import { chromium, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
@@ -14,7 +14,6 @@ const mailbox = process.env.STAGE15_MAIL;
 const fixture = JSON.parse(await readFile(process.env.STAGE15_FIXTURE, 'utf8'));
 const root = JSON.parse(await readFile(process.env.STAGE15_ROOT_FIXTURE, 'utf8'));
 const clean = JSON.parse(await readFile(process.env.STAGE15_EMPTY, 'utf8'));
-const guest = JSON.parse(await readFile(process.env.STAGE15_GUEST_RESULTS, 'utf8'));
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
     args: ['--ignore-certificate-errors-spki-list=' + process.env.STAGE14_TLS_PIN] });
 const sizes = { desktop: { width: 1440, height: 900 }, wide: { width: 1920, height: 1080 },
@@ -233,7 +232,7 @@ try {
     await seed('due', scheduled);
     await cron();
     await open(visitor, 'aktualnosci');
-    await expect(link(visitor, newsTitle)).toBeVisible();
+    await expect(visitor.getByRole('heading', { name: newsTitle, exact: true })).toBeInViewport();
     await shot(visitor, '09-aktualnosci', 'Wiadomości lokalne na szerokim ekranie', 'wide');
     await shot(visitor, '10-aktualnosci', 'Wiadomości lokalne na tablecie', 'tablet');
     await shot(visitor, '11-aktualnosci', 'Wiadomości lokalne w szerokości 320 px', 'narrow');
@@ -334,7 +333,7 @@ try {
     await field(admin, 'rows[0][label]').fill(pageName);
     await field(admin, 'rows[0][target]').selectOption('cms-page');
     await field(admin, 'rows[0][argument]').fill(idOf(pageUrl));
-    await field(admin, 'rows[0][visible]').selectOption('1');
+    await field(admin, 'rows[0][visible]').selectOption('all');
     await button(admin, 'Zapisz szkic menu').click();
     await shot(admin, '19-zmiana-menu', 'Powiązanie opublikowanej strony z menu');
     await link(admin, 'Publikacja i historia').click();
@@ -424,6 +423,7 @@ try {
     await open(otherCity, 'aktualnosci');
     await shot(otherCity, '28-ostroleka-aktualnosci', 'Aktualności instalacji bez historii Warszawy');
     record(21, 'Dwie instalacje pod różnymi ścieżkami nie ujawniły dokumentów ani tokenów drugiej bazy.');
+    const guest = JSON.parse(await readFile(process.env.STAGE15_GUEST_RESULTS, 'utf8'));
     expect(guest['05']).toContain('opublikowaną ofertę');
     expect(guest['18']).toContain('zatwierdził');
     expect(guest['19']).toContain('zakończenie zlecenia');
@@ -439,7 +439,7 @@ try {
     await open(visitor, 'tematy/miasto-i-okolice');
     await shot(visitor, '31-kategoria', 'Publiczna kategoria CMS');
     await open(visitor, 'szukaj-tresci?q=zielone');
-    await expect(link(visitor, article)).toBeVisible();
+    await expect(visitor.getByRole('heading', { name: article, exact: true })).toBeVisible();
     await shot(visitor, '32-wyszukiwarka', 'Wyszukiwarka treści redakcyjnych');
     await open(admin, 'admin/redakcja');
     await shot(admin, '33-pulpit', 'Pulpit redakcyjny');
@@ -473,10 +473,15 @@ try {
 <title>Etap 15 · galeria CMS</title><style>body{font:1rem system-ui;background:#f1f3f6;color:#12243a;margin:2rem}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1.2rem}figure{background:white;padding:.8rem;margin:0}img{width:100%;height:auto}figcaption{padding:.5rem}h1{line-height:1.1}</style>
 <h1>Etap 15 · galeria CMS</h1><p>Rzeczywiste widoki Laravel, Chromium, powiększenie 100%. Środowiska testowe obu profili.</p>
 <main>${captures.map(({ filename, name }) => `<figure><a href="${filename}"><img loading="lazy" src="${filename}" alt="${name}"></a><figcaption>${name}</figcaption></figure>`).join('')}</main></html>\n`);
+    await rm(join(out, 'postep.json'), { force: true });
     console.log(`Odebrano ${Object.keys(scenarios).length} scenariuszy i ${captures.length} rzeczywistych zrzutów.`);
 } catch (error) {
     await writeFile(join(out, 'postep.json'), JSON.stringify({ scenarios, captures, errors }, null, 2));
-    throw error;
+    const message = error.message.replace(/cm15_[A-Za-z0-9]{64}/g, '[token ukryty]')
+        .replace(/(X-Test-Signature:\s*)[a-f0-9]{64}/gi, '$1[podpis ukryty]')
+        .replace(/(potwierdzenie#)[A-Za-z0-9_-]+/g, '$1[kod ukryty]');
+    if (message === error.message) throw error;
+    throw new Error(message);
 } finally {
     await browser.close();
 }

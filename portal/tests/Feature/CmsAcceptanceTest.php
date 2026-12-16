@@ -7,6 +7,7 @@ use App\Modules\Cms\CmsData;
 use App\Modules\Cms\CmsFeedFetcher;
 use App\Modules\Cms\CmsFeeds;
 use App\Modules\Cms\CmsHttpsFeed;
+use App\Modules\Cms\CmsLegal;
 use App\Modules\Cms\CmsNewsletterWork;
 use App\Modules\Cms\CmsWorkflow;
 use App\Modules\Cms\SendCmsNewsletter;
@@ -82,6 +83,8 @@ final class CmsAcceptanceTest extends TestCase
         $this->post(route('admin.cms.change', [$article->public_id, 'approve']), ['version' => 1])->assertRedirect();
         $this->sign($publisher);
         $this->post(route('admin.cms.release', [$article->public_id, 'publish']), ['version' => 1])->assertRedirect();
+        $this->assertDatabaseHas('notifications', ['user_id' => $author->id, 'type' => 'editorial.update', 'reference' => $article->public_id,
+            'label' => 'Opublikowany', 'mail_due_at' => null]);
         $this->get($public)->assertOk()->assertSee('Pierwsze ogłoszenie redakcji')->assertDontSee('data-adsense-ticket', false);
 
         $this->sign($author);
@@ -134,6 +137,52 @@ final class CmsAcceptanceTest extends TestCase
         $this->assertDatabaseMissing('cms_tokens', ['digest' => $secret]);
         DB::table('cms_tokens')->where('id', $token)->update(['revoked_at' => now()]);
         $this->getJson(route('cms.api.status', $draft), $headers)->assertUnauthorized()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    public function test_legal_edition_requires_independent_approval_before_replacing_registration_terms(): void
+    {
+        $author = $this->actor('cms-autor');
+        $editor = $this->actor('administrator');
+        $legal = $this->actor('administrator');
+        $publisher = $this->actor('cms-wydawca');
+        $workflow = app(CmsWorkflow::class);
+        DB::table('cms_settings')->where('id', 1)->update(['options' => Cms::json(['legal' => true])]);
+        $original = CmsLegal::account();
+        $article = $workflow->create($author, 'legal', $this->body('Regulamin kontrolny redakcji') + ['legal' => [
+            'document' => 'terms', 'version' => 'test-15.1', 'effective' => now('Europe/Warsaw')->subDay()->format('Y-m-d\TH:i'),
+        ]]);
+        $workflow->change($author, $article->public_id, 1, 'submit');
+        $workflow->change($editor, $article->public_id, 1, 'approve');
+        $this->sign($editor);
+        $this->post(route('admin.cms.release', [$article->public_id, 'legal']), ['version' => 1, 'reason' => 'Odrębne sprawdzenie próbki.'])->assertForbidden();
+        $this->sign($publisher);
+        $this->post(route('admin.cms.release', [$article->public_id, 'publish']), ['version' => 1])->assertForbidden();
+        $this->assertSame($original, CmsLegal::account());
+
+        $workflow->change($legal, $article->public_id, 1, 'legal', 'Odrębna akceptacja kontrolna.');
+        $workflow->change($publisher, $article->public_id, 1, 'publish');
+        $terms = CmsLegal::account()['terms'];
+        $this->assertSame('test-15.1', $terms['version']);
+        $this->get($terms['url'])->assertOk()->assertSee('Regulamin kontrolny redakcji');
+
+        $workflow->change($publisher, $article->public_id, 1, 'pause', 'Przywrócenie poprzedniego regulaminu.');
+        $this->assertSame($original, CmsLegal::account());
+        $this->assertDatabaseCount('cms_legal_editions', 1);
+    }
+
+    public function test_demo_publication_disappears_when_demo_mode_is_disabled(): void
+    {
+        config(['portal.demo' => true]);
+        $actor = $this->actor('administrator');
+        $workflow = app(CmsWorkflow::class);
+        $entry = $workflow->create($actor, 'article', $this->body('Artykuł zaprezentowany demonstracyjnie'), ['origin' => 'demo']);
+        foreach (['submit', 'approve', 'publish'] as $action) {
+            $workflow->change($actor, $entry->public_id, 1, $action);
+        }
+        $url = route('cms.show', ['artykuly', DB::table('cms_publications')->value('slug')]);
+        $this->get($url)->assertOk()->assertSee('Materiał demonstracyjny');
+        config(['portal.demo' => false]);
+        $this->get($url)->assertNotFound();
     }
 
     public function test_feed_license_controls_the_excerpt_and_items_are_deduplicated_as_topics(): void

@@ -786,6 +786,7 @@ unzip -q "$package" -d "$release"
 [[ -z "$(find "$release/public_html" -type d ! -perm 0755 -print -quit)" ]]
 [[ -z "$(find "$release/warszawa-private" -perm /007 -print -quit)" ]]
 archive=$(basename "$package")
+python3 scripts/check-release-safety.py --zip "$package" --installation
 (cd "$work" && sha256sum "$archive" > "$archive.sha256")
 cp "$package" "$package.sha256" "$stage/sql/upgrade-08-to-09.sql" "$stage/sql/upgrade-09-to-10.sql" "$stage/sql/upgrade-10-to-11.sql" "$stage/sql/upgrade-11-to-12.sql" "$stage/sql/upgrade-12-to-13.sql" "$stage/sql/upgrade-13-to-14.sql" "$stage/sql/upgrade-13-3-to-14-fix.sql" "$stage/sql/upgrade-14-to-14-fix.sql" "$stage/sql/upgrade-14-fix-to-14-1.sql" "$stage/sql/install.sql" "$stage/sql/install-ostroleka.sql" "$output/"
 cp "$stage/sql/upgrade-14-1-to-15.sql" "$output/"
