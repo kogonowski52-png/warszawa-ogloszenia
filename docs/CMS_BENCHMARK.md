@@ -33,3 +33,5 @@ MySQL 8.4.13 i PHP 8.4.28 działały w Cloud z limitem 4 vCPU. Zbiór obejmował
 | Retencja | 19,197 | 54,527 | 73,551 |
 
 Pomiary uruchamiane przez GitHub Actions dołączają własny cms-benchmark.json. Wynik obciążonego Cloud dokumentuje czasy pod współdzielonym obciążeniem. Pulpit nadal wymaga potwierdzenia czasu odpowiedzi przy ograniczeniach docelowego hostingu.
+
+Powtórzenie przy mniejszym obciążeniu Cloud wykorzystało pełną skalę i 24 próby dla każdej operacji. Odczyt listy osiągnął p95 3,024 ms, wyszukiwanie 69,956 ms, zapis wersji 26,715 ms, a harmonogram 54,815 ms. Dla pulpitu p95 wyniósł 1347,669 ms z zimną pamięcią i 979,565 ms po jej rozgrzaniu. Powtórzenie zachowuje mediany i maksima w lokalnym benchmark-cms-final.json.

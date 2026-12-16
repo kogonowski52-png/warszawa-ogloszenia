@@ -108,7 +108,9 @@ cat > "$lab/proxy.conf" <<APACHE
     ProxyRequests Off
     ProxyPreserveHost On
     RequestHeader set X-Forwarded-Proto https
-    RedirectMatch 308 ^/ogloszenia$ $origin/ogloszenia/
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} ^/ogloszenia$
+    RewriteRule ^ $origin/ogloszenia/ [R=308,L]
     ProxyPass /ogloszenia/ http://wu14-warszawa-preview/ogloszenia/ timeout=20
     ProxyPassReverse /ogloszenia/ http://wu14-warszawa-preview/ogloszenia/
     ProxyPass / http://wu14-ostroleka-preview/ timeout=20
@@ -129,3 +131,6 @@ for prefix in '' /ogloszenia; do
     grep -Fq 'Materiał demonstracyjny' "$lab/aktualnosci${prefix//\//-}.html"
     printf '%s\n' "$origin$prefix/aktualnosci"
 done
+status=$(curl -sS --noproxy '*' -H "Host: ${origin#https://}" -o /dev/null -w '%{http_code} %{redirect_url}' \
+    "http://127.0.0.1:$port/ogloszenia")
+[[ "$status" == "308 $origin/ogloszenia/" ]]
